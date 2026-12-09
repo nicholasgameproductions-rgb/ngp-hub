@@ -1,0 +1,32 @@
+
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const [html,script,catalogCode]=await Promise.all(['index.html','music-player.js','music-catalog.js'].map(p=>readFile(new URL('../public/'+p,import.meta.url),'utf8')));
+function harness({quiet=true,query='',fail=0,alwaysFail=false,rate=1}={}){
+ const storage=new Map([['ngp-hub-music',JSON.stringify({rate})]]),session=new Map(quiet?[['ngp-sound-mode','quiet']]:[]);
+ const area=m=>({getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)});
+ class E{
+  constructor(tag='div'){this.tag=tag;this.children=[];this.dataset={};this.style={};this.attrs={};this.events={};this.className='';this.textContent='';this.value='';this.hidden=false;this.files=[];this.classList={toggle:(k,v)=>{const s=new Set(this.className.split(/\s+/).filter(Boolean));v?s.add(k):s.delete(k);this.className=[...s].join(' ')},contains:k=>this.className.split(/\s+/).includes(k)}}
+  append(...x){this.children.push(...x)} replaceChildren(...x){this.children=x} setAttribute(k,v){this.attrs[k]=String(v)} addEventListener(k,fn){(this.events[k]??=[]).push(fn)} emit(k,e={}){for(const f of this.events[k]||[])f(e)} focus(){} closest(){return null}
+  querySelector(sel){const q=sel.match(/^\[data-track="(\d+)"\] (.+)$/);if(q)return this.children.find(x=>String(x.dataset.track)===q[1])?.querySelector(q[2])||null;for(const n of this.children){if(sel.startsWith('.')&&n.classList.contains(sel.slice(1)))return n;const v=n.querySelector(sel);if(v)return v}return null}
+ }
+ const ids=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new E()]));ids.enterScreen.hidden=true;ids.musicRate.value='1';ids.sleepMusic.value='0';ids.musicSort.value='original';
+ const body=new E(),bars=new E(),header=new E(),main=new E(),footer=new E();body.dataset.page='music';
+ const doc={body,getElementById:k=>ids[k],createElement:t=>new E(t),querySelector:s=>({'.sound-bars':bars,'header':header,'main':main,'footer':footer,'#enterScreen':ids.enterScreen}[s]||null),addEventListener(){}};
+ const win={};new Function('window',catalogCode)(win);
+ const a=ids.musicAudio;let calls=0;Object.assign(a,{paused:true,volume:.25,muted:false,duration:NaN,currentTime:0,playbackRate:1,src:'',
+ load(){this.currentTime=0;this.duration=NaN},pause(){const was=!this.paused;this.paused=true;if(was)this.emit('pause')},
+ async play(){calls++;if(alwaysFail||calls<=fail){const e=new Error('bad source');e.name='NotSupportedError';throw e}this.paused=false;this.emit('playing')}});
+ const TestURL=class{constructor(h){this.searchParams={get:k=>{const match=h.match(new RegExp('[?&]'+k+'=([^&]+)'));return match?decodeURIComponent(match[1]):null}}}};
+ new Function('window','document','localStorage','sessionStorage','location','navigator','setInterval','setTimeout','toast','copy','URL',script)(win,doc,area(storage),area(session),{href:'https://example.com/music/'+query,origin:'https://example.com'},{},()=>0,()=>0,()=>{},()=>{},TestURL);
+ return{ids,a,storage,calls:()=>calls};
+}
+async function settle(){for(let i=0;i<20;i++)await Promise.resolve()}
+test('145 songs and correct intro; silent entry respected',()=>{const {ids,a}=harness();assert.equal(ids.musicQueue.children.length,145);assert.equal(ids.trackTitle.textContent,'i love u. - slowed + reverb');assert.equal(a.paused,true)});
+test('deep links and favorite filtering',()=>{const {ids}=harness({query:'?track=track-03'});assert.equal(ids.trackTitle.textContent,'Fluxxwave');ids.favoriteMusic.onclick();ids.savedMusic.onclick();assert.equal(ids.musicQueue.children.length,1);assert.equal(ids.musicQueue.children[0].dataset.track,3)});
+test('queue reorders, persists and overrides ordinary next track',async()=>{const {ids,a,storage}=harness();ids.musicQueue.children[3].children[4].onclick();ids.musicQueue.children[4].children[4].onclick();ids.nextList.children[1].children[1].children[0].onclick();assert.deepEqual(JSON.parse(storage.get('ngp-hub-music')).queue,['track-04','track-03']);ids.nextMusic.onclick();await settle();assert.equal(ids.trackTitle.textContent,'MIDNIGHT SUN');assert.equal(a.paused,false);assert.equal(ids.queueCount.textContent,'(1)')});
+test('intro plays into the first normal song',async()=>{const {ids,a}=harness();ids.playMusic.onclick();await settle();a.emit('ended');await settle();assert.equal(ids.trackTitle.textContent,'2000')});
+test('all failed sources terminate, then manual retry restarts',async()=>{const {ids,calls}=harness({alwaysFail:true});ids.playMusic.onclick();await settle();assert.equal(calls(),4);assert.equal(ids.playerState.textContent,'Unavailable');ids.playMusic.onclick();await settle();assert.equal(calls(),8)});
+test('source fallback succeeds and speed persists',async()=>{const {ids,a,calls}=harness({fail:2,rate:.75});ids.playMusic.onclick();await settle();assert.equal(calls(),3);assert.equal(a.paused,false);assert.equal(a.playbackRate,.75);assert.equal(ids.playerState.textContent,'Playing')});
+test('duration and seeking stay synchronized',async()=>{const {ids,a}=harness();ids.playMusic.onclick();await settle();a.duration=133;a.emit('loadedmetadata');ids.homeSeek.value=500;ids.homeSeek.oninput();a.emit('timeupdate');assert.equal(a.currentTime,66.5);assert.equal(ids.elapsed.textContent,'1:06');assert.equal(ids.musicQueue.children[0].children[2].textContent,'2:13')});
