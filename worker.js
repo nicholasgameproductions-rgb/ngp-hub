@@ -26,7 +26,22 @@ export default {async fetch(request,env,ctx){
  const url=new URL(request.url);
  if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
  if(request.method!=='GET')return new Response('Method not allowed',{status:405,headers:{Allow:'GET'}});
- if(url.pathname==='/api/health')return Response.json({ok:true,service:'ngp-hub',version:'1.3.0'}, {headers});
+ if(url.pathname==='/api/health')return Response.json({ok:true,service:'ngp-hub',version:'1.4.0'}, {headers});
+ if(url.pathname==='/api/intro-audio'){
+   try {
+     // An authorized, owner-supplied full track takes precedence over the official preview.
+     const asset=await env.ASSETS.fetch(new Request(url.origin+'/audio/i-love-u.mp3',{method:'HEAD'}));
+     if(asset.ok&&/^audio\//i.test(asset.headers.get('content-type')||''))return Response.redirect(url.origin+'/audio/i-love-u.mp3',302);
+   } catch {}
+   try {
+     const data=await getJSON('https://itunes.apple.com/lookup?id=1848468354&country=US');
+     const track=data?.results?.find(t=>String(t.trackId)==='1848468354');
+     if(!track?.previewUrl)throw Error('No official preview');
+     const preview=new URL(track.previewUrl);
+     if(preview.protocol!=='https:'||!/(^|\.)(apple\.com|itunes\.apple\.com|mzstatic\.com)$/i.test(preview.hostname))throw Error('Unrecognized preview host');
+     return new Response(null,{status:302,headers:{Location:preview.href,'Cache-Control':'public,max-age=900'}});
+   } catch {return Response.json({error:'Official preview unavailable',listen:'https://music.apple.com/us/song/1848468354'},{status:503,headers});}
+ }
  if(url.pathname==='/api/status'){
    const cache=globalThis.caches?.default, key=new Request(url.origin+'/api/status');
    if(cache&&!url.searchParams.has('refresh')){try{const r=await cache.match(key);if(r)return r}catch{}}

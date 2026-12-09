@@ -33,3 +33,7 @@ Maintained under Nicholas Game Productions.
 ## v1.3
 
 Homepage music player uses the existing NGP Client track catalog, without copying audio into this repository. Playback starts by user action; local imports remain in the browser. Artist names are preserved. Status checks use the current domain first, fall back to legacy identifiers and explicitly distinguish stale data from live results. API diagnostics: `/api/health`, `/api/status?refresh=1`.
+
+## v1.4 — routed hub
+
+Home is a rose-black, guns.lol-inspired entry page with original NGP styling. Dedicated static routes: /projects/, /server/, /music/, /tools/, /workspace/, /updates/. Navigation preserves the music player in the same document and also supports direct URL visits and browser back/forward. Click to enter begins the wiv intro before the regular playlist; a silent entrance is available. The intro uses the official Apple Music preview via the fixed-track lookup. To use a full recording, add an authorized MP3 at public/audio/i-love-u.mp3. No audio is copied into the new release. Music continues across internal navigation, not across a full browser reload.
