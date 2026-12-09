@@ -53,3 +53,7 @@ The live server status sits in a separate sticky header strip on every route. On
 ## v1.8
 
 Two-column home with original R20 artwork, quick access, a live status strip, local clock and home music timeline. Three dark palettes and light mode, reduced effects and autoplay settings, recent music and mute, local player-count chart and CSV export, text transformations, cryptographic password generator and Minecraft legacy formatting preview. All new preferences and history are local. No new external dependencies.
+
+## v1.9
+
+A centered personal homepage with no decorative project graphics, direct client launcher page (JS/WASM and Java options), optional existing client wallpapers, a music up-next queue, local image conversion, 1.12.2 tellraw builder, device capability report, task list and focus timer. No accounts or new server-side storage. Existing client code and assets remain unchanged.
