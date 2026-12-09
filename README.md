@@ -41,3 +41,7 @@ Home is a rose-black, guns.lol-inspired entry page with original NGP styling. De
 ## v1.5
 
 The full Ogg intro now streams from the existing client repository through `/api/intro-audio`, with byte-range forwarding and direct source fallbacks. The site attempts audible autoplay and displays a click-to-enter gate if blocked by the browser. Silent entrance is respected. Original CSS rose-night styling, subtle typing animation and a persistent player on every page. No external wallpaper.
+
+## v1.6
+
+Clean charcoal and subdued accent homepage, no floral or heart decorations. The personal note remains in plain text. A compact homepage player, media-key controls, keyboard-accessible entrance and faster parallel public status probes. Intro remains first and the rest of the playlist follows; internal navigation preserves playback.
