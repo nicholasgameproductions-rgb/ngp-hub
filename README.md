@@ -22,3 +22,10 @@ The website can also be opened directly from public/index.html, but browser cros
 An unavailable status API is displayed as unavailable, not as an offline server. Favorites and theme preferences are stored locally.
 
 Maintained under Nicholas Game Productions.
+
+## v1.2
+
+- Ctrl/Cmd+K navigation, keyboard-accessible tool tabs and improved mobile menu.
+- Server player capacity and recent real status checks, stored per browser.
+- Unix timestamp conversion, UUID generation and WCAG color contrast checks.
+- Local scratchpad with text export. Notes and status history stay on the device.
