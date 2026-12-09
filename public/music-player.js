@@ -8,7 +8,7 @@ const notify=t=>{try{toast(t)}catch{}};
 const owner='nicholasgameproductions-rgb', repo=owner+'/ngpclientfr';
 const urls=file=>['https://cdn.jsdelivr.net/gh/'+repo+'@main/music/'+encodeURIComponent(file),'https://'+owner+'.github.io/ngpclientfr/music/'+encodeURIComponent(file),'https://raw.githubusercontent.com/'+repo+'/main/music/'+encodeURIComponent(file)];
 const catalog=Array.isArray(window.NGP_HUB_TRACKS)?window.NGP_HUB_TRACKS:[];
-const tracks=[{id:'intro-wiv',title:'i love u. - slowed + reverb - wiv',intro:true,urls:['/api/intro-audio?v=21',...urls('track-145.ogg')]},...catalog.filter(t=>t.id!=='track-145'&&t.file!=='track-145.ogg').map(t=>({...t,urls:urls(t.file)}))];
+const tracks=[{id:'intro-wiv',title:'i love u. - slowed + reverb - wiv',intro:true,urls:['/api/intro-audio?v=22',...urls('track-145.ogg')]},...catalog.filter(t=>t.id!=='track-145'&&t.file!=='track-145.ogg').map(t=>({...t,urls:urls(t.file)}))];
 const saved=read('ngp-hub-music',{})||{};
 const durations=read('ngp-track-durations',{})||{};
 const favorites=new Set(Array.isArray(saved.favorites)?saved.favorites:[]);

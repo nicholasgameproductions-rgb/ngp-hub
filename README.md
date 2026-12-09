@@ -69,3 +69,7 @@ Fixed blank Play route by replacing CSS route allowlists with per-page initial h
 ## v2.1
 
 Embedded WASM and JavaScript clients use the original GitHub Pages build. Start on demand, fullscreen/focus controls, standalone fallback, opt-in startup status from the client, and site music pauses while the game is open. The iframe remains mounted during internal navigation. Save and quit in-game before closing or reloading. Browser storage partitioning can separate embedded saves from standalone saves. The Java bridge is opt-in on the embedded launcher.
+
+## v2.2
+
+Replaced the accumulated stylesheet with a single compact design system. Plain typography, simple personal homepage, no decorative artwork, understated nav and functional game/music layouts. Existing settings, routes, playback and embedded client remain available.
