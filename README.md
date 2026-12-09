@@ -57,3 +57,7 @@ Two-column home with original R20 artwork, quick access, a live status strip, lo
 ## v1.9
 
 A centered personal homepage with no decorative project graphics, direct client launcher page (JS/WASM and Java options), optional existing client wallpapers, a music up-next queue, local image conversion, 1.12.2 tellraw builder, device capability report, task list and focus timer. No accounts or new server-side storage. Existing client code and assets remain unchanged.
+
+## v2.0
+
+Unboxed profile, compact editorial layout and a music library without decorative album art. Searchable track list with sorting, individual favorites, reorderable persistent queue, real metadata durations after loading a track, shareable song links, playback speed, sleep timer and keyboard controls. Playback engine rewritten with bounded source retries, real previous-track history, accessible controls and intro-first default. Preferences are stored locally; local audio remains session-only.

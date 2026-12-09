@@ -9,7 +9,7 @@ const dialog=$('prefsDialog');
 const appearance=$('appearance');
 const palettes=['graphite','rose','midnight','light'];
 function applyAppearance(value){const p=palettes.includes(value)?value:'graphite';html.dataset.palette=p;html.dataset.theme=p==='light'?'light':'dark';appearance.value=p;store('ngp-theme',html.dataset.theme);store('ngp-palette',p)}
-applyAppearance(read('ngp-palette',html.dataset.theme==='light'?'light':'midnight'));
+applyAppearance(read('ngp-palette',html.dataset.theme==='light'?'light':'graphite'));
 $('theme').onclick=()=>applyAppearance(html.dataset.theme==='light'?(read('ngp-last-dark','graphite')):'light');
 appearance.onchange=()=>{if(appearance.value!=='light')store('ngp-last-dark',appearance.value);applyAppearance(appearance.value)};
 $('reduceFx').checked=read('ngp-reduce-effects',false)===true;
@@ -20,7 +20,7 @@ function clock(){const d=new Date();$('localClock').textContent=$('showClock').c
 motion();clock();setInterval(clock,15000);
 $('reduceFx').onchange=motion;$('showClock').onchange=()=>{store('ngp-show-clock',$('showClock').checked);clock()};
 $('startMusic').onchange=()=>{store('ngp-autoplay',$('startMusic').checked);try{sessionStorage.removeItem('ngp-sound-mode')}catch{}};
-$('resetPrefs').onclick=()=>{applyAppearance('midnight');$('reduceFx').checked=false;$('showClock').checked=true;$('startMusic').checked=true;motion();clock();store('ngp-show-clock',true);store('ngp-autoplay',true);try{sessionStorage.removeItem('ngp-sound-mode')}catch{}};
+$('resetPrefs').onclick=()=>{applyAppearance('graphite');$('reduceFx').checked=false;$('showClock').checked=true;$('startMusic').checked=true;motion();clock();store('ngp-show-clock',true);store('ngp-autoplay',true);try{sessionStorage.removeItem('ngp-sound-mode')}catch{}};
 $('openPrefs').onclick=()=>dialog.showModal();$('closePrefs').onclick=()=>dialog.close();
 $('shareHome').onclick=async()=>{const url=location.origin+'/';try{if(navigator.share){await navigator.share({title:'nicholasgp / NGP',url});return}}catch(e){if(e?.name==='AbortError')return}copy(url)};
 const lab=$('labText');function stats(){const s=lab.value;$('labStats').textContent=Array.from(s).length+' characters · '+(s.trim()?s.trim().split(/\s+/u).length:0)+' words · '+(s?s.split(/\r?\n/).length:0)+' lines'}
