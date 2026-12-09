@@ -29,3 +29,7 @@ Maintained under Nicholas Game Productions.
 - Server player capacity and recent real status checks, stored per browser.
 - Unix timestamp conversion, UUID generation and WCAG color contrast checks.
 - Local scratchpad with text export. Notes and status history stay on the device.
+
+## v1.3
+
+Homepage music player uses the existing NGP Client track catalog, without copying audio into this repository. Playback starts by user action; local imports remain in the browser. Artist names are preserved. Status checks use the current domain first, fall back to legacy identifiers and explicitly distinguish stale data from live results. API diagnostics: `/api/health`, `/api/status?refresh=1`.
