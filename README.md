@@ -61,3 +61,7 @@ A centered personal homepage with no decorative project graphics, direct client 
 ## v2.0
 
 Unboxed profile, compact editorial layout and a music library without decorative album art. Searchable track list with sorting, individual favorites, reorderable persistent queue, real metadata durations after loading a track, shareable song links, playback speed, sleep timer and keyboard controls. Playback engine rewritten with bounded source retries, real previous-track history, accessible controls and intro-first default. Preferences are stored locally; local audio remains session-only.
+
+## v2.0.2
+
+Fixed blank Play route by replacing CSS route allowlists with per-page initial hidden attributes and a single route visibility controller. All eight pages are independently reachable and in-document navigation preserves music. Removed the launcher banner in favor of direct edition links and a compact server connection row.

@@ -21,3 +21,30 @@ test('New home and settings controls exist',()=>{for(const id of ['homeSeek','pr
 test('Launcher and local utilities present',()=>{for(const id of ['play','taskForm','timerDisplay','imageDownload','tellOutput','nextList','wallpaperChoice'])assert.ok(html.includes('id="'+id+'"'),id)});
 
 test('Music library uses real track rows and no fake artwork',()=>{assert.ok(!html.includes('class="album-art"'));assert.ok(!html.includes('class="record"'));for(const id of ['musicSort','allMusic','shareTrack','musicRate','sleepMusic','queueCount'])assert.ok(html.includes('id="'+id+'"'))});
+
+
+test('Every direct page shows exactly its own content before JavaScript',async()=>{
+ for(const page of ['home','play','projects','server','music','tools','workspace','updates']){
+  const path=page==='home'?'index.html':page+'/index.html';
+  const doc=await readFile(new URL('../public/'+path,import.meta.url),'utf8');
+  const sections=[...doc.matchAll(/<section\b[^>]*\bdata-route="([^"]+)"[^>]*>/g)];
+  assert.equal(sections.length,8);
+  assert.deepEqual(sections.filter(m=>!/\s+hidden(?=\s|>)/.test(m[0])).map(m=>m[1]),[page]);
+ }
+});
+test('Route switching updates all section visibility, including Play',async()=>{
+ const code=await readFile(new URL('../public/site.js',import.meta.url),'utf8');
+ const fn=code.slice(code.indexOf('function showRoute('),code.indexOf('window.ngpNavigate='));
+ const names=['home','play','projects','server','music','tools','workspace','updates'];
+ const sections=names.map(route=>({dataset:{route},hidden:route!=='home'}));
+ const doc={body:{dataset:{page:'home'}},querySelectorAll:s=>s==='main > [data-route]'?sections:[]};
+ const win={scrollTo(){},dispatchEvent(){},history:{pushState(){}}};
+ const run=new Function('document','window','location','routeNames','routeTitles','pathFor','CustomEvent',fn+';return showRoute;')(doc,win,{pathname:'/'},names,Object.fromEntries(names.map(n=>[n,n])),n=>'/'+n+'/',class {});
+ for(const page of [...names].reverse()){run(page,false);assert.deepEqual(sections.filter(s=>!s.hidden).map(s=>s.dataset.route),[page]);}
+});
+test('CSS does not hide an entire route using a hardcoded allowlist',async()=>{
+ const css=await readFile(new URL('../public/site.css',import.meta.url),'utf8');
+ assert.ok(css.includes('main>[data-route][hidden]{display:none!important}'));
+ assert.ok(!css.includes('main>[data-route]{display:none}'));
+ assert.ok(css.includes('main>[data-route]:not([hidden]){display:block}'));
+});
