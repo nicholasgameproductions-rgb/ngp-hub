@@ -65,3 +65,7 @@ Unboxed profile, compact editorial layout and a music library without decorative
 ## v2.0.2
 
 Fixed blank Play route by replacing CSS route allowlists with per-page initial hidden attributes and a single route visibility controller. All eight pages are independently reachable and in-document navigation preserves music. Removed the launcher banner in favor of direct edition links and a compact server connection row.
+
+## v2.1
+
+Embedded WASM and JavaScript clients use the original GitHub Pages build. Start on demand, fullscreen/focus controls, standalone fallback, opt-in startup status from the client, and site music pauses while the game is open. The iframe remains mounted during internal navigation. Save and quit in-game before closing or reloading. Browser storage partitioning can separate embedded saves from standalone saves. The Java bridge is opt-in on the embedded launcher.

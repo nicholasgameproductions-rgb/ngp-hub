@@ -8,7 +8,7 @@ const notify=t=>{try{toast(t)}catch{}};
 const owner='nicholasgameproductions-rgb', repo=owner+'/ngpclientfr';
 const urls=file=>['https://cdn.jsdelivr.net/gh/'+repo+'@main/music/'+encodeURIComponent(file),'https://'+owner+'.github.io/ngpclientfr/music/'+encodeURIComponent(file),'https://raw.githubusercontent.com/'+repo+'/main/music/'+encodeURIComponent(file)];
 const catalog=Array.isArray(window.NGP_HUB_TRACKS)?window.NGP_HUB_TRACKS:[];
-const tracks=[{id:'intro-wiv',title:'i love u. - slowed + reverb - wiv',intro:true,urls:['/api/intro-audio?v=201',...urls('track-145.ogg')]},...catalog.filter(t=>t.id!=='track-145'&&t.file!=='track-145.ogg').map(t=>({...t,urls:urls(t.file)}))];
+const tracks=[{id:'intro-wiv',title:'i love u. - slowed + reverb - wiv',intro:true,urls:['/api/intro-audio?v=21',...urls('track-145.ogg')]},...catalog.filter(t=>t.id!=='track-145'&&t.file!=='track-145.ogg').map(t=>({...t,urls:urls(t.file)}))];
 const saved=read('ngp-hub-music',{})||{};
 const durations=read('ngp-track-durations',{})||{};
 const favorites=new Set(Array.isArray(saved.favorites)?saved.favorites:[]);
@@ -68,10 +68,10 @@ function setSource(i,s=0){switching=true;loaded=i;source=s;failed=false;generati
 function failSource(g){if(g!==generation||!intent||advancing)return;advancing=true;
  if(source+1<tracks[index].urls.length){const pos=audio.currentTime;if(Number.isFinite(pos)&&pos>0)pendingPosition=pos;setSource(index,source+1);play(false)}
  else{failed=true;intent=false;note('This track could not be loaded. Retry or choose another.');updateControls()}}
-async function play(retry=true){if(!tracks[index])return;intent=true;if(loaded!==index||(failed&&retry))setSource(index,0);const g=generation,req=++playRequest;note('Loading…');updateControls();
+async function play(retry=true){if(document.body.dataset.gameActive==='true'){note('Close the game before playing site music.');return}if(!tracks[index])return;intent=true;if(loaded!==index||(failed&&retry))setSource(index,0);const g=generation,req=++playRequest;note('Loading…');updateControls();
  try{await audio.play();if(g===generation&&req===playRequest&&intent){note('');updateControls()}}
  catch(e){if(g!==generation||req!==playRequest||!intent)return;if(e?.name==='NotAllowedError'){intent=false;note('Press play to start audio.');updateControls();if(!dismissed&&document.body.dataset.page==='home')reveal()}else if(e?.name!=='AbortError')failSource(g)}}
-function pause(){intent=false;playRequest++;audio.pause();note('');try{sessionStorage.setItem('ngp-sound-mode','quiet')}catch{}updateControls()}
+function pause(remember=true){intent=false;playRequest++;audio.pause();note('');if(remember)try{sessionStorage.setItem('ngp-sound-mode','quiet')}catch{}updateControls()}
 function choose(i,go=true,remember=true){if(!tracks[i])return;if(remember&&i!==index){played.push(index);played=played.slice(-100)}intent=false;playRequest++;pendingPosition=null;index=i;setSource(i,0);note('');updateControls();if(go)play()}
 function shuffled(){bag=tracks.map((_,i)=>i).filter(i=>i!==0&&i!==index);for(let k=bag.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[bag[k],bag[j]]=[bag[j],bag[k]]}}
 function next(auto=false){if(upcoming.length){const i=upcoming.shift();drawNext();choose(i);return}if(tracks[index]?.intro&&tracks.length>1){choose(1);return}let i=index+1;if(shuffle&&tracks.length>2){bag=bag.filter(j=>j!==index&&tracks[j]);if(!bag.length){if(auto===true&&repeat==='off'){pause();return}shuffled()}i=bag.pop()}if(i>=tracks.length){if(auto===true&&repeat==='off'){pause();return}i=tracks.length>1?1:0}choose(i)}
@@ -111,6 +111,7 @@ function enter(sound){dismiss();if(sound){try{sessionStorage.setItem('ngp-sound-
 $('enterSound').onclick=()=>enter(true);$('enterQuiet').onclick=e=>{e.stopPropagation();enter(false)};
 gate.onclick=e=>{if(!e.target.closest('button'))enter(true)};
 document.addEventListener('keydown',e=>{if(gate.hidden)return;if(e.key==='Escape'){e.preventDefault();enter(false)}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('enterSound')?$('enterQuiet'):$('enterSound')).focus()}});
+window.ngpSiteMusic={suspendForGame(){pause(false);dismiss();note('Site music paused while the game is open.');},gameClosed(){note('');}};
 $('musicRate').value=String(audio.playbackRate);drawLibrary();drawNext();progress();
 if(mode!=='quiet'&&read('ngp-autoplay',true)!==false){setSource(index,0);play();setTimeout(()=>{if(!dismissed&&audio.paused&&document.body.dataset.page==='home')reveal()},1200)}
 })();
