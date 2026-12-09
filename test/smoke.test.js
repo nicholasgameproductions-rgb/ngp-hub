@@ -13,3 +13,5 @@ test('Unknown API route returns 404',async()=>{assert.equal((await worker.fetch(
 test('Status API rejects POST',async()=>{assert.equal((await worker.fetch(new Request('https://example.com/api/status',{method:'POST'}),{},{})).status,405)});
 
 test('No decorative heart or rose on homepage',()=>{assert.ok(!html.includes('♡'));assert.ok(!html.includes('ambient-flower'));assert.ok(!html.includes('enter-heart'));assert.ok(html.includes('id="homePlay"'))});
+
+test('Status moved outside profile into shared header',()=>{const header=html.match(/<header>[\s\S]*?<\/header>/)[0];const landing=html.match(/<section class="landing"[\s\S]*?<\/section>/)[0];assert.ok(header.includes('id="heroState"'));assert.ok(header.includes('id="heroCount"'));assert.ok(!landing.includes('id="heroState"'))});

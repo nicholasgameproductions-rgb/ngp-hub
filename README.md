@@ -45,3 +45,7 @@ The full Ogg intro now streams from the existing client repository through `/api
 ## v1.6
 
 Clean charcoal and subdued accent homepage, no floral or heart decorations. The personal note remains in plain text. A compact homepage player, media-key controls, keyboard-accessible entrance and faster parallel public status probes. Intro remains first and the rest of the playlist follows; internal navigation preserves playback.
+
+## v1.7
+
+The live server status sits in a separate sticky header strip on every route. Online indicators pulse with reduced-motion support, changed values animate once, and status refreshes every 30 seconds while the page is visible. Compact homepage spacing keeps the avatar and links in view on shorter displays.
