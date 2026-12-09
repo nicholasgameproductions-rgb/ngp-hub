@@ -1,0 +1,11 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
+import worker from '../worker.js';
+const html = await readFile(new URL('../public/index.html',import.meta.url),'utf8');
+test('HTML contains required sections and controls',()=>{for(const id of ['projects','server','tools','updates','search','projectList','hashBtn','svgPreview','refreshStatus'])assert.ok(html.includes('id="'+id+'"'),id)});
+test('Inline scripts parse',()=>{const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];assert.ok(scripts.length);for(const s of scripts)new vm.Script(s[1])});
+test('Asset routing',async()=>{let called=false;const r=await worker.fetch(new Request('https://example.com/'),{ASSETS:{fetch:()=>{called=true;return new Response('ok')}}},{});assert.ok(called);assert.equal(await r.text(),'ok')});
+test('Unknown API route returns 404',async()=>{assert.equal((await worker.fetch(new Request('https://example.com/api/nope'),{},{})).status,404)});
+test('Status API rejects POST',async()=>{assert.equal((await worker.fetch(new Request('https://example.com/api/status',{method:'POST'}),{},{})).status,405)});

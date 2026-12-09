@@ -1,0 +1,24 @@
+# NGP Hub
+
+Home for Nicholas Game Productions. Projects, NicholasSMP status, NGP Client links, Typing SVG and browser-based developer utilities.
+
+## Run
+
+Node.js 20+ recommended. Run `npm run dev` for a local Cloudflare development server. Run `npm test` for the included smoke tests.
+
+## Deploy
+
+Connect this repository to Cloudflare Workers (not Pages). Use main, the repository root, no build command, and `npx wrangler deploy` as the deployment command. The static assets and public API are deployed together.
+
+The website can also be opened directly from public/index.html, but browser cross-origin restrictions may affect live status. Hashing needs a secure browser context. No tokens or account credentials are needed.
+
+## Sources
+
+- Server status: TopEaglerServers public status API.
+- Repository activity: public GitHub API, limited to selected NGP projects.
+- Animated SVG: NGP Typing SVG Worker.
+- JSON, encoding and hashing: processed in the visitor's browser.
+
+An unavailable status API is displayed as unavailable, not as an offline server. Favorites and theme preferences are stored locally.
+
+Maintained under Nicholas Game Productions.
