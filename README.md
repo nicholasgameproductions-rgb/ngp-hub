@@ -49,3 +49,7 @@ Clean charcoal and subdued accent homepage, no floral or heart decorations. The 
 ## v1.7
 
 The live server status sits in a separate sticky header strip on every route. Online indicators pulse with reduced-motion support, changed values animate once, and status refreshes every 30 seconds while the page is visible. Compact homepage spacing keeps the avatar and links in view on shorter displays.
+
+## v1.8
+
+Two-column home with original R20 artwork, quick access, a live status strip, local clock and home music timeline. Three dark palettes and light mode, reduced effects and autoplay settings, recent music and mute, local player-count chart and CSV export, text transformations, cryptographic password generator and Minecraft legacy formatting preview. All new preferences and history are local. No new external dependencies.
