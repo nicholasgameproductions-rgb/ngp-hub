@@ -26,21 +26,26 @@ export default {async fetch(request,env,ctx){
  const url=new URL(request.url);
  if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
  if(request.method!=='GET')return new Response('Method not allowed',{status:405,headers:{Allow:'GET'}});
- if(url.pathname==='/api/health')return Response.json({ok:true,service:'ngp-hub',version:'1.4.0'}, {headers});
+ if(url.pathname==='/api/health')return Response.json({ok:true,service:'ngp-hub',version:'1.5.0'}, {headers});
  if(url.pathname==='/api/intro-audio'){
-   try {
-     // An authorized, owner-supplied full track takes precedence over the official preview.
-     const asset=await env.ASSETS.fetch(new Request(url.origin+'/audio/i-love-u.mp3',{method:'HEAD'}));
-     if(asset.ok&&/^audio\//i.test(asset.headers.get('content-type')||''))return Response.redirect(url.origin+'/audio/i-love-u.mp3',302);
-   } catch {}
-   try {
-     const data=await getJSON('https://itunes.apple.com/lookup?id=1848468354&country=US');
-     const track=data?.results?.find(t=>String(t.trackId)==='1848468354');
-     if(!track?.previewUrl)throw Error('No official preview');
-     const preview=new URL(track.previewUrl);
-     if(preview.protocol!=='https:'||!/(^|\.)(apple\.com|itunes\.apple\.com|mzstatic\.com)$/i.test(preview.hostname))throw Error('Unrecognized preview host');
-     return new Response(null,{status:302,headers:{Location:preview.href,'Cache-Control':'public,max-age=900'}});
-   } catch {return Response.json({error:'Official preview unavailable',listen:'https://music.apple.com/us/song/1848468354'},{status:503,headers});}
+   const sources=[
+     'https://raw.githubusercontent.com/nicholasgameproductions-rgb/ngpclientfr/main/music/track-145.ogg',
+     'https://cdn.jsdelivr.net/gh/nicholasgameproductions-rgb/ngpclientfr@main/music/track-145.ogg',
+     'https://nicholasgameproductions-rgb.github.io/ngpclientfr/music/track-145.ogg'
+   ];
+   const range=request.headers.get('Range');
+   for(const source of sources){
+     try{
+       const upstream=await fetch(source,{headers:range?{Range:range}:{},signal:AbortSignal.timeout(6500)});
+       if(upstream.status!==200&&upstream.status!==206){upstream.body?.cancel();continue}
+       const type=upstream.headers.get('Content-Type')||'';
+       if(/text\/html|application\/json/i.test(type)){upstream.body?.cancel();continue}
+       const responseHeaders=new Headers({'Content-Type':'audio/ogg','Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff'});
+       for(const key of ['Content-Length','Content-Range','Accept-Ranges','ETag','Last-Modified']){const v=upstream.headers.get(key);if(v)responseHeaders.set(key,v)}
+       return new Response(upstream.body,{status:upstream.status,headers:responseHeaders});
+     }catch{}
+   }
+   return Response.json({error:'NGP Client intro track unavailable'},{status:502,headers});
  }
  if(url.pathname==='/api/status'){
    const cache=globalThis.caches?.default, key=new Request(url.origin+'/api/status');

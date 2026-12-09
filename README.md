@@ -37,3 +37,7 @@ Homepage music player uses the existing NGP Client track catalog, without copyin
 ## v1.4 — routed hub
 
 Home is a rose-black, guns.lol-inspired entry page with original NGP styling. Dedicated static routes: /projects/, /server/, /music/, /tools/, /workspace/, /updates/. Navigation preserves the music player in the same document and also supports direct URL visits and browser back/forward. Click to enter begins the wiv intro before the regular playlist; a silent entrance is available. The intro uses the official Apple Music preview via the fixed-track lookup. To use a full recording, add an authorized MP3 at public/audio/i-love-u.mp3. No audio is copied into the new release. Music continues across internal navigation, not across a full browser reload.
+
+## v1.5
+
+The full Ogg intro now streams from the existing client repository through `/api/intro-audio`, with byte-range forwarding and direct source fallbacks. The site attempts audible autoplay and displays a click-to-enter gate if blocked by the browser. Silent entrance is respected. Original CSS rose-night styling, subtle typing animation and a persistent player on every page. No external wallpaper.
