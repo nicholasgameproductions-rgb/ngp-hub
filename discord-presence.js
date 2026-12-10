@@ -7,7 +7,18 @@ const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toSt
 const hex=/^[a-f0-9]{64}$/;
 const origin='https://ngp-hub.nicholasgameproductions.workers.dev',callback='/api/account/features/discord-callback';
 async function digest(s){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('');}
-function config(ctx,req){const base=ctx.env.DISCORD_ORIGIN||origin;if(new URL(req.url).origin!==base||!validDiscordId(ctx.env.DISCORD_CLIENT_ID)||!ctx.env.DISCORD_CLIENT_SECRET)return null;return {id:ctx.env.DISCORD_CLIENT_ID,secret:ctx.env.DISCORD_CLIENT_SECRET,redirect:base+callback};}
+export function discordOrigin(requestOrigin, configuredOrigin) {
+ const allowed = new Set(['https://ngp-lol.nicholasgameproductions.workers.dev',origin]);
+ if(typeof configuredOrigin==='string'&&configuredOrigin.startsWith('https://')) {
+  try {const url=new URL(configuredOrigin);if(url.origin===configuredOrigin)allowed.add(url.origin);}catch{}
+ }
+ return allowed.has(requestOrigin)?requestOrigin:null;
+}
+function config(ctx,req){
+ const base=discordOrigin(new URL(req.url).origin,ctx.env.DISCORD_ORIGIN);
+ if(!base||!validDiscordId(ctx.env.DISCORD_CLIENT_ID)||!ctx.env.DISCORD_CLIENT_SECRET)return null;
+ return {id:ctx.env.DISCORD_CLIENT_ID,secret:ctx.env.DISCORD_CLIENT_SECRET,redirect:base+callback};
+}
 export function authorizationURL(c,state){const url=new URL('https://discord.com/oauth2/authorize');url.search=new URLSearchParams({client_id:c.id,response_type:'code',redirect_uri:c.redirect,scope:'identify',state,prompt:'consent'}).toString();return url.href;}
 export function setupDiscord(db){
  db.exec('CREATE TABLE IF NOT EXISTS discord_links (slug TEXT PRIMARY KEY, discord_id TEXT NOT NULL UNIQUE)');
