@@ -137,3 +137,7 @@ Weather selection is independent of general reduced-motion effects. Snow and rai
 ## v3.0.6
 
 Interactive weather repels nearby snowflakes and deflects falling rain around the pointer. Offsets ease back into the original falling trajectories. CSS translate is independent of the existing falling animations; the rain streak is now a real element for accurate collision positions. The shared pointer loop is throttled and stops when inactive, hidden, disabled, or in gameplay. No music or navigation changes.
+
+## v3.0.7
+
+Replaced local pointer repulsion with directional wind. Cursor position sets the prevailing horizontal wind, and mouse movement adds short gusts. Snow drifts continuously with the wind, rain streaks lean into their falling direction, and splash positions follow the drops. Particles wrap offscreen; wind eases back to neutral when the pointer leaves. Weather and music controls remain unchanged.

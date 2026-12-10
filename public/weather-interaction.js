@@ -2,38 +2,39 @@
 'use strict';
 const root=document.documentElement,layer=document.querySelector('.ngp-weather');
 if(!layer)return;
-const snow=[...layer.querySelectorAll('.snowfall')],rain=[...layer.querySelectorAll('.rain-streak')];
-const states=new Map([...snow,...rain].map(el=>[el,{x:0,y:0}]));
-let pointer=null,frame=0,last=0,mode='';
-function force(dx,dy,radius,power){const distance=Math.hypot(dx,dy);if(distance>=radius)return {x:0,y:0};const angle=distance<.01?-Math.PI/2:Math.atan2(dy,dx);const amount=power*(1-distance/radius)**2;return {x:Math.cos(angle)*amount,y:Math.sin(angle)*amount}}
+function clamp(n,min,max){return Math.max(min,Math.min(max,n))}
+function windTarget(x,width,velocity){const position=clamp((x/Math.max(1,width)-.5)*2,-1,1);return clamp(position*.82+clamp(velocity/1400,-1,1)*.42,-1,1)}
+function easeWind(current,target,dt){return current+(target-current)*(1-Math.exp(-dt/180))}
+function wrap(x,width){const margin=75,span=width+margin*2;return ((x+margin)%span+span)%span-margin}
+const snow=[...layer.querySelectorAll('.snowfall')],rain=[...layer.querySelectorAll('.drop')];
+const particles=[...snow,...rain].map(el=>({el,base:parseFloat(el.style.getPropertyValue('--x'))/100||0,offset:0,rain:el.classList.contains('drop')}));
+let frame=0,last=0,wind=0,pointer=null,gust=0,previous=null,viewport=Math.max(1,innerWidth);
 function allowed(){return !document.hidden&&root.dataset.weather!=='off'&&!(document.body.dataset.page==='play'&&document.body.dataset.gameActive==='true')}
-function clear(){for(const [el,s] of states){if(s.x||s.y){s.x=s.y=0;el.style.removeProperty('translate')}}}
-function stop(){if(frame)cancelAnimationFrame(frame);frame=0;last=0;clear()}
 function schedule(){if(!frame&&allowed())frame=requestAnimationFrame(tick)}
-function tick(now){frame=0;if(!allowed()){stop();return}if(now-last<30){schedule();return}last=now;
- const current=root.dataset.weather==='rain'?'rain':'snow';
- if(mode!==current){clear();mode=current}
- const heavy=root.dataset.snowDensity==='high',small=innerWidth<=650;
- const nodes=current==='snow'?snow.slice(0,heavy?24:12):rain.slice(0,small?(heavy?72:48):(heavy?120:80));
- const active=new Set(nodes),writes=[];let settling=false;
- // Read positions first; write offsets afterward. Independent CSS translate never replaces the falling animation.
- for(const el of nodes){const s=states.get(el);let target={x:0,y:0};
-  if(pointer){const rect=el.getBoundingClientRect();const x=rect.left+rect.width/2-s.x,y=rect.top+rect.height/2-s.y;
-   if(rect.width&&rect.height){target=force(x-pointer.x,y-pointer.y,current==='snow'?145:105,current==='snow'?95:70);if(current==='rain')target.y*=.35}}
-  const x=s.x+(target.x-s.x)*.28,y=s.y+(target.y-s.y)*.28;
-  const nx=Math.abs(x)<.12?0:x,ny=Math.abs(y)<.12?0:y;
-  if(nx!==s.x||ny!==s.y){s.x=nx;s.y=ny;writes.push([el,nx,ny])}if(nx||ny)settling=true;
- }
- for(const [el,s] of states)if(!active.has(el)&&(s.x||s.y)){s.x=s.y=0;writes.push([el,0,0])}
- for(const [el,x,y] of writes){if(x||y)el.style.translate=x.toFixed(2)+'px '+y.toFixed(2)+'px';else el.style.removeProperty('translate')}
- if(pointer||settling)schedule();
+function stop(){if(frame)cancelAnimationFrame(frame);frame=0;last=0;pointer=null;previous=null;gust=0;wind=0;layer.style.setProperty('--wind-angle','0deg')}
+function tick(now){frame=0;if(!allowed()){stop();return}
+ if(!last)last=now;const dt=clamp(now-last,0,50);last=now;
+ const width=Math.max(1,innerWidth);if(width!==viewport){for(const p of particles)p.offset*=width/viewport;viewport=width}
+ gust*=Math.exp(-dt/240);
+ const target=pointer===null?0:windTarget(pointer,width,gust);
+ wind=easeWind(wind,target,dt);if(Math.abs(wind)<.002&&Math.abs(target)<.002)wind=0;
+ const isRain=root.dataset.weather==='rain',heavy=root.dataset.snowDensity==='high';
+ const count=isRain?(width<=650?(heavy?72:48):(heavy?120:80)):(heavy?24:12);
+ const list=isRain?particles.slice(snow.length,snow.length+count):particles.slice(0,count);
+ // Wind changes horizontal velocity, not just the position of particles near the cursor.
+ // Rain keeps falling while the streak angle matches the wind. The parent carries its splash too.
+ const speed=wind*(isRain?Math.min(350,innerHeight*.44):86);
+ for(const p of list){const base=p.base*width;p.offset=wrap(base+p.offset+speed*dt/1000,width)-base;p.el.style.translate=p.offset.toFixed(2)+'px 0px'}
+ if(isRain)layer.style.setProperty('--wind-angle',(-Math.atan2(speed,Math.max(240,innerHeight*.82))*180/Math.PI).toFixed(2)+'deg');
+ if(pointer!==null||wind!==0)schedule();else last=0;
 }
-function leave(){pointer=null;schedule()}
-window.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;pointer={x:e.clientX,y:e.clientY};schedule()},{passive:true});
+window.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!allowed())return;const now=performance.now();if(previous){const dt=now-previous.time;if(dt>0&&dt<180)gust=clamp((e.clientX-previous.x)*1000/dt,-2200,2200)}pointer=e.clientX;previous={x:e.clientX,time:now};schedule()},{passive:true});
+function leave(){pointer=null;previous=null;gust=0;schedule()}
 document.addEventListener('pointerout',e=>{if(!e.relatedTarget)leave()},{passive:true});
-window.addEventListener('blur',()=>{pointer=null;stop()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pointer=null;stop()}else schedule()});
-const observer=new MutationObserver(()=>{if(allowed())schedule();else{pointer=null;stop()}});
+window.addEventListener('blur',leave);
+window.addEventListener('resize',schedule,{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else schedule()});
+const observer=new MutationObserver(()=>{if(allowed())schedule();else stop()});
 observer.observe(root,{attributes:true,attributeFilter:['data-weather','data-snow-density']});
 observer.observe(document.body,{attributes:true,attributeFilter:['data-page','data-game-active']});
 })();
