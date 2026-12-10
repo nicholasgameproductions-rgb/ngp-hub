@@ -6,7 +6,7 @@ if(!catalog.has('track-145'))catalog.set('track-145',{id:'track-145',title:'i lo
 const slugPattern=/^[a-z0-9][a-z0-9_-]{2,23}$/,keyPattern=/^[a-f0-9]{64}$/;
 const pathUser=location.pathname.match(/^\/([a-z0-9][a-z0-9_-]{2,23})\/?$/i)?.[1];
 const requested=((pathUser&&pathUser.toLowerCase()!=='profiles'?pathUser:'')||new URLSearchParams(location.search).get('u')||'').toLowerCase();
-let account=null,authMode='login',authBusy=false;
+let account=null,authMode='login',authBusy=false,google={enabled:false,linked:false,pending:false};
 let saved=null,avatar='',background='',playlist=[],index=0,busy=false,uploading=0;
 let context,analyser,bins,peak=.03,previous=0,pulse=0,sampleTime=0;
 audio.volume=.25;
@@ -245,7 +245,7 @@ $('profileForm').onsubmit=async e=>{
   if(!slugPattern.test(p.slug)){tab('identity');status('Use 3–24 lowercase letters, numbers, underscores or hyphens.');return;}
   if(new Set(p.songs).size!==p.songs.length){tab('music');status('Choose two different songs.');return;}
   if(p.links.some(l=>!l.label||!safeLink(l.url))||new Set(p.links.map(l=>safeLink(l.url))).size!==p.links.length){tab('links');status('Each link needs a title, a valid HTTPS address and no duplicates.');return;}
-  if(!account||account.username!==p.slug){openAuth('register',p.slug);status('Sign up or log in to publish.');return;}
+  if(!account||account.username!==p.slug){if(google.pending&&!account){showGoogleClaim();return;}openAuth('register',p.slug);status('Sign up or log in to publish.');return;}
   busy=true;$('publish').disabled=true;
   try{
     const result=await api(p.slug,saved?'PUT':'POST',p);
@@ -275,7 +275,7 @@ function accountNav(){
 }
 function openAuth(mode='login',username=''){
  if(authBusy)return;
- authMode=mode;$('authForm').hidden=false;$('recoveryCard').hidden=true;
+ authMode=mode;$('authForm').hidden=false;$('recoveryCard').hidden=true;$('googleOnboarding').hidden=true;
  $('authTitle').textContent=mode==='register'?'Create account':mode==='recover'?'Reset password':mode==='password'?'Change password':'Log in';
  $('authSubmit').textContent=$('authTitle').textContent;
  $('authUser').value=username||account?.username||$('authUser').value;
@@ -285,10 +285,10 @@ function openAuth(mode='login',username=''){
  $('confirmLabel').hidden=mode==='login';$('claimLabel').hidden=mode!=='register';$('recoveryLabel').hidden=mode!=='recover';$('currentLabel').hidden=mode!=='password';
  $('passwordLabel').textContent=mode==='login'?'Password':'New password (12+ characters)';
  $('authPassword').autocomplete=mode==='login'?'current-password':'new-password';
- $('authStatus').textContent='';authPreview();
+ $('authStatus').textContent='';authPreview();googleControls();
  if(!$('accountDialog').open)$('accountDialog').showModal();
 }
-$('accountOpen').onclick=()=>openAuth(account?'password':'login',account?.username||$('slug').value||requested);
+$('accountOpen').onclick=()=>{if(google.pending&&!account){showGoogleClaim();return;}openAuth(account?'password':'login',account?.username||$('slug').value||requested);};
 $('loginTab').onclick=()=>openAuth('login');$('registerTab').onclick=()=>openAuth('register');$('recoverTab').onclick=()=>openAuth('recover');
 $('authClose').onclick=()=>{if(!authBusy)$('accountDialog').close();};
 function authPreview(){const name=$('authUser').value.trim().toLowerCase();$('authURL').textContent=authMode==='register'&&slugPattern.test(name)?shareURL(name):'';}
@@ -312,7 +312,7 @@ $('authForm').onsubmit=async e=>{
   if(authMode==='recover')data.recovery=$('recoveryInput').value.trim();
   if(authMode==='password')data.current=$('currentPassword').value;
   const result=await accountAPI(authMode,data);
-  account={username:result.username,hasProfile:result.hasProfile};accountNav();
+  account={username:result.username,hasProfile:result.hasProfile,googleOnly:Boolean(result.googleOnly)};accountNav();
   $('authPassword').value='';$('confirmPassword').value='';$('currentPassword').value='';$('claimKey').value='';$('recoveryInput').value='';
   if(result.recovery){$('recoveryOutput').value=result.recovery;$('authForm').hidden=true;$('recoveryCard').hidden=false;$('recoveryStatus').textContent='';$('copyRecovery').focus();}
   else afterAuth();
@@ -322,14 +322,69 @@ $('copyRecovery').onclick=async()=>{try{await copy($('recoveryOutput').value);$(
 $('finishAuth').onclick=afterAuth;
 $('accountDialog').addEventListener('cancel',e=>{if(authBusy||!$('recoveryCard').hidden)e.preventDefault();});
 $('logout').onclick=async()=>{if(dirty&&!confirm('Log out and discard unsaved changes?'))return;try{await accountAPI('logout',{});dirty=false;location.href='/profiles/';}catch(e){status(e.message,false);}};
+
+function googleControls(){
+ $('googleArea').hidden=!google.enabled;
+ $('googleSignIn').disabled=Boolean(account&&google.linked);
+ $('googleButtonText').textContent=account?(google.linked?'Google connected':'Connect Google'):'Continue with Google';
+ $('googleInfo').textContent=account&&!google.linked?'Connect Google to this signed-in account.':account&&google.linked?'You can sign in using your Google account.':'';
+ $('passwordArea').hidden=Boolean(account?.googleOnly);
+ if(account?.googleOnly)$('authTitle').textContent='Account';
+}
+function saveDraft(){
+ if($('editor').hidden)return;
+ try{sessionStorage.setItem('ngp-google-draft',JSON.stringify({time:Date.now(),profile:collect()}));}catch{}
+}
+function restoreDraft(){
+ try{
+  const raw=sessionStorage.getItem('ngp-google-draft');sessionStorage.removeItem('ngp-google-draft');
+  const d=JSON.parse(raw);if(!d||Date.now()-d.time>600000||!d.profile||saved)return;
+  const p=d.profile;
+  for(const id of ['slug','name','bio','accent','color','layout','weather'])$(id).value=p[id]||$(id).value;
+  if(account)$('slug').value=account.username;
+  avatar=p.avatar||'';background=p.background||'';$('song1').value=p.songs?.[0]||'';$('song2').value=p.songs?.[1]||'';
+  $('linkFields').replaceChildren();for(const link of p.links||[])addLink(link.label,link.url,link.description||'',Boolean(link.featured));
+  applyAppearance(p.appearance);preview();
+ }catch{}
+}
+$('googleSignIn').onclick=async()=>{
+ if(authBusy)return;authBusy=true;$('googleSignIn').disabled=true;
+ try{
+  const result=await accountAPI('google/start',{});
+  const url=new URL(result.url);if(url.origin!=='https://accounts.google.com')throw Error('Invalid sign-in destination');
+  saveDraft();dirty=false;location.assign(url.href);
+ }catch(e){$('authStatus').textContent=e.message;}
+ finally{authBusy=false;googleControls();}
+};
+function showGoogleClaim(){
+ $('authForm').hidden=true;$('recoveryCard').hidden=true;$('googleOnboarding').hidden=false;
+ $('googleUsername').value=$('slug').value.trim().toLowerCase();
+ $('googleAddress').textContent=$('googleUsername').value?shareURL($('googleUsername').value):'';
+ if(!$('accountDialog').open)$('accountDialog').showModal();
+ $('googleUsername').focus();
+}
+$('googleUsername').oninput=()=>{$('googleAddress').textContent=slugPattern.test($('googleUsername').value.trim().toLowerCase())?shareURL($('googleUsername').value.trim().toLowerCase()):'';};
+$('googleCancel').onclick=()=>{if(!authBusy)$('accountDialog').close();};
+$('googleClaimForm').onsubmit=async e=>{
+ e.preventDefault();if(authBusy)return;authBusy=true;$('googleClaim').disabled=true;
+ try{
+  const r=await accountAPI('google/claim',{username:$('googleUsername').value.trim().toLowerCase()});
+  account={username:r.username,hasProfile:r.hasProfile,googleOnly:true};google={...google,linked:true,pending:false};accountNav();
+  $('googleOnboarding').hidden=true;afterAuth();
+ }catch(e){$('googleClaimStatus').textContent=e.message;}
+ finally{authBusy=false;$('googleClaim').disabled=false;}
+};
 async function start(){
  try{const session=await accountAPI('me');if(session.username)account=session;}catch{}
- accountNav();
+ try{google=await accountAPI('google/status');}catch{}
+ accountNav();googleControls();
  if(requested){
   if(!slugPattern.test(requested)){status('Invalid username.',false);return;}
   try{saved=(await api(requested)).profile;document.title=saved.name+' / NGP';edit(false);if(saved.songs.length&&saved.appearance?.entry!==false&&account?.username!==saved.slug){$('entryProfileName').textContent=saved.name;$('profileEntry').hidden=false;$('enterProfile').focus({preventScroll:true});}}catch(e){$('namePreview').textContent='Profile unavailable';$('bioPreview').textContent='';status(e.message,false);}
  }else if(account?.hasProfile){try{saved=(await api(account.username)).profile;edit(true);}catch(e){status(e.message,false);}}
  else{edit(true);}
+ const returned=new URLSearchParams(location.search).get('google');
+ if(returned){history.replaceState(null,'','/profiles/');if(!saved)restoreDraft();if(google.pending)showGoogleClaim();else if(returned==='error'){openAuth(account?'password':'login');$('authStatus').textContent='Google sign-in did not complete. Try again.';}else if(returned==='linked'){status('Google account connected.');}}
 }
 start();
 })();
