@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="/site.css?v=311">
     <link rel="stylesheet" href="/weather.css" id="ngp-weather-style">
     <link rel="stylesheet" href="/community.css?v=1">
-    <link rel="stylesheet" href="/atmosphere.css?v=2">
+    <link rel="stylesheet" href="/atmosphere.css?v=3">
   </head>
   <body data-page="server">
     <a class="skip-link" href="#home">Skip to content</a>
@@ -105,6 +105,7 @@
                 </div>
               </details>
     </div>
+            <details class="listening-panel"><summary>who’s listening</summary><div id="homeListeningRows"><p class="fine">Checking…</p></div></details>
             <nav class="profile-nav" aria-label="Hub navigation">
               <a href="/play/">play</a><a href="/server/">server</a><a href="/music/">music</a><a href="/tools/">tools</a><a href="/tools/?tool=typing">typing svg</a><a href="/projects/">projects</a><button class="text-button" id="profileMore" type="button" aria-expanded="false" aria-controls="profileDrawer">more</button>
             </nav>
@@ -241,6 +242,7 @@
               <div class="now-label">
                 <span class="playing-dot" id="playDot"></span><span id="playerState">Paused</span><span class="listener-count" id="musicListenerCount">checking listeners…</span>
               </div>
+              <details class="listening-panel" open><summary>Listening now</summary><div id="musicListeningRows"><p class="fine">Checking…</p></div></details>
               <div class="now-meta">
                 <h3 id="trackTitle">Nightcrawler - Instrumental Slowed</h3>
                 <p class="sub" id="trackArtist">fam0uz</p>
@@ -853,7 +855,10 @@ nicholasgp</textarea></label>
       </div>
       <div class="prefs-group">
         <h4>Playback &amp; accessibility</h4>
-        <label class="prefs-check"><input type="checkbox" id="shareListening" checked> Include my playback in anonymous live counts</label>
+        <label class="prefs-check"><input type="checkbox" id="shareListening" checked> Include my playback in live counts</label>
+        <label class="field"><span>Display name (optional)</span><input id="listeningName" maxlength="24" placeholder="Anonymous"></label>
+        <label class="prefs-check"><input type="checkbox" id="publishListeningName"> Show my display name with my current song</label>
+        <p class="fine">Names are self-chosen and not verified. Your current song is public while sharing is on; no listening history is saved.</p>
         <label class="prefs-check"><input type="checkbox" id="reduceFx"> Reduce other animations</label><label class="prefs-check"><input type="checkbox" id="startMusic" checked> Play music on entry</label><label class="prefs-check"><input type="checkbox" id="showClock" checked> Show local clock on home</label>
       </div>
       <p class="fine">Settings are saved in this browser.</p>
@@ -891,7 +896,7 @@ nicholasgp</textarea></label>
     </div>
     <script src="/site.js?v=311" defer></script>
     <script src="/music-catalog.js?v=261" defer></script>
-    <script src="/music-player.js?v=313" defer></script>
+    <script src="/music-player.js?v=314" defer></script>
     <script src="/extras.js?v=308" defer></script>
     <script src="/studio.js?v=303" defer></script>
     <script src="/game.js?v=261" defer></script>
@@ -899,9 +904,9 @@ nicholasgp</textarea></label>
     <script src="/utility-pack.js?v=261" defer></script>
     <script src="/typing-studio.js?v=302" defer></script>
     <script src="/hub-effects.js?v=305" defer></script>
-    <script src="/weather-interaction.js?v=310" defer></script>
+    <script src="/weather-interaction.js?v=311" defer></script>
     <script src="/community.js?v=1" defer></script>
-    <script src="/atmosphere.js?v=1" defer></script>
+    <script src="/atmosphere.js?v=2" defer></script>
     <script src="/visits.js?v=1" defer></script>
     <div class="ngp-weather" aria-hidden="true">
       <div class="snowfield">
