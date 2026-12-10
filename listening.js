@@ -8,6 +8,12 @@ export function validTrack(track) {
   return typeof track === 'string' && /^(?:intro-wiv|track-(?:0[1-9]|[1-9][0-9]|1[0-3][0-9]|14[0-4]))$/.test(track);
 }
 
+export function cleanName(value) {
+  if (typeof value !== 'string') return '';
+  const name = value.trim().replace(/\s+/g, ' ');
+  return /^[\p{L}\p{N}_. -]{1,24}$/u.test(name) ? name : '';
+}
+
 export class ListeningRoom {
   constructor() {
     this.sessions = new Map();
@@ -26,13 +32,25 @@ export class ListeningRoom {
     return { total, same };
   }
 
-  beat(id, track, now = Date.now()) {
+  beat(id, track, now = Date.now(), name = '') {
     this.count(now);
     if (track === null) this.sessions.delete(id);
     else if (this.sessions.has(id) || this.sessions.size < LIMIT) {
-      this.sessions.set(id, { track, time: now });
+      this.sessions.set(id, { track, time: now, name: cleanName(name) });
     }
     return this.count(now, track);
+  }
+
+  activity(now, track = null) {
+    const counts = this.count(now, track);
+    const groups = new Map();
+    for (const entry of this.sessions.values()) {
+      if (!groups.has(entry.track)) groups.set(entry.track, { track: entry.track, count: 0, names: [] });
+      const row = groups.get(entry.track);
+      row.count++;
+      if (entry.name && row.names.length < 12) row.names.push(entry.name);
+    }
+    return { ...counts, songs: [...groups.values()].sort((a, b) => b.count - a.count || a.track.localeCompare(b.track)).slice(0, 40) };
   }
 
   async fetch(request) {
@@ -52,12 +70,13 @@ export class ListeningRoom {
         body += decoder.decode(value, { stream: true });
       }
       body += decoder.decode();
-      const { id, track, view } = JSON.parse(body);
-      if (view === true) return json(this.count(Date.now()));
+      const { id, track, view, name } = JSON.parse(body);
+      if (view === true) return json(this.activity(Date.now()));
       if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/.test(id) || !(track === null || validTrack(track))) {
         return json({ error: 'Invalid heartbeat' }, 400);
       }
-      return json(this.beat(id, track));
+      this.beat(id, track, Date.now(), name);
+      return json(this.activity(Date.now(), track));
     } catch {
       return json({ error: 'Invalid heartbeat' }, 400);
     }
