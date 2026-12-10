@@ -141,10 +141,12 @@ export class Profiles{
       return json({ok:true});
     }
     if(op)return json({error:'Not found'},404);
-    const account=this.account(id),session=await this.session(req),owner=session?.slug===id;
+    const session=await this.session(req),account=this.account(id),owner=session?.slug===id;
     if(req.method==='DELETE'){
       const row=this.row(id);
-      if(!row||(!await isAdmin()&&!(account?owner:keyPattern.test(token)&&equal(await digest(token),row.secret))))return json({error:'Not authorized'},403);
+      const adminAllowed=await isAdmin();
+      if(!row||(!adminAllowed&&!(account?owner&& (await this.session(req))?.slug===id:keyPattern.test(token)&&equal(await digest(token),row.secret))))return json({error:'Not authorized'},403);
+      if(!adminAllowed&&Boolean(this.account(id))!==Boolean(account))return json({error:'Account changed'},409);
       this.sql.exec('DELETE FROM profiles WHERE slug=?',id);this.sql.exec('DELETE FROM reports WHERE slug=?',id);
       return json({ok:true});
     }
@@ -156,6 +158,7 @@ export class Profiles{
     let p;try{p=validateProfile(await body(req));}catch{return json({error:'Invalid or oversized profile'},400);}
     if(!p||p.slug!==id)return json({error:'Check your username, images, links and songs'},400);
     const secret=account?'account':await digest(token),row=this.row(id),now=Date.now();
+    if(account&&(await this.session(req))?.slug!==id)return json({error:'Session expired'},401);
     if(Boolean(this.account(id))!==Boolean(account))return json({error:'Account changed. Reload and try again.'},409);
     if(req.method==='POST'){
       if(row)return json({error:'Username already taken'},409);
