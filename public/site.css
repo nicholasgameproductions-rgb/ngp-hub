@@ -284,3 +284,112 @@ body{isolation:isolate}
 @media(max-width:650px){.volume-home .volume-fold{min-width:154px;padding:8px 9px}.volume-fold input[type=range]{width:94px}.volume-dock-trigger{width:30px;min-width:30px!important}.dock-wrap .dock-song{min-width:0;flex:1}.dock-song strong{max-width:100%}.dock-controls{flex:none}}
 @media(max-width:360px){.dock-controls{gap:2px}.volume-dock-trigger{width:28px;min-width:28px!important}}
 @media(prefers-reduced-motion:reduce){.volume-fold{transition:none}}
+
+
+/* Profile */
+.profile-card {
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 40%, transparent);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.profile-card .home-name {
+  letter-spacing: -0.035em;
+  font-weight: 650;
+}
+
+.profile-card .profile-description {
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.profile-card .maya-line {
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.profile-symbols a,
+.profile-symbols button {
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  color: var(--muted);
+}
+
+.profile-symbols a:hover,
+.profile-symbols button:hover {
+  background: var(--soft);
+  color: var(--text);
+}
+
+.profile-location svg,
+.home-status-dot,
+.profile-foot #profileLiveDot,
+.profile-card .home-now-art,
+.profile-card .opening-sequence {
+  display: none;
+}
+
+.profile-card .home-listen {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 12px 0;
+  max-width: 430px;
+}
+
+.profile-card .listen-heading {
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.profile-card .listen-heading > a {
+  margin-left: auto;
+}
+
+.profile-card .home-now {
+  gap: 10px;
+}
+
+.profile-card .home-now #homePlay {
+  background: var(--text);
+  color: var(--bg);
+  border: 0;
+}
+
+.profile-card .profile-foot {
+  font-size: 11px;
+  opacity: .85;
+}
+
+.profile-nav a,
+.profile-nav button {
+  font-weight: 400;
+}
+
+.profile-drawer {
+  border: 0;
+  box-shadow: none;
+}
+
+body:not([data-page=home]) .panel,
+body:not([data-page=home]) .game-shell,
+.library-main,
+.library-side,
+.tool-sidebar {
+  border-radius: 7px;
+  box-shadow: none;
+}
+
+@media (max-width: 650px) {
+  .profile-card {
+    padding-inline: 16px;
+  }
+  .profile-card .home-now {
+    gap: 6px;
+  }
+}
