@@ -17,16 +17,58 @@ async function getJSON(url,fetcher=fetch){
  if(!r.ok)throw Error('HTTP '+r.status);
  return r.json();
 }
-export async function queryStatus(fetcher=fetch){
+
+export function retryDelay(value,now=Date.now()){
+ const s=String(value??'').trim();
+ const parsed=/^\d+$/.test(s)?Number(s)*1000:Date.parse(s)-now;
+ return Math.max(300000,Number.isFinite(parsed)?parsed:0);
+}
+export async function queryStatus(fetcher=fetch,now=Date.now()){
  const failures=[];
- for(const id of identifiers){try{return normalizeStatus(await getJSON(BASE+encodeURIComponent(id),fetcher),id)}catch(e){failures.push({source:id,reason:String(e.message||e).slice(0,100)})}}
+ for(const id of identifiers){
+  try{
+   const r=await fetcher(BASE+encodeURIComponent(id),{headers:{Accept:'application/json','User-Agent':'NicholasSMP-Status/7.0'},signal:AbortSignal.timeout(4500)});
+   if(r.status===429)return {success:false,rateLimited:true,retryMs:retryDelay(r.headers.get('Retry-After'),now),error:'Status provider rate limited',attempts:[...failures,{source:id,reason:'HTTP 429'}]};
+   if(r.status===404){failures.push({source:id,reason:'HTTP 404'});continue}
+   if(!r.ok)throw Error('HTTP '+r.status);
+   return normalizeStatus(await r.json(),id,now);
+  }catch(e){failures.push({source:id,reason:String(e.message||e).slice(0,100)});break}
+ }
  return {success:false,error:'Status provider unavailable',attempts:failures};
 }
+// Per-isolate single flight, plus a shared per-location cache with a long-lived
+// envelope. The envelope carries its own refresh deadline and last good value.
+export function createStatusService({query=queryStatus,clock=Date.now}={}){
+ let memory=null,inFlight=null;
+ return async function status(cache,key){
+  if(inFlight)return inFlight;
+  inFlight=(async()=>{
+   let entry=memory;
+   if(cache)try{const r=await cache.match(key);if(r){const cached=await r.json();if(cached&&Number.isFinite(cached.checkedAt)&&(!entry||cached.checkedAt>entry.checkedAt))entry=cached}}catch{}
+   let now=clock();
+   if(!entry||now>=entry.nextAt){
+    const data=await query();
+    now=clock();
+    const good=data.success?{...data,timestamp:data.timestamp??new Date(now).toISOString()}:entry?.good??null;
+    const delay=data.success?120000:data.rateLimited?Math.max(300000,data.retryMs||0):120000;
+    entry={checkedAt:now,nextAt:now+delay,good,failed:!data.success,rateLimited:data.rateLimited===true};
+    memory=entry;
+    if(cache)try{await cache.put(key,Response.json(entry,{headers:{'Cache-Control':'public, max-age=86400'}}))}catch{}
+   }else memory=entry;
+   const remaining=Math.max(1,Math.ceil((entry.nextAt-clock())/1000));
+   const meta={retryAfterSeconds:remaining,rateLimited:entry.rateLimited};
+   if(entry.good)return {...entry.good,...meta,stale:entry.failed};
+   return {success:false,error:entry.rateLimited?'Status provider rate limited':'Status provider unavailable',...meta};
+  })();
+  try{return await inFlight}finally{inFlight=null}
+ }
+}
+const getStatus=createStatusService();
 export default {async fetch(request,env,ctx){
  const url=new URL(request.url);
  if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
  if(request.method!=='GET'&&!(request.method==='HEAD'&&url.pathname==='/api/intro-audio'))return new Response('Method not allowed',{status:405,headers:{Allow:'GET'}});
- if(url.pathname==='/api/health')return Response.json({ok:true,service:'ngp-hub',version:'2.6.1'}, {headers});
+ if(url.pathname==='/api/health')return Response.json({ok:true,service:'ngp-hub',version:'2.6.2'}, {headers});
  if(url.pathname==='/api/intro-audio'){
    const sources=[
      'https://raw.githubusercontent.com/nicholasgameproductions-rgb/ngpclientfr/main/music/track-145.ogg',
@@ -48,13 +90,10 @@ export default {async fetch(request,env,ctx){
    return Response.json({error:'NGP Client intro track unavailable'},{status:502,headers});
  }
  if(url.pathname==='/api/status'){
-   const cache=globalThis.caches?.default, key=new Request(url.origin+'/api/status');
-   if(cache&&!url.searchParams.has('refresh')){try{const r=await cache.match(key);if(r)return r}catch{}}
-   const data=await queryStatus();
-   if(!data.success)return Response.json(data,{status:502,headers});
-   const response=Response.json(data,{headers:{...headers,'Cache-Control':'public, max-age=20'}});
-   if(cache&&ctx?.waitUntil)ctx.waitUntil(cache.put(key,response.clone()).catch(()=>{}));
-   return response;
+   // Query parameters cannot bypass the cache.
+   const cache=globalThis.caches?.default, key=new Request(url.origin+'/api/status-cache-v3');
+   const data=await getStatus(cache,key);
+   return Response.json(data,{headers});
  }
  if(url.pathname==='/api/repos'){
    try{const data=await getJSON(repos);if(!Array.isArray(data))throw Error('Unexpected response');return Response.json(data.filter(r=>allowed.has(r.name)&&!r.private).map(r=>({name:r.name,description:r.description,pushed_at:r.pushed_at,private:false})),{headers:{...headers,'Cache-Control':'public,max-age=180'}})}catch{return Response.json({success:false,error:'GitHub unavailable'},{status:502,headers})}

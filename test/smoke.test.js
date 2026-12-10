@@ -58,3 +58,11 @@ test('New workbench controls available',()=>{for(const id of ['coordResult','cmd
 test('Homepage has only the personal avatar and no Minecraft showcase image',()=>{const home=html.match(/<section class="landing"[\s\S]*?<\/section>/)[0];assert.equal([...home.matchAll(/<img\b/g)].length,1);assert.ok(!home.includes('themes/'));assert.ok(!home.includes('home-shot'));for(const id of ['homeFavorite','homeVote','homeLiveText','homeVolume','copyHomeIP'])assert.ok(home.includes('id="'+id+'"'))});
 
 test('Utility pack and workspace controls exist',()=>{for(const id of ['stacksRun','distanceRun','bytesRun','rgbRun','urlRun','durationRun','jsondiffRun','pickerRun','filehashRun','toolFilter','snippetList','watchTime'])assert.ok(html.includes('id="'+id+'"'),id)});
+
+test('Browser never calls public status API or bypasses worker cache',async()=>{
+ const s=await readFile(new URL('../public/site.js',import.meta.url),'utf8');
+ assert.ok(!s.includes('topeaglerservers.com/api/status'));
+ assert.ok(!s.includes('/api/status?refresh'));
+ assert.ok(s.includes('const STATUS_INTERVAL=60000'));
+ assert.ok(s.includes("await directStatus().catch(()=>null)"));
+});

@@ -93,3 +93,7 @@ Intro-first automatic shuffle, saved shuffle mode, next-track preview, home shuf
 ## v2.6.1
 
 Nine more utilities: item stacks, coordinate distance, file size conversion, HEX/RGB/HSL, URL inspection, duration arithmetic, JSON comparison, random draw and file checksum. Searchable tools, snippet library with copy/edit/search/import/export, stopwatch with lap timing. No new external dependencies.
+
+## v2.6.2
+
+Rate-limit fix: direct server MOTD first, same-origin cached status fallback only, one-minute browser polling, two-minute upstream cache, immediate stop on HTTP 429 and at least five minutes of cooldown (longer when Retry-After requests it). Last known results are labeled stale, not offline. Cache is per Cloudflare location with per-isolate request deduplication; no new bindings required.
