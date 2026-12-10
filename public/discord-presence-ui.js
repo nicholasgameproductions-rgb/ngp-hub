@@ -8,8 +8,8 @@ window.ngpDiscordLink={render(container,status,get,post,initial){
  async function run(fn){status.textContent='';try{await fn();}catch(e){status.textContent=e.message||'Discord connection unavailable.';}}
  function draw(){
   if(marker.parentNode!==container)return;container.replaceChildren(marker);
-  container.append(el('p',state.linked?'Discord connected. Your public status, game and Spotify activity may appear on your page.':'Connect your Discord account to display your public activity. No user ID or verification commands.'));
-  if(state.linked){container.append(button('Disconnect',()=>run(async()=>{await post('unlink',{});await refresh();status.textContent='Disconnected.';})));return;}
+  container.append(el('p',state.linked?(state.live?'Discord connected · live activity available.':'Discord connected · waiting for the presence bot. Join the NGP server if needed.'):'Connect your Discord account to display your public activity. No user ID or verification commands.'));
+  if(state.linked){container.append(button('Refresh status',()=>run(async()=>{await refresh();})),button('Disconnect',()=>run(async()=>{await post('unlink',{});await refresh();status.textContent='Disconnected.';})));return;}
   if(!state.enabled){container.append(el('p','Discord linking is not configured by the site owner yet.','muted'));return;}
   container.append(button('Connect Discord',()=>run(async()=>{
    const popup=window.open('about:blank','_blank','popup,width=520,height=680');
@@ -28,7 +28,7 @@ async function update(){
  if(busy||document.hidden||!panels.length)return;busy=true;
  try{for(const panel of panels){
   const target=panel.dataset.discordPresence==='home'?'home':slug;if(!target||(target==='home'&&document.body.dataset.page!=='home'))continue;
-  try{const r=await fetch('/api/account/features/discord-public?profile='+encodeURIComponent(target),{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error();const d=await r.json();if(panel.dataset.discordPresence==='profile'&&target!==slug)continue;panel.hidden=!d.linked;if(!d.linked)continue;const p=d.presence;panel.dataset.status=p?.status||'unavailable';panel.querySelector('[data-discord-state]').textContent=p?labels[p.status]||'Unavailable':'Unavailable';panel.querySelector('[data-discord-name]').textContent=p?.username||'Discord activity';panel.querySelector('[data-discord-activity]').textContent=p?.activity?(p.activity.type==='listening'?'Listening to ':'Playing ')+p.activity.name:'';panel.querySelector('[data-discord-detail]').textContent=p?.activity?.detail||'';
+  try{const r=await fetch('/api/account/features/discord-public?profile='+encodeURIComponent(target),{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error();const d=await r.json();if(panel.dataset.discordPresence==='profile'&&target!==slug)continue;panel.hidden=!d.linked;if(!d.linked)continue;const p=d.presence;panel.dataset.status=p?.status||'unavailable';panel.querySelector('[data-discord-state]').textContent=p?labels[p.status]||'Unavailable':'Unavailable';panel.querySelector('[data-discord-name]').textContent=p?.username||d.username||'Discord activity';panel.querySelector('[data-discord-activity]').textContent=p?.activity?(p.activity.type==='listening'?'Listening to ':'Playing ')+p.activity.name:'';panel.querySelector('[data-discord-detail]').textContent=p?.activity?.detail||'';
   }catch{if(!panel.hidden){panel.dataset.status='unavailable';panel.querySelector('[data-discord-state]').textContent='Unavailable';panel.querySelector('[data-discord-activity]').textContent='';panel.querySelector('[data-discord-detail]').textContent='';}}
  }}finally{busy=false;}
 }

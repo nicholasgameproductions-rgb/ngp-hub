@@ -12,6 +12,7 @@ export function authorizationURL(c,state){const url=new URL('https://discord.com
 export function setupDiscord(db){
  db.exec('CREATE TABLE IF NOT EXISTS discord_links (slug TEXT PRIMARY KEY, discord_id TEXT NOT NULL UNIQUE)');
  db.exec('CREATE TABLE IF NOT EXISTS discord_oauth (state TEXT PRIMARY KEY, slug TEXT NOT NULL, binding TEXT NOT NULL, browser TEXT NOT NULL, expires INTEGER NOT NULL)');
+ db.exec('CREATE TABLE IF NOT EXISTS discord_identity (discord_id TEXT PRIMARY KEY, username TEXT NOT NULL)');
  db.exec('CREATE TABLE IF NOT EXISTS discord_live (discord_id TEXT PRIMARY KEY, username TEXT NOT NULL, status TEXT NOT NULL, activity TEXT NOT NULL, expires INTEGER NOT NULL)');
 }
 function resultPage(ok){return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NGP Discord</title><body style="background:#151517;color:#eee;font:16px system-ui;padding:32px"><h1>'+(ok?'Discord connected':'Connection unsuccessful')+'</h1><p>'+(ok?'Return to NGP Hub and select Refresh connection.':'Return to NGP Hub and try connecting again.')+'</p></body></html>',{status:ok?200:400,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",'Set-Cookie':'__Host-ngp_discord_flow=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0'}});}
@@ -32,17 +33,18 @@ export async function discordCallback(ctx,req){
   if(!user.ok)return resultPage(false);const data=await user.json();if(!validDiscordId(data.id)||!await authorized())return resultPage(false);
   const used=get(ctx.sql,'SELECT slug FROM discord_links WHERE discord_id=?',data.id);if(used&&used.slug!==flow.slug)return resultPage(false);
   ctx.sql.exec('INSERT INTO discord_links VALUES (?,?) ON CONFLICT(slug) DO UPDATE SET discord_id=excluded.discord_id',flow.slug,data.id);
+  const name=clean(data.global_name||data.username,80);if(name)ctx.sql.exec('INSERT INTO discord_identity VALUES (?,?) ON CONFLICT(discord_id) DO UPDATE SET username=excluded.username',data.id,name);
   return resultPage(true);
  }catch{return resultPage(false);}
 }
 export async function publicDiscord(ctx,slug){
  const link=get(ctx.sql,'SELECT discord_id FROM discord_links WHERE slug=?',slug);if(!link)return json({linked:false});
  const p=get(ctx.sql,'SELECT username,status,activity FROM discord_live WHERE discord_id=? AND expires>?',link.discord_id,Date.now());
- return json({linked:true,presence:p?{username:p.username,status:p.status,activity:JSON.parse(p.activity)}:null});
+ const identity=get(ctx.sql,'SELECT username FROM discord_identity WHERE discord_id=?',link.discord_id);return json({linked:true,username:p?.username||identity?.username||'',presence:p?{username:p.username,status:p.status,activity:JSON.parse(p.activity)}:null});
 }
 export async function manageDiscord(ctx,req,slug,action,session=null){
  const db=ctx.sql,method=req.method,c=config(ctx,req);
- if(action==='status'&&method==='GET'){const link=get(db,'SELECT discord_id FROM discord_links WHERE slug=?',slug);return json({linked:link?.discord_id||null,enabled:Boolean(c)});}
+ if(action==='status'&&method==='GET'){const link=get(db,'SELECT discord_id FROM discord_links WHERE slug=?',slug);const live=link&&get(db,'SELECT status FROM discord_live WHERE discord_id=? AND expires>?',link.discord_id,Date.now());return json({linked:link?.discord_id||null,enabled:Boolean(c),live:Boolean(live)});}
  if(method!=='POST')return json({error:'Method not allowed'},405);
  if(req.headers.get('Origin')!==new URL(req.url).origin)return json({error:'Not allowed'},403);
  if(!ctx.permit(req,'discord-link',30))return json({error:'Try again later'},429);

@@ -65,7 +65,7 @@ function commentsEnabled(db,id) {
 }
 function commentList(db,id,viewer) {
   const list = rows(db,'SELECT id,author,body,created FROM profile_comments WHERE profile=? ORDER BY id DESC LIMIT 50',id);
-  return list.filter(x => !viewer || !blocked(db,viewer,x.author)).map(x => ({
+  return list.filter(x => !blocked(db,id,x.author) && (!viewer || !blocked(db,viewer,x.author))).map(x => ({
     ...x, canDelete: viewer === id || viewer === x.author,
     canReport: Boolean(viewer && viewer !== x.author)
   }));
@@ -123,8 +123,8 @@ export async function communityAccount(ctx,req,session,op,payload) {
       const accepted=rows(db,"SELECT a,b FROM friendships WHERE (a=? OR b=?) AND state='accepted'",me,me);
       return json({friends:accepted.map(x=>x.a===me?x.b:x.a).filter(x=>!blocked(db,me,x)).map(username=>{
         const [a,b]=pair(me,username);
-        const last=one(db,'SELECT created FROM direct_messages WHERE a=? AND b=? ORDER BY id DESC LIMIT 1',a,b);
-        const unread=one(db,'SELECT COUNT(*) AS n FROM direct_messages WHERE a=? AND b=? AND sender<>? AND seen=0',a,b,me).n;
+        const cutoff=Date.now()-30*day;const last=one(db,'SELECT created FROM direct_messages WHERE a=? AND b=? AND created>=? ORDER BY id DESC LIMIT 1',a,b,cutoff);
+        const unread=one(db,'SELECT COUNT(*) AS n FROM direct_messages WHERE a=? AND b=? AND sender<>? AND seen=0 AND created>=?',a,b,me,cutoff).n;
         return {username,unread,last:last?.created||0};
       }).sort((a,b)=>b.last-a.last||a.username.localeCompare(b.username))});
     }
@@ -135,7 +135,7 @@ export async function communityAccount(ctx,req,session,op,payload) {
       const before=new URL(req.url).searchParams.get('before');
       const limit=before?Number(before):Number.MAX_SAFE_INTEGER;
       if(!Number.isSafeInteger(limit)||limit<1)return json({error:'Invalid cursor'},400);
-      return json({messages:rows(db,'SELECT id,sender,body,created,seen FROM direct_messages WHERE a=? AND b=? AND id<? ORDER BY id DESC LIMIT 50',a,b,limit).reverse()});
+      return json({messages:rows(db,'SELECT id,sender,body,created,seen FROM direct_messages WHERE a=? AND b=? AND id<? AND created>=? ORDER BY id DESC LIMIT 50',a,b,limit,Date.now()-30*day).reverse()});
     }
     return json({error:'Not found'},404);
   }
