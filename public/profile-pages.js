@@ -195,6 +195,8 @@ for(const p of platforms.slice(0,8)){
 }
 const themes=[['Rose','#dcb6c9','#190d14'],['Midnight','#a5c7ef','#101521'],['Forest','#9cc5a7','#101b17'],['Mono','#e0e0e0','#151515'],['Violet','#cbb6f8','#1b1328']];
 for(const [name,accent,color] of themes){const b=document.createElement('button');b.type='button';b.textContent=name;b.style.setProperty('--swatch',accent);b.onclick=()=>{$('accent').value=accent;$('color').value=color;preview();};$('themePresets').append(b);}
+function setPreviewSize(size){const preview=document.querySelector('.preview');preview.dataset.previewSize=size;$('desktopPreview').setAttribute('aria-pressed',String(size==='desktop'));$('mobilePreview').setAttribute('aria-pressed',String(size==='mobile'));}
+$('desktopPreview').onclick=()=>setPreviewSize('desktop');$('mobilePreview').onclick=()=>setPreviewSize('mobile');
 function tab(name){
  for(const el of document.querySelectorAll('[data-editor-tab]'))el.setAttribute('aria-pressed',String(el.dataset.editorTab===name));
  for(const el of document.querySelectorAll('[data-editor-panel]'))el.hidden=el.dataset.editorPanel!==name;
@@ -207,10 +209,10 @@ function applyAppearance(style){
 }
 window.addEventListener('beforeunload',e=>{if(dirty&&!$('editor').hidden){e.preventDefault();e.returnValue='';}});
 function edit(open){
-  document.body.classList.toggle('profile-editing',open);$('editor').hidden=!open;$('previewTag').hidden=!open;document.querySelector('.profile-workspace').classList.toggle('editing',open);
+  document.body.classList.toggle('profile-editing',open);if(!open)setPreviewSize('desktop');$('editor').hidden=!open;$('previewTag').hidden=!open;document.querySelector('.profile-workspace').classList.toggle('editing',open);
   $('shareProfile').hidden=open||!saved;$('editProfile').hidden=open||!saved||account?.username!==saved.slug;$('reportProfile').hidden=open||!saved;
   $('cancel').hidden=!saved;$('deleteProfile').hidden=!saved||account?.username!==saved.slug;
-  $('editorTitle').textContent=saved?'Edit your profile':'Create your profile';$('publish').textContent=saved?'Save changes':'Publish profile';
+  $('editorTitle').textContent=saved?'Edit profile':'Create profile';$('publish').textContent=saved?'Save changes':'Publish profile';
   $('slug').readOnly=Boolean(account);
   if(account&&!saved)$('slug').value=account.username;
   if(open&&saved){

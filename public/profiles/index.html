@@ -8,14 +8,14 @@
 <title>Profiles / NGP</title>
 <link rel="icon" href="/nicholasgp-avatar.png">
 <link rel="stylesheet" href="/weather.css">
-<link rel="stylesheet" href="/profile-pages.css?v=11">
+<link rel="stylesheet" href="/profile-pages.css?v=12">
 </head>
 <body data-page="profiles">
-<header class="profile-top"><a class="profile-brand" href="/"><img src="/nicholasgp-avatar.png" alt="" width="24" height="24">NGP Hub</a><div class="account-nav"><a href="/profiles/" id="accountHome">Dashboard</a><a href="/profiles/" id="publicProfileLink" hidden>View profile</a><button id="accountOpen" type="button">Log in</button><button id="logout" type="button" hidden>Log out</button></div></header>
-<section id="accountWelcome" class="account-welcome" aria-labelledby="welcomeTitle"><div class="welcome-inner"><h1 id="welcomeTitle">Profiles</h1><p>Create a page with your links, music and bio.</p><div class="welcome-actions"><button id="welcomeRegister" class="primary" type="button">Create account</button><button id="welcomeLogin" type="button">Sign in</button></div><form id="findProfile" class="find-profile"><label for="findUsername">Find a profile</label><div><input id="findUsername" placeholder="username" minlength="3" maxlength="24" required autocapitalize="none" spellcheck="false"><button type="submit">Open</button></div><p id="findStatus" role="status"></p></form><p id="startupStatus" class="startup-status" role="status">Connecting…</p><noscript><p>Enable JavaScript to manage your profile.</p></noscript><a class="welcome-back" href="/">Back to NGP Hub</a></div></section>
+<header class="profile-top"><a class="profile-brand" href="/"><img src="/nicholasgp-avatar.png" alt="" width="26" height="26"><span>NGP Hub</span></a><span class="profile-crumb">/ <a href="/profiles/">Profiles</a></span><div class="account-nav"><a href="/profiles/" id="accountHome">Dashboard</a><a href="/profiles/" id="publicProfileLink" hidden>View profile</a><button id="accountOpen" type="button">Log in</button><button id="logout" type="button" hidden>Log out</button></div></header>
+<section id="accountWelcome" class="account-welcome" aria-labelledby="welcomeTitle"><div class="welcome-inner"><h1 id="welcomeTitle">NGP Profiles</h1><p>Personal pages for your links, bio and music.</p><div class="welcome-actions"><button id="welcomeRegister" class="primary" type="button">Create account</button><button id="welcomeLogin" type="button">Sign in</button></div><form id="findProfile" class="find-profile"><label for="findUsername">Find a profile</label><div><input id="findUsername" placeholder="username" minlength="3" maxlength="24" required autocapitalize="none" spellcheck="false"><button type="submit">Open</button></div><p id="findStatus" role="status"></p></form><p id="startupStatus" class="startup-status" role="status">Connecting…</p><noscript><p>Enable JavaScript to manage your profile.</p></noscript><a class="welcome-back" href="/">Back to NGP Hub</a></div></section>
 <main class="profile-workspace" hidden>
   <section class="preview" aria-label="Public profile">
-    <span class="preview-tag" id="previewTag" hidden>Preview</span>
+    <div class="preview-toolbar" id="previewTag" hidden><span>Live preview</span><div role="group" aria-label="Preview size"><button type="button" id="desktopPreview" aria-pressed="true" title="Desktop preview">Desktop</button><button type="button" id="mobilePreview" aria-pressed="false" title="Mobile preview">Mobile</button></div></div>
     <div id="wallpaper" class="wallpaper"></div>
     <article id="card" class="user-card" data-layout="glass">
       <img id="avatarPreview" class="user-avatar" alt="" hidden>
@@ -34,10 +34,10 @@
       <p id="publicStatus" class="muted" role="status"></p>
     </article>
   </section>
-  <section id="editor" class="editor" hidden>
+  <section id="editor" class="editor" hidden aria-labelledby="editorTitle"><div class="editor-head">
     <h2 id="editorTitle">Create your profile</h2>
     <p class="muted">Edit your page and preview changes before saving.</p><div class="editor-account" id="editorAccount" hidden><div><span id="editorHandle"></span><small id="editorViewCount">Views —</small></div><button type="button" id="editorCopy">Copy link</button></div>
-    <div class="editor-tabs" role="group" aria-label="Profile editor sections"><button type="button" data-editor-tab="identity" aria-pressed="true">Profile</button><button type="button" data-editor-tab="links" aria-pressed="false">Links</button><button type="button" data-editor-tab="appearance" aria-pressed="false">Style</button><button type="button" data-editor-tab="music" aria-pressed="false">Music</button></div>
+    </div><div class="editor-tabs" role="group" aria-label="Profile editor sections"><button type="button" data-editor-tab="identity" aria-pressed="true">Profile</button><button type="button" data-editor-tab="links" aria-pressed="false">Links</button><button type="button" data-editor-tab="appearance" aria-pressed="false">Style</button><button type="button" data-editor-tab="music" aria-pressed="false">Music</button></div>
     <form id="profileForm" novalidate>
       <div data-editor-panel="identity">
       <label>Username <input id="slug" required minlength="3" maxlength="24" pattern="[a-z0-9][a-z0-9_\-]{2,23}" placeholder="username" autocapitalize="none" spellcheck="false"></label>
@@ -74,8 +74,8 @@
       <label class="profile-check"><input type="checkbox" id="entryEnabled" checked> Show enter screen if autoplay is blocked</label>
       <label class="profile-check"><input type="checkbox" id="reactiveEnabled" checked> Music-reactive weather</label>
       </div>
-      <p class="muted">Profiles are public.</p>
-      <div class="editor-save"><span id="saveState" class="muted" role="status">Not published</span><div class="actions"><button type="submit" id="publish" class="primary">Publish profile</button><button type="button" id="cancel" hidden>Cancel</button><button type="button" id="deleteProfile" hidden>Delete profile</button></div>
+      <p class="muted editor-public-note">Published profiles are visible to anyone with the link.</p>
+      <div class="editor-save"><span id="saveState" class="muted" role="status">Not published</span><div class="actions"><button type="submit" id="publish" class="primary">Publish profile</button><button type="button" id="cancel" hidden>Cancel</button><button type="button" id="deleteProfile" class="danger-action" hidden>Delete profile</button></div>
       <p id="formStatus" role="status" class="muted"></p></div>
     </form>
   </section>
@@ -92,7 +92,7 @@
   <details id="legacyClaim" hidden><summary>Already have a profile edit key?</summary><label id="claimLabel" hidden>Original edit key<input id="claimKey" type="password" maxlength="64" autocomplete="off"></label></details>
   <label id="recoveryLabel" hidden>Recovery key<input id="recoveryInput" type="password" maxlength="64" autocomplete="off"></label>
   <button id="authSubmit" class="primary" type="submit">Sign in</button><div class="auth-secondary"><button type="button" id="recoverTab">Forgot password?</button><button type="button" id="backToLogin" hidden>Back to sign in</button></div></div>
-  <p id="authStatus" role="status" class="muted"></p>
+  <p id="authStatus" role="status" class="muted"></p><p class="auth-foot">NGP Accounts</p>
  </form>
  <section id="recoveryCard" hidden><div class="auth-brand">NGP <span>/ Security</span></div><h2>Save your recovery key</h2><p>Your account is ready. Save this key in a password manager or somewhere private. Without email, this is how you can recover your account. It is shown only once.</p><textarea id="recoveryOutput" readonly rows="3"></textarea><div class="actions"><button id="copyRecovery" type="button">Copy key</button><button id="finishAuth" type="button" class="primary">I've saved it</button></div><p id="recoveryStatus" role="status"></p></section>
 </dialog>
@@ -101,6 +101,6 @@
 <div class="ngp-weather" aria-hidden="true"></div>
 <script src="/music-catalog.js?v=261" defer></script>
 <script src="/profile-views.js?v=2" defer></script>
-<script src="/profile-pages.js?v=17" defer></script>
+<script src="/profile-pages.js?v=18" defer></script>
 <script src="/weather-interaction.js?v=318" defer></script>
 </body></html>
