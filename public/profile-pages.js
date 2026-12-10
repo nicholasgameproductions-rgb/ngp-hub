@@ -5,7 +5,7 @@ const catalog=new Map((window.NGP_HUB_TRACKS||[]).map(t=>[t.id,t]));
 if(!catalog.has('track-145'))catalog.set('track-145',{id:'track-145',title:'i love u. - slowed + reverb - wiv',file:'track-145.ogg'});
 const slugPattern=/^[a-z0-9][a-z0-9_-]{2,23}$/,keyPattern=/^[a-f0-9]{64}$/;
 const pathUser=location.pathname.match(/^\/([a-z0-9][a-z0-9_-]{2,23})\/?$/i)?.[1];
-const requested=(new URLSearchParams(location.search).get('u')||(pathUser&&pathUser!=='profiles'?pathUser:'')||'').toLowerCase();
+const requested=((pathUser&&pathUser.toLowerCase()!=='profiles'?pathUser:'')||new URLSearchParams(location.search).get('u')||'').toLowerCase();
 let account=null,authMode='login',authBusy=false;
 let saved=null,avatar='',background='',playlist=[],index=0,busy=false,uploading=0;
 let context,analyser,bins,peak=.03,previous=0,pulse=0,sampleTime=0;
