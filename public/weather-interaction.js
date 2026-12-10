@@ -42,41 +42,42 @@ function step(p, dt, w, h, wind, rain) {
 }
 
 const RAIN_PLANES = [
-  { speed: 390, variation: 180, length: 14, width: .48, alpha: .16 },
-  { speed: 640, variation: 230, length: 24, width: .64, alpha: .27 },
-  { speed: 900, variation: 300, length: 40, width: .88, alpha: .36 }
+  { speed: 470, variation: 210, length: 11, width: .65, alpha: .14 },
+  { speed: 760, variation: 290, length: 22, width: .85, alpha: .25 },
+  { speed: 1120, variation: 360, length: 38, width: 1.15, alpha: .38 }
 ];
 
 function rainCount(w, h, heavy) {
-  return Math.round(clamp(w * h / 17000, 24, 72) * (heavy ? 1.35 : 1));
+  return Math.round(clamp(w * h / 6800, 55, 300) * (heavy ? 1.45 : 1));
 }
 
 function rainDrop(i, n, w, h, random = Math.random) {
   const layer = i % 25 < 12 ? 0 : i % 25 < 21 ? 1 : 2;
   const plane = RAIN_PLANES[layer];
   return {
-    layer, x: (i + random()) / n * w, y: random() * h,
+    layer, x: random() * w, y: random() * h,
     speed: plane.speed + random() * plane.variation,
     length: plane.length * (.75 + random() * .6),
-    floor: h + 80 + random() * 90,
+    floor: h + 24 + random() * 40,
     vx: 0, vy: 0
   };
 }
 
 function advanceRain(drop, dt, w, h, wind, gust, beat, random = Math.random) {
   const seconds = dt / 1000;
-  const speed = drop.speed * clamp(h / 800, .7, 1.35) * (1 + beat * 1.65);
+  const speed = drop.speed * clamp(h / 800, .75, 1.25) * (1 + beat * .50);
   drop.vy = speed;
-  drop.vx = speed * (.10 + wind * .70 + gust * (.06 + .035 * drop.layer));
+  const slope = clamp(.16 + wind * .24 + gust * (.035 + .018 * drop.layer), -.45, .58);
+  drop.vx = speed * slope;
   const previousY = drop.y;
   const nextY = previousY + speed * seconds;
   if (nextY >= drop.floor) {
     const impactTime = Math.max(0, (drop.floor - previousY) / speed);
     const x = wrap(drop.x + drop.vx * impactTime, w);
     const impact = { x, y: drop.floor, layer: drop.layer };
-    drop.x = -60 + random() * (w + 120);
-    drop.y = -drop.length - random() * 80 + speed * Math.max(0, seconds - impactTime);
-    drop.floor = h + 80 + random() * 90;
+    drop.x = -85 + random() * (w + 170);
+    drop.y = -drop.length - random() * 100 + speed * Math.max(0, seconds - impactTime);
+    drop.floor = h + 24 + random() * 40;
     return impact;
   }
   drop.x = wrap(drop.x + drop.vx * seconds, w);
@@ -94,9 +95,9 @@ function weatherPulse(energy, strength = 1) {
     snowSize: 1 + hit * 1.25,
     snowWind: hit * 1.5,
     rainSpeed: hit,
-    rainLength: 1 + hit * .85,
-    rainWidth: 1 + hit * .14,
-    rainBrightness: 1 + hit * .75,
+    rainLength: 1 + hit * .38,
+    rainWidth: 1 + hit * .08,
+    rainBrightness: 1 + hit * .34,
     brightness: 1 + hit * 1.65
   };
 }
@@ -151,7 +152,7 @@ let width=0,height=0,dpr=1,particles=[],drops=[],splashes=[];
 let mode='',wind=0,pointer=null,last=null,frame=0,bass=0,elapsed=0;
 let pointerY=null, pointerKick=0, previousX=null, lastPointer=0;
 let quality=1, frameAverage=16.7, lastTune=0;
-let rainTexture=null, textureLight=null, rainOffset=0, testUntil=0, musicWind=0, lastVisual=0;
+let testUntil=0, musicWind=0, lastVisual=0;
 let mist=document.createElement('div');mist.className='weather-mist';mist.setAttribute('aria-hidden','true');layer.prepend(mist);
 let sprite=null, spriteLight=null, powder=null, glassSprites=[], glassLight=null, glass=[], beads=[], mergeAt=0;
 const random=Math.random;
@@ -164,7 +165,7 @@ function allowed() {
 
 function resize() {
   const w=Math.max(1,innerWidth), h=Math.max(1,innerHeight);
-  const ratio=root.dataset.weather==='rain' ? Math.min(devicePixelRatio||1,1,Math.sqrt(1250000/(w*h))) : Math.min(devicePixelRatio||1,1.25);
+  const ratio=root.dataset.weather==='rain' ? Math.min(devicePixelRatio||1,1.5,Math.sqrt(2200000/(w*h))) : Math.min(devicePixelRatio||1,1.25);
   if(w===width && h===height && ratio===dpr)return;
   for(const p of particles) {
     p.x*=w/Math.max(1,width);
@@ -193,10 +194,10 @@ function configure() {
   const next=root.dataset.weather==='rain'?'rain':'snow';
   const heavy=root.dataset.snowDensity==='high';
   if(next!==mode) {
-    mode=next;rainOffset=0;musicWind=0;rainTexture=null;particles=[];drops=[];splashes=[];glass=[];beads=[];sprite=null;
+    mode=next;musicWind=0;particles=[];drops=[];splashes=[];glass=[];beads=[];sprite=null;
   }
   if(mode==='rain') {
-    const n=Math.max(24,Math.round(rainCount(width,height,heavy)*quality));
+    const n=Math.max(36,Math.round(rainCount(width,height,heavy)*quality));
     if(drops.length!==n) {
       drops=drops.slice(0,n);
       while(drops.length<n)drops.push(rainDrop(drops.length,n,width,height));
@@ -253,61 +254,25 @@ function drawSnow(dt,light,fx) {
   }
 }
 
-// A cached, seamless field of distant rain adds depth without hundreds
-// of extra animated DOM nodes or a per-particle gradient every frame.
-function makeRainTexture(light) {
-  const tile=document.createElement('canvas');tile.width=480;tile.height=640;
-  const pen=tile.getContext('2d');
-  let seed=27411;
-  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-  for(let i=0;i<56;i++) {
-    const x=rand()*480,y=rand()*640,len=8+rand()*26,w=.5+rand()*.45;
-    const gradient=pen.createLinearGradient(0,y-len,0,y);
-    gradient.addColorStop(0,'transparent');
-    gradient.addColorStop(.65,light?'rgba(75,103,128,.07)':'rgba(185,208,230,.08)');
-    gradient.addColorStop(1,light?'rgba(63,87,111,.21)':'rgba(214,231,246,.21)');
-    pen.strokeStyle=gradient;pen.lineWidth=w;pen.beginPath();pen.moveTo(x,y-len);pen.lineTo(x,y);pen.stroke();
-    if(y<len) {
-      pen.save();pen.translate(0,640);
-      pen.beginPath();pen.moveTo(x,y-len);pen.lineTo(x,y);pen.stroke();pen.restore();
-    }
-  }
-  return ctx.createPattern(tile,'repeat');
-}
-
+// Independent particles at three depths. No tiled texture, repeating rows,
+ // per-drop shadowBlur, or floor splashes. Nine batched paths per frame.
 function drawRain(dt,light,fx) {
-  if(!rainTexture||textureLight!==light){rainTexture=makeRainTexture(light);textureLight=light;}
-  if(rainTexture) {
-    rainOffset=(rainOffset+dt*(.46+fx.hit*.72))%640;
-    const slope=.1+wind*.37+musicWind*.23;
-    ctx.save();
-    ctx.transform(1,0,slope,1,0,0);
-    ctx.translate(0,rainOffset);
-    ctx.fillStyle=rainTexture;
-    ctx.globalAlpha=Math.min(.42,.22+fx.hit*.20);
-    const margin=Math.abs(slope)*height+100;
-    ctx.fillRect(-margin,-rainOffset,width+margin*2,height);
-    ctx.restore();
-  }
-  const gust=Math.sin(elapsed*.0009)*.65+Math.sin(elapsed*.0027)*.35;
-  for(const drop of drops) advanceRain(drop,dt,width,height,wind+pointerKick*.7+musicWind*.8,gust,fx.rainSpeed);
-
-  // The ground isn't visible through this virtual window. Don't draw
-  // fake puddles on the bottom of the page. Rain continues out of frame.
-  ctx.strokeStyle=light?'#637c93':'#c9d9e7';
-  ctx.lineCap='butt';
-  for(let i=0;i<RAIN_PLANES.length;i++) {
+  const gust=Math.sin(elapsed*.00045)*.64+Math.sin(elapsed*.0012)*.36;
+  const direction=wind+pointerKick*.30+musicWind*.40;
+  for(const drop of drops)advanceRain(drop,dt,width,height,direction,gust,fx.rainSpeed);
+  ctx.strokeStyle=light?'#536878':'#d1dce7';
+  ctx.lineCap='round';
+  const bands=[[1,.66,.18,.66],[.66,.25,.55,.84],[.25,0,1,1]];
+  for(let i=0;i<RAIN_PLANES.length;i++){
     const plane=RAIN_PLANES[i];
-    // Thin, faint tails leading into a brighter falling tip.
-    for(let pass=0;pass<2;pass++) {
-      ctx.lineWidth=plane.width*fx.rainWidth*(pass===0?.65:1);
-      ctx.globalAlpha=Math.min(.78,plane.alpha*fx.rainBrightness*(pass===0?.34:.88));
+    for(const [from,to,opacity,thickness] of bands){
+      ctx.lineWidth=plane.width*fx.rainWidth*thickness;
+      ctx.globalAlpha=Math.min(.65,plane.alpha*fx.rainBrightness*opacity);
       ctx.beginPath();
-      for(const drop of drops) {
-        if(drop.layer!==i || drop.y < -100 || drop.x < -100 || drop.x > width+100)continue;
+      for(const drop of drops){
+        if(drop.layer!==i||drop.y<0||drop.y>height+70||drop.x< -85||drop.x>width+85)continue;
         const length=drop.length*fx.rainLength;
         const dx=drop.vx/Math.max(1,drop.vy)*length;
-        const from=pass===0?1:.42,to=pass===0?.42:0;
         ctx.moveTo(drop.x-dx*from,drop.y-length*from);
         ctx.lineTo(drop.x-dx*to,drop.y-length*to);
       }
@@ -356,7 +321,7 @@ function makeGlass(light, variant) {
 }
 
 function newGlass(i, pinned=false) {
-  const edge=random()<.68;
+  const edge=random()<(mode==='rain'?.92:.68);
   const x=edge ? width*(i%2 ? .76+random()*.23 : .01+random()*.23) : random()*width;
   const r=pinned ? .8+random()*1.6 : 2.0+Math.pow(random(),2)*5.0;
   return {x,y:random()*height,r, v:0,phase:random()*6.28,wait:pinned?Infinity:random()*4,
@@ -377,8 +342,8 @@ function drawGlass(dt,light,fx) {
     }
     return;
   }
-  const n=width<650?5:10;
-  const micro=width<650?14:32;
+  const n=width<650?3:6;
+  const micro=width<650?9:20;
   while(glass.length<n)glass.push(newGlass(glass.length));
   while(beads.length<micro)beads.push(newGlass(beads.length,true));
   if(!glassSprites.length||glassLight!==light) {
@@ -415,7 +380,7 @@ function drawGlass(dt,light,fx) {
 
   // Condensation sits on the glass; wind and audio affect the rain
   // behind it, but cannot magically accelerate adhered water.
-  ctx.globalAlpha=light?.65:.78;
+  ctx.globalAlpha=light?.44:.52;
   for(const p of beads) {
     const w=p.r*2.5;
     ctx.drawImage(glassSprites[p.variant],p.x-w/2,p.y-w*.65,w,w*1.25);
@@ -429,7 +394,7 @@ function drawGlass(dt,light,fx) {
       ctx.lineTo(p.x,p.y);ctx.stroke();
     }
     const w=p.r*2.5, h=w*(1.02+Math.min(.62,p.v/140));
-    ctx.globalAlpha=.94;
+    ctx.globalAlpha=.68;
     ctx.drawImage(glassSprites[p.variant],p.x-w/2,p.y-h*.72,w,h);
   }
 }
@@ -467,7 +432,7 @@ function tick(now) {
   musicWind+=(Math.sin(elapsed*.004)*bass*1.15-musicWind)*(1-Math.exp(-dt/85));
   if(now-lastVisual>=48) {
     lastVisual=now;
-    mist.style.opacity=String(.035+bass*.12);
+    mist.style.opacity=String(mode==='rain'?.025+bass*.065:.035+bass*.12);
   }
   draw(dt);
   frame=requestAnimationFrame(tick);
