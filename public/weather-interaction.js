@@ -121,8 +121,9 @@ let width=0,height=0,dpr=1,particles=[],drops=[],splashes=[];
 let mode='',wind=0,pointer=null,last=null,frame=0,bass=0,elapsed=0;
 let pointerY=null, pointerKick=0, previousX=null, lastPointer=0;
 let quality=1, frameAverage=16.7, lastTune=0;
-let sprite=null, spriteLight=null;
+let sprite=null, spriteLight=null, powder=null, glassSprite=null, glassLight=null, glass=[];
 const random=Math.random;
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function allowed() {
   return !document.hidden && root.dataset.weather!=='off' &&
@@ -143,7 +144,7 @@ function resize() {
     drop.y*=h/Math.max(1,height);
     drop.floor*=h/Math.max(1,height);
   }
-  splashes=[];
+  splashes=[];glass=[];
   width=w;height=h;dpr=ratio;
   canvas.width=Math.round(w*dpr);
   canvas.height=Math.round(h*dpr);
@@ -153,14 +154,14 @@ function resize() {
 
 function snowflake(i,n) {
   return {x:(i+random())/n*width,y:random()*height,phase:random()*Math.PI*2,
-    speed:32+random()*37,size:13+random()*7,length:20,alpha:.7+random()*.26,splash:0,splashX:0};
+    speed:25+random()*45,size:4+random()*10,length:20,alpha:.30+random()*.60,splash:0,splashX:0,crystal:i%3===0};
 }
 
 function configure() {
   const next=root.dataset.weather==='rain'?'rain':'snow';
   const heavy=root.dataset.snowDensity==='high';
   if(next!==mode) {
-    mode=next;particles=[];drops=[];splashes=[];sprite=null;
+    mode=next;particles=[];drops=[];splashes=[];glass=[];sprite=null;
   }
   if(mode==='rain') {
     const n=Math.max(24,Math.round(rainCount(width,height,heavy)*quality));
@@ -169,7 +170,7 @@ function configure() {
       while(drops.length<n)drops.push(rainDrop(drops.length,n,width,height));
     }
   } else {
-    const n=heavy?24:12;
+    const n=heavy?34:22;
     particles=particles.slice(0,n);
     while(particles.length<n)particles.push(snowflake(particles.length,n));
   }
@@ -180,10 +181,28 @@ function drawSnow(dt,light,fx) {
     sprite=document.createElement('canvas');
     sprite.width=sprite.height=64;
     const brush=sprite.getContext('2d');
-    brush.textAlign='center';brush.textBaseline='middle';
-    brush.fillStyle=light?'#806475':'#e8d5de';
-    brush.font='42px Arial,sans-serif';
-    brush.fillText('❅',32,32);
+    brush.strokeStyle=light?'#806475':'#e8edf8';
+    brush.lineWidth=2.2;brush.lineCap='round';
+    brush.beginPath();
+    for(let arm=0;arm<6;arm++) {
+      const angle=arm*Math.PI/3, x=Math.cos(angle), y=Math.sin(angle);
+      brush.moveTo(32,32);brush.lineTo(32+x*25,32+y*25);
+      for(const d of [12,19]) {
+        for(const side of [-1,1]) {
+          const tip=angle+side*.65;
+          brush.moveTo(32+x*d,32+y*d);
+          brush.lineTo(32+x*d-Math.cos(tip)*7,32+y*d-Math.sin(tip)*7);
+        }
+      }
+    }
+    brush.stroke();
+    powder=document.createElement('canvas');powder.width=powder.height=32;
+    const fog=powder.getContext('2d');
+    const glow=fog.createRadialGradient(16,16,0,16,16,15);
+    glow.addColorStop(0,light?'rgba(125,100,122,.9)':'rgba(236,242,255,.95)');
+    glow.addColorStop(.28,light?'rgba(125,100,122,.6)':'rgba(236,242,255,.65)');
+    glow.addColorStop(1,'transparent');
+    fog.fillStyle=glow;fog.fillRect(0,0,32,32);
     spriteLight=light;
   }
   for(const p of particles) {
@@ -198,7 +217,7 @@ function drawSnow(dt,light,fx) {
     }
     ctx.globalAlpha=Math.min(1,p.alpha*fx.brightness);
     const size=p.size*1.6*fx.snowSize;
-    ctx.drawImage(sprite,p.x-size/2,p.y-size/2,size,size);
+    ctx.drawImage(p.crystal?sprite:powder,p.x-size/2,p.y-size/2,size,size);
   }
 }
 
@@ -252,12 +271,68 @@ function drawRain(dt,light,fx) {
   }
 }
 
+function makeGlass(light) {
+  const image=document.createElement('canvas');image.width=48;image.height=72;
+  const pen=image.getContext('2d');
+  const shade=pen.createRadialGradient(19,22,3,24,36,29);
+  shade.addColorStop(0,light?'rgba(75,99,119,.08)':'rgba(215,230,250,.12)');
+  shade.addColorStop(.68,'rgba(130,160,185,.16)');
+  shade.addColorStop(.92,'rgba(10,20,35,.40)');
+  shade.addColorStop(1,'rgba(225,238,255,.42)');
+  pen.beginPath();pen.ellipse(24,36,18,26,0,0,Math.PI*2);
+  pen.fillStyle=shade;pen.fill();
+  pen.strokeStyle='rgba(240,248,255,.55)';pen.lineWidth=2;
+  pen.beginPath();pen.ellipse(23,34,14,21,0,Math.PI*1.12,Math.PI*1.65);pen.stroke();
+  pen.fillStyle='rgba(255,255,255,.42)';pen.beginPath();pen.ellipse(16,21,3,5,-.4,0,Math.PI*2);pen.fill();
+  return image;
+}
+
+function newGlass(i) {
+  const side=i%2;
+  const x=width*(side? .82+random()*.17 : .01+random()*.17);
+  return {x,y:random()*height,size:3+random()*8,speed:9+random()*25,phase:random()*6.28,delay:random()*4};
+}
+
+function drawGlass(dt,light,fx) {
+  if(root.dataset.glass==='off' || root.dataset.motion==='off' ||
+    reducedMotion.matches) return;
+  if(mode==='rain' && quality<.6)return;
+  const n=width<650?8:14;
+  while(glass.length<n)glass.push(newGlass(glass.length));
+  if(!glassSprite||glassLight!==light){glassSprite=makeGlass(light);glassLight=light;}
+  for(let i=0;i<n;i++) {
+    const p=glass[i];
+    if(mode==='rain') {
+      p.delay-=dt/1000;
+      if(p.delay<0) {
+        const speed=p.speed*(1+fx.hit*.5);
+        p.y+=speed*dt/1000;
+        p.x+=Math.sin(elapsed*.001+p.phase)*dt*.002;
+      }
+      if(p.y>height+30){glass[i]=newGlass(i);glass[i].y=-15;continue;}
+      ctx.globalAlpha=.65;
+      const size=p.size*2;
+      ctx.drawImage(glassSprite,p.x-size/2,p.y-size,size,size*1.5);
+      // A short transparent runoff trail above moving glass droplets.
+      if(p.delay<0 && p.size>6) {
+        ctx.strokeStyle='rgba(175,200,223,.17)';ctx.lineWidth=.65;
+        ctx.beginPath();ctx.moveTo(p.x,p.y-size*.9);ctx.lineTo(p.x,p.y-size*2.4);ctx.stroke();
+      }
+    } else {
+      ctx.globalAlpha=.24+fx.hit*.16;
+      const size=p.size*2.5;
+      ctx.drawImage(sprite,p.x-size/2,p.y-size/2,size,size);
+    }
+  }
+}
+
 function draw(dt) {
   ctx.clearRect(0,0,width,height);
   const light=root.dataset.theme==='light';
   const fx=weatherPulse(bass,1.15);
   if(mode==='rain')drawRain(dt,light,fx);
   else drawSnow(dt,light,fx);
+  drawGlass(dt,light,fx);
   ctx.globalAlpha=1;
 }
 
