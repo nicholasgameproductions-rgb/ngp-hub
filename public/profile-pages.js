@@ -279,8 +279,8 @@ async function accountAPI(op,data){
  const result=await r.json();if(!r.ok)throw Error(result.error||'Account service unavailable');return result;
 }
 function accountNav(){
- $('accountOpen').textContent=account?'Account settings':'Sign in';
- $('accountHome').textContent=account?'Dashboard':'Create profile';
+ $('accountOpen').textContent=account?'Settings':'Sign in';
+ $('accountHome').textContent=account?'Dashboard':'Profiles';$('accountHome').hidden=!account&&!requested;
  $('accountHome').href='/profiles/';
  $('publicProfileLink').hidden=!account?.hasProfile;
  $('publicProfileLink').href=account?.hasProfile?shareURL(account.username):'/profiles/';
@@ -293,7 +293,7 @@ function openAuth(mode='login',username=''){
  $('authSubmit').textContent=$('authTitle').textContent;
  $('authTitle').textContent=mode==='login'?'Sign in':$('authTitle').textContent;
  $('authSubmit').textContent=$('authTitle').textContent;
- $('authDescription').textContent=({login:'Welcome back to your profile.',register:'Claim your username and make it yours.',recover:'Use your recovery key to set a new password.',password:'Update the password for your account.'})[mode];
+ $('authDescription').textContent=({login:'',register:'',recover:'Enter your recovery key and a new password.',password:''})[mode];
  $('accountDialog').dataset.mode=mode;
  $('loginTab').setAttribute('aria-pressed',String(mode==='login'));$('registerTab').setAttribute('aria-pressed',String(mode==='register'));
  $('backToLogin').hidden=mode!=='recover';$('passwordHint').hidden=mode==='login';$('legacyClaim').hidden=mode!=='register';$('legacyClaim').open=false;
