@@ -33,7 +33,7 @@ const pages = {
 };
 
 function render(home, page, title, description) {
-  const url = 'https://ngp-hub.nicholasgameproductions.workers.dev/' + page + '/';
+  const url = 'https://ngp-lol.nicholasgameproductions.workers.dev/' + page + '/';
   return home
     .replace(/<title>[^<]*<\/title>/, '<title>' + title + '</title>')
     .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*(")/g, '$1' + description + '$2')
