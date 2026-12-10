@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "npx wrangler dev",
     "deploy": "npx wrangler deploy",
-    "test": "node --test"
+    "test": "node scripts/sync-pages.mjs --check && node --test",
+    "sync": "node scripts/sync-pages.mjs"
   }
 }
