@@ -154,8 +154,9 @@ export class Profiles{
       let sub;try{sub=await googleIdentity(config,code,flow.verifier);}catch{return fail();}
       const current=await this.session(req),linked=this.googleOwner(sub);
       if(flow.owner){
-        if(current?.slug!==flow.owner||!this.account(flow.owner)||(linked&&linked!==flow.owner)||(this.googleLinked(flow.owner)&&linked!==flow.owner))return fail();
-        if(!linked)this.sql.exec('INSERT INTO google_identities VALUES (?,?)',sub,flow.owner);
+        const [owner,sessionToken]=flow.owner.split(':');
+        if(current?.slug!==owner||current.token!==sessionToken||!this.account(owner)||(linked&&linked!==owner)||(this.googleLinked(owner)&&linked!==owner))return fail();
+        if(!linked)this.sql.exec('INSERT INTO google_identities VALUES (?,?)',sub,owner);
         return googleRedirect(home+'?google=linked',[clear]);
       }
       if(current)return fail();
@@ -174,13 +175,25 @@ export class Profiles{
     if(req.method!=='POST'||req.headers.get('Origin')!==u.origin)return json({error:'Invalid request'},403);
     if(!req.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'JSON required'},415);
     if(!this.permit(req,'google:'+op,20))return json({error:'Try again later'},429);
+    if(op==='cancel'){
+      const pending=cookieValue(req,'google_pending');
+      if(keyPattern.test(pending))this.sql.exec('DELETE FROM google_pending WHERE token=?',await digest(pending));
+      return json({ok:true},200,googleCookie('google_pending','',0));
+    }
     if(op==='start'){
       const s=await this.session(req);
+      let input;try{input=await body(req,4096);}catch{return json({error:'Invalid request'},400);}
+      if(s){
+        const account=this.account(s.slug);
+        if(this.googleLinked(s.slug))return json({error:'Google is already connected'},409);
+        if(!account||typeof input?.current!=='string'||input.current.length>128||!equal(await passwordHash(input.current,account.salt),account.password)||this.account(s.slug)?.password!==account.password)return json({error:'Enter your current password to connect Google'},403);
+        if((await this.session(req))?.token!==s.token)return json({error:'Session expired'},401);
+      }
       const state=randomKey(),verifier=randomKey(),token=await digest(state);
       const challenge=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
       this.sql.exec('DELETE FROM google_flows WHERE expires<=?',Date.now());
       if(this.sql.exec('SELECT COUNT(*) AS n FROM google_flows').one().n>=2000)return json({error:'Try again later'},429);
-      this.sql.exec('INSERT INTO google_flows VALUES (?,?,?,?)',token,verifier,s?.slug||'',Date.now()+600000);
+      this.sql.exec('INSERT INTO google_flows VALUES (?,?,?,?)',token,verifier,s?s.slug+':'+s.token:'',Date.now()+600000);
       return json({url:googleAuthURL(config,state,challenge)},200,googleCookie('google_state',state));
     }
     if(op==='claim'){
