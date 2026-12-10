@@ -92,3 +92,7 @@ Set Worker secrets DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET and DISCORD_BRIDGE_S
 ## Community
 
 Profile comments publish immediately for signed-in users unless disabled or blocked. Authors and profile owners can delete comments; reports are reviewed after publication. Public pages show the latest 50 of up to 500 comments. Messages are between accepted friends only, with blocking, unread counts and a 30-day retention window (older records are purged on sends); a thread holds up to 2,000 messages. They are access-controlled, not end-to-end encrypted. Widgets support a selected time zone, countdown and favorite song/text, saved independently of profile appearance. All use the existing Profiles database.
+
+### Windows setup
+
+After creating your Discord application, run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-discord.ps1` from the repository root. The wizard copies the redirect URI, checks the bot token, opens the invite, discovers the NGP guild from the configured invite, checks Cloudflare login, uploads the three Discord secrets through standard input after confirmation, checks the deployed bridge, installs dependencies and starts the bot. Secrets are not written to a file. Keep the terminal open; closing it stops presence. Running setup again rotates the bridge secret, so do not run it while another host is using the previous bridge secret. For permanent hosting, configure the environment variables above on an always-on host instead.
