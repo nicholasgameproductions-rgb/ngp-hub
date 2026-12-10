@@ -1,18 +1,6 @@
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 export const validDiscordId=id=>typeof id==='string'&&/^\d{17,20}$/.test(id);
 const clean=(x,n=100)=>typeof x==='string'?x.replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,n):'';
-export function normalizeDiscord(data,id){
- if(!data||data.discord_user?.id!==id||!['online','idle','dnd','offline'].includes(data.discord_status))return null;
- const status=data.discord_status,username=clean(data.discord_user.global_name||data.discord_user.username,80);
- let activity=null;
- if(status!=='offline'){
-  const game=Array.isArray(data.activities)?data.activities.find(a=>a&&a.type===0&&clean(a.name)):null;
-  if(data.listening_to_spotify&&clean(data.spotify?.song))activity={type:'listening',name:clean(data.spotify.song),detail:clean(data.spotify.artist)};
-  else if(game)activity={type:'playing',name:clean(game.name),detail:''};
- }
- return {username,status,activity};
-}
-
 const get=(db,q,...a)=>db.exec(q,...a).toArray()[0];
 const rows=(db,q,...a)=>db.exec(q,...a).toArray();
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');

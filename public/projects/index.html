@@ -15,7 +15,7 @@
     <meta property="og:image" content="https://ngp-hub.nicholasgameproductions.workers.dev/nicholasgp-avatar.png">
     <meta name="twitter:card" content="summary">
     <link rel="icon" type="image/png" href="/nicholasgp-avatar.png">
-    <link rel="stylesheet" href="/site.css?v=314">
+    <link rel="stylesheet" href="/site.css?v=315">
     <link rel="stylesheet" href="/weather.css" id="ngp-weather-style">
     <link rel="stylesheet" href="/community.css?v=1">
     <link rel="stylesheet" href="/atmosphere.css?v=7">
@@ -52,7 +52,7 @@
     <main class="wrap" id="home" tabindex="-1">
       <section class="landing" data-route="home" hidden>
 
-        <div class="home-controls" aria-label="Homepage controls"><div class="profile-corner profile-corner-left">
+        <div class="profile-corner profile-corner-left">
           <div class="volume-shell volume-home" id="homeVolumeShell" data-open="false" data-muted="false">
             <button type="button" class="profile-icon volume-trigger" id="homeVolToggle" aria-label="Volume controls" aria-expanded="false" aria-controls="homeVolPanel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4V4Z"/><path class="sound-on" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="sound-off" d="m15 9 6 6m0-6-6 6"/></svg></button>
             <div class="volume-fold" id="homeVolPanel">
@@ -68,7 +68,7 @@
           </button>
           <button class="profile-icon" id="profilePrefs" type="button" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--panel)"/><circle cx="15" cy="12" r="2" fill="var(--panel)"/><circle cx="10" cy="18" r="2" fill="var(--panel)"/></svg></button><button class="profile-icon" id="profileExpand" type="button" aria-label="Toggle fullscreen" title="Fullscreen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg></button>
         </div>
-        </div><div class="home-stage">
+        <div class="home-stage">
           <div class="profile-card">
             <div class="profile-head">
               <div class="avatar-ring">
@@ -89,6 +89,7 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Nicholas Game Productions</span>
               </p>
             </div>
+            <section class="discord-presence-card" data-discord-presence="home" hidden aria-label="Discord presence"><div class="discord-presence-heading"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 6 5 7c-2 3-3 6-3 9l5 2 1-2m8-10 3 1c2 3 3 6 3 9l-5 2-1-2M7 16c3 1 7 1 10 0M9 12h.01M15 12h.01" stroke-linecap="round"/></svg><strong>Discord</strong><span class="discord-live-state" data-discord-state></span></div><div class="discord-presence-body"><strong data-discord-name></strong><span data-discord-activity></span><small data-discord-detail></small></div></section>
             <div class="home-listen">
       <div class="listen-heading">
                 <span class="listen-label"><span class="home-status-dot" aria-hidden="true"></span><span id="homeListening">music</span></span><span class="listener-count" id="homeListenerCount">checking listeners…</span><span id="openingSequence" class="opening-sequence">opening track 1 / 2</span><a href="/music/">playlist</a>
@@ -125,12 +126,12 @@
     </div>
             <details class="listening-panel"><summary>who’s listening</summary><div id="homeListeningRows"><p class="fine">Checking…</p></div></details>
             <nav class="profile-nav" aria-label="Hub navigation">
-              <a href="/play/">play</a><a href="/server/">server</a><a href="/music/">music</a><a href="/tools/">tools</a><a href="/tools/?tool=typing">typing svg</a><a href="/projects/">projects</a><button class="text-button" id="profileMore" type="button" aria-expanded="true" aria-controls="profileDrawer">more</button>
+              <a href="/play/">play</a><a href="/server/">server</a><a href="/music/">music</a><a href="/tools/">tools</a><a href="/tools/?tool=typing">typing svg</a><a href="/projects/">projects</a><button class="text-button" id="profileMore" type="button" aria-expanded="false" aria-controls="profileDrawer">more</button>
             </nav>
             <div class="community-links">
               <button type="button" id="openGuestbook">guestbook</button>
               <button type="button" id="openVoice">voice rooms</button>
-              <a href="/profiles/">create your profile</a>
+              <a href="/profiles/" class="profile-create-link">profiles</a>
               <a id="communityDiscord" href="https://discord.gg/hNwd7EcJH" target="_blank" rel="noopener">discord <span class="discord-counts" id="discordCounts">join the server</span></a>
             </div>
             <div class="profile-quick">
@@ -144,15 +145,15 @@
               <a class="home-live-link" href="/server/"><span id="profileLiveDot" class="dot"></span><span id="profileLiveLabel">server status</span></a><span id="localClock" aria-label="Your local time"></span><a href="/play/" id="profileGameReturn" hidden>return to game ↗</a><span id="profileHint" role="status"></span>
             </div>
           </div>
-          <aside class="home-projects" aria-label="Projects and community"><div class="home-side-title"><span>NGP / Projects</span><a href="/projects/">View all</a></div><details class="profile-drawer" id="profileDrawer" open>
-            <summary>Featured projects</summary>
+          <details class="profile-drawer" id="profileDrawer">
+            <summary>my projects</summary>
             <div class="personal-projects">
       <div class="projects-heading">
-                <h2>Projects</h2>
+                <h2>projects</h2>
                 <a href="/projects/">all projects</a>
               </div>
       <div class="personal-row">
-                <a href="/play/"><strong>NGP Client R20</strong><small>Minecraft 1.12.2 / JS &amp; WASM</small></a><a class="personal-action play-action" href="/play/">Play</a>
+                <a href="/play/"><strong>NGP Client R20</strong><small>Minecraft 1.12.2 / JS &amp; WASM</small></a><a class="personal-action play-action" href="/play/">play ↗</a>
               </div>
       <div class="personal-row">
                 <a href="/server/"><strong>NicholasSMP</strong><small class="server-inline"><span class="dot" id="homeLiveDot"></span><span id="homeLiveText">checking status…</span></small></a>
@@ -165,9 +166,9 @@
               </div>
     </div>
             <nav class="drawer-nav" aria-label="More pages">
-              <a href="/projects/">projects</a><a href="/workspace/">workspace</a><a href="/updates/">updates</a>
+              <a href="/projects/">projects</a><a href="/workspace/">workspace</a><a href="/updates/">updates</a><a href="/profiles/">profiles</a>
             </nav>
-          </details><section class="discord-presence-card" data-discord-presence="home" hidden aria-label="Discord presence"><div class="discord-presence-heading"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 6 5 7c-2 3-3 6-3 9l5 2 1-2m8-10 3 1c2 3 3 6 3 9l-5 2-1-2M7 16c3 1 7 1 10 0M9 12h.01M15 12h.01" stroke-linecap="round"/></svg><strong>Discord</strong><span class="discord-live-state" data-discord-state></span></div><div class="discord-presence-body"><strong data-discord-name></strong><span data-discord-activity></span><small data-discord-detail></small></div></section><div class="home-side-panel"><h2>Profiles</h2><p>Make a personal page with your music, links and activity.</p><a class="btn primary" href="/profiles/">Open Profiles</a></div><div class="home-side-panel"><h2>Community</h2><p>Join NicholasSMP, meet other players and find the latest updates.</p><a class="btn ghost" href="https://discord.gg/hNwd7EcJH" target="_blank" rel="noopener">Join Discord</a><a class="btn ghost" href="/updates/">Updates</a></div></aside>
+          </details>
         </div>
       </section>
       <section id="play" data-route="play" class="section" hidden>
@@ -948,7 +949,7 @@ nicholasgp</textarea></label>
     <script src="/live.js?v=1" defer></script>
     <script src="/voice.js?v=1" defer></script>
     <script src="/hub-account-presence.js?v=1" defer></script>
-    <script src="/discord-presence-ui.js?v=3" defer></script>
+    <script src="/discord-presence-ui.js?v=4" defer></script>
     <div class="ngp-weather" aria-hidden="true">
       <div class="snowfield">
         <span class="snowfall" style="--x:2.00%;--y:17.98vh;--size:13px;--opacity:0.72;--duration:13s;--delay:-2.210s;--drift:-24px">❅</span>
