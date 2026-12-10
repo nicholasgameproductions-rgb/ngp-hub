@@ -13,7 +13,7 @@ function createFocusAudio(audio, doc, win) {
   let context, dry, wet, analyser, bins, attached = false, lastAway;
   let focused = doc.hasFocus();
   let floor = 0, previous = 0, pulse = 0, lastSample = 0, lastBeat = -1;
-  let wave, peak = .025;
+  let wave, peak = .012, previousRaw = 0, averageRaw = 0;
 
   function away() {
     return doc.hidden || !focused;
@@ -96,23 +96,23 @@ function createFocusAudio(audio, doc, win) {
   // keeps quiet songs reactive without making silence look like a beat.
   function bass() {
     if (!analyser || context.state !== 'running' || audio.paused || audio.muted || audio.volume === 0) {
-      floor = previous = pulse = lastSample = 0;
-      peak = .025; lastBeat = -1;
+      floor = previous = pulse = lastSample = previousRaw = averageRaw = 0;
+      peak = .012; lastBeat = -1;
       return 0;
     }
     const now = context.currentTime;
-    const dt = lastSample ? Math.max(0, Math.min(.15, now-lastSample)) : .016;
-    if(lastSample && dt < .015) return pulse;
+    const dt = lastSample ? Math.max(0, Math.min(.15, now-lastSample)) : .025;
+    if(lastSample && dt < .012) return pulse;
     lastSample = now;
     analyser.getByteFrequencyData(bins);
     const hz = (context.sampleRate || 48000) / analyser.fftSize;
-    let sum = 0, weights = 0;
-    for(let i=Math.max(1,Math.floor(35/hz));i<=Math.min(bins.length-1,Math.ceil(250/hz));i++) {
-      const weight = i*hz<=125 ? 1 : .45;
+    let sum = 0, weights = 0, kick = 0;
+    for(let i=Math.max(1,Math.floor(28/hz));i<=Math.min(bins.length-1,Math.ceil(300/hz));i++) {
+      const weight = i*hz<=140 ? 1 : .40;
       const v = bins[i]/255;
-      // FFT bytes are logarithmic; recover a linear-ish energy signal.
       const amplitude = v > 0 ? Math.pow(10, (v-1)*3) : 0;
       sum += amplitude*amplitude*weight; weights += weight;
+      if(i*hz <= 160) kick = Math.max(kick, amplitude);
     }
     let rms = 0;
     if(typeof analyser.getFloatTimeDomainData === 'function') {
@@ -120,23 +120,36 @@ function createFocusAudio(audio, doc, win) {
       for(let i=0;i<wave.length;i+=4) rms += wave[i]*wave[i];
       rms = Math.sqrt(rms/Math.ceil(wave.length/4));
     }
-    const energy = (weights ? Math.sqrt(sum/weights) : 0)*.78 + rms*.22;
-    peak = Math.max(.025, energy, peak*Math.exp(-dt/4));
-    const normalized = Math.min(1,energy/peak);
-    floor += (normalized-floor)*(1-Math.exp(-dt/.85));
-    const rise = Math.max(0, normalized-previous);
+    const raw = (weights ? Math.sqrt(sum/weights) : 0)*.55 + kick*.30 + rms*.15;
+    if(raw < .0003) {
+      pulse *= Math.exp(-dt/.12);
+      previousRaw = previous = 0;
+      averageRaw *= Math.exp(-dt/.6);
+      return pulse < .01 ? 0 : pulse;
+    }
+    // Detect changes before peak normalization, which otherwise hides kicks
+    // in loud tracks with nearly constant normalized levels.
+    const rawRise = Math.max(0,raw-previousRaw);
+    const relativeRise = rawRise/Math.max(.0005,averageRaw);
+    const accent = Math.max(0,raw-averageRaw)/Math.max(.0005,averageRaw);
+    averageRaw += (raw-averageRaw)*(1-Math.exp(-dt/.48));
+    previousRaw = raw;
+    peak = Math.max(.0015, raw, peak*Math.exp(-dt/1.4));
+    const normalized = Math.min(1, raw/peak);
+    floor += (normalized-floor)*(1-Math.exp(-dt/.45));
+    const rise = Math.max(0,normalized-previous);
     previous = normalized;
-    const onset = Math.max(0, normalized-floor);
-    if(energy>.0008 && now-lastBeat>.16 && (rise>.085 || onset>.24 && rise>.025)) {
-      pulse = Math.max(pulse,.9);
+    const kickHit = relativeRise > .16 || (accent > .35 && relativeRise > .055) || rise > .09;
+    if(kickHit && now-lastBeat>.105) {
+      pulse = 1;
       lastBeat=now;
     }
-    const base = energy>.0008 ? Math.min(.55, normalized*.36+onset*.6) : 0;
-    pulse = Math.max(base,pulse*Math.exp(-dt/.16));
+    const base = Math.min(.44,normalized*.24+Math.max(0,normalized-floor)*.5);
+    pulse = Math.max(base,pulse*Math.exp(-dt/.21));
     return Math.min(1,pulse);
   }
   audio.addEventListener('pause', () => bass());
-  return { unlock, sync, bass };
+  return { unlock, sync, bass, ready: () => Boolean(attached && analyser && context.state === 'running') };
 }
 const focusAudio = createFocusAudio(audio, document, window);
 let weatherBeat = 0;
@@ -278,7 +291,7 @@ function enter(sound){dismiss();if(sound){try{sessionStorage.setItem('ngp-sound-
 $('enterSound').onclick=()=>enter(true);$('enterQuiet').onclick=e=>{e.stopPropagation();enter(false)};
 gate.onclick=e=>{if(!e.target.closest('button'))enter(true)};
 document.addEventListener('keydown',e=>{if(gate.hidden)return;if(e.key==='Escape'){e.preventDefault();enter(false)}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('enterSound')?$('enterQuiet'):$('enterSound')).focus()}});
-window.ngpSiteMusic={bass:()=>weatherBeat, listeningTrack:()=>!audio.paused&&!audio.ended&&!audio.muted&&audio.volume>0&&audio.readyState>=2&&!tracks[index]?.local?tracks[index]?.id||null:null,suspendForGame(){pause(false);dismiss();note('Site music paused while the game is open.');},gameClosed(){note('');}};
+window.ngpSiteMusic={bass:()=>weatherBeat, reactiveReady:()=>focusAudio.ready?.()||false, listeningTrack:()=>!audio.paused&&!audio.ended&&!audio.muted&&audio.volume>0&&audio.readyState>=2&&!tracks[index]?.local?tracks[index]?.id||null:null,suspendForGame(){pause(false);dismiss();note('Site music paused while the game is open.');},gameClosed(){note('');}};
 $('musicRate').value=String(audio.playbackRate);if(shuffle)shuffled();drawLibrary();drawNext();progress();
 if(mode!=='quiet'&&read('ngp-autoplay',true)!==false){setSource(index,0);play();setTimeout(()=>{if(!dismissed&&audio.paused&&document.body.dataset.page==='home')reveal()},1200)}
 })();
