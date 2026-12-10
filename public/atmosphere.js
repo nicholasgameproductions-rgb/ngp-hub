@@ -26,6 +26,23 @@
   ];
   for (const [input, key] of prefs) input.checked = read(key);
 
+  const meter = $('weatherSignal');
+  const signalLabel = $('weatherSignalLabel');
+  function showSignal() {
+    if (!$('prefsDialog').open) return;
+    const enabled = root.dataset.reactiveWeather === 'true';
+    const playing = !audio.paused && !audio.muted && audio.volume > 0;
+    const ready = window.ngpSiteMusic?.reactiveReady?.();
+    const signal = enabled && playing && ready && root.dataset.weather !== 'off'
+      ? window.ngpSiteMusic.bass() : 0;
+    meter.value = Math.max(0,Math.min(1,signal));
+    signalLabel.textContent = !reactive.checked ? 'Off' : !enabled ? 'Reduced motion is on' :
+      root.dataset.weather === 'off' ? 'Choose snow or rain' : !playing ? 'Play music to test' :
+      !ready ? 'Audio analyser not ready' : 'Live audio signal';
+  }
+  setInterval(showSignal, 100);
+  $('prefsDialog').addEventListener('toggle', showSignal);
+
   function syncWeather() {
     root.dataset.reactiveWeather = String(reactive.checked && !reduced.matches && !$('reduceFx').checked);
   }
