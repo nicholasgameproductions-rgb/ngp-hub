@@ -1,3 +1,5 @@
+import { live } from './live.js';
+export { HubLive } from './live.js';
 import { visits } from './visits.js';
 export { Visits } from './visits.js';
 import { listening } from './listening.js';
@@ -75,6 +77,7 @@ const getStatus=createStatusService();
 export default {async fetch(request,env,ctx){
  const url=new URL(request.url);
  if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
+ if(url.pathname==='/api/presence'||url.pathname.startsWith('/api/voice/'))return live(request,env);
  if(url.pathname==='/api/visits')return visits(request,env);
  if(url.pathname==='/api/listening')return listening(request,env);
  if(url.pathname==='/api/guestbook'||url.pathname==='/api/guestbook/admin')return guestbook(request,env);
