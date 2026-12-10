@@ -49,7 +49,7 @@ export function validateProfile(p){
   return output;
 }
 async function digest(value){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('');}
-async function body(req,max=310000){
+async function body(req,max=350000){
   const reader=req.body?.getReader();if(!reader)throw Error('Missing body');
   let size=0,value='';const decoder=new TextDecoder();
   while(true){const chunk=await reader.read();if(chunk.done)break;size+=chunk.value.byteLength;if(size>max){await reader.cancel();throw Error('Too large');}value+=decoder.decode(chunk.value,{stream:true});}

@@ -15,6 +15,7 @@ export class Visits {
     this.sql.exec('INSERT OR IGNORE INTO counter VALUES (1, 0)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS recent (id TEXT PRIMARY KEY, expires INTEGER NOT NULL)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS recent_expiry ON recent(expires)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS visit_daily (day INTEGER PRIMARY KEY, count INTEGER NOT NULL)');
   }
 
   total() {
@@ -25,13 +26,21 @@ export class Visits {
     return this.storage.transactionSync(() => {
       this.sql.exec('DELETE FROM recent WHERE expires <= ?', now);
       const added = this.sql.exec('INSERT OR IGNORE INTO recent VALUES (?, ?) RETURNING id', id, now + DAY).toArray();
-      if (added.length) this.sql.exec('UPDATE counter SET total = total + 1 WHERE id = 1');
+      if (added.length) {
+        this.sql.exec('UPDATE counter SET total = total + 1 WHERE id = 1');
+        const day=Math.floor(now/DAY);
+        this.sql.exec('DELETE FROM visit_daily WHERE day<?',day-89);
+        this.sql.exec('INSERT INTO visit_daily VALUES (?,1) ON CONFLICT(day) DO UPDATE SET count=count+1',day);
+      }
       return this.total();
     });
   }
 
   async fetch(request) {
-    if (request.method === 'GET') return json({ total: this.total() });
+    if (request.method === 'GET') {
+      if(new URL(request.url).searchParams.get('stats')==='1')return json({total:this.total(),daily:this.sql.exec('SELECT day,count FROM visit_daily WHERE day>=? ORDER BY day DESC',Math.floor(Date.now()/DAY)-29).toArray()});
+      return json({ total: this.total() });
+    }
     if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
     if (request.headers.get('Origin') !== new URL(request.url).origin) return json({ error: 'Origin not allowed' }, 403);
     if (!request.headers.get('Content-Type')?.startsWith('application/json')) return json({ error: 'JSON required' }, 415);

@@ -90,9 +90,9 @@ export async function accountFeature(ctx,req,op){
  const origin=new URL(req.url).origin;
  if(method!=='GET'&&(method!=='POST'||req.headers.get('Origin')!==origin))return json({error:'Not allowed'},403);
  if(op.startsWith('admin/')){
+  if(!ctx.permit(req,'admin-feature',120))return json({error:'Try again later'},429);
   const secret=ctx.env.GUESTBOOK_ADMIN_TOKEN,provided=(req.headers.get('Authorization')||'').replace(/^Bearer /,'');
   if(typeof secret!=='string'||secret.length<24||provided.length!==secret.length||!crypto.subtle||!(await sameSecret(secret,provided)))return json({error:'Not authorized'},403);
-  if(!ctx.permit(req,'admin-feature',120))return json({error:'Try again later'},429);
   if(op==='admin/list'&&method==='GET')return json({accounts:rows(db,'SELECT a.slug, p.updated, COALESCE(r.count,0) AS reports FROM accounts a LEFT JOIN profiles p ON p.slug=a.slug LEFT JOIN reports r ON r.slug=a.slug ORDER BY a.slug LIMIT 1000'),badges:rows(db,'SELECT slug,badge FROM user_badges ORDER BY slug'),reports:rows(db,'SELECT slug,count FROM reports ORDER BY count DESC LIMIT 100')});
   if(op==='admin/badge'&&method==='POST'){try{const x=await payload(req);if(!slugRE.test(x.slug)||!ctx.account(x.slug)||!badges.includes(x.badge)||typeof x.enabled!=='boolean')return json({error:'Invalid badge'},400);
    if(x.enabled)db.exec('INSERT OR IGNORE INTO user_badges VALUES (?,?)',x.slug,x.badge);else db.exec('DELETE FROM user_badges WHERE slug=? AND badge=?',x.slug,x.badge);return json({ok:true});
@@ -111,7 +111,7 @@ export async function accountFeature(ctx,req,op){
  if(!ctx.permit(req,'feature:'+op,op==='upload'?8:120))return json({error:'Too many requests'},429);
  try{
   if(op==='upload'){
-   const data=await limited(req,MAX_AUDIO),mime=audioType(data),title=trackName(req.headers.get('X-Track-Title'));
+   const data=await limited(req,MAX_AUDIO),mime=audioType(data),title=trackName(decodeURIComponent(req.headers.get('X-Track-Title')||''));
    if(!mime||!title)return json({error:'Choose a valid MP3, OGG, WAV or M4A file and title (4 MiB max).'},400);
    if((await ctx.session(req))?.token!==session.token)return json({error:'Session expired'},401);
    const updated=Date.now();ctx.storage.transactionSync(()=>{db.exec('DELETE FROM audio_chunks WHERE slug=?',id);for(let i=0;i<data.length;i+=CHUNK)db.exec('INSERT INTO audio_chunks VALUES (?,?,?)',id,i/CHUNK,data.slice(i,i+CHUNK).buffer);db.exec('INSERT INTO custom_audio VALUES (?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET title=excluded.title,mime=excluded.mime,size=excluded.size,updated=excluded.updated',id,title,mime,data.length,updated);});
@@ -129,7 +129,7 @@ export async function accountFeature(ctx,req,op){
   }
   if(op==='security/revoke') {db.exec('DELETE FROM sessions WHERE slug=? AND token<>?',id,session.token);return json({ok:true});}
   if(op==='friends'){
-   const other=x.username;if(!slugRE.test(other)||other===id||!ctx.account(other))return json({error:'Account not found'},404);
+   const other=x.username;if(typeof other!=='string'||!slugRE.test(other)||other===id||!ctx.account(other))return json({error:'Account not found'},404);
    const [a,b]=pair(id,other),old=one(db,'SELECT state,sender FROM friendships WHERE a=? AND b=?',a,b);
    if(x.action==='remove'){db.exec('DELETE FROM friendships WHERE a=? AND b=?',a,b);return json({ok:true});}
    if(x.action==='accept'&&old?.state==='pending'&&old.sender!==id){db.exec("UPDATE friendships SET state='accepted' WHERE a=? AND b=?",a,b);return json({ok:true});}

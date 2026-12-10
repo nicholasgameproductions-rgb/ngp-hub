@@ -73,3 +73,5 @@ Never commit the client secret. If using a custom domain, set `GOOGLE_ORIGIN` to
 ## Profile features
 
 Native profile extras support animated bios, custom 32px PNG cursors, one custom audio upload (4 MiB, MP3/OGG/WAV/M4A), account settings, opt-in presence, friend requests, link-click analytics, session revocation and server-assigned badges. Public profiles include Open Graph metadata. Admin dashboard: /admin/; enter the existing GUESTBOOK_ADMIN_TOKEN (never committed or persisted by the browser). Audio uploads use the existing Profiles SQLite Durable Object, so no new binding is required. New counters begin at zero. Only upload audio you have permission to share. Presence expires after 90 seconds and is off by default. Analytics are approximate and link clicks are retained for 90 days.
+
+Daily visit tracking begins on deployment; no historical daily figures are backfilled. The analytics panel is private to the account. Hub and profile pages send opted-in presence heartbeats; this is NGP activity, not Discord or Minecraft presence.

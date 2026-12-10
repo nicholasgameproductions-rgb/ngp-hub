@@ -90,7 +90,7 @@ export default {async fetch(request,env,ctx){
  const url=new URL(request.url);
  if(!url.pathname.startsWith('/api/')){
    const asset=await env.ASSETS.fetch(request);
-   if(asset.status!==404||!['GET','HEAD'].includes(request.method))return /^\/profiles\/?(?:index\.html)?$/.test(url.pathname)&&asset.ok?secureProfilePage(asset):asset;
+   if(asset.status!==404||!['GET','HEAD'].includes(request.method))return /^\/(?:profiles|admin)\/?(?:index\.html)?$/.test(url.pathname)&&asset.ok?secureProfilePage(asset):asset;
    const match=/^\/([a-zA-Z0-9][a-zA-Z0-9_-]{2,23})\/?$/.exec(url.pathname);
    if(!match||!validUsername(match[1].toLowerCase()))return asset;
    const slug=match[1].toLowerCase();
@@ -118,11 +118,15 @@ export default {async fetch(request,env,ctx){
   if(!['GET','POST'].includes(request.method))return Response.json({error:'Method not allowed'},{status:405,headers});
   const check=await profiles(new Request(new URL('/api/profiles/'+slug,url.origin)),env);
   if(!check.ok)return Response.json({error:'Profile unavailable'},{status:check.status,headers});
+  if(request.method==='GET'&&url.searchParams.get('stats')==='1'){
+   const session=await profiles(new Request(new URL('/api/account/me',url.origin),{headers:{Cookie:request.headers.get('Cookie')||''}}),env);
+   if(!session.ok||(await session.json()).username!==slug)return Response.json({error:'Not authorized'},{status:403,headers});
+  }
   if(request.method==='POST'){
    if(request.headers.get('Origin')!==url.origin)return Response.json({error:'Origin not allowed'},{status:403,headers});
    const session=await profiles(new Request(new URL('/api/account/me',url.origin),{headers:{Cookie:request.headers.get('Cookie')||''}}),env);
    if(!session.ok)return Response.json({error:'Account service unavailable'},{status:503,headers});
-   if((await session.json()).username===slug)return visits(new Request(request.url),env,'profile:'+slug);
+   if((await session.json()).username===slug)return visits(new Request(new URL(url.pathname,url.origin)),env,'profile:'+slug);
   }
   return visits(request,env,'profile:'+slug);
  }
