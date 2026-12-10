@@ -79,3 +79,5 @@ Daily visit tracking begins on deployment; no historical daily figures are backf
 ## Creator tools (3.1)
 
 Every account can customize profile fonts, name effects, card radius/width/blur and link hover motion. Theme JSON exports contain appearance settings only, not account details, profile text, links or uploads. Import applies recognized settings to the draft; publish to save. Profile discovery is opt-in; existing profiles remain unlisted unless enabled. Discovery returns at most 30 recently updated matches. Visitor autoplay, mute and volume preferences are stored locally in the browser; browser autoplay restrictions still apply.
+
+Profiles support ordered playlists of up to five tracks, including the existing single custom upload. Older profiles remain compatible.

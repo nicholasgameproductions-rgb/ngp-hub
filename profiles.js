@@ -21,7 +21,7 @@ export function validateProfile(p){
   const name=clean(p.name,40),bio=clean(p.bio,400);
   if(!name||bio===null||!image(p.avatar,80000)||!image(p.background,200000))return null;
   if(!/^#[0-9a-f]{6}$/i.test(p.accent)||!/^#[0-9a-f]{6}$/i.test(p.color)||!['rain','snow','off'].includes(p.weather)||!['glass','solid','minimal'].includes(p.layout))return null;
-  if(!Array.isArray(p.songs)||p.songs.length>2||new Set(p.songs).size!==p.songs.length||p.songs.some(id=>typeof id!=='string'||!/^(?:custom-1|track-(?:0[1-9]|[1-9][0-9]|1[0-3][0-9]|14[0-5]))$/.test(id)))return null;
+  if(!Array.isArray(p.songs)||p.songs.length>5||new Set(p.songs).size!==p.songs.length||p.songs.some(id=>typeof id!=='string'||!/^(?:custom-1|track-(?:0[1-9]|[1-9][0-9]|1[0-3][0-9]|14[0-5]))$/.test(id)))return null;
   if(!Array.isArray(p.links)||p.links.length>12)return null;
   const links=[],seen=new Set();
   for(const link of p.links){

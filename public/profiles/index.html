@@ -8,7 +8,7 @@
 <title>Profiles / NGP</title>
 <link rel="icon" href="/nicholasgp-avatar.png">
 <link rel="stylesheet" href="/weather.css">
-<link rel="stylesheet" href="/profile-pages.css?v=15">
+<link rel="stylesheet" href="/profile-pages.css?v=16">
 </head>
 <body data-page="profiles">
 <header class="profile-top"><a class="profile-brand" href="/"><img src="/nicholasgp-avatar.png" alt="" width="26" height="26"><span>NGP Hub</span></a><span class="profile-crumb">/ <a href="/profiles/">Profiles</a></span><div class="account-nav"><a href="/profiles/" id="accountHome">Dashboard</a><a href="/profiles/" id="publicProfileLink" hidden>View profile</a><button id="accountOpen" type="button">Log in</button><button id="discoverOpen" type="button">Explore</button><button id="socialSettings" type="button" hidden>Account</button><button id="logout" type="button" hidden>Log out</button></div></header>
@@ -69,7 +69,7 @@
       <label>Search songs <input id="songSearch" type="search" placeholder="Search the music library"></label>
       <label>First song <select id="song1"><option value="">No song</option></select></label>
       <label>Second song <select id="song2"><option value="">No song</option></select></label>
-      <button type="button" id="swapSongs">Swap song order</button>
+      <label>Third song <select id="song3"><option value="">No song</option></select></label><label>Fourth song <select id="song4"><option value="">No song</option></select></label><label>Fifth song <select id="song5"><option value="">No song</option></select></label><div class="playlist-actions"><button type="button" id="swapSongs">Swap first two</button><button type="button" id="rotateSongs">Move first to end</button><button type="button" id="clearSongs">Clear playlist</button></div><p class="muted">Choose up to five different songs. They play in order, then repeat.</p>
       <label>Starting volume <input type="range" id="defaultVolume" min="0" max="100" value="25"><output id="defaultVolumeValue">25%</output></label>
       <label class="profile-check"><input type="checkbox" id="entryEnabled" checked> Show enter screen if autoplay is blocked</label>
       <label class="profile-check"><input type="checkbox" id="reactiveEnabled" checked> Music-reactive weather</label>
@@ -101,6 +101,6 @@
 <div class="ngp-weather" aria-hidden="true"></div>
 <script src="/music-catalog.js?v=261" defer></script>
 <script src="/profile-views.js?v=2" defer></script>
-<script src="/profile-social.js?v=3" defer></script><script src="/profile-pages.js?v=21" defer></script>
+<script src="/profile-social.js?v=3" defer></script><script src="/profile-pages.js?v=22" defer></script>
 <script src="/weather-interaction.js?v=318" defer></script>
 </body></html>

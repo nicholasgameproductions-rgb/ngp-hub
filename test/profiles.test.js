@@ -4,14 +4,14 @@ import {validateProfile,Profiles,validUsername,validPassword,googleAuthURL} from
 import {readFile} from 'node:fs/promises';
 
 const sample={slug:'test-user',name:'Test',bio:'Hello',avatar:'',background:'',accent:'#dcb6c9',color:'#190d14',weather:'rain',layout:'glass',songs:['track-01','track-145'],links:[{label:'GitHub',url:'https://github.com/'}]};
-test('Profile fields, reserved names, image types and two-song cap are validated',()=>{
+test('Profile fields, reserved names, image types and five-song cap are validated',()=>{
   assert.deepEqual(validateProfile(sample),sample);
   for(const p of [
     {...sample,slug:'nicholasgp'},
     {...sample,avatar:'data:image/svg+xml;base64,AAAA'},
     {...sample,links:[{label:'Unsafe',url:'javascript:alert(1)'}]},
     {...sample,links:[{label:'Unsafe',url:'https://user:pass@example.com/'}]},
-    {...sample,songs:['track-01','track-02','track-03']},
+    {...sample,songs:['track-01','track-02','track-03','track-04','track-05','track-06']},
     {...sample,songs:['track-01','track-01']},
     {...sample,color:'red; background:url(x)'}
   ])assert.equal(validateProfile(p),null);
@@ -117,7 +117,7 @@ test('Existing profiles can be claimed only using their original key',async()=>{
   assert.equal((await profiles.fetch(request('/api/profiles/'+sample.slug,'PUT',sample,{token:key}))).status,401);
   assert.equal((await profiles.fetch(request('/api/profiles/'+sample.slug,'PUT',sample,{cookie:cookie(claimed)}))).status,200);
 });
-test('The standalone editor has all referenced controls and keeps two-song order',async()=>{
+test('The standalone editor has all referenced controls and supports ordered playlists',async()=>{
   const html=await readFile(new URL('../public/profiles/index.html',import.meta.url),'utf8');
   const js=await readFile(new URL('../public/profile-pages.js',import.meta.url),'utf8');
   const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
@@ -234,3 +234,6 @@ test('Profile views are initialized before the editor and refreshed on publish',
  assert.ok(js.includes("countVisit:false"));
  assert.ok(html.includes('id="findUsername"'));
 });
+
+
+test('Five ordered songs round-trip and a sixth is rejected',()=>{const songs=['track-01','track-02','track-03','track-04','track-145'];assert.deepEqual(validateProfile({...sample,songs}).songs,songs);assert.equal(validateProfile({...sample,songs:[...songs,'track-05']}),null);});

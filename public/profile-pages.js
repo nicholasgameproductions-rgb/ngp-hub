@@ -31,7 +31,8 @@ window.ngpSiteMusic={bass(){
   const gain=energy/peak,rise=Math.max(0,energy-previous)/Math.max(.0003,previous);previous=energy;
   pulse=Math.max(energy>.00004?Math.min(1,gain*.35+rise*.8):0,pulse*Math.exp(-dt/.18));return pulse;
 }};
-for(const id of ['song1','song2'])for(const t of catalog.values()){
+const songFields=['song1','song2','song3','song4','song5'];
+for(const id of songFields)for(const t of catalog.values()){
   const option=document.createElement('option');option.value=t.id;option.textContent=t.title;$(id).append(option);
 }
 const status=(text,editing=true)=>$(editing?'formStatus':'publicStatus').textContent=text;
@@ -54,7 +55,7 @@ function setTrack(i,play=false){
   if(play){if(context||navigator.userActivation?.isActive)unlock();audio.play().then(()=>status('',false)).catch(()=>status('Press Play to retry.',false));}
 }
 function setPlaylist(songs){
-  const next=songs.filter(id=>catalog.has(id)).slice(0,2);
+  const next=[...new Set(songs.filter(id=>catalog.has(id)))].slice(0,5);
   if(JSON.stringify(next)===JSON.stringify(playlist))return;
   audio.pause();playlist=next;$('player').hidden=!playlist.length;$('playlist').replaceChildren();
   if(!playlist.length){audio.removeAttribute('src');audio.load();return;}
@@ -68,7 +69,9 @@ $('playSong').onclick=()=>{if(!playlist.length)return;if(audio.paused){unlock();
 $('nextSong').onclick=()=>setTrack(index+1,true);
 $('previousSong').onclick=()=>setTrack(index-1,true);
 $('swapSongs').onclick=()=>{const v=$('song1').value;$('song1').value=$('song2').value;$('song2').value=v;preview();};
-$('songSearch').oninput=()=>{const query=$('songSearch').value.trim().toLowerCase();for(const id of ['song1','song2'])for(const option of $(id).options)option.hidden=Boolean(option.value&&option.value!==$(id).value&&!option.textContent.toLowerCase().includes(query));};
+$('rotateSongs').onclick=()=>{const list=songFields.map(id=>$(id).value).filter(Boolean);if(list.length>1){list.push(list.shift());songFields.forEach((id,i)=>$(id).value=list[i]||'');preview();}};
+$('clearSongs').onclick=()=>{songFields.forEach(id=>$(id).value='');preview();};
+$('songSearch').oninput=()=>{const query=$('songSearch').value.trim().toLowerCase();for(const id of songFields)for(const option of $(id).options)option.hidden=Boolean(option.value&&option.value!==$(id).value&&!option.textContent.toLowerCase().includes(query));};
 audio.addEventListener('loadedmetadata',()=>{const t=audio.duration;$('duration').textContent=Number.isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';});
 audio.addEventListener('ended',()=>setTrack(index+1,true));
 for(const event of ['play','pause','ended'])audio.addEventListener(event,()=>{const b=$('playSong');b.dataset.playing=String(!audio.paused);b.setAttribute('aria-label',audio.paused?'Play':'Pause');b.title=audio.paused?'Play':'Pause';});
@@ -163,7 +166,7 @@ function display(p){
 function appearance(){return {linkStyle:$('linkStyle').value,align:$('align').value,avatarShape:$('avatarShape').value,opacity:Number($('opacity').value),wallpaperDim:Number($('wallpaperDim').value),volume:Number($('defaultVolume').value),entry:$('entryEnabled').checked,reactive:$('reactiveEnabled').checked};}
 function collect(){
  const links=[...$('linkFields').children].map(row=>({label:row.querySelector('.link-label').value.trim(),url:safeLink(row.querySelector('.link-url').value)||row.querySelector('.link-url').value.trim(),description:row.querySelector('.link-desc').value.trim(),featured:row.querySelector('.link-feature').checked})).filter(l=>l.label||l.url||l.description);
- return {slug:$('slug').value.trim().toLowerCase(),name:$('name').value.trim(),bio:$('bio').value,accent:$('accent').value,color:$('color').value,layout:$('layout').value,weather:$('weather').value,avatar,background,songs:[$('song1').value,$('song2').value].filter(Boolean),links,appearance:appearance(),extras:{discover:$('discoverEnabled').checked,font:$('profileFont').value,nameEffect:$('nameEffect').value,cardWidth:$('cardWidth').value,linkMotion:$('linkMotion').value,radius:Number($('cardRadius').value),blur:Number($('cardBlur').value),bioEffect:$('bioEffect').value,cursor:$('cursorMode').value,cursorImage,hotX:Math.max(0,Math.min(31,Math.floor(Number($('hotX').value)||0))),hotY:Math.max(0,Math.min(31,Math.floor(Number($('hotY').value)||0)))}};
+ return {slug:$('slug').value.trim().toLowerCase(),name:$('name').value.trim(),bio:$('bio').value,accent:$('accent').value,color:$('color').value,layout:$('layout').value,weather:$('weather').value,avatar,background,songs:songFields.map(id=>$(id).value).filter(Boolean),links,appearance:appearance(),extras:{discover:$('discoverEnabled').checked,font:$('profileFont').value,nameEffect:$('nameEffect').value,cardWidth:$('cardWidth').value,linkMotion:$('linkMotion').value,radius:Number($('cardRadius').value),blur:Number($('cardBlur').value),bioEffect:$('bioEffect').value,cursor:$('cursorMode').value,cursorImage,hotX:Math.max(0,Math.min(31,Math.floor(Number($('hotX').value)||0))),hotY:Math.max(0,Math.min(31,Math.floor(Number($('hotY').value)||0)))}};
 }
 let baseline='',dirty=false,lastPreviewVolume=-1;
 function updateLinks(){
@@ -247,7 +250,7 @@ function edit(open){
   if(account&&!saved)$('slug').value=account.username;
   if(open&&saved){
     for(const id of ['slug','name','bio','accent','color','layout','weather'])$(id).value=saved[id];
-    avatar=saved.avatar;background=saved.background;$('song1').value=saved.songs[0]||'';$('song2').value=saved.songs[1]||'';
+    avatar=saved.avatar;background=saved.background;songFields.forEach((id,i)=>$(id).value=saved.songs[i]||'');
     $('linkFields').replaceChildren();for(const link of saved.links)addLink(link.label,link.url,link.description||'',Boolean(link.featured));
     applyAppearance(saved.appearance);applyExtras(saved);
   }
@@ -277,7 +280,7 @@ $('profileForm').onsubmit=async e=>{
   e.preventDefault();if(busy||uploading)return;const p=collect();
   if(!p.name||p.name.length>40||p.bio.length>400){tab('identity');status('Enter a display name and keep your bio under 400 characters.');return;}
   if(!slugPattern.test(p.slug)){tab('identity');status('Use 3–24 lowercase letters, numbers, underscores or hyphens.');return;}
-  if(new Set(p.songs).size!==p.songs.length){tab('music');status('Choose two different songs.');return;}
+  if(new Set(p.songs).size!==p.songs.length){tab('music');status('Choose different songs for each playlist slot.');return;}
   if(p.links.some(l=>!l.label||!safeLink(l.url))||new Set(p.links.map(l=>safeLink(l.url))).size!==p.links.length){tab('links');status('Each link needs a title, a valid HTTPS address and no duplicates.');return;}
   if(!account||account.username!==p.slug){if(google.pending&&!account){showGoogleClaim();return;}openAuth('register',p.slug);status('Sign up or log in to publish.');return;}
   busy=true;$('publish').disabled=true;
@@ -407,7 +410,7 @@ function restoreDraft(){
   const p=d.profile;
   for(const id of ['slug','name','bio','accent','color','layout','weather'])$(id).value=p[id]||$(id).value;
   if(account)$('slug').value=account.username;
-  avatar=p.avatar||'';background=p.background||'';$('song1').value=p.songs?.[0]||'';$('song2').value=p.songs?.[1]||'';
+  avatar=p.avatar||'';background=p.background||'';songFields.forEach((id,i)=>$(id).value=p.songs?.[i]||'');
   $('linkFields').replaceChildren();for(const link of p.links||[])addLink(link.label,link.url,link.description||'',Boolean(link.featured));
   applyAppearance(p.appearance);applyExtras(p);preview();
  }catch{}
@@ -439,10 +442,10 @@ $('googleClaimForm').onsubmit=async e=>{
  }catch(e){$('googleClaimStatus').textContent=e.message;}
  finally{authBusy=false;$('googleClaim').disabled=false;}
 };
-function installAudio(meta,slug){if(!meta||!slug)return;catalog.set('custom-1',{id:'custom-1',title:meta.title,url:'/api/profiles/'+encodeURIComponent(slug)+'/audio?v='+meta.updated});for(const id of ['song1','song2']){const s=$(id);let o=[...s.options].find(x=>x.value==='custom-1');if(!o){o=document.createElement('option');o.value='custom-1';s.append(o);}o.textContent=meta.title+' (custom)';}}
+function installAudio(meta,slug){if(!meta||!slug)return;const wasPlaying=playlist[index]==='custom-1',oldUrl=catalog.get('custom-1')?.url;catalog.set('custom-1',{id:'custom-1',title:meta.title,url:'/api/profiles/'+encodeURIComponent(slug)+'/audio?v='+meta.updated});for(const id of songFields){const s=$(id);let o=[...s.options].find(x=>x.value==='custom-1');if(!o){o=document.createElement('option');o.value='custom-1';s.append(o);}o.textContent=meta.title+' (custom)';}if(wasPlaying&&oldUrl!==catalog.get('custom-1').url)setTrack(index,!audio.paused);}
 async function loadCustom(slug,own=false){try{const r=await fetch(own?'/api/account/features/settings':'/api/profiles/'+encodeURIComponent(slug)+'/social',{signal:AbortSignal.timeout(5000)});if(r.ok){const d=await r.json();installAudio(own?d.audio:d.custom,slug);}}catch{}}
 $('uploadAudio').onclick=async()=>{const file=$('customFile').files[0],title=$('customTitle').value.trim();if(!account||!file||!title||file.size>4194304){$('audioStatus').textContent='Sign in and choose a title and audio file up to 4 MiB.';return;}const b=$('uploadAudio');b.disabled=true;try{const r=await fetch('/api/account/features/upload',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Track-Title':encodeURIComponent(title)},body:file});const d=await r.json();if(!r.ok)throw Error(d.error);installAudio(d.audio,account.username);$('audioStatus').textContent='Uploaded. Select the custom song in your playlist.';}catch(e){$('audioStatus').textContent=e.message;}finally{b.disabled=false;}};
-$('removeAudio').onclick=async()=>{try{await accountAPI('features/audio/remove',{});for(const id of ['song1','song2']){const o=[...$(id).options].find(x=>x.value==='custom-1');if(o)o.remove();}catalog.delete('custom-1');preview();$('audioStatus').textContent='Removed.';}catch(e){$('audioStatus').textContent=e.message;}};
+$('removeAudio').onclick=async()=>{try{await accountAPI('features/audio/remove',{});for(const id of songFields){const o=[...$(id).options].find(x=>x.value==='custom-1');if(o)o.remove();}catalog.delete('custom-1');preview();$('audioStatus').textContent='Removed.';}catch(e){$('audioStatus').textContent=e.message;}};
 async function start(){
  const initialAuth=authVersion;
  const initialProfile=requested?api(requested).then(value=>({value}),error=>({error})):null;
