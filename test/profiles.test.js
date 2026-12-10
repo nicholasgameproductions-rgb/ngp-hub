@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {validateProfile,Profiles} from '../profiles.js';
+import {validateProfile,Profiles,validUsername,validPassword} from '../profiles.js';
 import {readFile} from 'node:fs/promises';
 
 const sample={slug:'test-user',name:'Test',bio:'Hello',avatar:'',background:'',accent:'#dcb6c9',color:'#190d14',weather:'rain',layout:'glass',songs:['track-01','track-145'],links:[{label:'GitHub',url:'https://github.com/'}]};
@@ -17,35 +17,92 @@ test('Profile fields, reserved names, image types and two-song cap are validated
   ])assert.equal(validateProfile(p),null);
 });
 function mockStorage(){
-  const rows=new Map(),reports=new Map();
-  return {sql:{exec(query,...args){
-    if(query.startsWith('CREATE TABLE'))return {};
-    if(query.startsWith('SELECT * FROM profiles'))return {toArray:()=>rows.has(args[0])?[rows.get(args[0])]:[]};
-    if(query.startsWith('SELECT COUNT(*)'))return {one:()=>({n:rows.size})};
-    if(query.startsWith('INSERT INTO profiles')){const [slug,secret,data,updated]=args;rows.set(slug,{slug,secret,data,updated});return {};}
-    if(query.startsWith('UPDATE profiles')){const [data,updated,slug]=args;Object.assign(rows.get(slug),{data,updated});return {};}
-    if(query.startsWith('DELETE FROM profiles')){rows.delete(args[0]);return {};}
-    if(query.startsWith('DELETE FROM reports')){reports.delete(args[0]);return {};}
-    if(query.startsWith('INSERT INTO reports')){reports.set(args[0],(reports.get(args[0])||0)+1);return {};}
-    if(query.startsWith('SELECT slug,count FROM reports'))return {toArray:()=>[...reports].map(([slug,count])=>({slug,count}))};
-    throw Error('Unexpected query '+query);
+  const rows=new Map(),accounts=new Map(),sessions=new Map(),limits=new Map(),reports=new Map();
+  const result=values=>({toArray:()=>values,one:()=>values[0]});
+  return {rows,accounts,sessions,sql:{exec(q,...a){
+    if(q.startsWith('CREATE '))return result([]);
+    if(q.startsWith('SELECT * FROM profiles'))return result(rows.has(a[0])?[rows.get(a[0])]:[]);
+    if(q.startsWith('SELECT * FROM accounts'))return result(accounts.has(a[0])?[accounts.get(a[0])]:[]);
+    if(q.startsWith('SELECT * FROM sessions')){const row=sessions.get(a[0]);return result(row&&row.expires>a[1]?[row]:[]);}
+    if(q.startsWith('SELECT count FROM auth_limits'))return result(limits.has(a[0])?[limits.get(a[0])]:[]);
+    if(q.includes('SELECT COUNT(*) AS n FROM '))return result([{n:({profiles:rows,accounts,auth_limits:limits})[q.split(' ').at(-1)].size}]);
+    if(q.startsWith('INSERT INTO accounts')){const [slug,salt,password,recovery]=a;accounts.set(slug,{slug,salt,password,recovery});return result([]);}
+    if(q.startsWith('UPDATE accounts')){const [salt,password,recovery,slug]=a;Object.assign(accounts.get(slug),{salt,password,recovery});return result([]);}
+    if(q.startsWith('INSERT INTO sessions')){const [token,slug,expires]=a;sessions.set(token,{token,slug,expires});return result([]);}
+    if(q.startsWith('DELETE FROM sessions WHERE expires')){for(const [k,v] of sessions)if(v.expires<=a[0])sessions.delete(k);return result([]);}
+    if(q.includes('token NOT IN')){const keep=[...sessions.values()].filter(v=>v.slug===a[0]).sort((a,b)=>b.expires-a.expires).slice(0,9);for(const [k,v] of sessions)if(v.slug===a[0]&&!keep.includes(v))sessions.delete(k);return result([]);}
+    if(q.startsWith('DELETE FROM sessions WHERE slug=')){for(const [k,v] of sessions)if(v.slug===a[0])sessions.delete(k);return result([]);}
+    if(q.startsWith('DELETE FROM sessions WHERE token=')){sessions.delete(a[0]);return result([]);}
+    if(q.startsWith('DELETE FROM auth_limits WHERE expires')){for(const [k,v] of limits)if(v.expires<=a[0])limits.delete(k);return result([]);}
+    if(q.startsWith('DELETE FROM auth_limits WHERE bucket')){limits.delete(a[0]);return result([]);}
+    if(q.startsWith('INSERT INTO auth_limits')){const v=limits.get(a[0]);if(v)v.count++;else limits.set(a[0],{count:1,expires:a[1]});return result([]);}
+    if(q.startsWith('INSERT INTO profiles')){const [slug,secret,data,updated]=a;rows.set(slug,{slug,secret,data,updated});return result([]);}
+    if(q.startsWith('UPDATE profiles SET secret=')){rows.get(a[1]).secret=a[0];return result([]);}
+    if(q.startsWith('UPDATE profiles')){const [data,updated,slug]=a;Object.assign(rows.get(slug),{data,updated});return result([]);}
+    if(q.startsWith('DELETE FROM profiles')){rows.delete(a[0]);return result([]);}
+    if(q.startsWith('DELETE FROM reports')){reports.delete(a[0]);return result([]);}
+    if(q.startsWith('INSERT INTO reports')){reports.set(a[0],(reports.get(a[0])||0)+1);return result([]);}
+    if(q.startsWith('SELECT slug,count FROM reports'))return result([...reports].map(([slug,count])=>({slug,count})));
+    throw Error('Unexpected query '+q);
   }}};
 }
-test('Profile ownership, conflict handling, reports and deletion',async()=>{
-  const profiles=new Profiles({storage:mockStorage()},{GUESTBOOK_ADMIN_TOKEN:'admin-secret-at-least-24-characters'});
-  const origin='https://hub.example',key='a'.repeat(64),wrong='b'.repeat(64);
-  const req=(method,token,p,op='',from=origin)=>new Request(origin+'/api/profiles/'+sample.slug+op,{method,headers:{Origin:from,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:p?JSON.stringify(p):undefined});
-  assert.equal((await profiles.fetch(req('POST',key,sample,'','https://other.example'))).status,403);
-  assert.equal((await profiles.fetch(req('POST',key,sample))).status,201);
-  assert.equal((await profiles.fetch(req('POST',wrong,sample))).status,409);
-  const publicResponse=await (await profiles.fetch(req('GET',''))).json();
-  assert.deepEqual(publicResponse,{profile:sample});
-  assert.equal((await profiles.fetch(req('PUT',wrong,{...sample,bio:'Bad'}))).status,403);
-  assert.equal((await profiles.fetch(req('PUT',key,{...sample,bio:'New'}))).status,200);
-  assert.equal((await profiles.fetch(req('POST','',null,'/report'))).status,200);
-  assert.equal((await profiles.fetch(req('DELETE',wrong))).status,403);
-  assert.equal((await profiles.fetch(req('DELETE',key))).status,200);
-  assert.equal((await profiles.fetch(req('GET',''))).status,404);
+const origin='https://hub.example';
+const pass='correct horse battery staple';
+function request(path,method='GET',data,options={}){
+  return new Request(origin+path,{method,headers:{Origin:options.origin||origin,Cookie:options.cookie||'',Authorization:options.token?'Bearer '+options.token:'','Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});
+}
+const cookie=r=>r.headers.get('Set-Cookie')?.split(';')[0];
+test('Accounts require strong passwords and reserve site routes',()=>{
+  for(const name of ['music','profiles','nicholasgp','admin','api','a.b','../x'])assert.equal(validUsername(name),false);
+  assert.equal(validUsername('test-user'),true);
+  assert.equal(validPassword('short'),false);
+});
+test('Register, login, profile authorization, recovery and logout',async()=>{
+  const storage=mockStorage(),profiles=new Profiles({storage},{});
+  const auth=(op,data,opts)=>profiles.fetch(request('/api/account/'+op,'POST',data,opts));
+  const api=(method,data,opts)=>profiles.fetch(request('/api/profiles/'+sample.slug,method,data,opts));
+  assert.equal((await api('POST',sample)).status,401);
+  assert.equal((await auth('register',{username:sample.slug,password:pass},{origin:'https://other.example'})).status,403);
+  const created=await auth('register',{username:sample.slug,password:pass});
+  assert.equal(created.status,200);
+  assert.ok(created.headers.get('Set-Cookie').includes('HttpOnly'));
+  assert.ok(created.headers.get('Set-Cookie').includes('Secure'));
+  const token=cookie(created),data=await created.json();
+  assert.ok(/^[a-f0-9]{64}$/.test(data.recovery));
+  assert.ok(storage.accounts.get(sample.slug).password!==pass);
+  assert.equal((await auth('register',{username:sample.slug,password:pass})).status,409);
+  assert.equal((await auth('login',{username:sample.slug,password:'wrong password123'})).status,401);
+  assert.equal((await api('POST',sample,{cookie:token})).status,201);
+  assert.deepEqual(await (await api('GET')).json(),{profile:sample});
+  assert.equal((await api('PUT',{...sample,bio:'Other'})).status,401);
+  const other=await auth('register',{username:'other-user',password:pass});
+  assert.equal((await api('PUT',sample,{cookie:cookie(other)})).status,401);
+  assert.equal((await api('PUT',{...sample,bio:'Updated'},{cookie:token})).status,200);
+  assert.equal((await api('DELETE',undefined,{cookie:cookie(other)})).status,403);
+  const login=await auth('login',{username:sample.slug,password:pass});
+  assert.equal(login.status,200);
+  const recovered=await auth('recover',{username:sample.slug,password:'new long password!',recovery:data.recovery});
+  assert.equal(recovered.status,200);
+  const rotated=cookie(recovered);
+  assert.equal((await api('PUT',sample,{cookie:token})).status,401);
+  assert.equal((await api('PUT',sample,{cookie:cookie(login)})).status,401);
+  assert.equal((await auth('recover',{username:sample.slug,password:pass,recovery:data.recovery})).status,403);
+  assert.equal((await auth('login',{username:sample.slug,password:pass})).status,401);
+  assert.equal((await api('PUT',sample,{cookie:rotated})).status,200);
+  assert.equal((await auth('logout',{}, {cookie:rotated})).status,200);
+  assert.equal((await api('PUT',sample,{cookie:rotated})).status,401);
+});
+test('Existing profiles can be claimed only using their original key',async()=>{
+  const storage=mockStorage(),profiles=new Profiles({storage},{});
+  const key='a'.repeat(64);
+  const secret=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key))),x=>x.toString(16).padStart(2,'0')).join('');
+  storage.rows.set(sample.slug,{slug:sample.slug,secret,data:JSON.stringify(sample),updated:0});
+  const register=editKey=>profiles.fetch(request('/api/account/register','POST',{username:sample.slug,password:pass,editKey}));
+  assert.equal((await register('b'.repeat(64))).status,409);
+  const claimed=await register(key);assert.equal(claimed.status,200);
+  assert.equal(storage.rows.get(sample.slug).secret,'account');
+  assert.equal((await profiles.fetch(request('/api/profiles/'+sample.slug,'PUT',sample,{token:key}))).status,401);
+  assert.equal((await profiles.fetch(request('/api/profiles/'+sample.slug,'PUT',sample,{cookie:cookie(claimed)}))).status,200);
 });
 test('The standalone editor has all referenced controls and keeps two-song order',async()=>{
   const html=await readFile(new URL('../public/profiles/index.html',import.meta.url),'utf8');
@@ -54,6 +111,7 @@ test('The standalone editor has all referenced controls and keeps two-song order
   for(const match of js.matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.has(match[1]),match[1]);
   assert.ok(js.includes("audio.addEventListener('ended',()=>setTrack(index+1,true))"));
   assert.ok(js.includes("setTrack(0,true)"));
-  assert.ok(js.includes("crypto.getRandomValues"));
+  assert.ok(js.includes("credentials:'same-origin'"));
+  assert.ok(js.includes("location.origin+'/'+encodeURIComponent(slug)"));
   new Function(js);
 });
