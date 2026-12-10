@@ -324,11 +324,12 @@ $('accountDialog').addEventListener('cancel',e=>{if(authBusy||!$('recoveryCard')
 $('logout').onclick=async()=>{if(dirty&&!confirm('Log out and discard unsaved changes?'))return;try{await accountAPI('logout',{});dirty=false;location.href='/profiles/';}catch(e){status(e.message,false);}};
 
 function googleControls(){
- $('googleArea').hidden=!google.enabled;
- $('googleSignIn').disabled=Boolean(account&&google.linked);
+ $('googleArea').hidden=false;
+ $('googleSignIn').disabled=!google.enabled||Boolean(account&&google.linked);
  $('googleButtonText').textContent=account?(google.linked?'Google connected':'Connect Google'):'Continue with Google';
- $('googleInfo').textContent=account&&!google.linked?'Connect Google to this signed-in account.':account&&google.linked?'You can sign in using your Google account.':'';
+ $('googleInfo').textContent=!google.enabled?'Google sign-in is not available yet.':account&&!google.linked?'Enter your current password below to connect Google.':account&&google.linked?'Google is connected.':'';
  $('passwordArea').hidden=Boolean(account?.googleOnly);
+ for(const id of ['loginTab','registerTab','recoverTab'])$(id).hidden=Boolean(account);
  if(account?.googleOnly)$('authTitle').textContent='Account';
 }
 function saveDraft(){
@@ -338,7 +339,7 @@ function saveDraft(){
 function restoreDraft(){
  try{
   const raw=sessionStorage.getItem('ngp-google-draft');sessionStorage.removeItem('ngp-google-draft');
-  const d=JSON.parse(raw);if(!d||Date.now()-d.time>600000||!d.profile||saved)return;
+  const d=JSON.parse(raw);if(!d||Date.now()-d.time>600000||!d.profile||(saved&&(!account||saved.slug!==account.username||d.profile.slug!==saved.slug)))return;
   const p=d.profile;
   for(const id of ['slug','name','bio','accent','color','layout','weather'])$(id).value=p[id]||$(id).value;
   if(account)$('slug').value=account.username;
@@ -350,7 +351,7 @@ function restoreDraft(){
 $('googleSignIn').onclick=async()=>{
  if(authBusy)return;authBusy=true;$('googleSignIn').disabled=true;
  try{
-  const result=await accountAPI('google/start',{});
+  const result=await accountAPI('google/start',account?{current:$('currentPassword').value}:{});
   const url=new URL(result.url);if(url.origin!=='https://accounts.google.com')throw Error('Invalid sign-in destination');
   saveDraft();dirty=false;location.assign(url.href);
  }catch(e){$('authStatus').textContent=e.message;}
@@ -364,7 +365,7 @@ function showGoogleClaim(){
  $('googleUsername').focus();
 }
 $('googleUsername').oninput=()=>{$('googleAddress').textContent=slugPattern.test($('googleUsername').value.trim().toLowerCase())?shareURL($('googleUsername').value.trim().toLowerCase()):'';};
-$('googleCancel').onclick=()=>{if(!authBusy)$('accountDialog').close();};
+$('googleCancel').onclick=async()=>{if(authBusy)return;try{await accountAPI('google/cancel',{});google.pending=false;$('accountDialog').close();}catch(e){$('googleClaimStatus').textContent=e.message;}};
 $('googleClaimForm').onsubmit=async e=>{
  e.preventDefault();if(authBusy)return;authBusy=true;$('googleClaim').disabled=true;
  try{
@@ -384,7 +385,7 @@ async function start(){
  }else if(account?.hasProfile){try{saved=(await api(account.username)).profile;edit(true);}catch(e){status(e.message,false);}}
  else{edit(true);}
  const returned=new URLSearchParams(location.search).get('google');
- if(returned){history.replaceState(null,'','/profiles/');if(!saved)restoreDraft();if(google.pending)showGoogleClaim();else if(returned==='error'){openAuth(account?'password':'login');$('authStatus').textContent='Google sign-in did not complete. Try again.';}else if(returned==='linked'){status('Google account connected.');}}
+ if(returned){history.replaceState(null,'','/profiles/');restoreDraft();if(google.pending)showGoogleClaim();else if(returned==='error'){openAuth(account?'password':'login');$('authStatus').textContent='Google sign-in did not complete. Try again.';}else if(returned==='linked'){status('Google account connected.');}}
 }
 start();
 })();
