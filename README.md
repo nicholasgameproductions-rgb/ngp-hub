@@ -109,3 +109,7 @@ Screenshot-inspired personal home, floating mute/settings/fullscreen, optional s
 ## v2.9
 
 Public-facing refinement of all eight pages. Consistent optional rose tint across the hub, avatar navigation, improved responsive project directory, clear server join guide, launcher details, music library, tools, local workspace and update directory. Added current-page sharing, public hub link copying, visible home server status, route-specific canonical URLs and social previews. Existing data and rate-limit handling retained. No fake metrics or presence.
+
+## v3.0
+
+NGP Typing Studio uses the project's original SVG renderer locally for instant previews. Added five presets, full canvas/font/timing/position controls, background and transparency, stacked lines, SVG download, GIF export through the public typing service, Markdown/HTML/direct link output, local preset storage and editable share links. All pages use shared rose/graphite palette tokens and consistent control styling. Public profile label no longer publishes a location. The existing server rate-limit protection remains unchanged.
