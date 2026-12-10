@@ -82,3 +82,19 @@ body { -webkit-font-smoothing: antialiased; font-kerning: normal; }
   .feature-tabs button { font-size: 11px; padding-inline: 8px; }
   .editor .two > label { min-width: 0; }
 }
+
+/* Keep public profiles customizable; only refine shared controls. */
+.user-card .discord-profile-identity > a { padding: 5px; }
+.user-card .discord-profile-identity .discord-presence-body { min-width: 0; }
+.user-card .profile-player { background: #00000012; }
+.user-card .profile-footer button:hover { color: var(--ink); }
+.user-card .profile-comments summary { padding-block: 4px; }
+#featureDialog { max-height: min(86dvh, 700px); }
+#featureContent .feature-row > button { min-height: 34px; }
+.editor .editor-save .primary { min-height: 39px; }
+@media(max-width: 540px) {
+  .user-card .profile-player .track-row { gap: 6px; }
+  .user-card .profile-footer { column-gap: 7px; }
+  .editor input:not([type=range]):not([type=checkbox]):not([type=color]),
+  .editor textarea, .editor select, .account-dialog input:not([type=checkbox]) { font-size: 16px; }
+}

@@ -167,7 +167,7 @@ html[data-weather-paused=true] .ngp-weather .snowfall,html[data-weather-paused=t
 }
 
 @media(prefers-reduced-motion:reduce) {
-  html: not([data-weather-ready]) .ngp-weather {
+  html:not([data-weather-ready]) .ngp-weather {
     display: none;
   }
 }
@@ -208,3 +208,17 @@ html[data-weather-paused=true] .ngp-weather .snowfall,html[data-weather-paused=t
 
 /* Rain fallback: no artificial puddles at the viewport edge. */
 html[data-weather=rain] .ngp-weather .drop::after{display:none!important}html[data-weather=rain] .ngp-weather .drop>.rain-streak{border-radius:1px;background:linear-gradient(to bottom,transparent,rgba(187,205,223,.2) 55%,rgba(211,225,237,.68))}html[data-theme=light][data-weather=rain] .ngp-weather .drop>.rain-streak{background:linear-gradient(to bottom,transparent,rgba(72,93,112,.5))}
+
+/* Static fallback: ordinary flakes rather than snowflake glyphs. */
+.ngp-weather .snowfall {
+  font-size: 0;
+  width: calc(var(--size) * .24);
+  height: calc(var(--size) * .24);
+  border-radius: 45%;
+  background: currentColor;
+}
+html[data-weather=rain] .ngp-weather .snowfield,
+html[data-weather=snow] .ngp-weather .rainfield { display: none !important; }
+.ngp-weather[data-canvas-weather=true] .snowfield,
+.ngp-weather[data-canvas-weather=true] .rainfield { display: none !important; }
+html[data-motion=off] .ngp-weather:not([data-canvas-weather=true]) { display: none; }
