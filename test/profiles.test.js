@@ -123,7 +123,9 @@ test('The standalone editor has all referenced controls and keeps two-song order
   const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
   for(const match of js.matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.has(match[1]),match[1]);
   assert.ok(js.includes("audio.addEventListener('ended',()=>setTrack(index+1,true))"));
-  assert.ok(js.includes("setTrack(0,true)"));
+  assert.ok(js.includes("void autoplayProfile(saved)"));
+  assert.ok(js.includes("await audio.play()"));
+  assert.ok(js.includes("NotAllowedError"));
   assert.ok(js.includes("credentials:'same-origin'"));
   assert.ok(js.includes("location.origin+'/'+encodeURIComponent(slug)"));
   new Function(js);

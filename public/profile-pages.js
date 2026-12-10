@@ -50,7 +50,7 @@ function setTrack(i,play=false){
   $('trackTitle').textContent=track.title;$('trackIndex').textContent=(index+1)+' / '+playlist.length;
   $('seek').value=0;$('time').textContent='0:00';$('duration').textContent='0:00';
   for(const [i,button] of [...$('playlist').children].entries())button.setAttribute('aria-current',String(i===index));
-  if(play){unlock();audio.play().catch(()=>status('Press Play to retry.',false));}
+  if(play){if(context||navigator.userActivation?.isActive)unlock();audio.play().then(()=>status('',false)).catch(()=>status('Press Play to retry.',false));}
 }
 function setPlaylist(songs){
   const next=songs.filter(id=>catalog.has(id)).slice(0,2);
@@ -63,14 +63,14 @@ function setPlaylist(songs){
   }
   setTrack(0);
 }
-$('playSong').onclick=()=>{if(!playlist.length)return;if(audio.paused){unlock();audio.play().catch(()=>status('Audio unavailable. Try again.',false));}else audio.pause();};
+$('playSong').onclick=()=>{if(!playlist.length)return;if(audio.paused){unlock();audio.play().then(()=>status('',false)).catch(()=>status('Audio unavailable. Try again.',false));}else audio.pause();};
 $('nextSong').onclick=()=>setTrack(index+1,true);
 $('previousSong').onclick=()=>setTrack(index-1,true);
 $('swapSongs').onclick=()=>{const v=$('song1').value;$('song1').value=$('song2').value;$('song2').value=v;preview();};
 $('songSearch').oninput=()=>{const query=$('songSearch').value.trim().toLowerCase();for(const id of ['song1','song2'])for(const option of $(id).options)option.hidden=Boolean(option.value&&option.value!==$(id).value&&!option.textContent.toLowerCase().includes(query));};
 audio.addEventListener('loadedmetadata',()=>{const t=audio.duration;$('duration').textContent=Number.isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';});
 audio.addEventListener('ended',()=>setTrack(index+1,true));
-for(const event of ['play','pause','ended'])audio.addEventListener(event,()=>$('playSong').textContent=audio.paused?'Play':'Pause');
+for(const event of ['play','pause','ended'])audio.addEventListener(event,()=>{const b=$('playSong');b.dataset.playing=String(!audio.paused);b.setAttribute('aria-label',audio.paused?'Play':'Pause');b.title=audio.paused?'Play':'Pause';});
 audio.addEventListener('timeupdate',()=>{const t=audio.currentTime||0;$('time').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');$('seek').value=Number.isFinite(audio.duration)?Math.round(t/audio.duration*1000):0;});
 audio.addEventListener('error',()=>{if(audio.getAttribute('src'))status('This track could not load. Try the other song.',false);});
 $('seek').oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=audio.duration*Number($('seek').value)/1000;};
@@ -206,7 +206,7 @@ function applyAppearance(style){
 }
 window.addEventListener('beforeunload',e=>{if(dirty&&!$('editor').hidden){e.preventDefault();e.returnValue='';}});
 function edit(open){
-  $('editor').hidden=!open;$('previewTag').hidden=!open;document.querySelector('.profile-workspace').classList.toggle('editing',open);
+  document.body.classList.toggle('profile-editing',open);$('editor').hidden=!open;$('previewTag').hidden=!open;document.querySelector('.profile-workspace').classList.toggle('editing',open);
   $('shareProfile').hidden=open||!saved;$('editProfile').hidden=open||!saved||account?.username!==saved.slug;$('reportProfile').hidden=open||!saved;
   $('cancel').hidden=!saved;$('deleteProfile').hidden=!saved||account?.username!==saved.slug;
   $('editorTitle').textContent=saved?'Edit your profile':'Create your profile';$('publish').textContent=saved?'Save changes':'Publish profile';
@@ -258,7 +258,20 @@ $('shareProfile').onclick=async()=>{try{await copy(shareURL(saved.slug));status(
 $('editProfile').onclick=()=>{if(account?.username===saved?.slug)edit(true);};$('cancel').onclick=()=>{if(!dirty||confirm('Discard unsaved changes?'))edit(false);};
 $('deleteProfile').onclick=async()=>{if(!saved||!confirm('Permanently delete this profile?'))return;try{await api(saved.slug,'DELETE');try{localStorage.removeItem('ngp-profile-key:'+saved.slug);}catch{}dirty=false;location.href='/profiles/';}catch(e){status(e.message);}};
 $('reportProfile').onclick=async()=>{if(!saved||!confirm('Report this profile for review?'))return;try{await api(saved.slug,'POST',null,null,'/report');status('Report sent.',false);$('reportProfile').disabled=true;}catch(e){status(e.message,false);}};
-$('enterProfile').onclick=()=>{ $('profileEntry').hidden=true;setTrack(0,true);$('playSong').focus({preventScroll:true}); };
+$('enterProfile').onclick=()=>{ $('profileEntry').hidden=true;unlock();audio.play().then(()=>status('',false)).catch(()=>status('Press Play to retry.',false));$('playSong').focus({preventScroll:true}); };
+// Try audible playback first. Create the audio graph only when a gesture
+// permits it, so autoplay never routes sound into a suspended context.
+async function autoplayProfile(profile){
+ if(!playlist.length)return;
+ try{await audio.play();status('',false);}
+ catch(e){
+  if(e?.name!=='NotAllowedError'){status('This track could not start. Press Play to retry.',false);return;}
+  if(profile.appearance?.entry!==false){$('entryProfileName').textContent=profile.name;$('profileEntry').hidden=false;$('enterProfile').focus({preventScroll:true});}
+  else status('Press Play to start the music.',false);
+ }
+}
+function connectOnGesture(){if(!requested||audio.paused||!playlist.length)return;unlock();if(context?.state==='running'){document.removeEventListener('pointerdown',connectOnGesture);document.removeEventListener('keydown',connectOnGesture);}}
+document.addEventListener('pointerdown',connectOnGesture);document.addEventListener('keydown',connectOnGesture);
 $('enterQuietProfile').onclick=()=>{ $('profileEntry').hidden=true;$('shareProfile').focus({preventScroll:true}); };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('profileEntry').hidden)$('enterQuietProfile').click();});
 async function accountAPI(op,data){
@@ -393,7 +406,7 @@ async function start(){
  accountNav();googleControls();
  if(requested){
   if(!slugPattern.test(requested)){status('Invalid username.',false);return;}
-  try{saved=(await api(requested)).profile;document.title=saved.name+' / NGP';edit(false);if(saved.songs.length&&saved.appearance?.entry!==false&&account?.username!==saved.slug){$('entryProfileName').textContent=saved.name;$('profileEntry').hidden=false;$('enterProfile').focus({preventScroll:true});}}catch(e){$('namePreview').textContent='Profile unavailable';$('bioPreview').textContent='';status(e.message,false);}
+  try{saved=(await api(requested)).profile;document.title=saved.name+' / NGP';edit(false);document.body.classList.add('public-profile');void autoplayProfile(saved);}catch(e){$('namePreview').textContent='Profile unavailable';$('bioPreview').textContent='';status(e.message,false);}
  }else if(account?.hasProfile){try{saved=(await api(account.username)).profile;edit(true);}catch(e){status(e.message,false);}}
  else if(account){edit(true);}else{showWelcome(true);}
  const returned=new URLSearchParams(location.search).get('google');

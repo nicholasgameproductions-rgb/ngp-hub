@@ -8,7 +8,7 @@
 <title>Profiles / NGP</title>
 <link rel="icon" href="/nicholasgp-avatar.png">
 <link rel="stylesheet" href="/weather.css">
-<link rel="stylesheet" href="/profile-pages.css?v=7">
+<link rel="stylesheet" href="/profile-pages.css?v=8">
 </head>
 <body data-page="profiles">
 <header class="profile-top"><a href="/">NGP Hub</a><div class="account-nav"><a href="/profiles/" id="accountHome">Dashboard</a><a href="/profiles/" id="publicProfileLink" hidden>View profile</a><button id="accountOpen" type="button">Log in</button><button id="logout" type="button" hidden>Log out</button></div></header>
@@ -25,12 +25,12 @@
       <p id="bioPreview" class="bio"></p>
       <div id="linksPreview" class="profile-links"></div>
       <section id="player" class="profile-player" aria-label="Profile music" hidden>
-        <div class="track-row"><button type="button" id="playSong" class="play">Play</button><div class="track-info"><strong id="trackTitle"></strong><small id="trackIndex"></small></div><button type="button" id="previousSong" aria-label="Previous song">Back</button><button type="button" id="nextSong" aria-label="Next song">Next</button></div>
+        <div class="track-row"><button type="button" id="playSong" class="play" aria-label="Play" title="Play" data-playing="false"><svg class="play-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><svg class="pause-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div class="track-info"><strong id="trackTitle"></strong><small id="trackIndex"></small></div><button type="button" id="previousSong" aria-label="Previous song" title="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-9 6 9 6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/></svg></button><button type="button" id="nextSong" aria-label="Next song" title="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l9 6-9 6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/></svg></button></div>
         <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Song progress">
         <div class="track-row muted"><span id="time">0:00</span><span id="duration">0:00</span><label>Volume <input id="volume" type="range" min="0" max="100" value="25"></label></div>
-        <div id="playlist"></div>
+        <details class="profile-queue"><summary>Playlist</summary><div id="playlist"></div></details>
       </section>
-      <div class="profile-footer"><button id="shareProfile" type="button" hidden>Copy profile link</button><button id="editProfile" type="button" hidden>Edit</button><button id="reportProfile" type="button" hidden>Report</button></div>
+      <div class="profile-footer"><button id="shareProfile" type="button" hidden aria-label="Copy profile link" title="Copy profile link">Share profile</button><button id="editProfile" type="button" hidden>Edit</button><button id="reportProfile" type="button" hidden>Report</button></div>
       <p id="publicStatus" class="muted" role="status"></p>
     </article>
   </section>
@@ -71,7 +71,7 @@
       <label>Second song <select id="song2"><option value="">No song</option></select></label>
       <button type="button" id="swapSongs">Swap song order</button>
       <label>Starting volume <input type="range" id="defaultVolume" min="0" max="100" value="25"><output id="defaultVolumeValue">25%</output></label>
-      <label class="profile-check"><input type="checkbox" id="entryEnabled" checked> Click-to-enter screen</label>
+      <label class="profile-check"><input type="checkbox" id="entryEnabled" checked> Show enter screen if autoplay is blocked</label>
       <label class="profile-check"><input type="checkbox" id="reactiveEnabled" checked> Music-reactive weather</label>
       </div>
       <p class="muted">Profiles are public.</p>
@@ -96,10 +96,10 @@
  </form>
  <section id="recoveryCard" hidden><div class="auth-brand">NGP <span>/ Security</span></div><h2>Save your recovery key</h2><p>Your account is ready. Save this key in a password manager or somewhere private. Without email, this is how you can recover your account. It is shown only once.</p><textarea id="recoveryOutput" readonly rows="3"></textarea><div class="actions"><button id="copyRecovery" type="button">Copy key</button><button id="finishAuth" type="button" class="primary">I've saved it</button></div><p id="recoveryStatus" role="status"></p></section>
 </dialog>
-<div id="profileEntry" class="profile-entry" hidden><div><button id="enterProfile" type="button">Enter <span id="entryProfileName"></span></button><button id="enterQuietProfile" type="button">Continue without music</button></div></div>
-<audio id="profileAudio" preload="none" playsinline></audio>
+<div id="profileEntry" class="profile-entry" hidden><div><button id="enterProfile" type="button"><span id="entryProfileName"></span><small>Click to enter</small></button><button id="enterQuietProfile" type="button">Continue without music</button></div></div>
+<audio id="profileAudio" preload="metadata" playsinline></audio>
 <div class="ngp-weather" aria-hidden="true"></div>
 <script src="/music-catalog.js?v=261" defer></script>
-<script src="/profile-pages.js?v=13" defer></script>
+<script src="/profile-pages.js?v=14" defer></script>
 <script src="/weather-interaction.js?v=318" defer></script>
 </body></html>
