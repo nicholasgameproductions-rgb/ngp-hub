@@ -119,3 +119,39 @@ html[data-weather=rain][data-theme=dark] body[data-page=home] .landing {
   }
   .volume-home[data-open=true] .volume-fold { transform: translateY(0); }
 }
+
+
+/* Entry and voice rooms */
+.hub-boot {
+  position: fixed; inset: 0; z-index: 10000; display: grid;
+  place-items: center; background: #100d11; color: #e5c7d5;
+}
+.hub-boot[hidden] { display: none; }
+.boot-mark { width: 136px; text-align: center; }
+.boot-mark img { width: 64px; height: 64px; border-radius: 50%; image-rendering: pixelated; }
+.boot-name { margin: 12px 0; font: 600 18px ui-monospace, monospace; letter-spacing: .19em; }
+.boot-line { height: 2px; background: #30242d; overflow: hidden; }
+.boot-line::after {
+  content: ""; display: block; width: 45%; height: 100%; background: #dcb6c9;
+  animation: boot-slide .9s ease-in-out infinite alternate;
+}
+@keyframes boot-slide { from { transform: translateX(-100%); } to { transform: translateX(220%); } }
+.enter-inner .entry-avatar { border: 1px solid #a48295; padding: 3px; }
+.enter-inner .entry-name { letter-spacing: -.025em; }
+.enter-inner .entry-action { letter-spacing: .14em; font-size: 11px; }
+.enter-inner .quiet-enter { opacity: .75; }
+.live-browsing { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#voiceDialog { width: min(480px, calc(100% - 24px)); max-height: 85dvh; overflow: auto; }
+.voice-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.voice-head h2 { margin: 0; font-size: 19px; }
+.voice-actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
+.voice-member { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); font-size: 12px; }
+.voice-member button { font-size: 11px; }
+#voiceStatus { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+#voiceMini { position: fixed; bottom: 84px; right: 16px; z-index: 60; background: var(--panel); box-shadow: 0 4px 16px #0003; }
+body[data-page=home] #voiceMini { bottom: 16px; }
+#voiceMini[hidden], #voiceSound[hidden] { display: none; }
+#voiceAudio { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .boot-line::after { animation: none; width: 100%; }
+}
