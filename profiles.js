@@ -1,3 +1,4 @@
+import { discordOrigin, validDiscordId, authorizationURL } from './discord-presence.js';
 import { setupFeatures, profileFeature, accountFeature, validExtras } from './profile-features.js';
 const slugPattern=/^[a-z0-9][a-z0-9_-]{2,23}$/;
 const keyPattern=/^[a-f0-9]{64}$/;
@@ -86,6 +87,22 @@ async function googleIdentity(config,code,verifier){
  return sub;
 }
 
+function discordLoginConfig(env,req){
+ const origin=discordOrigin(new URL(req.url).origin,env.DISCORD_ORIGIN);
+ if(!origin||!validDiscordId(env.DISCORD_CLIENT_ID)||!env.DISCORD_CLIENT_SECRET)return null;
+ return {origin,id:env.DISCORD_CLIENT_ID,secret:env.DISCORD_CLIENT_SECRET,redirect:origin+'/api/account/features/discord-callback'};
+}
+export function discordLoginURL(config,state){return authorizationURL(config,'login-'+state);}
+async function discordLoginIdentity(config,code){
+ const response=await fetch('https://discord.com/api/v10/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded',Authorization:'Basic '+btoa(config.id+':'+config.secret)},body:new URLSearchParams({grant_type:'authorization_code',code,redirect_uri:config.redirect}),redirect:'error',signal:AbortSignal.timeout(12000)});
+ if(!response.ok)throw Error('Discord authorization failed');
+ const token=await response.json();
+ if(typeof token.access_token!=='string'||token.token_type?.toLowerCase()!=='bearer')throw Error('Invalid Discord token');
+ const info=await fetch('https://discord.com/api/v10/users/@me',{headers:{Authorization:'Bearer '+token.access_token},redirect:'error',signal:AbortSignal.timeout(12000)});
+ if(!info.ok)throw Error('Discord identity unavailable');
+ const user=await info.json();if(!validDiscordId(user.id))throw Error('Invalid Discord identity');return user.id;
+}
+const passwordless=account=>/^(google|discord)-only:/.test(account?.password||'');
 export class Profiles{
   constructor(state,env){
     this.sql=state.storage.sql;this.storage=state.storage;this.env=env;this.limits=new Map();setupFeatures(this.sql);
@@ -98,6 +115,9 @@ export class Profiles{
     this.sql.exec('CREATE TABLE IF NOT EXISTS google_identities (subject TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS google_flows (token TEXT PRIMARY KEY, verifier TEXT NOT NULL, owner TEXT NOT NULL, expires INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS google_pending (token TEXT PRIMARY KEY, subject TEXT NOT NULL, expires INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS discord_login_identities (subject TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS discord_login_flows (token TEXT PRIMARY KEY, verifier TEXT NOT NULL, owner TEXT NOT NULL, expires INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS discord_login_pending (token TEXT PRIMARY KEY, subject TEXT NOT NULL, expires INTEGER NOT NULL)');
   }
   row(slug){return this.sql.exec('SELECT * FROM profiles WHERE slug=?',slug).toArray()[0];}
   permit(req,kind,max){
@@ -129,7 +149,7 @@ export class Profiles{
     this.sql.exec('DELETE FROM sessions WHERE expires<=?',now);
     this.sql.exec('DELETE FROM sessions WHERE slug=? AND token NOT IN (SELECT token FROM sessions WHERE slug=? ORDER BY expires DESC LIMIT 9)',id,id);
     this.sql.exec('INSERT INTO sessions VALUES (?,?,?)',secret,id,now+30*DAY);
-    return json({username:id,hasProfile:Boolean(this.row(id)),googleOnly:this.account(id).password.startsWith('google-only:'),...(recovery?{recovery}:{})},200,sessionCookie(token));
+    return json({username:id,hasProfile:Boolean(this.row(id)),googleOnly:this.account(id).password.startsWith('google-only:'),discordOnly:this.account(id).password.startsWith('discord-only:'),...(recovery?{recovery}:{})},200,sessionCookie(token));
   }
   googleOwner(sub){return this.sql.exec('SELECT slug FROM google_identities WHERE subject=?',sub).toArray()[0]?.slug;}
   googleLinked(slug){return Boolean(this.sql.exec('SELECT subject FROM google_identities WHERE slug=?',slug).toArray()[0]);}
@@ -188,7 +208,7 @@ export class Profiles{
       if(s){
         const account=this.account(s.slug);
         if(this.googleLinked(s.slug))return json({error:'Google is already connected'},409);
-        if(!account||typeof input?.current!=='string'||input.current.length>128||!equal(await passwordHash(input.current,account.salt),account.password)||this.account(s.slug)?.password!==account.password)return json({error:'Enter your current password to connect Google'},403);
+        if(!account||(!passwordless(account)&&(typeof input?.current!=='string'||input.current.length>128||!equal(await passwordHash(input.current,account.salt),account.password)))||this.account(s.slug)?.password!==account.password)return json({error:'Enter your current password to connect Google'},403);
         if((await this.session(req))?.token!==s.token)return json({error:'Session expired'},401);
       }
       const state=randomKey(),verifier=randomKey(),token=await digest(state);
@@ -220,12 +240,104 @@ export class Profiles{
     }
     return json({error:'Not found'},404);
   }
+  discordLoginOwner(sub){return this.sql.exec('SELECT slug FROM discord_login_identities WHERE subject=?',sub).toArray()[0]?.slug;}
+  discordLoginLinked(slug){return Boolean(this.sql.exec('SELECT subject FROM discord_login_identities WHERE slug=?',slug).toArray()[0]);}
+  async discordLogin(req,op){
+    const config=discordLoginConfig(this.env,req),u=new URL(req.url);
+    if(op==='status'&&req.method==='GET'){
+      const s=await this.session(req);
+      const pending=cookieValue(req,'discord_login_pending');
+      const row=keyPattern.test(pending)?this.sql.exec('SELECT subject FROM discord_login_pending WHERE token=? AND expires>?',await digest(pending),Date.now()).toArray()[0]:null;
+      return json({enabled:Boolean(config),linked:Boolean(s&&this.discordLoginLinked(s.slug)),pending:Boolean(config&&row&&!s)});
+    }
+    if(!config)return json({error:'Discord sign-in is not configured yet'},503);
+    const home=config.origin+'/profiles/';
+    if(op==='callback'&&req.method==='GET'){
+      const raw=u.searchParams.get('state')||'',state=raw.startsWith('login-')?raw.slice(6):'',browser=cookieValue(req,'discord_login_state');
+      const clear=googleCookie('discord_login_state','',0);
+      const fail=()=>googleRedirect(home+'?discord=error',[clear]);
+      if(!keyPattern.test(state||'')||!equal(state,browser))return fail();
+      const key=await digest(state);
+      const flow=this.sql.exec('SELECT * FROM discord_login_flows WHERE token=? AND expires>?',key,Date.now()).toArray()[0];
+      this.sql.exec('DELETE FROM discord_login_flows WHERE token=?',key);
+      const code=u.searchParams.get('code');
+      if(!flow||!code||code.length>512||u.searchParams.has('error'))return fail();
+      let sub;try{sub=await discordLoginIdentity(config,code);}catch{return fail();}
+      const current=await this.session(req),linked=this.discordLoginOwner(sub);
+      if(flow.owner){
+        const [owner,sessionToken]=flow.owner.split(':');
+        if(current?.slug!==owner||current.token!==sessionToken||!this.account(owner)||(linked&&linked!==owner)||(this.discordLoginLinked(owner)&&linked!==owner))return fail();
+        if(!linked)this.sql.exec('INSERT INTO discord_login_identities VALUES (?,?)',sub,owner);
+        return googleRedirect(home+'?discord=linked',[clear]);
+      }
+      if(current)return fail();
+      if(linked){
+        const account=this.account(linked);if(!account)return fail();
+        const result=await this.newSession(linked,undefined,account.password);
+        if(!result.ok)return fail();
+        return googleRedirect(home+'?discord=success',[clear,result.headers.get('Set-Cookie')]);
+      }
+      const pending=randomKey(),hash=await digest(pending);
+      this.sql.exec('DELETE FROM discord_login_pending WHERE expires<=?',Date.now());
+      if(this.sql.exec('SELECT COUNT(*) AS n FROM discord_login_pending').one().n>=2000)return fail();
+      this.sql.exec('INSERT INTO discord_login_pending VALUES (?,?,?)',hash,sub,Date.now()+600000);
+      return googleRedirect(home+'?discord=choose',[clear,googleCookie('discord_login_pending',pending)]);
+    }
+    if(req.method!=='POST'||req.headers.get('Origin')!==u.origin)return json({error:'Invalid request'},403);
+    if(!req.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'JSON required'},415);
+    if(!this.permit(req,'discord-login:'+op,20))return json({error:'Try again later'},429);
+    if(op==='cancel'){
+      const pending=cookieValue(req,'discord_login_pending');
+      if(keyPattern.test(pending))this.sql.exec('DELETE FROM discord_login_pending WHERE token=?',await digest(pending));
+      return json({ok:true},200,googleCookie('discord_login_pending','',0));
+    }
+    if(op==='start'){
+      const s=await this.session(req);
+      let input;try{input=await body(req,4096);}catch{return json({error:'Invalid request'},400);}
+      if(s){
+        const account=this.account(s.slug);
+        if(this.discordLoginLinked(s.slug))return json({error:'Discord is already connected'},409);
+        if(!account||(!passwordless(account)&&(typeof input?.current!=='string'||input.current.length>128||!equal(await passwordHash(input.current,account.salt),account.password)))||this.account(s.slug)?.password!==account.password)return json({error:'Enter your current password to connect Discord'},403);
+        if((await this.session(req))?.token!==s.token)return json({error:'Session expired'},401);
+      }
+      const state=randomKey(),verifier='',token=await digest(state);
+      this.sql.exec('DELETE FROM discord_login_flows WHERE expires<=?',Date.now());
+      if(this.sql.exec('SELECT COUNT(*) AS n FROM discord_login_flows').one().n>=2000)return json({error:'Try again later'},429);
+      this.sql.exec('INSERT INTO discord_login_flows VALUES (?,?,?,?)',token,verifier,s?s.slug+':'+s.token:'',Date.now()+600000);
+      return json({url:discordLoginURL(config,state)},200,googleCookie('discord_login_state',state));
+    }
+    if(op==='claim'){
+      if(await this.session(req))return json({error:'Log out before creating another account'},409);
+      let p;try{p=await body(req,4096);}catch{return json({error:'Invalid request'},400);}
+      const id=typeof p?.username==='string'?p.username.trim().toLowerCase():'';
+      if(!validUsername(id))return json({error:'Choose a valid username (3–24 characters)'},400);
+      const pending=cookieValue(req,'discord_login_pending');
+      if(!keyPattern.test(pending))return json({error:'Sign in with Discord again'},401);
+      const hash=await digest(pending);
+      const row=this.sql.exec('SELECT subject FROM discord_login_pending WHERE token=? AND expires>?',hash,Date.now()).toArray()[0];
+      if(!row)return json({error:'Sign in with Discord again'},401);
+      if(this.account(id)||this.row(id)||this.discordLoginOwner(row.subject))return json({error:'Username or Discord account already in use. Existing users must sign in first and link Discord.'},409);
+      if(this.sql.exec('SELECT COUNT(*) AS n FROM accounts').one().n>=1000)return json({error:'Account capacity reached'},503);
+      // A Discord-only account has no password or recovery key to guess.
+      this.storage.transactionSync(()=>{
+       this.sql.exec('INSERT INTO accounts VALUES (?,?,?,?)',id,randomKey(),'discord-only:'+randomKey(),'discord-only');
+       this.sql.exec('INSERT INTO discord_login_identities VALUES (?,?)',row.subject,id);
+       this.sql.exec('DELETE FROM discord_login_pending WHERE token=?',hash);
+      });
+      const result=await this.newSession(id,undefined,this.account(id).password);
+      const headers=new Headers(result.headers);headers.append('Set-Cookie',googleCookie('discord_login_pending','',0));
+      return new Response(result.body,{status:result.status,headers});
+    }
+    return json({error:'Not found'},404);
+  }
   async auth(req,op){
+    if(op==='features/discord-callback'&&new URL(req.url).searchParams.get('state')?.startsWith('login-'))return this.discordLogin(req,'callback');
+    if(op.startsWith('discord/')&&op!=='discord/callback')return this.discordLogin(req,op.slice(8));
     if(op.startsWith('features/'))return accountFeature(this,req,op.slice(9));
     if(op.startsWith('google/'))return this.google(req,op.slice(7));
     if(op==='me'&&req.method==='GET'){
       const s=await this.session(req);
-      return json({username:s?.slug||null,hasProfile:Boolean(s&&this.row(s.slug)),googleOnly:Boolean(s&&this.account(s.slug)?.password.startsWith('google-only:'))});
+      return json({username:s?.slug||null,hasProfile:Boolean(s&&this.row(s.slug)),googleOnly:Boolean(s&&this.account(s.slug)?.password.startsWith('google-only:')),discordOnly:Boolean(s&&this.account(s.slug)?.password.startsWith('discord-only:'))});
     }
     if(req.method!=='POST')return json({error:'Method not allowed'},405);
     if(req.headers.get('Origin')!==new URL(req.url).origin)return json({error:'Origin not allowed'},403);

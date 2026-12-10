@@ -126,3 +126,27 @@ body { -webkit-font-smoothing: antialiased; font-kerning: normal; }
   .account-welcome .welcome-actions { grid-template-columns:1fr; }
   .account-welcome .welcome-actions button { min-height:44px; }
 }
+
+/* Creator accounts */
+.discord-signin{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;padding:10px 14px;background:#5865f2;color:#fff;border:1px solid #5865f2;border-radius:7px;font-size:13px;font-weight:650}
+.discord-signin svg{flex:none}
+.discord-signin:hover:not(:disabled){background:#4752c4;border-color:#4752c4}
+.discord-signin:focus-visible{outline:2px solid #a8b0ff;outline-offset:3px}
+#discordLoginArea,#googleArea{margin:10px 0}
+#discordLoginArea p:empty,#googleArea p:empty{display:none}
+.provider-info{margin:7px 0 0;line-height:1.45}
+.provider-label{color:var(--editor-muted);font-size:12px;margin:0 0 8px}
+#welcomeDiscord{margin:16px 0 20px}
+.account-welcome{padding:48px 20px}
+.account-welcome .welcome-inner{max-width:420px}
+.account-welcome .welcome-inner .find-profile{margin-top:24px;padding-top:22px}
+.account-dialog{width:min(420px,calc(100% - 24px));padding:26px}
+.account-dialog .auth-brand{margin-bottom:14px}
+.account-dialog .auth-heading{margin-bottom:18px}
+.account-dialog .auth-tabs{margin-top:18px}
+.account-dialog .auth-foot{font-size:11px;opacity:.7}
+.editor-head h2{font-size:25px;letter-spacing:-.035em}
+.editor .editor-intro{margin-top:7px;max-width:36ch}
+.editor-tabs button{font-weight:550}
+.editor .editor-save{padding-bottom:14px}
+@media(max-width:540px){.account-dialog{padding:19px}.account-welcome{padding:36px 18px}.editor-head h2{font-size:23px}}

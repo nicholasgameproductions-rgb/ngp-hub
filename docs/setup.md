@@ -21,6 +21,12 @@ Theme exports contain appearance settings only. Profile discovery is opt-in. Pla
 
 Profile comments publish immediately when enabled. Authors and profile owners can remove comments; reports are reviewed afterward. Messages are restricted to accepted friends, support blocking and have a 30-day read window. Messages are access-controlled, not end-to-end encrypted. The private account dashboard includes approximate views and link-click analytics.
 
+### Sign in with Discord
+
+Use **Continue with Discord** to create an account or sign in. Existing NGP users should first sign in normally, open Settings and choose **Connect Discord sign-in**. Password accounts require their current password to link a sign-in method. New users choose an available NGP username.
+
+The existing Discord OAuth application, redirect and identify scope are reused. Login identities are separate from public presence links and owner aliases. One Discord identity authenticates one NGP account. Access tokens are not stored.
+
 ### Connect Discord
 
 1. Sign in and open the Discord shortcut in your profile editor, or go to Account > Discord.
