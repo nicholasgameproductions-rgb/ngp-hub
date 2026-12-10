@@ -27,7 +27,7 @@ export function validateProfile(p){
     const label=clean(link?.label,48);
     try{
       const url=new URL(link.url);
-      if(!label||url.protocol!=='https:'||url.username||url.password||url.href.length>400||seen.has(url.href))return null;
+      if(!label||url.protocol!=='https:'||url.username||url.password||!url.hostname.includes('.')||url.href.length>400||seen.has(url.href))return null;
       seen.add(url.href);
       const item={label,url:url.href};
       if(link.description!==undefined){const d=clean(link.description,100);if(d===null)return null;if(d)item.description=d;}
