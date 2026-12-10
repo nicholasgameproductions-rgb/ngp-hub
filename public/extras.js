@@ -24,6 +24,26 @@ function updateTyping(){const enabled=$('profileAnimate').checked&&!$('reduceFx'
 typingImage.onload=()=>{typingReady=true;updateTyping()};typingImage.onerror=()=>{typingReady=false;typingImage.hidden=true;typingFallback.hidden=false};
 function profilePrefs(){html.dataset.weather=['snow','rain','off'].includes($('profileSnow').value)?$('profileSnow').value:'snow';html.dataset.snowDensity=$('profileSnowDensity').value==='high'?'high':'low';document.querySelector('.profile-location').hidden=!$('profileShowPlace').checked;html.dataset.weatherReady='true';store('ngp-weather-v5',html.dataset.weather);store('ngp-profile-snow-density',html.dataset.snowDensity);store('ngp-profile-place',$('profileShowPlace').checked);store('ngp-profile-animate',$('profileAnimate').checked);updateTyping()}
 for(const id of ['profileSnow','profileSnowDensity','profileShowPlace','profileAnimate'])$(id).onchange=profilePrefs;
+const weatherButton = $('weatherCycle');
+if (weatherButton) {
+  function weatherLabel() {
+    const mode = $('profileSnow').value;
+    weatherButton.dataset.mode = mode;
+    weatherButton.title = 'Weather: ' + mode + ' (click to change)';
+    weatherButton.setAttribute('aria-label', weatherButton.title);
+  }
+  weatherButton.addEventListener('click', () => {
+    const modes = ['snow', 'rain', 'off'];
+    const select = $('profileSnow');
+    select.value = modes[(modes.indexOf(select.value) + 1) % modes.length];
+    select.dispatchEvent(new Event('change'));
+    weatherLabel();
+  });
+  $('profileSnow').addEventListener('change', weatherLabel);
+  $('resetPrefs').addEventListener('click', () => queueMicrotask(weatherLabel));
+  weatherLabel();
+}
+
 $('profilePrefs').onclick=()=>dialog.showModal();
 $('profileAvatarCopy').onclick=()=>copy(location.origin+'/nicholasgp-avatar.png');
 $('profileReplay').onclick=()=>{const a=$('musicAudio');try{a.currentTime=0}catch{}if(a.paused)$('homePlay').click()};
