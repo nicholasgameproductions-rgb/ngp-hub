@@ -12,6 +12,7 @@ function createFocusAudio(audio, doc, win) {
   audio.crossOrigin = 'anonymous';
   let context, dry, wet, analyser, bins, attached = false, lastAway;
   let focused = doc.hasFocus();
+  let floor = 0, previous = 0, pulse = 0, lastSample = 0;
 
   function away() {
     return doc.hidden || !focused;
@@ -50,13 +51,18 @@ function createFocusAudio(audio, doc, win) {
     const source = context.createMediaElementSource(audio);
     if (typeof context.createAnalyser === 'function') {
       analyser = context.createAnalyser();
-      analyser.fftSize = 1024;
-      analyser.smoothingTimeConstant = 0.75;
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.18;
+      analyser.minDecibels = -85;
+      analyser.maxDecibels = -25;
       bins = new Uint8Array(analyser.frequencyBinCount);
       source.connect(analyser);
+      analyser.connect(dry);
+      analyser.connect(filter);
+    } else {
+      source.connect(dry);
+      source.connect(filter);
     }
-    source.connect(dry);
-    source.connect(filter);
     filter.connect(wet);
     dry.connect(context.destination);
     wet.connect(context.destination);
@@ -85,15 +91,29 @@ function createFocusAudio(audio, doc, win) {
   doc.addEventListener('keydown', unlock, true);
   audio.addEventListener('playing', unlock);
   function bass() {
-    if (!analyser || context.state !== 'running' || audio.paused || audio.muted || audio.volume === 0) return 0;
+    if (!analyser || context.state !== 'running' || audio.paused || audio.muted || audio.volume === 0) {
+      floor = previous = pulse = lastSample = 0;
+      return 0;
+    }
+    const now = context.currentTime;
+    const dt = lastSample ? Math.max(0.001, Math.min(0.1, now - lastSample)) : 0.016;
+    lastSample = now;
     analyser.getByteFrequencyData(bins);
     const hz = context.sampleRate / analyser.fftSize;
     let sum = 0, n = 0;
-    for (let i = Math.max(1, Math.ceil(35 / hz)); i <= Math.min(bins.length - 1, Math.ceil(180 / hz)); i++) {
-      sum += bins[i] / 255;
+    for (let i = Math.max(1, Math.ceil(35 / hz)); i <= Math.min(bins.length - 1, Math.floor(200 / hz)); i++) {
+      const amplitude = Math.max(0, (bins[i] / 255 - 0.05) / 0.95);
+      sum += amplitude * amplitude;
       n++;
     }
-    return n ? Math.max(0, Math.min(1, (sum / n - 0.16) / 0.64)) : 0;
+    const energy = n ? Math.sqrt(sum / n) : 0;
+    floor += (energy - floor) * (1 - Math.exp(-dt / (energy < floor ? 0.3 : 1.2)));
+    const onset = Math.max(0, energy - previous);
+    const accent = Math.max(0, energy - floor);
+    previous = energy;
+    const target = Math.min(1, energy * 0.27 + accent * 2.4 + onset * 4.2);
+    pulse += (target - pulse) * (1 - Math.exp(-dt / (target > pulse ? 0.025 : 0.22)));
+    return Math.max(0, Math.min(1, pulse));
   }
   return { unlock, sync, bass };
 }
@@ -103,7 +123,7 @@ const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const notify=t=>{try{toast(t)}catch{}};
 const owner='nicholasgameproductions-rgb', repo=owner+'/ngpclientfr';
-const urls=file=>['https://cdn.jsdelivr.net/gh/'+repo+'@main/music/'+encodeURIComponent(file),'https://'+owner+'.github.io/ngpclientfr/music/'+encodeURIComponent(file),'https://raw.githubusercontent.com/'+repo+'/main/music/'+encodeURIComponent(file),'/api/audio/'+encodeURIComponent(file)];
+const urls=file=>['/api/audio/'+encodeURIComponent(file),'https://cdn.jsdelivr.net/gh/'+repo+'@main/music/'+encodeURIComponent(file),'https://'+owner+'.github.io/ngpclientfr/music/'+encodeURIComponent(file),'https://raw.githubusercontent.com/'+repo+'/main/music/'+encodeURIComponent(file)];
 const catalog=Array.isArray(window.NGP_HUB_TRACKS)?window.NGP_HUB_TRACKS:[];
 const night=catalog.find(t=>t.id==='track-124')||{id:'track-124',title:'Nightcrawler - Instrumental Slowed - fam0uz',file:'track-124.m4a'};
 const tracks=[{...night,intro:true,urls:urls(night.file)},{id:'intro-wiv',title:'i love u. - slowed + reverb - wiv',intro:true,urls:['/api/intro-audio?v=26',...urls('track-145.ogg')]},...catalog.filter(t=>!['track-124','track-145'].includes(t.id)&&!['track-124.m4a','track-145.ogg'].includes(t.file)).map(t=>({...t,urls:urls(t.file)}))];
