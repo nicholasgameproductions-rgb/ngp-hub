@@ -15,7 +15,7 @@
     <meta property="og:image" content="https://ngp-hub.nicholasgameproductions.workers.dev/nicholasgp-avatar.png">
     <meta name="twitter:card" content="summary">
     <link rel="icon" type="image/png" href="/nicholasgp-avatar.png">
-    <link rel="stylesheet" href="/site.css?v=304">
+    <link rel="stylesheet" href="/site.css?v=310">
     <link rel="stylesheet" href="/weather.css" id="ngp-weather-style">
   </head>
   <body data-page="server">
@@ -61,15 +61,15 @@
               <div class="typing-line">
                 <span id="profileTypingFallback">dev &amp; gamer</span><img id="profileTyping" alt="dev and gamer; creator of NGP Client; owner of NicholasSMP" width="460" height="30" hidden>
               </div>
-              <p class="profile-description">creator of NGP Client R20 · owner of NicholasSMP<br>usually coding or listening to music</p>
-              <p class="maya-line">my favorite person, always — maya ♡</p>
+              <p class="profile-description">i make NGP Client and run NicholasSMP<br>usually coding or listening to music</p>
+              <p class="maya-line">my favorite person - maya ♡</p>
               <p class="profile-location">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Nicholas Game Productions</span>
               </p>
             </div>
             <div class="home-listen">
       <div class="listen-heading">
-                <span class="listen-label"><span class="home-status-dot" aria-hidden="true"></span><span id="homeListening">music</span></span><span id="openingSequence" class="opening-sequence">opening track 1 / 2</span><a href="/music/">playlist ↗</a>
+                <span class="listen-label"><span class="home-status-dot" aria-hidden="true"></span><span id="homeListening">music</span></span><span id="openingSequence" class="opening-sequence">opening track 1 / 2</span><a href="/music/">playlist</a>
               </div>
       <div class="home-now">
         <div class="home-now-art" aria-hidden="true">
@@ -101,18 +101,18 @@
               </details>
     </div>
             <nav class="profile-nav" aria-label="Hub navigation">
-              <a href="/play/">play</a><a href="/server/">server</a><a href="/music/">music</a><a href="/tools/">tools</a><a href="/tools/?tool=typing">typing svg</a><a href="/projects/">projects</a><button class="text-button" id="profileMore" type="button" aria-expanded="false" aria-controls="profileDrawer">more ↗</button>
+              <a href="/play/">play</a><a href="/server/">server</a><a href="/music/">music</a><a href="/tools/">tools</a><a href="/tools/?tool=typing">typing svg</a><a href="/projects/">projects</a><button class="text-button" id="profileMore" type="button" aria-expanded="false" aria-controls="profileDrawer">more</button>
             </nav>
             <div class="profile-foot">
               <a class="home-live-link" href="/server/"><span id="profileLiveDot" class="dot"></span><span id="profileLiveLabel">server status</span></a><span id="localClock" aria-label="Your local time"></span><a href="/play/" id="profileGameReturn" hidden>return to game ↗</a><span id="profileHint" role="status"></span>
             </div>
           </div>
           <details class="profile-drawer" id="profileDrawer">
-            <summary>more from NGP</summary>
+            <summary>my projects</summary>
             <div class="personal-projects">
       <div class="projects-heading">
                 <h2>my stuff</h2>
-                <a href="/projects/">all projects ↗</a>
+                <a href="/projects/">all projects</a>
               </div>
       <div class="personal-row">
                 <a href="/play/"><strong>NGP Client R20</strong><small>Minecraft 1.12.2 / JS &amp; WASM</small></a><a class="personal-action play-action" href="/play/">play ↗</a>
@@ -139,7 +139,7 @@
             <img src="https://nicholasgameproductions-rgb.github.io/ngpclientfr/logo.png" width="40" height="40" alt="" decoding="async">
             <div>
               <h2>NGP Client R20</h2>
-              <p class="sub">Minecraft 1.12.2 · play directly in your browser</p>
+              <p class="sub">Minecraft 1.12.2 in your browser</p>
             </div>
             <a href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/" class="text-button" target="_blank" rel="noopener">Standalone ↗</a>
           </div>
@@ -152,8 +152,8 @@
             </div>
             <div class="game-start" id="gameStart">
               <div class="game-start-inner">
-                <h3>Choose your build</h3>
-                <p class="sub">WASM for supported browsers, JavaScript for compatibility.</p>
+                <h3>Choose a version</h3>
+                <p class="sub">Try WASM first. Use JavaScript if it doesn't work.</p>
                 <p id="wasmSupport" role="status" class="fine">Checking browser support…</p>
                 <div class="game-editions">
                   <label><input type="radio" name="gameEdition" id="gameWasm" value="wasm" checked><span><strong>WASM</strong><small>WebAssembly GC</small></span></label><label><input type="radio" name="gameEdition" id="gameJs" value="js"><span><strong>JavaScript</strong><small>If WASM doesn’t work</small></span></label>
@@ -197,7 +197,7 @@
         <div class="music-heading">
           <div>
             <h2>Music</h2>
-            <p class="sub">Nightcrawler → i love u. → your playlist. Save songs, shuffle, or build your own queue.</p>
+            <p class="sub">My playlist. Nightcrawler and i love u. play first.</p>
           </div>
           <label class="btn import-btn">Import audio<input type="file" id="localMusic" accept="audio/*,.ogg,.m4a,.mp3,.wav,.flac,.opus" multiple></label>
         </div>
@@ -262,7 +262,7 @@
               <p id="playlistNote" class="fine" role="status">
               </p>
             </div>
-            <p class="library-note">Imported files stay on your device. Song credits are shown as provided in the client library.</p>
+            <p class="library-note">Imported songs stay on your device.</p>
           </aside>
         </div>
       </section>
@@ -270,7 +270,7 @@
         <div class="sectionhead">
           <div>
             <h2>Projects</h2>
-            <p class="sub">Games, web projects and tools by nicholasgp.</p>
+            <p class="sub">Stuff I've made.</p>
           </div>
           <span id="projectCount" class="label" aria-live="polite"></span>
         </div>
@@ -281,7 +281,7 @@
         </div>
         <div class="cards" id="projectList">
         </div>
-        <p class="notice" id="noProjects" hidden>No matching projects. Try another search or filter.</p>
+        <p class="notice" id="noProjects" hidden>No projects found.</p>
       </section>
       <section id="server" data-route="server" class="section">
         <div class="sectionhead">
@@ -311,7 +311,7 @@
             <div class="address">
               <code id="serverAddress">nicholasgp.englishisfun.site</code><button class="btn" id="copyAddress">Copy IP</button>
             </div>
-            <p class="fine" id="statusNote" aria-live="polite">Fetching public server status…</p>
+            <p class="fine" id="statusNote" aria-live="polite">Checking server…</p>
             <div class="capacity" role="progressbar" aria-label="Server player capacity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
               <span id="capacityBar"></span>
             </div>
@@ -323,7 +323,7 @@
                 <span>Player history</span><strong id="trendPeak">—</strong>
               </div>
               <svg id="statusTrend" viewBox="0 0 320 96" role="img" aria-label="Recent player counts on this device"></svg>
-              <p id="trendNote" class="fine">Collecting status checks…</p>
+              <p id="trendNote" class="fine">Waiting for data…</p>
             </div>
             <div id="statusHistory" class="history">
             </div>
@@ -345,7 +345,7 @@
             <div class="actions">
               <a class="btn ghost" href="https://topeaglerservers.com/vote/2fd704c0" target="_blank" rel="noopener">Vote for NicholasSMP ↗</a>
             </div>
-            <p class="fine">Status checks and player history can be delayed. History is stored on this device, not a global leaderboard.</p>
+            <p class="fine">Player history is saved on this device. Status may be delayed.</p>
           </div>
         </div>
       </section>
@@ -353,7 +353,7 @@
         <div class="sectionhead">
           <div>
             <h2>Developer tools</h2>
-            <p class="sub">Minecraft and developer utilities. File processing and SVG previews run locally.</p>
+            <p class="sub">Tools for Minecraft, coding and everyday stuff.</p>
           </div>
         </div>
         <div class="toolsgrid">
@@ -422,7 +422,7 @@ nicholasgp</textarea></label>
                     <div class="actions">
                       <button class="btn primary" id="copySVG">Copy image URL</button><button class="btn" id="copyMarkdown">Markdown</button><button class="btn" id="svgCopyHTML">HTML</button><button class="btn" id="svgDownload">Download</button><a class="btn ghost" id="openSVG" target="_blank" rel="noopener">Open image ↗</a><button class="btn ghost" id="svgShareEditor">Share editable settings</button>
                     </div>
-                    <p class="fine">SVG previews are generated locally with the NGP renderer. Public URLs contain the text and settings you enter; share only what you want others to see.</p>
+                    <p class="fine">Previews run in your browser. Shared links include your text and settings.</p>
                   </div>
                 </div>
               </div>
@@ -451,7 +451,7 @@ nicholasgp</textarea></label>
             </div>
             <div data-pane="hash" role="tabpanel" hidden>
               <h3>SHA-256 hash</h3>
-              <p class="sub">Generate a SHA-256 fingerprint of a text string or local file.</p>
+              <p class="sub">Hash text or a file using SHA-256.</p>
               <label class="field"><span>Text</span><textarea id="hashInput"></textarea></label><label class="field"><span>Or select a file (up to 50 MB)</span><input class="input" type="file" id="hashFile"></label><button class="btn primary" id="hashBtn">Generate hash</button><label class="field"><span>SHA-256 (hex)</span><textarea id="hashOutput" readonly></textarea></label><button class="btn" data-copy="hashOutput">Copy hash</button>
               <p class="fine" id="hashNote" role="status">
               </p>
@@ -467,7 +467,7 @@ nicholasgp</textarea></label>
             </div>
             <div data-pane="uuid" role="tabpanel" hidden>
               <h3>UUID generator</h3>
-              <p class="sub">Generate random version 4 UUIDs locally using browser cryptography.</p>
+              <p class="sub">Generate random v4 UUIDs.</p>
               <label class="field"><span>Quantity (1–100)</span><input type="number" class="input" id="uuidCount" min="1" max="100" value="5"></label><button class="btn primary" id="generateUUID">Generate</button><label class="field"><span>UUIDs</span><textarea id="uuidOutput" readonly rows="7"></textarea></label><button class="btn" data-copy="uuidOutput">Copy UUIDs</button>
             </div>
             <div data-pane="color" role="tabpanel" hidden>
@@ -483,7 +483,7 @@ nicholasgp</textarea></label>
             </div>
             <div data-pane="text" role="tabpanel" hidden>
               <h3>Text lab</h3>
-              <p class="sub">Count, clean and transform text locally.</p>
+              <p class="sub">Count and edit text.</p>
               <label class="field"><span>Input</span><textarea id="labText" spellcheck="false"></textarea></label>
               <p class="fine" id="labStats" role="status">
               </p>
@@ -493,7 +493,7 @@ nicholasgp</textarea></label>
             </div>
             <div data-pane="password" role="tabpanel" hidden>
               <h3>Password generator</h3>
-              <p class="sub">Cryptographically random passwords. Generated locally; never saved.</p>
+              <p class="sub">Random passwords generated in your browser. Not saved.</p>
               <label class="field"><span>Length (16–128)</span><input class="input" id="passLength" type="number" min="16" max="128" value="24"></label><label><input type="checkbox" id="passSymbols" checked> Include symbols</label><label class="field"><span>Generated password</span><input class="input" id="passOutput" readonly autocomplete="off" spellcheck="false"></label>
               <div class="actions">
                 <button class="btn primary" id="genPassword">Generate</button><button class="btn" data-copy="passOutput">Copy</button>
@@ -546,7 +546,7 @@ nicholasgp</textarea></label>
             </div>
             <div data-pane="device" role="tabpanel" hidden>
               <h3>Device information</h3>
-              <p class="sub">Local browser capabilities, useful for troubleshooting the client.</p>
+              <p class="sub">Browser info for troubleshooting.</p>
               <pre id="deviceOutput" class="device-output"></pre>
               <div class="actions">
                 <button class="btn" id="deviceRefresh">Refresh</button><button class="btn" id="deviceCopy">Copy report</button>
@@ -588,7 +588,7 @@ nicholasgp</textarea></label>
             </div>
             <div data-pane="regex" role="tabpanel" hidden>
               <h3>Regex tester</h3>
-              <p class="sub">Find matches using JavaScript regex. Runs in a disposable worker with a time limit.</p>
+              <p class="sub">Test JavaScript regex with a time limit.</p>
               <div class="fields">
                 <label class="field"><span>Pattern</span><input class="input" id="regexPattern" value="\b\w+\b" maxlength="250"></label><label class="field"><span>Flags</span><input class="input" id="regexFlags" value="gi" maxlength="7"></label>
               </div>
@@ -679,7 +679,7 @@ nicholasgp</textarea></label>
         <div class="sectionhead">
           <div>
             <h2>Workspace</h2>
-            <p class="sub">Your own notes, tasks, snippets and timers. Saved in this browser, not shared with other visitors.</p>
+            <p class="sub">Notes, tasks, snippets and timers. Saved in this browser.</p>
           </div>
           <span class="label" id="noteState" role="status"></span>
         </div>
@@ -741,7 +741,7 @@ nicholasgp</textarea></label>
         <div class="sectionhead">
           <div>
             <h2>Updates</h2>
-            <p class="sub">Recent public repository activity on GitHub. This is not a release changelog.</p>
+            <p class="sub">Recently updated GitHub repos.</p>
           </div>
           <button class="btn" id="refreshUpdates">↻ Refresh</button>
         </div>
@@ -776,23 +776,23 @@ nicholasgp</textarea></label>
       </div>
       <div class="prefs-group">
         <h4>Display</h4>
-        <label class="field"><span>Appearance</span><select id="appearance"><option value="graphite">Original dark</option><option value="light">Light (accessibility)</option></select></label>
+        <label class="field"><span>Appearance</span><select id="appearance"><option value="graphite">Dark</option><option value="light">Light</option></select></label>
       </div>
       <div class="prefs-group">
         <h4>Background effects</h4>
         <p class="fine">Move your mouse to change the wind.</p>
-        <label class="field"><span>Background weather</span><select id="profileSnow"><option value="snow">Snow</option><option value="rain">Rain</option><option value="off">Off</option></select></label><label class="field"><span>Weather intensity</span><select id="profileSnowDensity"><option value="low">Normal</option><option value="high">Heavy</option></select></label><label class="prefs-check"><input type="checkbox" id="profileShowPlace" checked> Show profile label</label><label class="prefs-check"><input type="checkbox" id="profileAnimate" checked> Animated NGP text</label>
+        <label class="field"><span>Weather</span><select id="profileSnow"><option value="snow">Snow</option><option value="rain">Rain</option><option value="off">Off</option></select></label><label class="field"><span>Density</span><select id="profileSnowDensity"><option value="low">Normal</option><option value="high">Heavy</option></select></label><label class="prefs-check"><input type="checkbox" id="profileShowPlace" checked> Show profile label</label><label class="prefs-check"><input type="checkbox" id="profileAnimate" checked> Animated text</label>
       </div>
       <div class="prefs-group">
         <h4>Playback &amp; accessibility</h4>
-        <label class="prefs-check"><input type="checkbox" id="reduceFx"> Reduce other animations</label><label class="prefs-check"><input type="checkbox" id="startMusic" checked> Try to play music on arrival</label><label class="prefs-check"><input type="checkbox" id="showClock" checked> Show local clock on home</label>
+        <label class="prefs-check"><input type="checkbox" id="reduceFx"> Reduce other animations</label><label class="prefs-check"><input type="checkbox" id="startMusic" checked> Play music on entry</label><label class="prefs-check"><input type="checkbox" id="showClock" checked> Show local clock on home</label>
       </div>
-      <p class="fine">Sound and accessibility preferences apply only to your browser. NGP Hub’s public design is fixed.</p>
+      <p class="fine">Settings are saved in this browser.</p>
       <div class="actions">
         <button class="btn ghost" id="copyPublicLink" type="button">Copy public hub link</button>
       </div>
       <div class="actions">
-        <button class="btn" id="resetPrefs">Reset appearance</button>
+        <button class="btn" id="resetPrefs">Reset settings</button>
       </div>
     </dialog>
     <div class="toast" id="toast" role="status" hidden>
