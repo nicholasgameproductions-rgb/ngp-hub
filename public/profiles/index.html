@@ -8,11 +8,11 @@
 <title>Profiles / NGP</title>
 <link rel="icon" href="/nicholasgp-avatar.png">
 <link rel="stylesheet" href="/weather.css">
-<link rel="stylesheet" href="/profile-pages.css?v=10">
+<link rel="stylesheet" href="/profile-pages.css?v=11">
 </head>
 <body data-page="profiles">
 <header class="profile-top"><a class="profile-brand" href="/"><img src="/nicholasgp-avatar.png" alt="" width="24" height="24">NGP Hub</a><div class="account-nav"><a href="/profiles/" id="accountHome">Dashboard</a><a href="/profiles/" id="publicProfileLink" hidden>View profile</a><button id="accountOpen" type="button">Log in</button><button id="logout" type="button" hidden>Log out</button></div></header>
-<section id="accountWelcome" class="account-welcome" aria-labelledby="welcomeTitle"><div class="welcome-inner"><h1 id="welcomeTitle">Profiles</h1><p>Create a page with your links, music and bio.</p><div class="welcome-actions"><button id="welcomeRegister" class="primary" type="button">Create account</button><button id="welcomeLogin" type="button">Sign in</button></div><p id="startupStatus" class="startup-status" role="status">Connecting…</p><noscript><p>Enable JavaScript to manage your profile.</p></noscript><a class="welcome-back" href="/">Back to NGP Hub</a></div></section>
+<section id="accountWelcome" class="account-welcome" aria-labelledby="welcomeTitle"><div class="welcome-inner"><h1 id="welcomeTitle">Profiles</h1><p>Create a page with your links, music and bio.</p><div class="welcome-actions"><button id="welcomeRegister" class="primary" type="button">Create account</button><button id="welcomeLogin" type="button">Sign in</button></div><form id="findProfile" class="find-profile"><label for="findUsername">Find a profile</label><div><input id="findUsername" placeholder="username" minlength="3" maxlength="24" required autocapitalize="none" spellcheck="false"><button type="submit">Open</button></div><p id="findStatus" role="status"></p></form><p id="startupStatus" class="startup-status" role="status">Connecting…</p><noscript><p>Enable JavaScript to manage your profile.</p></noscript><a class="welcome-back" href="/">Back to NGP Hub</a></div></section>
 <main class="profile-workspace" hidden>
   <section class="preview" aria-label="Public profile">
     <span class="preview-tag" id="previewTag" hidden>Preview</span>
@@ -36,7 +36,7 @@
   </section>
   <section id="editor" class="editor" hidden>
     <h2 id="editorTitle">Create your profile</h2>
-    <p class="muted">Edit your page and preview changes before saving.</p>
+    <p class="muted">Edit your page and preview changes before saving.</p><div class="editor-account" id="editorAccount" hidden><div><span id="editorHandle"></span><small id="editorViewCount">Views —</small></div><button type="button" id="editorCopy">Copy link</button></div>
     <div class="editor-tabs" role="group" aria-label="Profile editor sections"><button type="button" data-editor-tab="identity" aria-pressed="true">Profile</button><button type="button" data-editor-tab="links" aria-pressed="false">Links</button><button type="button" data-editor-tab="appearance" aria-pressed="false">Style</button><button type="button" data-editor-tab="music" aria-pressed="false">Music</button></div>
     <form id="profileForm" novalidate>
       <div data-editor-panel="identity">
@@ -100,7 +100,7 @@
 <audio id="profileAudio" preload="metadata" playsinline></audio>
 <div class="ngp-weather" aria-hidden="true"></div>
 <script src="/music-catalog.js?v=261" defer></script>
-<script src="/profile-pages.js?v=16" defer></script>
-<script src="/profile-views.js?v=1" defer></script>
+<script src="/profile-views.js?v=2" defer></script>
+<script src="/profile-pages.js?v=17" defer></script>
 <script src="/weather-interaction.js?v=318" defer></script>
 </body></html>

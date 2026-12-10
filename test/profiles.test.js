@@ -225,3 +225,12 @@ test('Profile loading has a visible fallback and emits independent view events',
  assert.ok(js.includes('ngp-profile-ready'));
  assert.ok(views.includes('/api/profile-views/'));
 });
+
+
+test('Profile views are initialized before the editor and refreshed on publish',async()=>{
+ const html=await readFile(new URL('../public/profiles/index.html',import.meta.url),'utf8');
+ const js=await readFile(new URL('../public/profile-pages.js',import.meta.url),'utf8');
+ assert.ok(html.indexOf('/profile-views.js')<html.indexOf('/profile-pages.js'));
+ assert.ok(js.includes("countVisit:false"));
+ assert.ok(html.includes('id="findUsername"'));
+});

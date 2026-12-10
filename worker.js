@@ -112,6 +112,7 @@ export default {async fetch(request,env,ctx){
   const check=await profiles(new Request(new URL('/api/profiles/'+slug,url.origin)),env);
   if(!check.ok)return Response.json({error:'Profile unavailable'},{status:check.status,headers});
   if(request.method==='POST'){
+   if(request.headers.get('Origin')!==url.origin)return Response.json({error:'Origin not allowed'},{status:403,headers});
    const session=await profiles(new Request(new URL('/api/account/me',url.origin),{headers:{Cookie:request.headers.get('Cookie')||''}}),env);
    if(!session.ok)return Response.json({error:'Account service unavailable'},{status:503,headers});
    if((await session.json()).username===slug)return visits(new Request(request.url),env,'profile:'+slug);
