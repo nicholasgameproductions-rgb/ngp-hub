@@ -8,10 +8,11 @@
 <title>Profiles / NGP</title>
 <link rel="icon" href="/nicholasgp-avatar.png">
 <link rel="stylesheet" href="/weather.css">
-<link rel="stylesheet" href="/profile-pages.css?v=6">
+<link rel="stylesheet" href="/profile-pages.css?v=7">
 </head>
 <body data-page="profiles">
 <header class="profile-top"><a href="/">NGP Hub</a><div class="account-nav"><a href="/profiles/" id="accountHome">Dashboard</a><a href="/profiles/" id="publicProfileLink" hidden>View profile</a><button id="accountOpen" type="button">Log in</button><button id="logout" type="button" hidden>Log out</button></div></header>
+<section id="accountWelcome" class="account-welcome" hidden aria-labelledby="welcomeTitle"><div class="welcome-inner"><a href="/" class="welcome-brand">NGP<span> / </span>Profiles</a><h1 id="welcomeTitle">Your profile.<br>Your rules.</h1><p>One link for your socials, music and everything else. Make it your own.</p><div class="welcome-actions"><button id="welcomeRegister" class="primary" type="button">Create account <span aria-hidden="true">→</span></button><button id="welcomeLogin" type="button">Sign in</button></div><small>Free to create. No email required.</small></div></section>
 <main class="profile-workspace">
   <section class="preview" aria-label="Public profile">
     <span class="preview-tag" id="previewTag" hidden>Preview</span>
@@ -82,24 +83,23 @@
 <dialog id="accountDialog" class="account-dialog" aria-labelledby="authTitle">
  <section id="googleOnboarding" hidden><h2>Choose your username</h2><p class="muted">This will be your public profile address.</p><form id="googleClaimForm"><label>Username<input id="googleUsername" required minlength="3" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"></label><p id="googleAddress" class="muted address"></p><button class="primary" type="submit" id="googleClaim">Continue</button><p id="googleClaimStatus" role="status" class="muted"></p></form><button type="button" id="googleCancel">Cancel</button></section>
  <form id="authForm">
-  <div class="auth-heading"><h2 id="authTitle">Log in</h2><button type="button" id="authClose">Close</button></div>
-  <div id="googleArea" hidden><button type="button" id="googleSignIn" class="google-button"><svg viewBox="0 0 48 48" width="19" height="19" aria-hidden="true"><path fill="#4285f4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.2h6.7c3.9-3.6 6-8.8 6-15.1z"/><path fill="#34a853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.7-5.2c-1.8 1.2-4.2 1.9-6.8 1.9-5.3 0-9.8-3.6-11.4-8.5H5.7v5.3A20 20 0 0 0 24 44z"/><path fill="#fbbc05" d="M12.6 27.4a12 12 0 0 1 0-6.8v-5.3H5.7a20 20 0 0 0 0 17.4z"/><path fill="#ea4335" d="M24 12c3 0 5.6 1 7.8 3l5.8-5.8A19.3 19.3 0 0 0 24 4 20 20 0 0 0 5.7 15.3l6.9 5.3C14.2 15.6 18.7 12 24 12z"/></svg><span id="googleButtonText">Continue with Google</span></button><p class="muted" id="googleInfo"></p></div><div id="passwordArea"><div class="auth-tabs"><button type="button" id="loginTab">Log in</button><button type="button" id="registerTab">Sign up</button><button type="button" id="recoverTab">Recover</button></div>
-  <label>Username<input id="authUser" required maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+  <div class="auth-brand">NGP <span>/ Profiles</span></div><div class="auth-heading"><h2 id="authTitle">Sign in</h2><button type="button" id="authClose" aria-label="Close account window">×</button></div><p id="authDescription" class="auth-description">Welcome back.</p>
+  <div id="googleArea" hidden><button type="button" id="googleSignIn" class="google-button"><svg viewBox="0 0 48 48" width="19" height="19" aria-hidden="true"><path fill="#4285f4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.2h6.7c3.9-3.6 6-8.8 6-15.1z"/><path fill="#34a853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.7-5.2c-1.8 1.2-4.2 1.9-6.8 1.9-5.3 0-9.8-3.6-11.4-8.5H5.7v5.3A20 20 0 0 0 24 44z"/><path fill="#fbbc05" d="M12.6 27.4a12 12 0 0 1 0-6.8v-5.3H5.7a20 20 0 0 0 0 17.4z"/><path fill="#ea4335" d="M24 12c3 0 5.6 1 7.8 3l5.8-5.8A19.3 19.3 0 0 0 24 4 20 20 0 0 0 5.7 15.3l6.9 5.3C14.2 15.6 18.7 12 24 12z"/></svg><span id="googleButtonText">Continue with Google</span></button><p class="muted" id="googleInfo"></p></div><div id="passwordArea"><div class="auth-tabs"><button type="button" id="loginTab">Sign in</button><button type="button" id="registerTab">Create account</button></div>
+  <label>Username<input id="authUser" required maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="username"></label><p id="authURL" class="muted address"></p>
   <label id="currentLabel" hidden>Current password<input id="currentPassword" type="password" maxlength="128" autocomplete="current-password"></label>
-  <label><span id="passwordLabel">Password</span><input id="authPassword" type="password" required maxlength="128" autocomplete="current-password"></label>
+  <label><span id="passwordLabel">Password</span><span class="password-field"><input id="authPassword" type="password" required maxlength="128" autocomplete="current-password" placeholder="Enter password"><button type="button" id="togglePassword" aria-label="Show password" aria-pressed="false">Show</button></span></label><p id="passwordHint" class="muted" hidden>Use at least 12 characters. A passphrase works well.</p>
   <label id="confirmLabel" hidden>Confirm password<input id="confirmPassword" type="password" maxlength="128" autocomplete="new-password"></label>
-  <label id="claimLabel" hidden>Original edit key (only for an existing profile)<input id="claimKey" type="password" maxlength="64" autocomplete="off"></label>
+  <details id="legacyClaim" hidden><summary>Already have a profile edit key?</summary><label id="claimLabel" hidden>Original edit key<input id="claimKey" type="password" maxlength="64" autocomplete="off"></label></details>
   <label id="recoveryLabel" hidden>Recovery key<input id="recoveryInput" type="password" maxlength="64" autocomplete="off"></label>
-  <p id="authURL" class="muted"></p>
-  <button id="authSubmit" class="primary" type="submit">Log in</button></div>
+  <button id="authSubmit" class="primary" type="submit">Sign in</button><div class="auth-secondary"><button type="button" id="recoverTab">Forgot password?</button><button type="button" id="backToLogin" hidden>Back to sign in</button></div></div>
   <p id="authStatus" role="status" class="muted"></p>
  </form>
- <section id="recoveryCard" hidden><h3>Save your recovery key</h3><p>Shown once. Keep it private. This lets you reset your password without email.</p><textarea id="recoveryOutput" readonly rows="3"></textarea><div class="actions"><button id="copyRecovery" type="button">Copy key</button><button id="finishAuth" type="button" class="primary">I've saved it</button></div><p id="recoveryStatus" role="status"></p></section>
+ <section id="recoveryCard" hidden><div class="auth-brand">NGP <span>/ Security</span></div><h2>Save your recovery key</h2><p>Your account is ready. Save this key in a password manager or somewhere private. Without email, this is how you can recover your account. It is shown only once.</p><textarea id="recoveryOutput" readonly rows="3"></textarea><div class="actions"><button id="copyRecovery" type="button">Copy key</button><button id="finishAuth" type="button" class="primary">I've saved it</button></div><p id="recoveryStatus" role="status"></p></section>
 </dialog>
 <div id="profileEntry" class="profile-entry" hidden><div><button id="enterProfile" type="button">Enter <span id="entryProfileName"></span></button><button id="enterQuietProfile" type="button">Continue without music</button></div></div>
 <audio id="profileAudio" preload="none" playsinline></audio>
 <div class="ngp-weather" aria-hidden="true"></div>
 <script src="/music-catalog.js?v=261" defer></script>
-<script src="/profile-pages.js?v=11" defer></script>
+<script src="/profile-pages.js?v=12" defer></script>
 <script src="/weather-interaction.js?v=318" defer></script>
 </body></html>

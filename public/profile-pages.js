@@ -266,7 +266,7 @@ async function accountAPI(op,data){
  const result=await r.json();if(!r.ok)throw Error(result.error||'Account service unavailable');return result;
 }
 function accountNav(){
- $('accountOpen').textContent=account?'Account':'Log in';
+ $('accountOpen').textContent=account?'Account settings':'Sign in';
  $('accountHome').textContent=account?'Dashboard':'Create profile';
  $('accountHome').href='/profiles/';
  $('publicProfileLink').hidden=!account?.hasProfile;
@@ -278,12 +278,20 @@ function openAuth(mode='login',username=''){
  authMode=mode;$('authForm').hidden=false;$('recoveryCard').hidden=true;$('googleOnboarding').hidden=true;
  $('authTitle').textContent=mode==='register'?'Create account':mode==='recover'?'Reset password':mode==='password'?'Change password':'Log in';
  $('authSubmit').textContent=$('authTitle').textContent;
+ $('authTitle').textContent=mode==='login'?'Sign in':$('authTitle').textContent;
+ $('authSubmit').textContent=$('authTitle').textContent;
+ $('authDescription').textContent=({login:'Welcome back to your profile.',register:'Claim your username and make it yours.',recover:'Use your recovery key to set a new password.',password:'Update the password for your account.'})[mode];
+ $('accountDialog').dataset.mode=mode;
+ $('loginTab').setAttribute('aria-pressed',String(mode==='login'));$('registerTab').setAttribute('aria-pressed',String(mode==='register'));
+ $('backToLogin').hidden=mode!=='recover';$('passwordHint').hidden=mode==='login';$('legacyClaim').hidden=mode!=='register';$('legacyClaim').open=false;
+ $('authPassword').type='password';$('togglePassword').textContent='Show';$('togglePassword').setAttribute('aria-pressed','false');$('togglePassword').setAttribute('aria-label','Show password');
  $('authUser').value=username||account?.username||$('authUser').value;
  $('authUser').readOnly=mode==='password';
  $('authPassword').value='';$('confirmPassword').value='';$('currentPassword').value='';$('recoveryInput').value='';
  $('claimKey').value=mode==='register'?editKey($('authUser').value):'';
  $('confirmLabel').hidden=mode==='login';$('claimLabel').hidden=mode!=='register';$('recoveryLabel').hidden=mode!=='recover';$('currentLabel').hidden=mode!=='password';
- $('passwordLabel').textContent=mode==='login'?'Password':'New password (12+ characters)';
+ $('passwordLabel').textContent=mode==='login'||mode==='register'?'Password':'New password';
+ $('authPassword').minLength=mode==='login'?0:12;
  $('authPassword').autocomplete=mode==='login'?'current-password':'new-password';
  $('authStatus').textContent='';authPreview();googleControls();
  if(!$('accountDialog').open)$('accountDialog').showModal();
@@ -293,9 +301,12 @@ $('loginTab').onclick=()=>openAuth('login');$('registerTab').onclick=()=>openAut
 $('authClose').onclick=()=>{if(!authBusy)$('accountDialog').close();};
 function authPreview(){const name=$('authUser').value.trim().toLowerCase();$('authURL').textContent=authMode==='register'&&slugPattern.test(name)?shareURL(name):'';}
 $('authUser').addEventListener('input',authPreview);
-$('authUser').addEventListener('change',()=>{if(authMode==='register'&&!$('claimKey').value)$('claimKey').value=editKey($('authUser').value.trim().toLowerCase());});
+$('authUser').addEventListener('change',()=>{if(authMode==='register'){const key=editKey($('authUser').value.trim().toLowerCase());if(key){$('claimKey').value=key;$('legacyClaim').open=true;}}});
+$('togglePassword').onclick=()=>{const show=$('authPassword').type==='password';$('authPassword').type=show?'text':'password';$('togglePassword').textContent=show?'Hide':'Show';$('togglePassword').setAttribute('aria-pressed',String(show));$('togglePassword').setAttribute('aria-label',show?'Hide password':'Show password');};
+$('backToLogin').onclick=()=>openAuth('login');$('welcomeRegister').onclick=()=>openAuth('register');$('welcomeLogin').onclick=()=>openAuth('login');
+function showWelcome(show){$('accountWelcome').hidden=!show;document.querySelector('.profile-workspace').hidden=show;}
 function afterAuth(){
- $('accountDialog').close();$('recoveryOutput').value='';
+ $('accountDialog').close();$('recoveryOutput').value='';showWelcome(false);
  if(account.hasProfile){if(saved?.slug===account.username){if($('editor').hidden)edit(false);return;}dirty=false;location.href='/profiles/';return;}
  if(saved&&saved.slug!==account.username){dirty=false;location.href='/profiles/';return;}
  $('slug').value=account.username;$('slug').readOnly=true;
@@ -305,7 +316,7 @@ function afterAuth(){
 $('authForm').onsubmit=async e=>{
  e.preventDefault();if(authBusy)return;
  if(authMode!=='login'&&$('authPassword').value!==$('confirmPassword').value){$('authStatus').textContent='Passwords do not match.';return;}
- authBusy=true;$('authSubmit').disabled=true;
+ authBusy=true;$('authSubmit').disabled=true;$('authSubmit').textContent='Please wait…';$('authForm').setAttribute('aria-busy','true');
  try{
   const data={username:$('authUser').value.trim().toLowerCase(),password:$('authPassword').value};
   if(authMode==='register')data.editKey=$('claimKey').value.trim();
@@ -316,7 +327,7 @@ $('authForm').onsubmit=async e=>{
   $('authPassword').value='';$('confirmPassword').value='';$('currentPassword').value='';$('claimKey').value='';$('recoveryInput').value='';
   if(result.recovery){$('recoveryOutput').value=result.recovery;$('authForm').hidden=true;$('recoveryCard').hidden=false;$('recoveryStatus').textContent='';$('copyRecovery').focus();}
   else afterAuth();
- }catch(e){$('authStatus').textContent=e.message;}finally{authBusy=false;$('authSubmit').disabled=false;}
+ }catch(e){$('authStatus').textContent=e.message;}finally{authBusy=false;$('authSubmit').disabled=false;$('authSubmit').textContent=({login:'Sign in',register:'Create account',recover:'Reset password',password:'Change password'})[authMode];$('authForm').removeAttribute('aria-busy');}
 };
 $('copyRecovery').onclick=async()=>{try{await copy($('recoveryOutput').value);$('recoveryStatus').textContent='Copied. Keep this private.';}catch{$('recoveryOutput').select();$('recoveryStatus').textContent='Copy the selected key manually.';}};
 $('finishAuth').onclick=afterAuth;
@@ -324,12 +335,13 @@ $('accountDialog').addEventListener('cancel',e=>{if(authBusy||!$('recoveryCard')
 $('logout').onclick=async()=>{if(dirty&&!confirm('Log out and discard unsaved changes?'))return;try{await accountAPI('logout',{});dirty=false;location.href='/profiles/';}catch(e){status(e.message,false);}};
 
 function googleControls(){
- $('googleArea').hidden=false;
+ $('googleArea').hidden=!google.enabled&&!account?.googleOnly;
  $('googleSignIn').disabled=!google.enabled||Boolean(account&&google.linked);
  $('googleButtonText').textContent=account?(google.linked?'Google connected':'Connect Google'):'Continue with Google';
  $('googleInfo').textContent=!google.enabled?'Google sign-in is not available yet.':account&&!google.linked?'Enter your current password below to connect Google.':account&&google.linked?'Google is connected.':'';
  $('passwordArea').hidden=Boolean(account?.googleOnly);
- for(const id of ['loginTab','registerTab','recoverTab'])$(id).hidden=Boolean(account);
+ for(const id of ['loginTab','registerTab'])$(id).hidden=Boolean(account)||authMode==='recover';
+ $('recoverTab').hidden=Boolean(account)||authMode!=='login';
  if(account?.googleOnly)$('authTitle').textContent='Account';
 }
 function saveDraft(){
@@ -383,9 +395,9 @@ async function start(){
   if(!slugPattern.test(requested)){status('Invalid username.',false);return;}
   try{saved=(await api(requested)).profile;document.title=saved.name+' / NGP';edit(false);if(saved.songs.length&&saved.appearance?.entry!==false&&account?.username!==saved.slug){$('entryProfileName').textContent=saved.name;$('profileEntry').hidden=false;$('enterProfile').focus({preventScroll:true});}}catch(e){$('namePreview').textContent='Profile unavailable';$('bioPreview').textContent='';status(e.message,false);}
  }else if(account?.hasProfile){try{saved=(await api(account.username)).profile;edit(true);}catch(e){status(e.message,false);}}
- else{edit(true);}
+ else if(account){edit(true);}else{showWelcome(true);}
  const returned=new URLSearchParams(location.search).get('google');
- if(returned){history.replaceState(null,'','/profiles/');restoreDraft();if(google.pending)showGoogleClaim();else if(returned==='error'){openAuth(account?'password':'login');$('authStatus').textContent='Google sign-in did not complete. Try again.';}else if(returned==='linked'){status('Google account connected.');}}
+ if(returned){history.replaceState(null,'','/profiles/');if(account)showWelcome(false);restoreDraft();if(google.pending)showGoogleClaim();else if(returned==='error'){openAuth(account?'password':'login');$('authStatus').textContent='Google sign-in did not complete. Try again.';}else if(returned==='linked'){status('Google account connected.');}}
 }
 start();
 })();
