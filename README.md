@@ -117,3 +117,7 @@ NGP Typing Studio uses the project's original SVG renderer locally for instant p
 ## v3.0.1
 
 Automatic opening sequence is Nightcrawler (track-124) then i love u. (intro-wiv), followed by shuffle or the saved manual queue. Repeat-one cannot interrupt the automatic opening. Explicit song selections, shared song links, mute and quiet entry remain respected. Both opening songs are excluded from later automatic shuffle cycles. Compact desktop profile, grouped appearance settings and improved entry and navigation.
+
+## v3.0.2
+
+Global animated snow by default, optional rain/off, density, motion-aware weather, background-tab animation pause and gameplay suppression. Hover/touch/keyboard fold-out volume controls on the profile and music dock. The shared audio element now lives outside all page sections; internal navigation including query-string routes uses history without reloading the document. Shared SVG settings and explicit song links still work. Opening tracks remain Nightcrawler then i love u.

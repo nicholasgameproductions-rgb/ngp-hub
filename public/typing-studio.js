@@ -86,8 +86,8 @@ $('copySVG').onclick=use(r=>copy(r.url));$('copyMarkdown').onclick=use(r=>copy('
 function download(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 $('svgDownload').onclick=async()=>{const r=render();if(r.err)return;if(r.d.format==='svg'){download(new Blob([r.markup],{type:'image/svg+xml'}),'ngp-typing.svg');return}const b=$('svgDownload');b.disabled=true;try{const response=await fetch(r.url,{signal:AbortSignal.timeout(20000)});if(!response.ok||!response.headers.get('content-type')?.includes('image/gif'))throw Error('GIF service unavailable');download(await response.blob(),'ngp-typing.gif');toast('GIF ready.')}catch{toast('GIF download failed. Try opening the image URL.')}finally{b.disabled=!!current?.err}};
 $('svgShareEditor').onclick=()=>{const url=new URL('/tools/',location.origin);url.searchParams.set('tool','typing');url.searchParams.set('svg',JSON.stringify(get()));copy(url.href)};
-function loadLink(){const q=new URLSearchParams(location.search);if(document.body.dataset.page!=='tools'||q.get('tool')!=='typing')return;document.querySelector('[data-tool="typing"]').click();const raw=q.get('svg');if(raw&&raw.length<=8000)try{set(JSON.parse(raw))}catch{toast('Invalid SVG settings link.')}}
-render();loadLink();
+let lastLink='';function loadLink(){const q=new URLSearchParams(location.search);if(document.body.dataset.page!=='tools'||q.get('tool')!=='typing'){lastLink='';return}if(lastLink===location.search)return;lastLink=location.search;document.querySelector('[data-tool="typing"]').click();const raw=q.get('svg');if(raw&&raw.length<=8000)try{set(JSON.parse(raw))}catch{toast('Invalid SVG settings link.')}}
+render();loadLink();window.addEventListener('ngp:route',loadLink);
 window.addEventListener('pagehide',e=>{if(!e.persisted)release()});
 
 })();
