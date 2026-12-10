@@ -150,6 +150,8 @@ let width=0,height=0,dpr=1,particles=[],drops=[],splashes=[];
 let mode='',wind=0,pointer=null,last=null,frame=0,bass=0,elapsed=0;
 let pointerY=null, pointerKick=0, previousX=null, lastPointer=0;
 let quality=1, frameAverage=16.7, lastTune=0;
+let rainTexture=null, textureLight=null, rainOffset=0, testUntil=0, musicWind=0, lastVisual=0;
+let mist=document.createElement('div');mist.className='weather-mist';mist.setAttribute('aria-hidden','true');layer.prepend(mist);
 let sprite=null, spriteLight=null, powder=null, glassSprites=[], glassLight=null, glass=[], beads=[], mergeAt=0;
 const random=Math.random;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -190,7 +192,7 @@ function configure() {
   const next=root.dataset.weather==='rain'?'rain':'snow';
   const heavy=root.dataset.snowDensity==='high';
   if(next!==mode) {
-    mode=next;particles=[];drops=[];splashes=[];glass=[];beads=[];sprite=null;
+    mode=next;rainOffset=0;musicWind=0;rainTexture=null;particles=[];drops=[];splashes=[];glass=[];beads=[];sprite=null;
   }
   if(mode==='rain') {
     const n=Math.max(24,Math.round(rainCount(width,height,heavy)*quality));
@@ -236,7 +238,7 @@ function drawSnow(dt,light,fx) {
   }
   for(const p of particles) {
     const angle = Math.sin(p.phase + elapsed*.0012);
-    step(p,dt*fx.snowSpeed,width,height,wind + angle*fx.snowWind + pointerKick,false);
+    step(p,dt*fx.snowSpeed,width,height,wind + angle*fx.snowWind + pointerKick + musicWind,false);
     if(pointer!==null && pointerY!==null) {
       const dx=p.x-pointer,dy=p.y-pointerY,dist2=dx*dx+dy*dy;
       if(dist2>4 && dist2<180*180) {
@@ -250,9 +252,44 @@ function drawSnow(dt,light,fx) {
   }
 }
 
+// A cached, seamless field of distant rain adds depth without hundreds
+// of extra animated DOM nodes or a per-particle gradient every frame.
+function makeRainTexture(light) {
+  const tile=document.createElement('canvas');tile.width=480;tile.height=640;
+  const pen=tile.getContext('2d');
+  let seed=27411;
+  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  for(let i=0;i<124;i++) {
+    const x=rand()*480,y=rand()*640,len=8+rand()*26,w=.5+rand()*.45;
+    const gradient=pen.createLinearGradient(0,y-len,0,y);
+    gradient.addColorStop(0,'transparent');
+    gradient.addColorStop(.65,light?'rgba(75,103,128,.12)':'rgba(185,208,230,.13)');
+    gradient.addColorStop(1,light?'rgba(63,87,111,.38)':'rgba(214,231,246,.38)');
+    pen.strokeStyle=gradient;pen.lineWidth=w;pen.beginPath();pen.moveTo(x,y-len);pen.lineTo(x,y);pen.stroke();
+    if(y<len) {
+      pen.save();pen.translate(0,640);
+      pen.beginPath();pen.moveTo(x,y-len);pen.lineTo(x,y);pen.stroke();pen.restore();
+    }
+  }
+  return ctx.createPattern(tile,'repeat');
+}
+
 function drawRain(dt,light,fx) {
+  if(!rainTexture||textureLight!==light){rainTexture=makeRainTexture(light);textureLight=light;}
+  if(rainTexture) {
+    rainOffset=(rainOffset+dt*(.46+fx.hit*.72))%640;
+    const slope=.1+wind*.37+musicWind*.23;
+    ctx.save();
+    ctx.transform(1,0,slope,1,0,0);
+    ctx.translate(0,rainOffset);
+    ctx.fillStyle=rainTexture;
+    ctx.globalAlpha=Math.min(1,.58+fx.hit*.42);
+    const margin=Math.abs(slope)*height+100;
+    ctx.fillRect(-margin,-rainOffset,width+margin*2,height);
+    ctx.restore();
+  }
   const gust=Math.sin(elapsed*.0009)*.65+Math.sin(elapsed*.0027)*.35;
-  for(const drop of drops) advanceRain(drop,dt,width,height,wind+pointerKick*.7,gust,fx.rainSpeed);
+  for(const drop of drops) advanceRain(drop,dt,width,height,wind+pointerKick*.7+musicWind*.8,gust,fx.rainSpeed);
 
   // The ground isn't visible through this virtual window. Don't draw
   // fake puddles on the bottom of the page. Rain continues out of frame.
@@ -320,7 +357,7 @@ function makeGlass(light, variant) {
 function newGlass(i, pinned=false) {
   const edge=random()<.68;
   const x=edge ? width*(i%2 ? .76+random()*.23 : .01+random()*.23) : random()*width;
-  const r=pinned ? .6+random()*1.35 : 1.8+Math.pow(random(),2)*4.4;
+  const r=pinned ? .8+random()*1.6 : 2.0+Math.pow(random(),2)*5.0;
   return {x,y:random()*height,r, v:0,phase:random()*6.28,wait:pinned?Infinity:random()*4,
     variant:i%4,trail:[],lastY:0};
 }
@@ -391,7 +428,7 @@ function drawGlass(dt,light,fx) {
       ctx.lineTo(p.x,p.y);ctx.stroke();
     }
     const w=p.r*2.5, h=w*(1.02+Math.min(.62,p.v/140));
-    ctx.globalAlpha=.88;
+    ctx.globalAlpha=.94;
     ctx.drawImage(glassSprites[p.variant],p.x-w/2,p.y-h*.72,w,h);
   }
 }
@@ -399,7 +436,7 @@ function drawGlass(dt,light,fx) {
 function draw(dt) {
   ctx.clearRect(0,0,width,height);
   const light=root.dataset.theme==='light';
-  const fx=weatherPulse(bass,1.15);
+  const fx=weatherPulse(bass,1.35);
   if(mode==='rain')drawRain(dt,light,fx);
   else drawSnow(dt,light,fx);
   drawGlass(dt,light,fx);
@@ -422,15 +459,22 @@ function tick(now) {
   }
   pointerKick*=Math.exp(-dt/220);
   wind=easeWind(wind,pointer===null?0:windTarget(pointer,width),dt*2.8);
-  const energy=root.dataset.reactiveWeather==='true'?(window.ngpSiteMusic?.bass?.()||0):0;
-  bass+=(clamp(energy,0,1)-bass)*(1-Math.exp(-dt/(energy>bass?7:115)));
+  const testing=now<testUntil;
+  const active=root.dataset.reactiveWeather!=='false' && !reducedMotion.matches;
+  const energy=testing?Math.max(0,Math.sin((testUntil-now)*.012)**8):active?(window.ngpSiteMusic?.bass?.()||0):0;
+  bass+=(clamp(energy,0,1)-bass)*(1-Math.exp(-dt/(energy>bass?8:150)));
+  musicWind+=(Math.sin(elapsed*.004)*bass*1.15-musicWind)*(1-Math.exp(-dt/85));
+  if(now-lastVisual>=48) {
+    lastVisual=now;
+    mist.style.opacity=String(.08+bass*.24);
+  }
   draw(dt);
   frame=requestAnimationFrame(tick);
 }
 
 function stop() {
   if(frame)cancelAnimationFrame(frame);
-  frame=0;last=null;pointer=null;pointerY=null;previousX=null;pointerKick=0;wind=0;bass=0;frameAverage=16.7;
+  frame=0;last=null;pointer=null;pointerY=null;previousX=null;pointerKick=0;wind=0;bass=0;musicWind=0;frameAverage=16.7;mist.style.opacity='0';
 }
 function sync() {
   if(!allowed()) {
@@ -457,6 +501,7 @@ window.addEventListener('pointermove',e=>{
 function resetPointer(){pointer=null;pointerY=null;previousX=null;pointerKick=0;}
 document.addEventListener('pointerout',e=>{if(!e.relatedTarget)resetPointer();},{passive:true});
 window.addEventListener('blur',resetPointer);
+window.addEventListener('ngp:weather-test',()=>{if(allowed()&&!reducedMotion.matches)testUntil=performance.now()+2600;});
 window.addEventListener('resize',sync,{passive:true});
 document.addEventListener('visibilitychange',sync);
 window.addEventListener('pageshow',sync);
