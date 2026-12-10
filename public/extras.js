@@ -10,20 +10,42 @@ const appearance=$('appearance');
 const palettes=['graphite','rose','midnight','light'];
 function applyAppearance(value){const p=palettes.includes(value)?value:'graphite';html.dataset.palette=p;html.dataset.theme=p==='light'?'light':'dark';appearance.value=p;store('ngp-theme',html.dataset.theme);store('ngp-palette',p)}
 applyAppearance(read('ngp-palette',html.dataset.theme==='light'?'light':'graphite'));
-$('theme').onclick=()=>applyAppearance(html.dataset.theme==='light'?(read('ngp-last-dark','graphite')):'light');
-appearance.onchange=()=>{if(appearance.value!=='light')store('ngp-last-dark',appearance.value);applyAppearance(appearance.value)};
+$('theme').onclick=()=>{applyAppearance(html.dataset.theme==='light'?(read('ngp-last-dark','graphite')):'light');updateTyping()};
+appearance.onchange=()=>{if(appearance.value!=='light')store('ngp-last-dark',appearance.value);applyAppearance(appearance.value);updateTyping()};
 $('homeRose').checked=read('ngp-home-rose',true)!==false;
 function homeTint(){html.dataset.homeRose=$('homeRose').checked?'on':'off';store('ngp-home-rose',$('homeRose').checked)}
 homeTint();$('homeRose').onchange=homeTint;
+$('profileSnow').checked=read('ngp-profile-snow',true)!==false;
+$('profileSnowDensity').value=read('ngp-profile-snow-density','low')==='high'?'high':'low';
+$('profileShowPlace').checked=read('ngp-profile-place',true)!==false;
+$('profileAnimate').checked=read('ngp-profile-animate',true)!==false;
+const typingImage=$('profileTyping'),typingFallback=$('profileTypingFallback');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let typingReady=false;
+function updateTyping(){const enabled=$('profileAnimate').checked&&!$('reduceFx').checked&&!reduced.matches&&document.body.dataset.page==='home';if(enabled){const light=html.dataset.theme==='light';const url='https://ngp-typing-svg.nicholasgameproductions.workers.dev/api?lines=dev+%26+gamer%3Bcreating+NGP+Client%3Brunning+NicholasSMP&width=460&height=30&size=19&font=monospace&color='+(light?'79546A':'DCB6C9')+'&center=true&vCenter=true&duration=3200&pause=900&repeat=true';if(typingImage.getAttribute('src')!==url){typingReady=false;typingImage.src=url}}else{typingReady=false;typingImage.removeAttribute('src')}typingImage.hidden=!enabled||!typingReady;typingFallback.hidden=enabled&&typingReady}
+typingImage.onload=()=>{typingReady=true;updateTyping()};typingImage.onerror=()=>{typingReady=false;typingImage.hidden=true;typingFallback.hidden=false};
+function profilePrefs(){html.dataset.snow=$('profileSnow').checked?'on':'off';html.dataset.snowDensity=$('profileSnowDensity').value==='high'?'high':'low';document.querySelector('.profile-location').hidden=!$('profileShowPlace').checked;store('ngp-profile-snow',$('profileSnow').checked);store('ngp-profile-snow-density',html.dataset.snowDensity);store('ngp-profile-place',$('profileShowPlace').checked);store('ngp-profile-animate',$('profileAnimate').checked);updateTyping()}
+for(const id of ['profileSnow','profileSnowDensity','profileShowPlace','profileAnimate'])$(id).onchange=profilePrefs;
+$('profilePrefs').onclick=()=>dialog.showModal();
+$('profileAvatarCopy').onclick=()=>copy(location.origin+'/nicholasgp-avatar.png');
+$('profileReplay').onclick=()=>{const a=$('musicAudio');try{a.currentTime=0}catch{}if(a.paused)$('homePlay').click()};
+$('profileShareTrack').onclick=()=>$('shareTrack').click();
+$('profileRepeat').onclick=()=>$('repeatMusic').click();
+const drawer=$('profileDrawer');$('profileMore').onclick=()=>{drawer.open=!drawer.open;if(drawer.open)drawer.scrollIntoView({block:'nearest',behavior:'auto'})};drawer.addEventListener('toggle',()=>{$('profileMore').setAttribute('aria-expanded',String(drawer.open));$('profileMore').textContent=drawer.open?'less ↑':'more ↗'});
+$('profileExpand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else toast('Fullscreen unavailable.')}catch{toast('Fullscreen unavailable.')}};
+function gameLink(){$('profileGameReturn').hidden=$('gameReturn').hidden}
+new MutationObserver(gameLink).observe($('gameReturn'),{attributes:true,attributeFilter:['hidden']});gameLink();
+window.addEventListener('ngp:route',updateTyping);reduced.addEventListener?.('change',updateTyping);
+
 $('reduceFx').checked=read('ngp-reduce-effects',false)===true;
 $('startMusic').checked=read('ngp-autoplay',true)!==false;
 $('showClock').checked=read('ngp-show-clock',true)!==false;
-function motion(){html.dataset.motion=$('reduceFx').checked?'off':'on';store('ngp-reduce-effects',$('reduceFx').checked)}
+function motion(){html.dataset.motion=$('reduceFx').checked?'off':'on';store('ngp-reduce-effects',$('reduceFx').checked);updateTyping()}
 function clock(){const d=new Date();$('localClock').textContent=$('showClock').checked?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''}
-motion();clock();setInterval(clock,15000);
+motion();profilePrefs();clock();setInterval(clock,15000);
 $('reduceFx').onchange=motion;$('showClock').onchange=()=>{store('ngp-show-clock',$('showClock').checked);clock()};
 $('startMusic').onchange=()=>{store('ngp-autoplay',$('startMusic').checked);try{sessionStorage.removeItem('ngp-sound-mode')}catch{}};
-$('resetPrefs').onclick=()=>{applyAppearance('graphite');$('homeRose').checked=true;homeTint();$('reduceFx').checked=false;$('showClock').checked=true;$('startMusic').checked=true;motion();clock();store('ngp-show-clock',true);store('ngp-autoplay',true);try{sessionStorage.removeItem('ngp-sound-mode')}catch{}};
+$('resetPrefs').onclick=()=>{applyAppearance('graphite');$('homeRose').checked=true;homeTint();$('profileSnow').checked=true;$('profileSnowDensity').value='low';$('profileShowPlace').checked=true;$('profileAnimate').checked=true;profilePrefs();$('reduceFx').checked=false;$('showClock').checked=true;$('startMusic').checked=true;motion();clock();store('ngp-show-clock',true);store('ngp-autoplay',true);try{sessionStorage.removeItem('ngp-sound-mode')}catch{}};
 $('openPrefs').onclick=()=>dialog.showModal();$('closePrefs').onclick=()=>dialog.close();
 $('shareHome').onclick=async()=>{const url=location.origin+'/';try{if(navigator.share){await navigator.share({title:'nicholasgp / NGP',url});return}}catch(e){if(e?.name==='AbortError')return}copy(url)};
 const lab=$('labText');function stats(){const s=lab.value;$('labStats').textContent=Array.from(s).length+' characters · '+(s.trim()?s.trim().split(/\s+/u).length:0)+' words · '+(s?s.split(/\r?\n/).length:0)+' lines'}

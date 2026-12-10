@@ -101,3 +101,7 @@ Rate-limit fix: direct server MOTD first, same-origin cached status fallback onl
 ## v2.7
 
 Centered personal profile with the original pixel avatar, optional rose tint, short bio, integrated music and project links. Existing player controls, server status, settings and pages remain intact. Rose tint changes the graphite homepage only and is optional.
+
+## v2.8
+
+Screenshot-inspired personal home, floating mute/settings/fullscreen, optional snowfall and density, NGP Typing SVG animation with static fallback and reduced-motion support, copy avatar URL, compact player with expanded repeat/replay/share controls and collapsible project directory. No fake presence or view counts. All eight routes and status caching retained.
