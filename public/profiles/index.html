@@ -40,7 +40,7 @@
     <form id="profileForm" novalidate>
       <div data-editor-panel="identity">
       <label>Username <input id="slug" required minlength="3" maxlength="24" pattern="[a-z0-9][a-z0-9_\-]{2,23}" placeholder="username" autocapitalize="none" spellcheck="false"></label>
-      <p id="profileAddress" class="muted address"></p>
+      <div class="profile-address"><p id="profileAddress" class="muted address"></p><button type="button" id="copyAddress">Copy URL</button></div>
       <label>Display name <input id="name" required maxlength="40" placeholder="your name"></label>
       <label>Bio <textarea id="bio" maxlength="400" rows="4" placeholder="a little about you"></textarea><span id="bioLength" class="muted">0 / 400</span></label>
       <label>Avatar image <input id="avatar" type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="clearAvatar">Remove avatar</button>
@@ -99,6 +99,6 @@
 <audio id="profileAudio" preload="none" playsinline></audio>
 <div class="ngp-weather" aria-hidden="true"></div>
 <script src="/music-catalog.js?v=261" defer></script>
-<script src="/profile-pages.js?v=8" defer></script>
+<script src="/profile-pages.js?v=9" defer></script>
 <script src="/weather-interaction.js?v=318" defer></script>
 </body></html>
