@@ -24,7 +24,7 @@ function step(p, dt, w, h, wind, rain) {
   const seconds = dt / 1000;
   const speed = p.speed * Math.max(rain ? 0.55 : 0.75, h / 850);
   const drift = rain ? 0 : Math.sin(p.y * 0.009 + p.phase) * 7;
-  const vx = wind * speed * (rain ? 0.4 : 0.72) + drift;
+  const vx = wind * speed * (rain ? 0.4 : 1.85) + drift;
 
   p.x = wrap(p.x + vx * seconds, w);
   p.y += speed * seconds;
@@ -48,7 +48,7 @@ const RAIN_PLANES = [
 ];
 
 function rainCount(w, h, heavy) {
-  return Math.round(clamp(w * h / 6500, 70, 260) * (heavy ? 1.65 : 1));
+  return Math.round(clamp(w * h / 13500, 40, 112) * (heavy ? 1.4 : 1));
 }
 
 function rainDrop(i, n, w, h, random = Math.random) {
@@ -65,9 +65,9 @@ function rainDrop(i, n, w, h, random = Math.random) {
 
 function advanceRain(drop, dt, w, h, wind, gust, beat, random = Math.random) {
   const seconds = dt / 1000;
-  const speed = drop.speed * clamp(h / 800, .7, 1.35) * (1 + beat * .25);
+  const speed = drop.speed * clamp(h / 800, .7, 1.35) * (1 + beat * .95);
   drop.vy = speed;
-  drop.vx = speed * (.10 + wind * .42 + gust * (.06 + .035 * drop.layer));
+  drop.vx = speed * (.10 + wind * .70 + gust * (.06 + .035 * drop.layer));
   const previousY = drop.y;
   const nextY = previousY + speed * seconds;
   if (nextY >= drop.floor) {
@@ -103,7 +103,8 @@ layer.append(canvas);
 
 let width=0,height=0,dpr=1,particles=[],drops=[],splashes=[];
 let mode='',wind=0,pointer=null,last=null,frame=0,bass=0,elapsed=0;
-let haze=null;
+let quality=1, frameAverage=16.7, lastTune=0;
+let sprite=null, spriteLight=null;
 const random=Math.random;
 
 function allowed() {
@@ -113,7 +114,7 @@ function allowed() {
 
 function resize() {
   const w=Math.max(1,innerWidth), h=Math.max(1,innerHeight);
-  const ratio=Math.min(devicePixelRatio||1,1.5);
+  const ratio=root.dataset.weather==='rain' ? Math.min(devicePixelRatio||1,1,Math.sqrt(1500000/(w*h))) : Math.min(devicePixelRatio||1,1.25);
   if(w===width && h===height && ratio===dpr)return;
   for(const p of particles) {
     p.x*=w/Math.max(1,width);
@@ -130,7 +131,7 @@ function resize() {
   canvas.width=Math.round(w*dpr);
   canvas.height=Math.round(h*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  haze=null;
+  sprite=null;
 }
 
 function snowflake(i,n) {
@@ -142,10 +143,10 @@ function configure() {
   const next=root.dataset.weather==='rain'?'rain':'snow';
   const heavy=root.dataset.snowDensity==='high';
   if(next!==mode) {
-    mode=next;particles=[];drops=[];splashes=[];haze=null;
+    mode=next;particles=[];drops=[];splashes=[];sprite=null;
   }
   if(mode==='rain') {
-    const n=rainCount(width,height,heavy);
+    const n=Math.max(24,Math.round(rainCount(width,height,heavy)*quality));
     if(drops.length!==n) {
       drops=drops.slice(0,n);
       while(drops.length<n)drops.push(rainDrop(drops.length,n,width,height));
@@ -158,76 +159,71 @@ function configure() {
 }
 
 function drawSnow(dt,light) {
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillStyle=light?'#806475':'#e8d5de';
+  if(!sprite || spriteLight!==light) {
+    sprite=document.createElement('canvas');
+    sprite.width=sprite.height=64;
+    const brush=sprite.getContext('2d');
+    brush.textAlign='center';brush.textBaseline='middle';
+    brush.fillStyle=light?'#806475':'#e8d5de';
+    brush.font='42px Arial,sans-serif';
+    brush.fillText('❅',32,32);
+    spriteLight=light;
+  }
   for(const p of particles) {
-    step(p,dt*(1+bass*.85),width,height,wind,false);
-    ctx.globalAlpha=Math.min(1,p.alpha*(1+bass*.45));
-    ctx.font=(p.size*(1+bass*.4)).toFixed(1)+'px Arial,sans-serif';
-    ctx.fillText('❅',p.x,p.y);
+    step(p,dt*(1+bass*1.8),width,height,wind,false);
+    ctx.globalAlpha=Math.min(1,p.alpha*(1+bass*.65));
+    const size=p.size*1.6*(1+bass*.85);
+    ctx.drawImage(sprite,p.x-size/2,p.y-size/2,size,size);
   }
 }
 
 function drawRain(dt,light) {
   const gust=Math.sin(elapsed*.0009)*.65+Math.sin(elapsed*.0027)*.35;
-  if(!haze) {
-    haze=ctx.createLinearGradient(0,height*.74,0,height);
-    haze.addColorStop(0,'transparent');
-    haze.addColorStop(1,light?'rgba(100,119,145,.09)':'rgba(122,151,180,.10)');
-  }
-  ctx.globalAlpha=1;
-  ctx.fillStyle=haze;
-  ctx.fillRect(0,height*.74,width,height*.26);
   const secs=dt/1000;
-  for(const s of splashes)s.age+=secs;
-  splashes=splashes.filter(s=>s.age<s.life);
+  for(let i=splashes.length-1;i>=0;i--) {
+    const s=splashes[i];
+    s.age+=secs;
+    if(s.age>=s.life) {
+      splashes[i]=splashes[splashes.length-1];
+      splashes.pop();
+    }
+  }
   for(const drop of drops) {
     const impact=advanceRain(drop,dt,width,height,wind,gust,bass);
-    if(impact && impact.layer>0 && impact.x>=0 && impact.x<=width && splashes.length<64) {
+    if(impact && impact.layer>0 && impact.x>=0 && impact.x<=width && splashes.length<Math.round(18*quality)) {
       splashes.push({...impact,age:0,life:.28+random()*.17,spread:.75+random()*.5});
     }
   }
-
-  // Batch distant, middle and near drops. A faint tail and bright tip give
-  // each streak a little motion blur without creating hundreds of gradients.
   ctx.strokeStyle=light?'#607c9b':'#c7d9ee';
-  ctx.lineCap='round';
+  ctx.lineCap='butt';
+  // One stroke per depth plane, not one per drop.
   for(let i=0;i<RAIN_PLANES.length;i++) {
     const plane=RAIN_PLANES[i];
-    ctx.lineWidth=plane.width*(1+bass*.16);
-    for(let pass=0;pass<2;pass++) {
-      ctx.globalAlpha=plane.alpha*(pass===0?.46:1)*(1+bass*.22);
-      ctx.beginPath();
-      for(const drop of drops) {
-        if(drop.layer!==i)continue;
-        const length=drop.length*(1+bass*.35);
-        const dx=drop.vx/Math.max(1,drop.vy)*length;
-        const from=pass===0?1:.38;
-        const to=pass===0?.38:0;
-        ctx.moveTo(drop.x-dx*from,drop.y-length*from);
-        ctx.lineTo(drop.x-dx*to,drop.y-length*to);
-      }
-      ctx.stroke();
-    }
-  }
-
-  for(const s of splashes) {
-    const shape=splashShape(s.age,s.life,s.layer);
-    ctx.globalAlpha=shape.opacity*(s.layer===2?.52:.28);
-    ctx.lineWidth=.7;
+    ctx.lineWidth=plane.width*(1+bass*.25);
+    ctx.globalAlpha=Math.min(.8,plane.alpha*(1+bass*.95));
     ctx.beginPath();
-    ctx.ellipse(s.x,s.y,shape.radius*s.spread,shape.radius*.23,0,0,Math.PI*2);
-    ctx.stroke();
-    if(s.age<.26) {
-      ctx.beginPath();
-      for(let sign=-1;sign<=1;sign+=2) {
-        const x=s.x+sign*s.age*39*s.spread;
-        const y=s.y-shape.lift;
-        ctx.moveTo(x,y);
-        ctx.lineTo(x+sign*1.6,y-1.5);
-      }
-      ctx.stroke();
+    for(const drop of drops) {
+      if(drop.layer!==i || drop.y < -80 || drop.x < -80 || drop.x > width+80)continue;
+      const length=drop.length*(1+bass*1.1);
+      const dx=drop.vx/Math.max(1,drop.vy)*length;
+      ctx.moveTo(drop.x-dx,drop.y-length);
+      ctx.lineTo(drop.x,drop.y);
     }
+    ctx.stroke();
+  }
+  // Quantize fading into two batches to avoid per-splash draw calls.
+  ctx.lineWidth=.65;
+  for(let phase=0;phase<2;phase++) {
+    ctx.globalAlpha=phase===0?.30:.12;
+    ctx.beginPath();
+    for(const s of splashes) {
+      if((s.age/s.life<.5?0:1)!==phase)continue;
+      const shape=splashShape(s.age,s.life,s.layer);
+      const radius=shape.radius*s.spread;
+      ctx.moveTo(s.x+radius,s.y);
+      ctx.ellipse(s.x,s.y,radius,shape.radius*.23,0,0,Math.PI*2);
+    }
+    ctx.stroke();
   }
 }
 
@@ -242,18 +238,27 @@ function draw(dt) {
 function tick(now) {
   frame=0;
   if(!allowed()){stop();return;}
-  const dt=last===null?0:clamp(now-last,0,50);
+  const raw=last===null?16.7:now-last;
+  const dt=clamp(raw,0,80);
   last=now;elapsed+=dt;
-  wind=easeWind(wind,pointer===null?0:windTarget(pointer,width),dt);
+  if(mode==='rain' && raw<250) {
+    frameAverage+=(raw-frameAverage)*.05;
+    if(elapsed-lastTune>1800) {
+      lastTune=elapsed;
+      const next=frameAverage>23?Math.max(.45,quality-.15):frameAverage<18?Math.min(1,quality+.05):quality;
+      if(Math.abs(next-quality)>.01) {quality=next;configure();}
+    }
+  }
+  wind=easeWind(wind,pointer===null?0:windTarget(pointer,width),dt*1.8);
   const energy=root.dataset.reactiveWeather==='true'?(window.ngpSiteMusic?.bass?.()||0):0;
-  bass+=(clamp(energy,0,1)-bass)*(1-Math.exp(-dt/(energy>bass?28:120)));
+  bass+=(clamp(energy,0,1)-bass)*(1-Math.exp(-dt/(energy>bass?12:190)));
   draw(dt);
   frame=requestAnimationFrame(tick);
 }
 
 function stop() {
   if(frame)cancelAnimationFrame(frame);
-  frame=0;last=null;pointer=null;wind=0;bass=0;
+  frame=0;last=null;pointer=null;wind=0;bass=0;frameAverage=16.7;
 }
 function sync() {
   if(!allowed()) {
@@ -261,7 +266,7 @@ function sync() {
     layer.removeAttribute('data-canvas-weather');
     return;
   }
-  resize();configure();haze=null;
+  resize();configure();
   if(!frame) {
     draw(0);
     layer.dataset.canvasWeather='true';
