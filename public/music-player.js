@@ -10,7 +10,7 @@ function createFocusAudio(audio, doc, win) {
   if (!AudioContext) return { unlock() {}, sync() {} };
 
   audio.crossOrigin = 'anonymous';
-  let context, dry, wet, attached = false, lastAway;
+  let context, dry, wet, analyser, bins, attached = false, lastAway;
   let focused = doc.hasFocus();
 
   function away() {
@@ -48,6 +48,13 @@ function createFocusAudio(audio, doc, win) {
     dry.gain.value = lastAway ? 0 : 1;
     wet.gain.value = lastAway ? 0.72 : 0;
     const source = context.createMediaElementSource(audio);
+    if (typeof context.createAnalyser === 'function') {
+      analyser = context.createAnalyser();
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.75;
+      bins = new Uint8Array(analyser.frequencyBinCount);
+      source.connect(analyser);
+    }
     source.connect(dry);
     source.connect(filter);
     filter.connect(wet);
@@ -77,7 +84,18 @@ function createFocusAudio(audio, doc, win) {
   doc.addEventListener('pointerdown', unlock, true);
   doc.addEventListener('keydown', unlock, true);
   audio.addEventListener('playing', unlock);
-  return { unlock, sync };
+  function bass() {
+    if (!analyser || context.state !== 'running' || audio.paused || audio.muted || audio.volume === 0) return 0;
+    analyser.getByteFrequencyData(bins);
+    const hz = context.sampleRate / analyser.fftSize;
+    let sum = 0, n = 0;
+    for (let i = Math.max(1, Math.ceil(35 / hz)); i <= Math.min(bins.length - 1, Math.ceil(180 / hz)); i++) {
+      sum += bins[i] / 255;
+      n++;
+    }
+    return n ? Math.max(0, Math.min(1, (sum / n - 0.16) / 0.64)) : 0;
+  }
+  return { unlock, sync, bass };
 }
 const focusAudio = createFocusAudio(audio, document, window);
 
@@ -208,7 +226,7 @@ function enter(sound){dismiss();if(sound){try{sessionStorage.setItem('ngp-sound-
 $('enterSound').onclick=()=>enter(true);$('enterQuiet').onclick=e=>{e.stopPropagation();enter(false)};
 gate.onclick=e=>{if(!e.target.closest('button'))enter(true)};
 document.addEventListener('keydown',e=>{if(gate.hidden)return;if(e.key==='Escape'){e.preventDefault();enter(false)}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('enterSound')?$('enterQuiet'):$('enterSound')).focus()}});
-window.ngpSiteMusic={suspendForGame(){pause(false);dismiss();note('Site music paused while the game is open.');},gameClosed(){note('');}};
+window.ngpSiteMusic={bass:()=>focusAudio.bass?.()||0, listeningTrack:()=>!audio.paused&&!audio.ended&&!audio.muted&&audio.volume>0&&audio.readyState>=2&&!tracks[index]?.local?tracks[index]?.id||null:null,suspendForGame(){pause(false);dismiss();note('Site music paused while the game is open.');},gameClosed(){note('');}};
 $('musicRate').value=String(audio.playbackRate);if(shuffle)shuffled();drawLibrary();drawNext();progress();
 if(mode!=='quiet'&&read('ngp-autoplay',true)!==false){setSource(index,0);play();setTimeout(()=>{if(!dismissed&&audio.paused&&document.body.dataset.page==='home')reveal()},1200)}
 })();
