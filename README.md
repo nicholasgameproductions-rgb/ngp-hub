@@ -141,3 +141,7 @@ Interactive weather repels nearby snowflakes and deflects falling rain around th
 ## v3.0.7
 
 Replaced local pointer repulsion with directional wind. Cursor position sets the prevailing horizontal wind, and mouse movement adds short gusts. Snow drifts continuously with the wind, rain streaks lean into their falling direction, and splash positions follow the drops. Particles wrap offscreen; wind eases back to neutral when the pointer leaves. Weather and music controls remain unchanged.
+
+## v3.0.8
+
+Single canvas weather renderer with frame-time physics, gently eased directional wind, bounded pixel ratio, viewport scaling and hidden-tab/gameplay pause. Original CSS particles remain as a fallback. Snow is the default for new and existing visitors on this release; subsequent explicit rain/off preferences are retained. The public design, music and navigation are unchanged.

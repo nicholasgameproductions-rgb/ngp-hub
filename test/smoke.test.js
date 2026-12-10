@@ -84,6 +84,8 @@ test('Weather uses reference snowflakes and separate rain with click-through lay
 
 test('Selected weather animates independently of general reduced motion',()=>{assert.match(html,/html\[data-weather=snow\] \.ngp-weather \.snowfall\{animation:ngp-fall[^}]*!important/);assert.match(html,/html\[data-weather=rain\] \.ngp-weather \.drop > \.rain-streak\{animation:ngp-rain-fall[^}]*!important/);assert.match(html,/animation-play-state:paused!important/);assert.ok(!html.includes('html[data-motion=off] .ngp-weather .snowfall'));assert.ok(html.includes('Reduce other animations'))});
 
-test('Mouse-reactive weather has real rain streaks and an independent interaction script',()=>{assert.equal([...html.matchAll(/class="rain-streak"/g)].length,120);assert.ok(html.includes('/weather-interaction.js?v=307'));assert.match(html,/\.ngp-weather \.drop > \.rain-streak\{display:block/);assert.ok(html.includes('will-change:transform,translate'))});
+test('Mouse-reactive weather has real rain streaks and an independent interaction script',()=>{assert.equal([...html.matchAll(/class="rain-streak"/g)].length,120);assert.ok(html.includes('/weather-interaction.js?v=308'));assert.match(html,/\.ngp-weather \.drop > \.rain-streak\{display:block/);assert.ok(html.includes('will-change:transform,translate'))});
 
-test('Rain streak angle follows directional wind',()=>{assert.ok(html.includes('rotate(var(--wind-angle,0deg))'));assert.ok(html.includes('Move your mouse left or right to steer the wind'))});
+test('Rain streak angle follows directional wind',()=>{assert.ok(html.includes('rotate(var(--wind-angle,0deg))'));assert.ok(html.includes('Move your mouse to change the wind'))});
+
+test('Canvas weather preserves the CSS fallback',()=>{assert.ok(html.includes('data-canvas-weather=true'));assert.ok(html.includes('class="snowfall"'));assert.ok(html.includes('data-weather="snow"'))});
