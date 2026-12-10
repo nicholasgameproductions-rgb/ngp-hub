@@ -133,3 +133,7 @@ Recreated the saved profile's 12 ❅ snowflakes in #e8d5de, with original indepe
 ## v3.0.5
 
 Weather selection is independent of general reduced-motion effects. Snow and rain animate when selected; Off disables the layer. First-time visitors with system reduced-motion enabled default to Off, while saved weather selections remain intact. Background-tab pause and resume retained. Tested both animations, pause/resume, and Off in a Chromium weather fixture under simultaneous site and system reduced-motion settings.
+
+## v3.0.6
+
+Interactive weather repels nearby snowflakes and deflects falling rain around the pointer. Offsets ease back into the original falling trajectories. CSS translate is independent of the existing falling animations; the rain streak is now a real element for accurate collision positions. The shared pointer loop is throttled and stops when inactive, hidden, disabled, or in gameplay. No music or navigation changes.
