@@ -65,7 +65,7 @@ function rainDrop(i, n, w, h, random = Math.random) {
 
 function advanceRain(drop, dt, w, h, wind, gust, beat, random = Math.random) {
   const seconds = dt / 1000;
-  const speed = drop.speed * clamp(h / 800, .7, 1.35) * (1 + beat * .95);
+  const speed = drop.speed * clamp(h / 800, .7, 1.35) * (1 + beat * 1.65);
   drop.vy = speed;
   drop.vx = speed * (.10 + wind * .70 + gust * (.06 + .035 * drop.layer));
   const previousY = drop.y;
@@ -82,6 +82,22 @@ function advanceRain(drop, dt, w, h, wind, gust, beat, random = Math.random) {
   drop.x = wrap(drop.x + drop.vx * seconds, w);
   drop.y = nextY;
   return null;
+}
+
+function weatherPulse(energy, strength = 1) {
+  const p = clamp(energy * strength, 0, 1);
+  // Keep the quiet baseline restrained, then open up on actual hits.
+  const hit = p * p;
+  return {
+    hit,
+    snowSpeed: 1 + hit * 4.2,
+    snowSize: 1 + hit * 1.25,
+    snowWind: hit * 1.5,
+    rainSpeed: hit,
+    rainLength: 1 + hit * 2.1,
+    rainWidth: 1 + hit * .85,
+    brightness: 1 + hit * 1.65
+  };
 }
 
 function splashShape(age, life, layer) {
@@ -103,6 +119,7 @@ layer.append(canvas);
 
 let width=0,height=0,dpr=1,particles=[],drops=[],splashes=[];
 let mode='',wind=0,pointer=null,last=null,frame=0,bass=0,elapsed=0;
+let pointerY=null, pointerKick=0, previousX=null, lastPointer=0;
 let quality=1, frameAverage=16.7, lastTune=0;
 let sprite=null, spriteLight=null;
 const random=Math.random;
@@ -158,7 +175,7 @@ function configure() {
   }
 }
 
-function drawSnow(dt,light) {
+function drawSnow(dt,light,fx) {
   if(!sprite || spriteLight!==light) {
     sprite=document.createElement('canvas');
     sprite.width=sprite.height=64;
@@ -170,14 +187,22 @@ function drawSnow(dt,light) {
     spriteLight=light;
   }
   for(const p of particles) {
-    step(p,dt*(1+bass*1.8),width,height,wind,false);
-    ctx.globalAlpha=Math.min(1,p.alpha*(1+bass*.65));
-    const size=p.size*1.6*(1+bass*.85);
+    const angle = Math.sin(p.phase + elapsed*.0012);
+    step(p,dt*fx.snowSpeed,width,height,wind + angle*fx.snowWind + pointerKick,false);
+    if(pointer!==null && pointerY!==null) {
+      const dx=p.x-pointer,dy=p.y-pointerY,dist2=dx*dx+dy*dy;
+      if(dist2>4 && dist2<180*180) {
+        const dist=Math.sqrt(dist2), push=(1-dist/180)*210*dt/1000;
+        p.x=wrap(p.x+dx/dist*push,width);p.y+=dy/dist*push;
+      }
+    }
+    ctx.globalAlpha=Math.min(1,p.alpha*fx.brightness);
+    const size=p.size*1.6*fx.snowSize;
     ctx.drawImage(sprite,p.x-size/2,p.y-size/2,size,size);
   }
 }
 
-function drawRain(dt,light) {
+function drawRain(dt,light,fx) {
   const gust=Math.sin(elapsed*.0009)*.65+Math.sin(elapsed*.0027)*.35;
   const secs=dt/1000;
   for(let i=splashes.length-1;i>=0;i--) {
@@ -189,7 +214,7 @@ function drawRain(dt,light) {
     }
   }
   for(const drop of drops) {
-    const impact=advanceRain(drop,dt,width,height,wind,gust,bass);
+    const impact=advanceRain(drop,dt,width,height,wind + pointerKick*.7,gust,fx.rainSpeed);
     if(impact && impact.layer>0 && impact.x>=0 && impact.x<=width && splashes.length<Math.round(18*quality)) {
       splashes.push({...impact,age:0,life:.28+random()*.17,spread:.75+random()*.5});
     }
@@ -199,12 +224,12 @@ function drawRain(dt,light) {
   // One stroke per depth plane, not one per drop.
   for(let i=0;i<RAIN_PLANES.length;i++) {
     const plane=RAIN_PLANES[i];
-    ctx.lineWidth=plane.width*(1+bass*.25);
-    ctx.globalAlpha=Math.min(.8,plane.alpha*(1+bass*.95));
+    ctx.lineWidth=plane.width*fx.rainWidth;
+    ctx.globalAlpha=Math.min(.9,plane.alpha*fx.brightness);
     ctx.beginPath();
     for(const drop of drops) {
       if(drop.layer!==i || drop.y < -80 || drop.x < -80 || drop.x > width+80)continue;
-      const length=drop.length*(1+bass*1.1);
+      const length=drop.length*fx.rainLength;
       const dx=drop.vx/Math.max(1,drop.vy)*length;
       ctx.moveTo(drop.x-dx,drop.y-length);
       ctx.lineTo(drop.x,drop.y);
@@ -230,8 +255,9 @@ function drawRain(dt,light) {
 function draw(dt) {
   ctx.clearRect(0,0,width,height);
   const light=root.dataset.theme==='light';
-  if(mode==='rain')drawRain(dt,light);
-  else drawSnow(dt,light);
+  const fx=weatherPulse(bass,1.15);
+  if(mode==='rain')drawRain(dt,light,fx);
+  else drawSnow(dt,light,fx);
   ctx.globalAlpha=1;
 }
 
@@ -249,16 +275,17 @@ function tick(now) {
       if(Math.abs(next-quality)>.01) {quality=next;configure();}
     }
   }
-  wind=easeWind(wind,pointer===null?0:windTarget(pointer,width),dt*1.8);
+  pointerKick*=Math.exp(-dt/220);
+  wind=easeWind(wind,pointer===null?0:windTarget(pointer,width),dt*2.8);
   const energy=root.dataset.reactiveWeather==='true'?(window.ngpSiteMusic?.bass?.()||0):0;
-  bass+=(clamp(energy,0,1)-bass)*(1-Math.exp(-dt/(energy>bass?12:190)));
+  bass+=(clamp(energy,0,1)-bass)*(1-Math.exp(-dt/(energy>bass?7:115)));
   draw(dt);
   frame=requestAnimationFrame(tick);
 }
 
 function stop() {
   if(frame)cancelAnimationFrame(frame);
-  frame=0;last=null;pointer=null;wind=0;bass=0;frameAverage=16.7;
+  frame=0;last=null;pointer=null;pointerY=null;previousX=null;pointerKick=0;wind=0;bass=0;frameAverage=16.7;
 }
 function sync() {
   if(!allowed()) {
@@ -274,9 +301,17 @@ function sync() {
   }
 }
 
-window.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'&&allowed())pointer=e.clientX},{passive:true});
-document.addEventListener('pointerout',e=>{if(!e.relatedTarget)pointer=null},{passive:true});
-window.addEventListener('blur',()=>{pointer=null});
+window.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch'||!allowed())return;
+  const now=performance.now();
+  if(previousX!==null && now-lastPointer<150) {
+    pointerKick=clamp((e.clientX-previousX)/Math.max(8,now-lastPointer)*.38,-1.4,1.4);
+  }
+  pointer=e.clientX;pointerY=e.clientY;previousX=pointer;lastPointer=now;
+},{passive:true});
+function resetPointer(){pointer=null;pointerY=null;previousX=null;pointerKick=0;}
+document.addEventListener('pointerout',e=>{if(!e.relatedTarget)resetPointer();},{passive:true});
+window.addEventListener('blur',resetPointer);
 window.addEventListener('resize',sync,{passive:true});
 document.addEventListener('visibilitychange',sync);
 window.addEventListener('pageshow',sync);
