@@ -16,10 +16,13 @@ Node 20 or newer.
 
 ```sh
 npm run dev
+npm run sync
 npm test
 ```
 
 Deploy with `npm run deploy`. The site runs on Cloudflare Workers.
+
+Edit `public/index.html`, then run `npm run sync` to update the other pages. The test command checks that they match.
 
 ## Layout
 
