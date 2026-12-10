@@ -54,3 +54,5 @@ test('Embedded launcher uses original client and does not start before a click',
 test('Home exposes direct project links and shared music controls',()=>{for(const id of ['homePrev','homeVolume','homePlay','homeNext'])assert.ok(html.includes('id="'+id+'"'));assert.ok(html.includes('class="personal-projects"'));assert.equal([...html.matchAll(/<audio\b/g)].length,1)});
 
 test('New workbench controls available',()=>{for(const id of ['coordResult','cmdOutput','motdOutput','regexRun','customWallpaper','exportPlaylist','importPlaylist','homeFavorite'])assert.ok(html.includes('id="'+id+'"'))});
+
+test('Homepage has only the personal avatar and no Minecraft showcase image',()=>{const home=html.match(/<section class="landing"[\s\S]*?<\/section>/)[0];assert.equal([...home.matchAll(/<img\b/g)].length,1);assert.ok(!home.includes('themes/'));assert.ok(!home.includes('home-shot'));for(const id of ['homeFavorite','homeVote','homeLiveText','homeVolume','copyHomeIP'])assert.ok(home.includes('id="'+id+'"'))});

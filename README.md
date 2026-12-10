@@ -81,3 +81,7 @@ Personal homepage with a compact profile, actual project list and one shared mus
 ## v2.4
 
 Personal homepage with original client theme artwork and live server information. Custom local wallpaper, accent presets and opacity controls. Added Nether coordinate/chunk calculator, Java 1.12.2 command builder, MOTD editor, time-limited regex tester, status report copying and JSON playlist import/export. Local audio is not exported. All eight routes and embedded client retained.
+
+## v2.5
+
+Removed the homepage Minecraft screenshot and replaced the split showcase with a centered personal profile, integrated music player and concise project list. Server status, copy IP and voting are available in the project list. Existing optional wallpaper preferences and all eight pages remain unchanged.
