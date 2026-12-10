@@ -68,7 +68,7 @@ export default {async fetch(request,env,ctx){
  const url=new URL(request.url);
  if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
  if(request.method!=='GET'&&!(request.method==='HEAD'&&url.pathname==='/api/intro-audio'))return new Response('Method not allowed',{status:405,headers:{Allow:'GET'}});
- if(url.pathname==='/api/health')return Response.json({ok:true,service:'ngp-hub',version:'2.8.0'}, {headers});
+ if(url.pathname==='/api/health')return Response.json({ok:true,service:'ngp-hub',version:'2.9.0'}, {headers});
  if(url.pathname==='/api/intro-audio'){
    const sources=[
      'https://raw.githubusercontent.com/nicholasgameproductions-rgb/ngpclientfr/main/music/track-145.ogg',

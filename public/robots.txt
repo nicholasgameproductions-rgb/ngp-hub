@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ngp-hub.nicholasgameproductions.workers.dev/sitemap.xml
