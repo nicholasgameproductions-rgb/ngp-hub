@@ -166,3 +166,9 @@ input[type=range][aria-disabled=true]{opacity:.6;cursor:not-allowed}
 .auth-method-divider[hidden]{display:none!important}
 .auth-method-divider::before,.auth-method-divider::after{content:"";height:1px;background:var(--editor-line,#303036);flex:1}
 .auth-method-divider+.auth-tabs,.auth-method-divider+#passwordArea .auth-tabs{margin-top:0}
+
+/* errors should be readable, not a tiny grey paragraph at the bottom */
+#authStatus:not(:empty),#googleClaimStatus:not(:empty){color:#f3b4b9;background:#dd647012;border:1px solid #dd647035;border-radius:7px;padding:10px 12px;line-height:1.5;overflow-wrap:anywhere;margin:13px 0 4px}
+#authStatus:empty,#googleClaimStatus:empty{display:none}
+.account-dialog .discord-signin:disabled{opacity:.65;cursor:wait}
+@media(max-width:450px){.account-dialog{max-height:calc(100dvh - 24px);overflow-y:auto}.account-dialog .auth-heading{gap:12px}}

@@ -106,17 +106,35 @@ export function discordLoginRelay(u){
  const code=u.searchParams.get('code');
  dest.searchParams.set('state',u.searchParams.get('state'));
  if(code&&code.length<=512&&!u.searchParams.has('error'))dest.searchParams.set('code',code);
- else dest.searchParams.set('error','authorization_failed');
+ else dest.searchParams.set('error',u.searchParams.get('error')==='access_denied'?'access_denied':'authorization_failed');
  return dest.href;
 }
-async function discordLoginIdentity(config,code){
- const response=await fetch('https://discord.com/api/v10/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded',Authorization:'Basic '+btoa(config.id+':'+config.secret)},body:new URLSearchParams({grant_type:'authorization_code',code,redirect_uri:config.redirect}),redirect:'error',signal:AbortSignal.timeout(12000)});
- if(!response.ok)throw Error('Discord authorization failed');
- const token=await response.json();
- if(typeof token.access_token!=='string'||token.token_type?.toLowerCase()!=='bearer')throw Error('Invalid Discord token');
- const info=await fetch('https://discord.com/api/v10/users/@me',{headers:{Authorization:'Bearer '+token.access_token},redirect:'error',signal:AbortSignal.timeout(12000)});
- if(!info.ok)throw Error('Discord identity unavailable');
- const user=await info.json();if(!validDiscordId(user.id))throw Error('Invalid Discord identity');return user.id;
+export async function discordLoginIdentity(config,code,fetcher=fetch){
+ let response;
+ try{
+  // redirect: error broke on the worker before. don't follow redirects either
+  response=await fetcher('https://discord.com/api/v10/oauth2/token',{
+   method:'POST',
+   headers:{'Content-Type':'application/x-www-form-urlencoded',Authorization:'Basic '+btoa(config.id+':'+config.secret)},
+   body:new URLSearchParams({grant_type:'authorization_code',code,redirect_uri:config.redirect}),
+   redirect:'manual',signal:AbortSignal.timeout(12000)
+  });
+ }catch{return {error:'token-network'};}
+ if(!response.ok){
+  const data=await response.json().catch(()=>({}));
+  return {error:data.error==='invalid_client'||response.status===401?'client':data.error==='invalid_grant'||data.error==='invalid_request'?'grant':response.status===429?'rate':'token'};
+ }
+ const token=await response.json().catch(()=>null);
+ if(typeof token?.access_token!=='string'||token.token_type?.toLowerCase()!=='bearer')return {error:'token'};
+ try{
+  const info=await fetcher('https://discord.com/api/v10/users/@me',{
+   headers:{Authorization:'Bearer '+token.access_token},
+   redirect:'manual',signal:AbortSignal.timeout(12000)
+  });
+  if(!info.ok)return {error:info.status===429?'rate':'identity'};
+  const user=await info.json();
+  return validDiscordId(user.id)?{id:user.id}:{error:'identity'};
+ }catch{return {error:'identity-network'};}
 }
 const passwordless=account=>/^(google|discord)-only:/.test(account?.password||'');
 export class Profiles{
@@ -270,37 +288,46 @@ export class Profiles{
       const row=keyPattern.test(pending)?this.sql.exec('SELECT subject FROM discord_login_pending WHERE token=? AND expires>?',await digest(pending),Date.now()).toArray()[0]:null;
       return json({enabled:Boolean(config),linked:Boolean(s&&this.discordLoginLinked(s.slug)),pending:Boolean(config&&row&&!s)});
     }
-    if(!config)return json({error:'Discord sign-in is unavailable on this site right now. Please try again later or use your NGP password.'},503);
+    if(!config){
+      if(op==='callback'&&req.method==='GET')return googleRedirect(u.origin+'/profiles/?reason=config&discord=error',[googleCookie('discord_login_state','',0)]);
+      return json({error:'Discord sign-in is unavailable right now. (config)'},503);
+    }
     const home=config.origin+'/profiles/';
     if(op==='callback'&&req.method==='GET'){
       const raw=u.searchParams.get('state')||'',prefix=config.custom?'login-site-':'login-',state=raw.startsWith(prefix)?raw.slice(prefix.length):'',browser=cookieValue(req,'discord_login_state');
       const clear=googleCookie('discord_login_state','',0);
-      const fail=()=>googleRedirect(home+'?discord=error',[clear]);
-      if(!keyPattern.test(state||'')||!equal(state,browser))return fail();
+      const fail=reason=>googleRedirect(home+'?reason='+reason+'&discord=error',[clear]);
+      if(!keyPattern.test(state||''))return fail('state');
+      if(!keyPattern.test(browser)||!equal(state,browser))return fail('browser');
       const key=await digest(state);
       const flow=this.sql.exec('SELECT * FROM discord_login_flows WHERE token=? AND expires>?',key,Date.now()).toArray()[0];
       this.sql.exec('DELETE FROM discord_login_flows WHERE token=?',key);
       const code=u.searchParams.get('code');
-      if(!flow||!code||code.length>512||u.searchParams.has('error'))return fail();
-      if(flow.verifier!==config.origin&&(config.custom||flow.verifier!==''))return fail();
-      let sub;try{sub=await discordLoginIdentity(config,code);}catch{return fail();}
+      if(!flow)return fail('expired');
+      if(flow.verifier!==config.origin&&(config.custom||flow.verifier!==''))return fail('origin');
+      if(u.searchParams.get('error')==='access_denied')return fail('cancelled');
+      if(!code||code.length>512||u.searchParams.has('error'))return fail('grant');
+      const identity=await discordLoginIdentity(config,code);
+      if(identity.error)return fail(identity.error);
+      const sub=identity.id;
       const current=await this.session(req),linked=this.discordLoginOwner(sub);
       if(flow.owner){
         const [owner,sessionToken]=flow.owner.split(':');
-        if(current?.slug!==owner||current.token!==sessionToken||!this.account(owner)||(linked&&linked!==owner)||(this.discordLoginLinked(owner)&&linked!==owner))return fail();
+        if(current?.slug!==owner||current.token!==sessionToken||!this.account(owner))return fail('session');
+        if((linked&&linked!==owner)||(this.discordLoginLinked(owner)&&linked!==owner))return fail('duplicate');
         if(!linked)this.sql.exec('INSERT INTO discord_login_identities VALUES (?,?)',sub,owner);
         return googleRedirect(home+'?discord=linked',[clear]);
       }
-      if(current)return fail();
+      if(current)return fail('session');
       if(linked){
-        const account=this.account(linked);if(!account)return fail();
+        const account=this.account(linked);if(!account)return fail('account');
         const result=await this.newSession(linked,undefined,account.password);
-        if(!result.ok)return fail();
+        if(!result.ok)return fail('session');
         return googleRedirect(home+'?discord=success',[clear,result.headers.get('Set-Cookie')]);
       }
       const pending=randomKey(),hash=await digest(pending);
       this.sql.exec('DELETE FROM discord_login_pending WHERE expires<=?',Date.now());
-      if(this.sql.exec('SELECT COUNT(*) AS n FROM discord_login_pending').one().n>=2000)return fail();
+      if(this.sql.exec('SELECT COUNT(*) AS n FROM discord_login_pending').one().n>=2000)return fail('rate');
       this.sql.exec('INSERT INTO discord_login_pending VALUES (?,?,?)',hash,sub,Date.now()+600000);
       return googleRedirect(home+'?discord=choose',[clear,googleCookie('discord_login_pending',pending)]);
     }

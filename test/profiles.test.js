@@ -266,6 +266,7 @@ test('Discord OAuth signup, login, state and replay protection, and existing-acc
  let id='123456789012345678',calls=0;
  t.mock.method(globalThis,'fetch',async(url,options)=>{
   calls++;
+  assert.equal(options.redirect,'manual');
   if(url.endsWith('/oauth2/token')){assert.equal(options.body.get('redirect_uri'),origin+'/api/account/features/discord-callback');return Response.json({access_token:'test-token',token_type:'Bearer'});}
   assert.equal(url,'https://discord.com/api/v10/users/@me');assert.equal(options.headers.Authorization,'Bearer test-token');return Response.json({id});
  });
@@ -276,7 +277,7 @@ test('Discord OAuth signup, login, state and replay protection, and existing-acc
  const callback=(flow,cookies=flow.cookie)=>profiles.fetch(request('/api/account/features/discord-callback?code=test&state='+flow.state,'GET',undefined,{cookie:cookies}));
  assert.equal((await post('discord/start',{}, {origin:'https://other.example'})).status,403);
  const flow=await start();
- assert.ok((await callback(flow,'__Host-ngp_discord_login_state='+'a'.repeat(64))).headers.get('Location').endsWith('discord=error'));assert.equal(calls,0);
+ assert.ok((await callback(flow,'__Host-ngp_discord_login_state='+'a'.repeat(64))).headers.get('Location').endsWith('reason=browser&discord=error'));assert.equal(calls,0);
  const first=await callback(flow);assert.ok(first.headers.get('Location').endsWith('discord=choose'));
  const pending=named(first,'discord_login_pending');assert.ok(pending);
  assert.equal((await (await status({cookie:pending})).json()).pending,true);
@@ -286,12 +287,12 @@ test('Discord OAuth signup, login, state and replay protection, and existing-acc
  const session=named(claimed,'session');assert.ok(session);
  assert.equal((await (await status({cookie:session})).json()).linked,true);
  assert.equal((await post('discord/claim',{username:'another-user'},{cookie:pending})).status,401);
- assert.ok((await callback(flow)).headers.get('Location').endsWith('discord=error'));
+ assert.ok((await callback(flow)).headers.get('Location').endsWith('reason=expired&discord=error'));
  const returning=await callback(await start());assert.ok(returning.headers.get('Location').endsWith('discord=success'));assert.ok(named(returning,'session'));
  const registered=await post('register',{username:'password-user',password:pass});assert.equal(registered.status,200);
  const oldSession=cookie(registered);assert.ok(oldSession);
  assert.equal((await post('discord/start',{}, {cookie:oldSession})).status,403);
- const conflict=await start({cookie:oldSession,data:{current:pass}});assert.ok((await callback(conflict,conflict.cookie+'; '+oldSession)).headers.get('Location').endsWith('discord=error'));
+ const conflict=await start({cookie:oldSession,data:{current:pass}});assert.ok((await callback(conflict,conflict.cookie+'; '+oldSession)).headers.get('Location').endsWith('reason=duplicate&discord=error'));
  id='987654321098765432';
  const link=await start({cookie:oldSession,data:{current:pass}});
  assert.ok((await callback(link,link.cookie+'; '+oldSession)).headers.get('Location').endsWith('discord=linked'));

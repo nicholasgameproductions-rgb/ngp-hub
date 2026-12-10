@@ -9,7 +9,7 @@
 <link rel="icon" href="/nicholasgp-avatar.png">
 <link rel="stylesheet" href="/weather.css?v=324">
 <link rel="stylesheet" href="/profile-pages.css?v=20">
-<link rel="stylesheet" href="/profile-finish.css?v=7">
+<link rel="stylesheet" href="/profile-finish.css?v=8">
 </head>
 <body data-page="profiles">
 <header class="profile-top"><a class="profile-brand" href="/"><img src="/nicholasgp-avatar.png" alt="" width="26" height="26"><span>NGP.lol</span></a><span class="profile-crumb">/ <a href="/profiles/">Profiles</a></span><div class="account-nav"><a href="/profiles/" id="accountHome">Dashboard</a><a href="/profiles/" id="publicProfileLink" hidden>View profile</a><button id="accountOpen" type="button">Log in</button><button id="discoverOpen" type="button">Explore</button><button id="socialSettings" type="button" hidden>Account</button><button id="logout" type="button" hidden>Log out</button></div></header>
@@ -95,7 +95,7 @@
   <details id="legacyClaim" hidden><summary>Already have a profile edit key?</summary><label id="claimLabel" hidden>Original edit key<input id="claimKey" type="password" maxlength="64" autocomplete="off"></label></details>
   <label id="recoveryLabel" hidden>Recovery key<input id="recoveryInput" type="password" maxlength="64" autocomplete="off"></label>
   <button id="authSubmit" class="primary" type="submit">Sign in</button><div class="auth-secondary"><button type="button" id="recoverTab">Forgot password?</button><button type="button" id="backToLogin" hidden>Back to sign in</button></div></div>
-  <p id="authStatus" role="status" class="muted"></p><p class="auth-foot">NGP Accounts</p>
+  <p id="authStatus" role="status" aria-live="polite" class="muted"></p><p class="auth-foot">NGP Accounts</p>
  </form>
  <section id="recoveryCard" hidden><div class="auth-brand">NGP <span>/ Security</span></div><h2>Save your recovery key</h2><p>Your account is ready. Save this key in a password manager or somewhere private. Without email, this is how you can recover your account. It is shown only once.</p><textarea id="recoveryOutput" readonly rows="3"></textarea><div class="actions"><button id="copyRecovery" type="button">Copy key</button><button id="finishAuth" type="button" class="primary">I've saved it</button></div><p id="recoveryStatus" role="status"></p></section>
 </dialog>
@@ -104,6 +104,6 @@
 <div class="ngp-weather" aria-hidden="true"></div>
 <script src="/music-catalog.js?v=261" defer></script>
 <script src="/profile-views.js?v=2" defer></script>
-<script src="/discord-presence-ui.js?v=7" defer></script><script src="/profile-community.js?v=1" defer></script><script src="/profile-social.js?v=6" defer></script><script src="/profile-pages.js?v=26" defer></script>
+<script src="/discord-presence-ui.js?v=7" defer></script><script src="/profile-community.js?v=1" defer></script><script src="/profile-social.js?v=6" defer></script><script src="/profile-pages.js?v=27" defer></script>
 <script src="/weather-interaction.js?v=326" defer></script>
 </body></html>

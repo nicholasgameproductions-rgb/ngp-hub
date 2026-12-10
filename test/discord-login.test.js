@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {discordLoginURL,discordLoginConfig,discordLoginRelay,Profiles} from '../profiles.js';
+import {discordLoginURL,discordLoginConfig,discordLoginRelay,discordLoginIdentity,Profiles} from '../profiles.js';
 import {readFile} from 'node:fs/promises';
 test('Discord sign-in uses the existing OAuth callback and identify scope',()=>{
  const redirect='https://ngp-lol.nicholasgameproductions.workers.dev/api/account/features/discord-callback';
@@ -36,4 +36,16 @@ test('Discord login button stays visible even before the status API responds',as
  assert.doesNotMatch(html.match(/<div id="discordLoginArea"[^>]*>/)[0],/\bhidden\b/);
  assert.match(js,/\$\('discordLoginArea'\)\.hidden=authMode==='recover';/);
  assert.match(js,/accountAPI\('discord\/start'/);
+});
+
+test('Discord token and user requests reject redirects without following them',async()=>{
+ const config={id:'123456789012345678',secret:'fake',redirect:'https://nicholasgp.lol/callback'};
+ const mock=async(url,options)=>{assert.equal(options.redirect,'manual');return new Response(null,{status:302,headers:{Location:'https://other.example'}});};
+ assert.deepEqual(await discordLoginIdentity(config,'abc',mock),{error:'token'});
+ const ok=async(url,options)=>{assert.equal(options.redirect,'manual');return url.endsWith('/token')?Response.json({access_token:'fake',token_type:'Bearer'}):Response.json({id:'123456789012345678'});};
+ assert.deepEqual(await discordLoginIdentity(config,'abc',ok),{id:'123456789012345678'});
+ for(const [providerError,expected] of [['invalid_client','client'],['invalid_grant','grant']]){
+  assert.deepEqual(await discordLoginIdentity(config,'abc',async()=>Response.json({error:providerError},{status:400})),{error:expected});
+ }
+ assert.deepEqual(await discordLoginIdentity(config,'abc',async()=>{throw Error('offline');}),{error:'token-network'});
 });

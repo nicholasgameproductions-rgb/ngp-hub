@@ -7,6 +7,7 @@ const slugPattern=/^[a-z0-9][a-z0-9_-]{2,23}$/,keyPattern=/^[a-f0-9]{64}$/;
 const pathUser=location.pathname.match(/^\/([a-z0-9][a-z0-9_-]{2,23})\/?$/i)?.[1];
 const requested=((pathUser&&pathUser.toLowerCase()!=='profiles'?pathUser:'')||new URLSearchParams(location.search).get('u')||'').toLowerCase();
 if(requested){document.body.classList.add('public-profile');$('accountWelcome').hidden=true;document.querySelector('.profile-workspace').hidden=false;$('namePreview').textContent='Loading profile…';$('handlePreview').textContent='@'+requested;$('initial').hidden=true;}
+let oauthBusy=false;
 let account=null,authVersion=0,authMode='login',authBusy=false,google={enabled:false,linked:false,pending:false},discordLogin={enabled:false,linked:false,pending:false},claimProvider='google';
 let saved=null,avatar='',background='',cursorImage='',playlist=[],index=0,busy=false,uploading=0;
 let context,analyser,bins,peak=.03,previous=0,pulse=0,sampleTime=0;
@@ -413,17 +414,19 @@ $('logout').onclick=async()=>{if(dirty&&!confirm('Log out and discard unsaved ch
 
 function googleControls(){
  const providerOnly=Boolean(account?.googleOnly||account?.discordOnly);
+ $('authSubmit').disabled=authBusy;
+ $('googleSignIn').disabled=authBusy||!google.enabled||Boolean(account&&google.linked);
  // don't make the button vanish just bc the status request failed
  $('discordLoginArea').hidden=authMode==='recover';
  $('welcomeDiscord').hidden=false;
  $('welcomeDiscord').disabled=authBusy;
  $('discordLoginButton').disabled=authBusy||Boolean(account&&discordLogin.linked);
- $('discordLoginText').textContent=account?(discordLogin.linked?'Discord sign-in connected':'Connect Discord sign-in'):authMode==='register'?'Continue with Discord':'Sign in with Discord';
+ $('discordLoginText').textContent=authBusy&&oauthBusy?'Opening Discord…':account?(discordLogin.linked?'Discord sign-in connected':'Connect Discord sign-in'):authMode==='register'?'Continue with Discord':'Sign in with Discord';
  $('authMethodDivider').hidden=Boolean(account)||authMode==='recover';
  $('discordLoginInfo').textContent=account?(discordLogin.linked?'You can use Discord to sign in.':providerOnly?'Add another sign-in method.':'Enter your current password below to connect.'):'';
 
  $('googleArea').hidden=!google.enabled&&!account?.googleOnly;
- $('googleSignIn').disabled=!google.enabled||Boolean(account&&google.linked);
+ $('googleSignIn').disabled=authBusy||!google.enabled||Boolean(account&&google.linked);
  $('googleButtonText').textContent=account?(google.linked?'Google connected':'Connect Google'):'Continue with Google';
  $('googleInfo').textContent=!google.enabled?'Google sign-in is not available yet.':account&&!google.linked?(providerOnly?'Add another sign-in method.':'Enter your current password below to connect Google.'):account&&google.linked?'Google is connected.':'';
  $('passwordArea').hidden=providerOnly;
@@ -457,16 +460,44 @@ $('googleSignIn').onclick=async()=>{
  finally{authBusy=false;googleControls();}
 };
 async function startDiscordLogin(){
- if(authBusy)return;authBusy=true;googleControls();$('authStatus').textContent='';
+ if(authBusy)return;
+ oauthBusy=authBusy=true;googleControls();$('authStatus').textContent='';
  try{
   const result=await accountAPI('discord/start',account?{current:$('currentPassword').value}:{});
   discordLogin.enabled=true;
   const url=new URL(result.url);
   if(url.origin!=='https://discord.com'||url.pathname!=='/oauth2/authorize')throw Error('Invalid sign-in destination');
   saveDraft();dirty=false;location.assign(url.href);
- }catch(error){if(!$('accountDialog').open){authBusy=false;openAuth('login');}$('authStatus').textContent=error.message;}
- finally{authBusy=false;googleControls();}
+ }catch(error){
+  oauthBusy=authBusy=false;
+  if(!$('accountDialog').open)openAuth('login');
+  $('authStatus').textContent=error.message;googleControls();
+ }
 }
+const discordErrors={
+ config:'Discord sign-in is not configured on this host.',
+ state:'This sign-in link is invalid. Start again.',
+ browser:'Your browser lost the sign-in cookie. Try again in the same tab, with cookies enabled.',
+ expired:'This sign-in expired or was already used. Try again.',
+ origin:'The sign-in started on a different website. Try again here.',
+ cancelled:'Discord sign-in cancelled.',
+ grant:'Discord rejected the authorization code. Try again. If it keeps happening, contact NGP.',
+ client:'Discord rejected the application credentials. Contact NGP.',
+ token:'Discord could not complete sign-in. Try again.',
+ 'token-network':'Could not reach Discord. Try again.',
+ identity:'Discord did not return your account. Try again.',
+ 'identity-network':'Could not load your Discord account. Try again.',
+ rate:'Too many requests. Try again in a few minutes.',
+ session:'Your NGP session changed. Sign in again.',
+ duplicate:'That Discord account is already connected to another NGP account.',
+ account:'The linked NGP account is unavailable.'
+};
+function discordError(reason){
+ return (Object.hasOwn(discordErrors,reason)?discordErrors[reason]:'Could not sign in with Discord. Try again.')+(Object.hasOwn(discordErrors,reason)?' ('+reason+')':'');
+}
+window.addEventListener('pageshow',event=>{
+ if(event.persisted&&oauthBusy){oauthBusy=authBusy=false;googleControls();}
+});
 $('discordLoginButton').onclick=startDiscordLogin;
 $('welcomeDiscord').onclick=startDiscordLogin;
 function showGoogleClaim(provider='google'){
@@ -474,7 +505,7 @@ function showGoogleClaim(provider='google'){
  $('claimProviderLabel').textContent=provider==='discord'?'Discord verified':'Google verified';
  $('googleClaimStatus').textContent='';
  $('authForm').hidden=true;$('recoveryCard').hidden=true;$('googleOnboarding').hidden=false;
- $('googleUsername').value=$('slug').value.trim().toLowerCase();
+ $('googleUsername').value=($('slug').value||$('authUser').value).trim().toLowerCase();
  $('googleAddress').textContent=$('googleUsername').value?shareURL($('googleUsername').value):'';
  if(!$('accountDialog').open)$('accountDialog').showModal();
  $('googleUsername').focus();
@@ -518,7 +549,13 @@ async function start(){
  const oauthParams=new URLSearchParams(location.search),returned=oauthParams.get('google'),discordReturned=oauthParams.get('discord');
  if(returned||discordReturned){
  history.replaceState(null,'','/profiles/');if(account)showWelcome(false);restoreDraft();
- if(discordReturned){if(discordLogin.pending)showGoogleClaim('discord');else if(discordReturned==='error'){openAuth(account?'password':'login');$('authStatus').textContent='Discord sign-in did not complete. If already registered, sign in normally and connect Discord in Settings.';}else if(discordReturned==='linked')status('Discord sign-in connected.');}
+ if(discordReturned){
+  if(discordLogin.pending)showGoogleClaim('discord');
+  else if(discordReturned==='error'){
+   openAuth(account?'password':'login');$('authStatus').textContent=discordError(oauthParams.get('reason'));
+  }else if(discordReturned==='linked')status('Discord sign-in connected.');
+  else if(discordReturned==='success'&&!account){openAuth('login');$('authStatus').textContent='Your sign-in session could not be restored. Try again.';}
+ }
  else if(google.pending)showGoogleClaim();else if(returned==='error'){openAuth(account?'password':'login');$('authStatus').textContent='Google sign-in did not complete. Try again.';}else if(returned==='linked')status('Google account connected.');
  }
 }
