@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {validateProfile,Profiles,validUsername,validPassword} from '../profiles.js';
+import {validateProfile,Profiles,validUsername,validPassword,googleAuthURL} from '../profiles.js';
 import {readFile} from 'node:fs/promises';
 
 const sample={slug:'test-user',name:'Test',bio:'Hello',avatar:'',background:'',accent:'#dcb6c9',color:'#190d14',weather:'rain',layout:'glass',songs:['track-01','track-145'],links:[{label:'GitHub',url:'https://github.com/'}]};
@@ -17,15 +17,24 @@ test('Profile fields, reserved names, image types and two-song cap are validated
   ])assert.equal(validateProfile(p),null);
 });
 function mockStorage(){
-  const rows=new Map(),accounts=new Map(),sessions=new Map(),limits=new Map(),reports=new Map();
+  const rows=new Map(),accounts=new Map(),sessions=new Map(),limits=new Map(),reports=new Map(),googleIdentities=new Map(),googleFlows=new Map(),googlePending=new Map();
   const result=values=>({toArray:()=>values,one:()=>values[0]});
-  return {rows,accounts,sessions,sql:{exec(q,...a){
+  return {rows,accounts,sessions,googleIdentities,googleFlows,googlePending,sql:{exec(q,...a){
     if(q.startsWith('CREATE '))return result([]);
     if(q.startsWith('SELECT * FROM profiles'))return result(rows.has(a[0])?[rows.get(a[0])]:[]);
     if(q.startsWith('SELECT * FROM accounts'))return result(accounts.has(a[0])?[accounts.get(a[0])]:[]);
     if(q.startsWith('SELECT * FROM sessions')){const row=sessions.get(a[0]);return result(row&&row.expires>a[1]?[row]:[]);}
     if(q.startsWith('SELECT count FROM auth_limits'))return result(limits.has(a[0])?[limits.get(a[0])]:[]);
-    if(q.includes('SELECT COUNT(*) AS n FROM '))return result([{n:({profiles:rows,accounts,auth_limits:limits})[q.split(' ').at(-1)].size}]);
+    if(q.includes('SELECT COUNT(*) AS n FROM '))return result([{n:({profiles:rows,accounts,auth_limits:limits,google_flows:googleFlows,google_pending:googlePending})[q.split(' ').at(-1)].size}]);
+    if(q.startsWith('SELECT slug FROM google_identities'))return result(googleIdentities.has(a[0])?[{slug:googleIdentities.get(a[0])}]:[]);
+    if(q.startsWith('SELECT subject FROM google_identities'))return result([...googleIdentities].filter(([,slug])=>slug===a[0]).map(([subject])=>({subject})));
+    if(q.startsWith('INSERT INTO google_identities')){googleIdentities.set(a[0],a[1]);return result([]);}
+    if(q.startsWith('SELECT * FROM google_flows')){const v=googleFlows.get(a[0]);return result(v&&v.expires>a[1]?[v]:[]);}
+    if(q.startsWith('SELECT subject FROM google_pending')){const v=googlePending.get(a[0]);return result(v&&v.expires>a[1]?[v]:[]);}
+    if(q.startsWith('INSERT INTO google_flows')){const [token,verifier,owner,expires]=a;googleFlows.set(token,{token,verifier,owner,expires});return result([]);}
+    if(q.startsWith('INSERT INTO google_pending')){const [token,subject,expires]=a;googlePending.set(token,{token,subject,expires});return result([]);}
+    if(q.startsWith('DELETE FROM google_flows WHERE expires')||q.startsWith('DELETE FROM google_pending WHERE expires')){const map=q.includes('google_flows')?googleFlows:googlePending;for(const [k,v] of map)if(v.expires<=a[0])map.delete(k);return result([]);}
+    if(q.startsWith('DELETE FROM google_flows WHERE token')||q.startsWith('DELETE FROM google_pending WHERE token')){(q.includes('google_flows')?googleFlows:googlePending).delete(a[0]);return result([]);}
     if(q.startsWith('INSERT INTO accounts')){const [slug,salt,password,recovery]=a;accounts.set(slug,{slug,salt,password,recovery});return result([]);}
     if(q.startsWith('UPDATE accounts')){const [salt,password,recovery,slug]=a;Object.assign(accounts.get(slug),{salt,password,recovery});return result([]);}
     if(q.startsWith('INSERT INTO sessions')){const [token,slug,expires]=a;sessions.set(token,{token,slug,expires});return result([]);}
@@ -144,4 +153,58 @@ test('Smart link recognition uses exact hosts or subdomains and rejects unsafe U
  assert.equal(safeLink('javascript:alert(1)'),'');
  assert.equal(safeLink('https://user:pass@example.com/'),'');
  assert.equal(safeLink('https://localhost/'),'');
+});
+
+test('Google authorization uses a fixed callback, minimal scope and PKCE',()=>{
+ const u=new URL(googleAuthURL({id:'test-client',redirect:origin+'/api/account/google/callback'},'state','challenge'));
+ assert.equal(u.origin,'https://accounts.google.com');
+ assert.equal(u.searchParams.get('scope'),'openid');
+ assert.equal(u.searchParams.get('state'),'state');
+ assert.equal(u.searchParams.get('code_challenge_method'),'S256');
+ assert.equal(u.searchParams.get('redirect_uri'),origin+'/api/account/google/callback');
+ assert.equal(u.searchParams.has('client_secret'),false);
+});
+test('Google sign-in is disabled safely without configured secrets',async()=>{
+ const profiles=new Profiles({storage:mockStorage()},{});
+ assert.deepEqual(await (await profiles.fetch(request('/api/account/google/status'))).json(),{enabled:false,linked:false,pending:false});
+ assert.equal((await profiles.fetch(request('/api/account/google/start','POST',{}))).status,503);
+});
+test('Google signup, replay prevention, returning login and protected account linking',async t=>{
+ const storage=mockStorage(),profiles=new Profiles({storage},{GOOGLE_ORIGIN:origin,GOOGLE_CLIENT_ID:'test-client',GOOGLE_CLIENT_SECRET:'test-secret'});
+ let sub='123456',requests=0;
+ t.mock.method(globalThis,'fetch',async(url,options)=>{
+  requests++;
+  if(url==='https://oauth2.googleapis.com/token'){assert.equal(options.body.get('client_secret'),'test-secret');assert.ok(options.body.get('code_verifier'));return Response.json({access_token:'test-access',token_type:'Bearer'});}
+  assert.equal(url,'https://openidconnect.googleapis.com/v1/userinfo');assert.equal(options.headers.Authorization,'Bearer test-access');return Response.json({sub});
+ });
+ const post=(op,data={},opts={})=>profiles.fetch(request('/api/account/'+op,'POST',data,opts));
+ const status=opts=>profiles.fetch(request('/api/account/google/status','GET',undefined,opts));
+ const start=async opts=>{const r=await post('google/start',opts?.data||{},opts);assert.equal(r.status,200);return {cookie:cookie(r),state:new URL((await r.json()).url).searchParams.get('state')};};
+ const callback=(flow,cookies=flow.cookie)=>profiles.fetch(request('/api/account/google/callback?code=test&state='+flow.state,'GET',undefined,{cookie:cookies}));
+ const cookieOf=(r,name)=>{const raw=r.headers.getSetCookie?.()||[r.headers.get('Set-Cookie')||''];return raw.flatMap(v=>v.split(/,\s*(?=__Host-)/)).map(v=>v.split(';')[0]).find(v=>v.startsWith('__Host-ngp_'+name+'='));};
+ assert.equal((await post('google/start',{}, {origin:'https://other.example'})).status,403);
+ const flow=await start();
+ const bad=await callback(flow,'__Host-ngp_google_state='+'a'.repeat(64));assert.ok(bad.headers.get('Location').endsWith('google=error'));assert.equal(requests,0);
+ const first=await callback(flow);assert.ok(first.headers.get('Location').endsWith('google=choose'));
+ const pending=cookieOf(first,'google_pending');assert.ok(pending);
+ assert.equal((await (await status({cookie:pending})).json()).pending,true);
+ assert.equal((await post('google/claim',{username:'admin'},{cookie:pending})).status,400);
+ const claimed=await post('google/claim',{username:'google-user'},{cookie:pending});
+ assert.equal(claimed.status,200);assert.equal((await claimed.json()).googleOnly,true);
+ const session=cookieOf(claimed,'session');assert.ok(session);
+ assert.equal((await (await status({cookie:session})).json()).linked,true);
+ assert.equal((await post('google/claim',{username:'another-user'},{cookie:pending})).status,401);
+ assert.ok((await callback(flow)).headers.get('Location').endsWith('google=error'));
+ const returning=await callback(await start());assert.ok(returning.headers.get('Location').endsWith('google=success'));
+ assert.ok(cookieOf(returning,'session'));
+ const registered=await post('register',{username:'password-user',password:pass});assert.equal(registered.status,200);
+ const oldSession=cookie(registered);
+ assert.equal((await post('google/start',{}, {cookie:oldSession})).status,403);
+ const conflict=await start({cookie:oldSession,data:{current:pass}});
+ assert.ok((await callback(conflict,conflict.cookie+'; '+oldSession)).headers.get('Location').endsWith('google=error'));
+ sub='654321';
+ const link=await start({cookie:oldSession,data:{current:pass}});
+ assert.ok((await callback(link,link.cookie+'; '+oldSession)).headers.get('Location').endsWith('google=linked'));
+ assert.equal(storage.googleIdentities.get(sub),'password-user');
+ assert.equal((await (await status({cookie:oldSession})).json()).linked,true);
 });
