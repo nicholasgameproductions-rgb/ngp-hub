@@ -8,7 +8,7 @@
 <title>Profiles / NGP</title>
 <link rel="icon" href="/nicholasgp-avatar.png">
 <link rel="stylesheet" href="/weather.css">
-<link rel="stylesheet" href="/profile-pages.css?v=4">
+<link rel="stylesheet" href="/profile-pages.css?v=5">
 </head>
 <body data-page="profiles">
 <header class="profile-top"><a href="/">NGP Hub</a><div class="account-nav"><a href="/profiles/" id="accountHome">Dashboard</a><a href="/profiles/" id="publicProfileLink" hidden>View profile</a><button id="accountOpen" type="button">Log in</button><button id="logout" type="button" hidden>Log out</button></div></header>
@@ -24,7 +24,7 @@
       <p id="bioPreview" class="bio">your space, your music.</p>
       <div id="linksPreview" class="profile-links"></div>
       <section id="player" class="profile-player" aria-label="Profile music" hidden>
-        <div class="track-row"><button type="button" id="playSong" class="play">Play</button><div class="track-info"><strong id="trackTitle"></strong><small id="trackIndex"></small></div><button type="button" id="nextSong" aria-label="Next song">Next</button></div>
+        <div class="track-row"><button type="button" id="playSong" class="play">Play</button><div class="track-info"><strong id="trackTitle"></strong><small id="trackIndex"></small></div><button type="button" id="previousSong" aria-label="Previous song">Back</button><button type="button" id="nextSong" aria-label="Next song">Next</button></div>
         <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Song progress">
         <div class="track-row muted"><span id="time">0:00</span><span id="duration">0:00</span><label>Volume <input id="volume" type="range" min="0" max="100" value="25"></label></div>
         <div id="playlist"></div>
@@ -37,7 +37,7 @@
     <h2 id="editorTitle">Create your profile</h2>
     <p class="muted">Make it yours. Changes appear in the preview before you publish.</p>
     <div class="editor-tabs" role="group" aria-label="Profile editor sections"><button type="button" data-editor-tab="identity" aria-pressed="true">Profile</button><button type="button" data-editor-tab="links" aria-pressed="false">Links</button><button type="button" data-editor-tab="appearance" aria-pressed="false">Style</button><button type="button" data-editor-tab="music" aria-pressed="false">Music</button></div>
-    <form id="profileForm">
+    <form id="profileForm" novalidate>
       <div data-editor-panel="identity">
       <label>Username <input id="slug" required minlength="3" maxlength="24" pattern="[a-z0-9][a-z0-9_\-]{2,23}" placeholder="username" autocapitalize="none" spellcheck="false"></label>
       <p id="profileAddress" class="muted address"></p>
@@ -99,6 +99,6 @@
 <audio id="profileAudio" preload="none" playsinline></audio>
 <div class="ngp-weather" aria-hidden="true"></div>
 <script src="/music-catalog.js?v=261" defer></script>
-<script src="/profile-pages.js?v=7" defer></script>
+<script src="/profile-pages.js?v=8" defer></script>
 <script src="/weather-interaction.js?v=318" defer></script>
 </body></html>
