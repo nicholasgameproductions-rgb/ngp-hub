@@ -5,6 +5,7 @@
   const audio = $('musicAudio');
   const idle = $('idleMode');
   const reactive = $('reactiveWeather');
+  const glass = $('glassWeather');
   const share = $('shareListening');
   const publicName = $('listeningName');
   const showName = $('publishListeningName');
@@ -22,6 +23,7 @@
   const prefs = [
     [idle, 'ngp-idle'],
     [reactive, 'ngp-reactive-weather'],
+    [glass, 'ngp-glass-weather'],
     [share, 'ngp-share-listening']
   ];
   for (const [input, key] of prefs) input.checked = read(key);
@@ -44,6 +46,7 @@
   $('prefsDialog').addEventListener('toggle', showSignal);
 
   function syncWeather() {
+    root.dataset.glass = glass.checked ? 'on' : 'off';
     root.dataset.reactiveWeather = String(reactive.checked && !reduced.matches && !$('reduceFx').checked);
   }
 
