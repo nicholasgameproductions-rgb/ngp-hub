@@ -24,3 +24,11 @@ class_name = "ListeningRoom"
 [[migrations]]
 tag = "listening-v1"
 new_sqlite_classes = ["ListeningRoom"]
+
+[[durable_objects.bindings]]
+name = "VISITS"
+class_name = "Visits"
+
+[[migrations]]
+tag = "visits-v1"
+new_sqlite_classes = ["Visits"]
