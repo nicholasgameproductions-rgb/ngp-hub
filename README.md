@@ -121,3 +121,7 @@ Automatic opening sequence is Nightcrawler (track-124) then i love u. (intro-wiv
 ## v3.0.2
 
 Global animated snow by default, optional rain/off, density, motion-aware weather, background-tab animation pause and gameplay suppression. Hover/touch/keyboard fold-out volume controls on the profile and music dock. The shared audio element now lives outside all page sections; internal navigation including query-string routes uses history without reloading the document. Shared SVG settings and explicit song links still work. Opening tracks remain Nightcrawler then i love u.
+
+## v3.0.3
+
+Default visible snowfall with 48 pre-phased particles (28 on small screens), snow/rain settings, and a dedicated weather layer on the sound-entry screen. Weather is painted above the page background but below content. Removed visitor wallpaper uploads, wallpaper selection, accent editing and alternative decorative themes. Original dark public design is the default; light display, reduced motion, weather and sound remain visitor accessibility/preferences. Existing music navigation and opening sequence are unchanged.

@@ -3,17 +3,6 @@
 const $=id=>document.getElementById(id);
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
-const root=document.documentElement;
-const wall=$('wallpaperChoice');
-function customImage(){const value=read('ngp-local-wallpaper','');if(typeof value==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value)&&value.length<800000){root.style.setProperty('--local-wallpaper','url("'+value+'")');return true}root.style.removeProperty('--local-wallpaper');return false}
-customImage();
-function wallpaperOpacity(){const v=Math.max(0,Math.min(45,Number($('wallOpacity').value)||0));root.style.setProperty('--wall-opacity',String(v/100));write('ngp-wall-opacity',v)}
-$('wallOpacity').value=Math.max(0,Math.min(45,Number(read('ngp-wall-opacity',18))||0));wallpaperOpacity();$('wallOpacity').oninput=wallpaperOpacity;
-function accent(){const a=['default','silver','violet','blue','rose','green'];const v=a.includes($('accentChoice').value)?$('accentChoice').value:'default';root.dataset.accent=v;write('ngp-accent',v)}
-$('accentChoice').value=read('ngp-accent','default');accent();$('accentChoice').onchange=accent;
-$('customWallpaper').onchange=async()=>{const f=$('customWallpaper').files[0];if(!f)return;let url;try{if(f.size>15*1024*1024||!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error('Choose a PNG, JPEG or WebP under 15 MB.');url=URL.createObjectURL(f);const im=new Image();im.src=url;await im.decode();if(!im.naturalWidth||im.naturalWidth*im.naturalHeight>60000000)throw Error('Image too large.');const c=document.createElement('canvas'),ratio=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*ratio));c.height=Math.max(1,Math.round(im.naturalHeight*ratio));const ctx=c.getContext('2d');ctx.fillStyle='#111112';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);const data=c.toDataURL('image/jpeg',.75);if(data.length>=800000||!write('ngp-local-wallpaper',data))throw Error('Not enough browser storage.');customImage();wall.value='custom';wall.dispatchEvent(new Event('change'));$('wallNote').textContent='Wallpaper saved on this device.'}catch(e){$('wallNote').textContent=String(e.message||e)}finally{if(url)URL.revokeObjectURL(url);$('customWallpaper').value=''}};
-wall.addEventListener('change',()=>{if(wall.value==='custom'&&!customImage()){$('wallNote').textContent='Upload an image first.';wall.value='none';root.dataset.wallpaper='none';write('ngp-wallpaper','none')}});
-$('resetPrefs').addEventListener('click',()=>{$('wallOpacity').value=18;wallpaperOpacity();$('accentChoice').value='default';accent();try{localStorage.removeItem('ngp-local-wallpaper')}catch{}customImage();$('wallNote').textContent=''});
 function live(){const a=$('heroState').textContent,b=$('heroCount').textContent;$('homeLiveDot').className=$('heroDot').className;$('homeLiveText').textContent=a+(b?' · '+b+' players':'')}
 live();const obs=new MutationObserver(live);for(const id of ['heroDot','heroState','heroCount'])obs.observe($(id),{attributes:true,childList:true,subtree:true,characterData:true});
 $('homeVote').onclick=()=>window.open('https://topeaglerservers.com/vote/2fd704c0','_blank','noopener');

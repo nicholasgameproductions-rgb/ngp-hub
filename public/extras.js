@@ -7,15 +7,12 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}ca
 const html=document.documentElement;
 const dialog=$('prefsDialog');
 const appearance=$('appearance');
-const palettes=['graphite','rose','midnight','light'];
+const palettes=['graphite','light'];html.dataset.homeRose='on';
 function applyAppearance(value){const p=palettes.includes(value)?value:'graphite';html.dataset.palette=p;html.dataset.theme=p==='light'?'light':'dark';appearance.value=p;store('ngp-theme',html.dataset.theme);store('ngp-palette',p)}
 applyAppearance(read('ngp-palette',html.dataset.theme==='light'?'light':'graphite'));
 $('theme').onclick=()=>{applyAppearance(html.dataset.theme==='light'?(read('ngp-last-dark','graphite')):'light');updateTyping()};
 appearance.onchange=()=>{if(appearance.value!=='light')store('ngp-last-dark',appearance.value);applyAppearance(appearance.value);updateTyping()};
-$('homeRose').checked=read('ngp-home-rose',true)!==false;
-function homeTint(){html.dataset.homeRose=$('homeRose').checked?'on':'off';store('ngp-home-rose',$('homeRose').checked)}
-homeTint();$('homeRose').onchange=homeTint;
-const initialWeather=read('ngp-weather',read('ngp-profile-snow',true)===false?'off':'snow');$('profileSnow').value=['snow','rain','off'].includes(initialWeather)?initialWeather:'snow';
+const initialWeather=read('ngp-weather','snow');$('profileSnow').value=['snow','rain','off'].includes(initialWeather)?initialWeather:'snow';
 $('profileSnowDensity').value=read('ngp-profile-snow-density','low')==='high'?'high':'low';
 $('profileShowPlace').checked=read('ngp-profile-place',true)!==false;
 $('profileAnimate').checked=read('ngp-profile-animate',true)!==false;
@@ -45,7 +42,7 @@ function clock(){const d=new Date();$('localClock').textContent=$('showClock').c
 motion();profilePrefs();clock();setInterval(clock,15000);
 $('reduceFx').onchange=motion;$('showClock').onchange=()=>{store('ngp-show-clock',$('showClock').checked);clock()};
 $('startMusic').onchange=()=>{store('ngp-autoplay',$('startMusic').checked);try{sessionStorage.removeItem('ngp-sound-mode')}catch{}};
-$('resetPrefs').onclick=()=>{applyAppearance('graphite');$('homeRose').checked=true;homeTint();$('profileSnow').value='snow';$('profileSnowDensity').value='low';$('profileShowPlace').checked=true;$('profileAnimate').checked=true;profilePrefs();$('reduceFx').checked=false;$('showClock').checked=true;$('startMusic').checked=true;motion();clock();store('ngp-show-clock',true);store('ngp-autoplay',true);try{sessionStorage.removeItem('ngp-sound-mode')}catch{}};
+$('resetPrefs').onclick=()=>{applyAppearance('graphite');$('profileSnow').value='snow';$('profileSnowDensity').value='low';$('profileShowPlace').checked=true;$('profileAnimate').checked=true;profilePrefs();$('reduceFx').checked=false;$('showClock').checked=true;$('startMusic').checked=true;motion();clock();store('ngp-show-clock',true);store('ngp-autoplay',true);try{sessionStorage.removeItem('ngp-sound-mode')}catch{}};
 $('openPrefs').onclick=()=>dialog.showModal();$('closePrefs').onclick=()=>dialog.close();
 $('shareHome').onclick=async()=>{const url=location.origin+'/';try{if(navigator.share){await navigator.share({title:'nicholasgp / NGP',url});return}}catch(e){if(e?.name==='AbortError')return}copy(url)};
 const lab=$('labText');function stats(){const s=lab.value;$('labStats').textContent=Array.from(s).length+' characters · '+(s.trim()?s.trim().split(/\s+/u).length:0)+' words · '+(s?s.split(/\r?\n/).length:0)+' lines'}

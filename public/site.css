@@ -51,13 +51,8 @@ textarea{font:13px/1.6 ui-monospace,Consolas,monospace;resize:vertical;min-heigh
 .tab,.library-tab{background:transparent;border:0;color:var(--muted);padding:8px 10px;font-size:12px;text-align:left;border-radius:3px}.tab[aria-selected=true],.tab[aria-pressed=true]{background:var(--soft);color:var(--text)}.tab:hover,.library-tab:hover{color:var(--text)}
 .panel{min-width:0;padding:20px;background:transparent;border:1px solid var(--line);border-radius:4px}
 .statusline,.history-head,.trend-head,.queue-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.skip-link{position:fixed;z-index:70;top:-70px;left:12px;background:var(--panel);padding:10px}.skip-link:focus{top:10px}
-.ambient{display:none;position:fixed;inset:0;pointer-events:none;z-index:-1}.wallpaper{position:absolute;inset:0;background-size:cover;background-position:center}
+.skip-link{position:fixed;z-index:70;top:-70px;left:12px;background:var(--panel);padding:10px}.skip-link:focus{top:10px}.wallpaper{position:absolute;inset:0;background-size:cover;background-position:center}
 body[data-page=home]{padding-bottom:0;isolation:isolate}body[data-page=home] .footer,body[data-page=home] .music-dock{display:none}
-html[data-theme=dark][data-wallpaper=overworld] body[data-page=home] .ambient,html[data-theme=dark][data-wallpaper=vanilla] body[data-page=home] .ambient,html[data-theme=dark][data-wallpaper=minimal] body[data-page=home] .ambient{display:block;opacity:.18}
-html[data-wallpaper=overworld] .wallpaper{background-image:url("https://nicholasgameproductions-rgb.github.io/ngpclientfr/themes/overworld.jpg")}
-html[data-wallpaper=vanilla] .wallpaper{background-image:url("https://nicholasgameproductions-rgb.github.io/ngpclientfr/themes/vanilla.jpg")}
-html[data-wallpaper=minimal] .wallpaper{background-image:url("https://nicholasgameproductions-rgb.github.io/ngpclientfr/themes/minimal.jpg")}
 
 
 .landing{min-height:calc(100svh - 85px);padding:38px 0;flex-direction:column;align-items:center;justify-content:center}
@@ -109,19 +104,6 @@ html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *:
 .game-state:empty{display:none}.library-tab[aria-pressed=true]{background:none}.home-now button:hover,.dock-controls button:hover{color:var(--text)}
 
 /* Optional wallpaper and accent settings. */
-html[data-theme=dark] body[data-page=home] .ambient{opacity:var(--wall-opacity,.18)}
-html[data-theme=dark][data-wallpaper=custom] body[data-page=home] .ambient{display:block}
-html[data-wallpaper=custom] .wallpaper{background-image:var(--local-wallpaper,none)}
-html[data-accent=silver][data-theme=dark]{--accent:#c7cbd1}
-html[data-accent=violet][data-theme=dark]{--accent:#b9a8e6}
-html[data-accent=blue][data-theme=dark]{--accent:#9ac8ea}
-html[data-accent=rose][data-theme=dark]{--accent:#d9a7be}
-html[data-accent=green][data-theme=dark]{--accent:#a6c9ae}
-html[data-accent=silver][data-theme=light]{--accent:#49505b}
-html[data-accent=violet][data-theme=light]{--accent:#694eaa}
-html[data-accent=blue][data-theme=light]{--accent:#285c8e}
-html[data-accent=rose][data-theme=light]{--accent:#985574}
-html[data-accent=green][data-theme=light]{--accent:#356c46}
 .motd-preview{display:flex;align-items:flex-start;gap:12px;background:#171717;border:1px solid #363636;color:white;padding:12px;margin:15px 0;font:14px/1.5 ui-monospace,monospace}.motd-preview>div:last-child{min-width:0;overflow-wrap:anywhere}.motd-icon{width:48px;height:48px;flex:none;display:grid;place-items:center;background:#383d35;font-weight:700;color:#c9d6be}#motdPreview{white-space:pre-wrap}
 .playlist-transfer{gap:5px}.playlist-transfer .btn{font-size:11px}.library-side .playlist-transfer{margin-top:10px}#regexOutput{max-height:260px;overflow:auto}
 
@@ -147,11 +129,6 @@ body[data-page=home] .landing{padding:35px 0 33px;min-height:calc(100svh - 85px)
 /* Profile, modelled on the supplied personal-page reference. */
 html[data-theme=dark][data-home-rose=on][data-palette=graphite] body[data-page=home],
 html[data-theme=dark]:not([data-home-rose=off]):not([data-palette]) body{--bg:#190f15;--panel:#25161e;--soft:#34252d;--line:#42323a;--text:#f5edf1;--muted:#c2b2bb;--accent:#dcb6c9}
-html[data-theme=dark][data-home-rose=on][data-palette=graphite][data-accent=silver] body{--accent:#c7cbd1}
-html[data-theme=dark][data-home-rose=on][data-palette=graphite][data-accent=violet] body{--accent:#b9a8e6}
-html[data-theme=dark][data-home-rose=on][data-palette=graphite][data-accent=blue] body{--accent:#9ac8ea}
-html[data-theme=dark][data-home-rose=on][data-palette=graphite][data-accent=rose] body{--accent:#d9a7be}
-html[data-theme=dark][data-home-rose=on][data-palette=graphite][data-accent=green] body{--accent:#a6c9ae}
 body[data-page=home] header{display:none}
 body[data-page=home] main.wrap{max-width:none;min-height:100svh;padding:0 18px}
 body[data-page=home] .landing{position:relative;isolation:isolate;min-height:100svh;justify-content:center;padding:55px 0 32px}
@@ -245,11 +222,6 @@ dialog{border-radius:14px;padding:20px}dialog .field{margin:14px 0}.toast{border
 
 /* Unified hub finish: one palette, typography and control system. */
 html[data-theme=dark][data-home-rose=on][data-palette=graphite]{--bg:#190f15;--panel:#25161e;--soft:#34252d;--line:#42323a;--text:#f5edf1;--muted:#c2b2bb;--accent:#dcb6c9}
-html[data-theme=dark][data-home-rose=on][data-palette=graphite][data-accent=silver]{--accent:#c7cbd1}
-html[data-theme=dark][data-home-rose=on][data-palette=graphite][data-accent=violet]{--accent:#b9a8e6}
-html[data-theme=dark][data-home-rose=on][data-palette=graphite][data-accent=blue]{--accent:#9ac8ea}
-html[data-theme=dark][data-home-rose=on][data-palette=graphite][data-accent=green]{--accent:#a6c9ae}
-html[data-theme=dark][data-home-rose=on][data-palette=graphite][data-accent=rose]{--accent:#d9a7be}
 body{font-feature-settings:"ss01";font-kerning:normal}dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);max-height:85dvh;overflow:auto}dialog::backdrop{background:#080508a6}
 .sectionhead h2,.music-heading h2,.game-heading h2{letter-spacing:-.04em}.btn:active,.profile-icon:active{transform:translateY(1px)}
 body:not([data-page=home]) .nav>.btn{padding:6px;min-width:34px}.navlinks a:hover{color:var(--text)}.profile-nav a{padding:4px 0}.profile-nav a:hover{text-decoration:underline;text-underline-offset:4px}
@@ -293,20 +265,31 @@ body:not([data-page=home]) .dock-controls .btn{min-height:34px}.dock-song{gap:10
 
 /* 3.0.2: global background weather and fold-out sound controls. */
 body{isolation:isolate}
-.ambient{z-index:-2}
-.hub-weather{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;contain:strict}
-.hub-weather i{position:absolute;top:-24px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#fff7fc;opacity:var(--opacity);animation:ngp-snow var(--snow-time) linear var(--snow-delay) infinite;will-change:transform}
-.hub-weather i:nth-child(n+33){display:none}
+
+/* Explicit stacking: page background, weather, content. No negative-z weather. */
+body{isolation:isolate}
+body>main,body>.footer{position:relative;z-index:2}
+.hub-weather{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1;contain:strict}
+.hub-weather i{position:absolute;display:block;top:-26px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#fff6fc;opacity:var(--opacity);animation:ngp-snow var(--snow-time) linear var(--snow-delay) infinite}
+.hub-weather i.weather-flake{background:none;width:12px;height:12px;color:#fff6fc;font-style:normal;font-size:12px;line-height:1}
+.hub-weather i.weather-flake::before{content:"❄"}
+.hub-weather i:nth-child(n+49){display:none}
 html[data-snow-density=high] .hub-weather i{display:block}
-html[data-weather=rain] .hub-weather i{width:1px;height:22px;border-radius:1px;background:linear-gradient(transparent,#c9d5e5);opacity:calc(var(--opacity)*.65);animation:ngp-rain var(--rain-time) linear var(--rain-delay) infinite}
+html[data-weather=rain] .hub-weather i{width:1.5px;height:26px;border-radius:1px;background:linear-gradient(transparent,#d6e2f3);opacity:calc(var(--opacity)*.85);animation:ngp-rain var(--rain-time) linear var(--rain-delay) infinite}
+html[data-weather=rain] .hub-weather i::before{content:none}
 html[data-weather=off] .hub-weather,html[data-motion=off] .hub-weather,body[data-page=play][data-game-active=true] .hub-weather{display:none}
 html[data-weather-paused=true] .hub-weather i{animation-play-state:paused}
-html[data-theme=light] .hub-weather i{background:#b2a0ac;opacity:.3}
+html[data-theme=light] .hub-weather i{background:#9c8695;opacity:.5;color:#9c8695}
+html[data-theme=light] .hub-weather i.weather-flake{background:none}
 html[data-theme=light][data-weather=rain] .hub-weather i{background:linear-gradient(transparent,#71849c)}
-@keyframes ngp-snow{0%{transform:translate3d(0,-3vh,0)}50%{transform:translate3d(var(--drift),53vh,0)}100%{transform:translate3d(0,110vh,0)}}
-@keyframes ngp-rain{from{transform:translate3d(0,-4vh,0) rotate(10deg)}to{transform:translate3d(-18vw,110vh,0) rotate(10deg)}}
+@keyframes ngp-snow{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(var(--drift),55vh,0)}100%{transform:translate3d(0,115vh,0)}}
+@keyframes ngp-rain{from{transform:translate3d(0,0,0) rotate(10deg)}to{transform:translate3d(-12vw,115vh,0) rotate(10deg)}}
+.enter-screen{isolation:isolate}
+.enter-screen .entry-weather{position:absolute;z-index:0}
+.enter-screen .enter-inner{position:relative;z-index:1}
+body:has(.enter-screen:not([hidden]))>.hub-weather{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.hub-weather{display:none}}
-@media(max-width:650px){.hub-weather i:nth-child(n+23){display:none}html[data-snow-density=high] .hub-weather i:nth-child(-n+36){display:block}html[data-snow-density=high] .hub-weather i:nth-child(n+37){display:none}}
+@media(max-width:650px){.hub-weather i:nth-child(n+29){display:none}html[data-snow-density=high] .hub-weather i:nth-child(-n+44){display:block}html[data-snow-density=high] .hub-weather i:nth-child(n+45){display:none}}
 .volume-shell{position:relative;display:flex;align-items:center;flex:none;z-index:18}
 .volume-trigger{flex:none}.volume-trigger .sound-off,.volume-shell[data-muted=true] .volume-trigger .sound-on{display:none}.volume-shell[data-muted=true] .volume-trigger .sound-off{display:block}
 .volume-fold{position:absolute;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:180px;box-shadow:0 5px 18px #0003;opacity:0;visibility:hidden;pointer-events:none;transition:transform .2s ease,opacity .18s ease,visibility .2s}

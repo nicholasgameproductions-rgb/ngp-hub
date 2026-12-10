@@ -18,7 +18,7 @@ test('Status moved outside profile into shared header',()=>{const header=html.ma
 
 test('New home and settings controls exist',()=>{for(const id of ['homeSeek','prefsDialog','statusTrend','mcPreview','labText','passOutput','recentMusic'])assert.ok(html.includes('id="'+id+'"'))});
 
-test('Launcher and local utilities present',()=>{for(const id of ['play','taskForm','timerDisplay','imageDownload','tellOutput','nextList','wallpaperChoice'])assert.ok(html.includes('id="'+id+'"'),id)});
+test('Launcher and local utilities present',()=>{for(const id of ['play','taskForm','timerDisplay','imageDownload','tellOutput','nextList','profileSnow'])assert.ok(html.includes('id="'+id+'"'),id)});
 
 test('Music library uses real track rows and no fake artwork',()=>{assert.ok(!html.includes('class="album-art"'));assert.ok(!html.includes('class="record"'));for(const id of ['musicSort','allMusic','shareTrack','musicRate','sleepMusic','queueCount'])assert.ok(html.includes('id="'+id+'"'))});
 
@@ -67,7 +67,7 @@ test('Browser never calls public status API or bypasses worker cache',async()=>{
  assert.ok(s.includes("await directStatus().catch(()=>null)"));
 });
 
-test('Home uses original local avatar and optional rose tint',()=>{const home=html.match(/<section class="landing"[\s\S]*?<\/section>/)[0];assert.ok(home.includes('src="/nicholasgp-avatar.png"'));assert.ok(home.includes('class="profile-card"'));assert.ok(html.includes('id="homeRose"'));});
+test('Home uses original local avatar and optional rose tint',()=>{const home=html.match(/<section class="landing"[\s\S]*?<\/section>/)[0];assert.ok(home.includes('src="/nicholasgp-avatar.png"'));assert.ok(home.includes('class="profile-card"'));assert.ok(html.includes('data-home-rose="on"'));});
 
 test('Reference-inspired profile has accessible compact controls',()=>{for(const id of ['profilePrefs','profileExpand','profileMore','profileDrawer','profileTyping','profileSnow','profileAnimate','profileRepeat','profileAvatarCopy'])assert.ok(html.includes('id="'+id+'"'),id)});
 
@@ -78,3 +78,6 @@ test('Typing studio contains export, preview and advanced controls',()=>{for(con
 
 test('Weather and persistent audio are outside routed content',()=>{assert.ok(html.indexOf('class="hub-weather"')<html.indexOf('<main'));assert.ok(html.indexOf('<audio id="musicAudio"')>html.indexOf('</main>'));assert.equal([...html.matchAll(/<audio\b/g)].length,1);for(const id of ['homeVolToggle','homeVolume','dockVolToggle','dockVolume','profileSnow'])assert.ok(html.includes('id="'+id+'"'))});
 test('Internal query routes keep the document and use history',async()=>{const code=await readFile(new URL('../public/site.js',import.meta.url),'utf8');const fn=code.slice(code.indexOf('function routeFor('),code.indexOf('document.addEventListener(\'click\',e=>{const a=e.target.closest(\'a[href]\')',code.indexOf('function routeFor(')));const location={href:'https://example.com/',origin:'https://example.com',pathname:'/',search:''};const names=['home','tools','music','projects','server','play','workspace','updates'];const doc={body:{dataset:{page:'home'}},querySelectorAll:()=>[]};const visits=[];const win={history:{pushState:(s,t,u)=>{visits.push(u);const v=new URL(u,location.href);Object.assign(location,{href:v.href,pathname:v.pathname,search:v.search})}},scrollTo(){},dispatchEvent(){}};const run=new Function('document','window','location','routeNames','routeTitles','CustomEvent',fn+';return navigateHref')(doc,win,location,names,Object.fromEntries(names.map(x=>[x,x])),class{});assert.equal(run('/tools/?tool=typing'),true);assert.equal(run('/music/'),true);assert.equal(run('/projects/index.html'),true);assert.equal(run('https://other.example/music/'),false);assert.deepEqual(visits,['/tools/?tool=typing','/music/','/projects/'])});
+
+test('Public hub does not expose wallpaper or accent editors',()=>{for(const id of ['wallpaperChoice','customWallpaper','wallOpacity','accentChoice','homeRose'])assert.ok(!html.includes('id="'+id+'"'),id)});
+test('Weather uses foreground-safe layers and is present on entry screen',async()=>{const css=await readFile(new URL('../public/site.css',import.meta.url),'utf8');assert.ok(html.includes('data-weather="snow"'));assert.ok(html.includes('class="hub-weather entry-weather"'));assert.match(css,/\.hub-weather\{[^}]*z-index:1/);assert.match(css,/body>main,body>\.footer\{[^}]*z-index:2/);assert.ok(!css.includes('ngp-local-wallpaper'))});
