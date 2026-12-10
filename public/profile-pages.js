@@ -158,7 +158,7 @@ function updateLinks(){
  rows.forEach((row,i)=>{row.querySelector('.link-up').disabled=i===0;row.querySelector('.link-down').disabled=i===rows.length-1;});
 }
 function preview(){
- const p=collect();display(p);$('profileAddress').textContent=p.slug?shareURL(p.slug):'Choose your username';$('bioLength').textContent=$('bio').value.length+' / 400';
+ const p=collect();display(p);audio.volume=p.appearance.volume/100;$('volume').value=p.appearance.volume;$('profileAddress').textContent=p.slug?shareURL(p.slug):'Choose your username';$('bioLength').textContent=$('bio').value.length+' / 400';
  for(const id of ['opacity','wallpaperDim','defaultVolume'])$(id+'Value').textContent=$(id).value+'%';
  updateLinks();dirty=Boolean(baseline&&JSON.stringify(p)!==baseline);$('saveState').textContent=dirty?'Unsaved changes':saved?'All changes saved':'Not published';
 }
@@ -240,9 +240,10 @@ $('clearAvatar').onclick=()=>{avatar='';preview();};$('clearBackground').onclick
 $('addLink').onclick=()=>{addLink();preview();};$('profileForm').addEventListener('input',e=>{if(e.target.type!=='file'&&e.target.id!=='quickLink'&&e.target.id!=='songSearch')preview();});
 $('profileForm').onsubmit=async e=>{
   e.preventDefault();if(busy||uploading)return;const p=collect();
+  if(!p.name||p.name.length>40||p.bio.length>400){tab('identity');status('Enter a display name and keep your bio under 400 characters.');return;}
   if(!slugPattern.test(p.slug)){tab('identity');status('Use 3–24 lowercase letters, numbers, underscores or hyphens.');return;}
-  if(new Set(p.songs).size!==p.songs.length){status('Choose two different songs.');return;}
-  if(p.links.some(l=>!l.label||!safeLink(l.url))||new Set(p.links.map(l=>safeLink(l.url))).size!==p.links.length){status('Each link needs a title, a valid HTTPS address and no duplicates.');return;}
+  if(new Set(p.songs).size!==p.songs.length){tab('music');status('Choose two different songs.');return;}
+  if(p.links.some(l=>!l.label||!safeLink(l.url))||new Set(p.links.map(l=>safeLink(l.url))).size!==p.links.length){tab('links');status('Each link needs a title, a valid HTTPS address and no duplicates.');return;}
   if(!account||account.username!==p.slug){openAuth('register',p.slug);status('Sign up or log in to publish.');return;}
   busy=true;$('publish').disabled=true;
   try{
@@ -254,7 +255,7 @@ $('profileForm').onsubmit=async e=>{
 async function copy(value){if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);return;}throw Error('Clipboard unavailable');}
 $('shareProfile').onclick=async()=>{try{await copy(shareURL(saved.slug));status('Profile link copied.',false);}catch{status(shareURL(saved.slug),false);}};
 $('editProfile').onclick=()=>{if(account?.username===saved?.slug)edit(true);};$('cancel').onclick=()=>{if(!dirty||confirm('Discard unsaved changes?'))edit(false);};
-$('deleteProfile').onclick=async()=>{if(!saved||!confirm('Permanently delete this profile?'))return;try{await api(saved.slug,'DELETE');try{localStorage.removeItem('ngp-profile-key:'+saved.slug);}catch{}location.href='/profiles/';}catch(e){status(e.message);}};
+$('deleteProfile').onclick=async()=>{if(!saved||!confirm('Permanently delete this profile?'))return;try{await api(saved.slug,'DELETE');try{localStorage.removeItem('ngp-profile-key:'+saved.slug);}catch{}dirty=false;location.href='/profiles/';}catch(e){status(e.message);}};
 $('reportProfile').onclick=async()=>{if(!saved||!confirm('Report this profile for review?'))return;try{await api(saved.slug,'POST',null,null,'/report');status('Report sent.',false);$('reportProfile').disabled=true;}catch(e){status(e.message,false);}};
 $('enterProfile').onclick=()=>{ $('profileEntry').hidden=true;setTrack(0,true);$('playSong').focus({preventScroll:true}); };
 $('enterQuietProfile').onclick=()=>{ $('profileEntry').hidden=true;$('shareProfile').focus({preventScroll:true}); };
@@ -294,8 +295,8 @@ $('authUser').addEventListener('input',authPreview);
 $('authUser').addEventListener('change',()=>{if(authMode==='register'&&!$('claimKey').value)$('claimKey').value=editKey($('authUser').value.trim().toLowerCase());});
 function afterAuth(){
  $('accountDialog').close();$('recoveryOutput').value='';
- if(account.hasProfile){if(saved?.slug===account.username){edit(false);return;}location.href='/profiles/';return;}
- if(saved&&saved.slug!==account.username){location.href='/profiles/';return;}
+ if(account.hasProfile){if(saved?.slug===account.username){if($('editor').hidden)edit(false);return;}dirty=false;location.href='/profiles/';return;}
+ if(saved&&saved.slug!==account.username){dirty=false;location.href='/profiles/';return;}
  $('slug').value=account.username;$('slug').readOnly=true;
  if($('editor').hidden)edit(true);else{preview();}
  status('Account ready. Publish your profile when you are done.');
@@ -319,7 +320,7 @@ $('authForm').onsubmit=async e=>{
 $('copyRecovery').onclick=async()=>{try{await copy($('recoveryOutput').value);$('recoveryStatus').textContent='Copied. Keep this private.';}catch{$('recoveryOutput').select();$('recoveryStatus').textContent='Copy the selected key manually.';}};
 $('finishAuth').onclick=afterAuth;
 $('accountDialog').addEventListener('cancel',e=>{if(authBusy||!$('recoveryCard').hidden)e.preventDefault();});
-$('logout').onclick=async()=>{try{await accountAPI('logout',{});location.href='/profiles/';}catch(e){status(e.message,false);}};
+$('logout').onclick=async()=>{if(dirty&&!confirm('Log out and discard unsaved changes?'))return;try{await accountAPI('logout',{});dirty=false;location.href='/profiles/';}catch(e){status(e.message,false);}};
 async function start(){
  try{const session=await accountAPI('me');if(session.username)account=session;}catch{}
  accountNav();
