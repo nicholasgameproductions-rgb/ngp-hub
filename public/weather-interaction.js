@@ -20,14 +20,24 @@ function wrap(x, width) {
   return ((x + margin) % span + span) % span - margin;
 }
 
-function step(p, dt, w, h, wind, rain) {
+// Scroll is a short camera movement, not a permanent change in gravity.
+function scrollKick(current, delta) {
+  return clamp(current + clamp(delta, -240, 240) * 8, -1200, 1200);
+}
+
+function scrollDecay(value, dt) {
+  return value * Math.exp(-Math.max(0, dt) / 260);
+}
+
+function step(p, dt, w, h, wind, rain, scroll = 0) {
   const seconds = dt / 1000;
   const speed = p.speed * Math.max(rain ? 0.55 : 0.75, h / 850);
   const drift = rain ? 0 : Math.sin(p.y * 0.009 + p.phase) * 7;
-  const vx = wind * speed * (rain ? 0.4 : 1.85) + drift;
+  const depth = p.depth ?? 0.65;
+  const vx = wind * speed * (rain ? 0.4 : 1.85) + drift + scroll * .018 * depth;
 
   p.x = wrap(p.x + vx * seconds, w);
-  p.y += speed * seconds;
+  p.y += (speed - scroll * .16 * depth) * seconds;
   p.splash = Math.max(0, p.splash - seconds);
 
   if (p.y > h + (rain ? 0 : 36)) {
@@ -37,6 +47,8 @@ function step(p, dt, w, h, wind, rain) {
     }
     p.y = -p.length - 12;
     p.x = wrap(p.x + Math.sin(p.phase + p.y) * 40, w);
+  } else if (p.y < -p.length - 48) {
+    p.y = h + 32;
   }
   return vx;
 }
@@ -63,11 +75,13 @@ function rainDrop(i, n, w, h, random = Math.random) {
   };
 }
 
-function advanceRain(drop, dt, w, h, wind, gust, beat, random = Math.random) {
+function advanceRain(drop, dt, w, h, wind, gust, beat, random = Math.random, scroll = 0) {
   const seconds = dt / 1000;
-  const speed = drop.speed * clamp(h / 800, .75, 1.25) * (1 + beat * .50);
+  const base = drop.speed * clamp(h / 800, .75, 1.25) * (1 + beat * .50);
+  const depth = .45 + drop.layer * .275;
+  const speed = clamp(base - scroll * .23 * depth, base * .58, base * 1.45);
   drop.vy = speed;
-  const slope = clamp(.16 + wind * .24 + gust * (.035 + .018 * drop.layer), -.45, .58);
+  const slope = clamp(.16 + wind * .24 + gust * (.035 + .018 * drop.layer) + scroll * .000045 * depth, -.45, .58);
   drop.vx = speed * slope;
   const previousY = drop.y;
   const nextY = previousY + speed * seconds;
@@ -151,6 +165,7 @@ layer.append(canvas);
 let width=0,height=0,dpr=1,particles=[],drops=[],splashes=[];
 let mode='',wind=0,pointer=null,last=null,frame=0,bass=0,elapsed=0;
 let pointerY=null, pointerKick=0, previousX=null, lastPointer=0;
+let scrollImpulse=0, lastScrollY=window.scrollY, lastWheel=-Infinity;
 let quality=1, frameAverage=16.7, lastTune=0;
 let testUntil=0, musicWind=0, lastVisual=0;
 let mist=document.createElement('div');mist.className='weather-mist';mist.setAttribute('aria-hidden','true');layer.prepend(mist);
@@ -186,8 +201,13 @@ function resize() {
 }
 
 function snowflake(i,n) {
+  const depth=i%7<3?.38:i%7<6?.68:1;
+  const crystal=i%13===0;
   return {x:(i+random())/n*width,y:random()*height,phase:random()*Math.PI*2,
-    speed:25+random()*45,size:4+random()*10,length:20,alpha:.30+random()*.60,splash:0,splashX:0,crystal:i%3===0};
+    depth, speed:(20+random()*34)*(.55+depth*.72),
+    size:crystal?5+random()*3:1.5+random()*4*depth,
+    length:20,alpha:(.25+random()*.40)*(.65+depth*.35),
+    splash:0,splashX:0,crystal};
 }
 
 function configure() {
@@ -203,7 +223,7 @@ function configure() {
       while(drops.length<n)drops.push(rainDrop(drops.length,n,width,height));
     }
   } else {
-    const n=heavy?34:22;
+    const n=heavy?72:46;
     particles=particles.slice(0,n);
     while(particles.length<n)particles.push(snowflake(particles.length,n));
   }
@@ -240,7 +260,7 @@ function drawSnow(dt,light,fx) {
   }
   for(const p of particles) {
     const angle = Math.sin(p.phase + elapsed*.0012);
-    step(p,dt*fx.snowSpeed,width,height,wind + angle*fx.snowWind + pointerKick + musicWind,false);
+    step(p,dt*fx.snowSpeed,width,height,wind + angle*fx.snowWind + pointerKick + musicWind,false,scrollImpulse/fx.snowSpeed);
     if(pointer!==null && pointerY!==null) {
       const dx=p.x-pointer,dy=p.y-pointerY,dist2=dx*dx+dy*dy;
       if(dist2>4 && dist2<180*180) {
@@ -249,8 +269,11 @@ function drawSnow(dt,light,fx) {
       }
     }
     ctx.globalAlpha=Math.min(1,p.alpha*fx.brightness);
-    const size=p.size*1.6*fx.snowSize;
-    ctx.drawImage(p.crystal?sprite:powder,p.x-size/2,p.y-size/2,size,size);
+    const size=p.size*(p.crystal?1.2:1.6)*fx.snowSize;
+    if(p.crystal){
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.phase+elapsed*.00022);
+      ctx.drawImage(sprite,-size/2,-size/2,size,size);ctx.restore();
+    }else ctx.drawImage(powder,p.x-size/2,p.y-size/2,size,size);
   }
 }
 
@@ -259,7 +282,7 @@ function drawSnow(dt,light,fx) {
 function drawRain(dt,light,fx) {
   const gust=Math.sin(elapsed*.00045)*.64+Math.sin(elapsed*.0012)*.36;
   const direction=wind+pointerKick*.30+musicWind*.40;
-  for(const drop of drops)advanceRain(drop,dt,width,height,direction,gust,fx.rainSpeed);
+  for(const drop of drops)advanceRain(drop,dt,width,height,direction,gust,fx.rainSpeed,random,scrollImpulse);
   ctx.strokeStyle=light?'#536878':'#d1dce7';
   ctx.lineCap='round';
   const bands=[[1,.66,.18,.66],[.66,.25,.55,.84],[.25,0,1,1]];
@@ -271,7 +294,7 @@ function drawRain(dt,light,fx) {
       ctx.beginPath();
       for(const drop of drops){
         if(drop.layer!==i||drop.y<0||drop.y>height+70||drop.x< -85||drop.x>width+85)continue;
-        const length=drop.length*fx.rainLength;
+        const length=drop.length*fx.rainLength*clamp(1-scrollImpulse*.00012*(.45+drop.layer*.275),.8,1.2);
         const dx=drop.vx/Math.max(1,drop.vy)*length;
         ctx.moveTo(drop.x-dx*from,drop.y-length*from);
         ctx.lineTo(drop.x-dx*to,drop.y-length*to);
@@ -424,6 +447,8 @@ function tick(now) {
     }
   }
   pointerKick*=Math.exp(-dt/220);
+  scrollImpulse=scrollDecay(scrollImpulse,dt);
+  if(reducedMotion.matches || root.dataset.motion==='off')scrollImpulse=0;
   wind=easeWind(wind,pointer===null?0:windTarget(pointer,width),dt*2.8);
   const testing=now<testUntil;
   const active=root.dataset.reactiveWeather!=='false' && !reducedMotion.matches;
@@ -440,7 +465,7 @@ function tick(now) {
 
 function stop() {
   if(frame)cancelAnimationFrame(frame);
-  frame=0;last=null;pointer=null;pointerY=null;previousX=null;pointerKick=0;wind=0;bass=0;musicWind=0;frameAverage=16.7;mist.style.opacity='0';
+  frame=0;last=null;pointer=null;pointerY=null;previousX=null;pointerKick=0;wind=0;bass=0;musicWind=0;frameAverage=16.7;scrollImpulse=0;lastScrollY=window.scrollY;lastWheel=-Infinity;mist.style.opacity='0';
 }
 function sync() {
   if(!allowed()) {
@@ -455,6 +480,28 @@ function sync() {
     frame=requestAnimationFrame(tick);
   }
 }
+
+function scrollAllowed(){
+  return allowed() && !reducedMotion.matches && root.dataset.motion!=='off';
+}
+
+// Wheel input also works at the top/bottom of a short page. Actual scroll
+// events cover touch, scrollbar dragging and keyboard scrolling.
+window.addEventListener('wheel',e=>{
+  if(!scrollAllowed() || e.ctrlKey)return;
+  const scale=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;
+  if(!Number.isFinite(e.deltaY))return;
+  lastWheel=performance.now();
+  scrollImpulse=scrollKick(scrollImpulse,e.deltaY*scale);
+},{passive:true});
+
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY;
+  const delta=y-lastScrollY;
+  lastScrollY=y;
+  if(!scrollAllowed() || performance.now()-lastWheel<180)return;
+  scrollImpulse=scrollKick(scrollImpulse,delta);
+},{passive:true});
 
 window.addEventListener('pointermove',e=>{
   if(e.pointerType==='touch'||!allowed())return;
