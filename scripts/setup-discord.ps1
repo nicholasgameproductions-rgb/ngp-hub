@@ -19,7 +19,10 @@ function Check-Exit([string]$Step) {
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
     throw 'Install Node.js 22 or newer from https://nodejs.org/ first.'
 }
-$major = [int](& node -p 'process.versions.node.split(".")[0]')
+$version = (& node --version).Trim()
+Check-Exit 'Node.js version check'
+if ($version -notmatch '^v(\d+)\.') { throw "Could not determine Node.js version: $version" }
+$major = [int]$Matches[1]
 if ($major -lt 22) { throw 'Node.js 22 or newer is required.' }
 
 $origin = 'https://ngp-hub.nicholasgameproductions.workers.dev'
