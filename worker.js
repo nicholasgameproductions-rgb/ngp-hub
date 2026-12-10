@@ -1,4 +1,4 @@
-import { profiles } from './profiles.js';
+import { profiles, validUsername } from './profiles.js';
 export { Profiles } from './profiles.js';
 import { live } from './live.js';
 export { HubLive } from './live.js';
@@ -78,8 +78,17 @@ export function createStatusService({query=queryStatus,clock=Date.now}={}){
 const getStatus=createStatusService();
 export default {async fetch(request,env,ctx){
  const url=new URL(request.url);
- if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
- if(url.pathname.startsWith('/api/profiles/'))return profiles(request,env);
+ if(!url.pathname.startsWith('/api/')){
+   const asset=await env.ASSETS.fetch(request);
+   if(asset.status!==404||!['GET','HEAD'].includes(request.method))return asset;
+   const match=/^\/([a-zA-Z0-9][a-zA-Z0-9_-]{2,23})\/?$/.exec(url.pathname);
+   if(!match||!validUsername(match[1].toLowerCase()))return asset;
+   const slug=match[1].toLowerCase();
+   if(url.pathname!=='/'+slug)return Response.redirect(url.origin+'/'+slug,308);
+   const target=new URL('/profiles/',url.origin);
+   return env.ASSETS.fetch(new Request(target,request));
+ }
+ if(url.pathname.startsWith('/api/profiles/')||url.pathname.startsWith('/api/account/'))return profiles(request,env);
  if(url.pathname==='/api/presence'||url.pathname.startsWith('/api/voice/'))return live(request,env);
  if(url.pathname==='/api/visits')return visits(request,env);
  if(url.pathname==='/api/listening')return listening(request,env);
