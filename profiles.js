@@ -6,7 +6,7 @@ const randomKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.t
 const DAY=86400000;
 const sessionCookie=(token,age=30*86400)=>'__Host-ngp_session='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+age;
 export const validUsername=id=>typeof id==='string'&&slugPattern.test(id)&&!reserved.has(id);
-export const validPassword=value=>typeof value==='string'&&value.length>=12&&value.length<=128;
+export const validPassword=value=>typeof value==='string'&&value.length>=8&&value.length<=128;
 async function passwordHash(password,salt){
  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
  const result=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:100000},key,256);
@@ -236,7 +236,7 @@ export class Profiles{
     let p;try{p=await body(req,4096);}catch{return json({error:'Invalid request'},400);}
     if(!p||typeof p!=='object')return json({error:'Invalid request'},400);
     const id=typeof p.username==='string'?p.username.trim().toLowerCase():'';
-    if(!validUsername(id)||!validPassword(p.password))return json({error:'Use a valid username and a password of 12–128 characters.'},400);
+    if(!validUsername(id)||!validPassword(p.password))return json({error:'Use a valid username and a password of 8–128 characters.'},400);
     if(op==='register'){
       if(this.account(id))return json({error:'Username is already taken'},409);
       const old=this.row(id);

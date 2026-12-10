@@ -87,7 +87,7 @@
   <div id="googleArea" hidden><button type="button" id="googleSignIn" class="google-button"><svg viewBox="0 0 48 48" width="19" height="19" aria-hidden="true"><path fill="#4285f4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.2h6.7c3.9-3.6 6-8.8 6-15.1z"/><path fill="#34a853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.7-5.2c-1.8 1.2-4.2 1.9-6.8 1.9-5.3 0-9.8-3.6-11.4-8.5H5.7v5.3A20 20 0 0 0 24 44z"/><path fill="#fbbc05" d="M12.6 27.4a12 12 0 0 1 0-6.8v-5.3H5.7a20 20 0 0 0 0 17.4z"/><path fill="#ea4335" d="M24 12c3 0 5.6 1 7.8 3l5.8-5.8A19.3 19.3 0 0 0 24 4 20 20 0 0 0 5.7 15.3l6.9 5.3C14.2 15.6 18.7 12 24 12z"/></svg><span id="googleButtonText">Continue with Google</span></button><p class="muted" id="googleInfo"></p></div><div id="passwordArea"><div class="auth-tabs"><button type="button" id="loginTab">Sign in</button><button type="button" id="registerTab">Create account</button></div>
   <label>Username<input id="authUser" required maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="username"></label><p id="authURL" class="muted address"></p>
   <label id="currentLabel" hidden>Current password<input id="currentPassword" type="password" maxlength="128" autocomplete="current-password"></label>
-  <label><span id="passwordLabel">Password</span><span class="password-field"><input id="authPassword" type="password" required maxlength="128" autocomplete="current-password" placeholder="Enter password"><button type="button" id="togglePassword" aria-label="Show password" aria-pressed="false">Show</button></span></label><p id="passwordHint" class="muted" hidden>Use at least 12 characters. A passphrase works well.</p>
+  <label><span id="passwordLabel">Password</span><span class="password-field"><input id="authPassword" type="password" required maxlength="128" autocomplete="current-password" placeholder="Enter password"><button type="button" id="togglePassword" aria-label="Show password" aria-pressed="false">Show</button></span></label><p id="passwordHint" class="muted" hidden>Use at least 8 characters. A passphrase works well.</p>
   <label id="confirmLabel" hidden>Confirm password<input id="confirmPassword" type="password" maxlength="128" autocomplete="new-password"></label>
   <details id="legacyClaim" hidden><summary>Already have a profile edit key?</summary><label id="claimLabel" hidden>Original edit key<input id="claimKey" type="password" maxlength="64" autocomplete="off"></label></details>
   <label id="recoveryLabel" hidden>Recovery key<input id="recoveryInput" type="password" maxlength="64" autocomplete="off"></label>
@@ -100,6 +100,6 @@
 <audio id="profileAudio" preload="none" playsinline></audio>
 <div class="ngp-weather" aria-hidden="true"></div>
 <script src="/music-catalog.js?v=261" defer></script>
-<script src="/profile-pages.js?v=12" defer></script>
+<script src="/profile-pages.js?v=13" defer></script>
 <script src="/weather-interaction.js?v=318" defer></script>
 </body></html>

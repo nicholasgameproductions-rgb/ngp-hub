@@ -65,6 +65,10 @@ test('Accounts require strong passwords and reserve site routes',()=>{
   for(const name of ['music','profiles','nicholasgp','admin','api','a.b','../x'])assert.equal(validUsername(name),false);
   assert.equal(validUsername('test-user'),true);
   assert.equal(validPassword('short'),false);
+  assert.equal(validPassword('1234567'),false);
+  assert.equal(validPassword('12345678'),true);
+  assert.equal(validPassword('a'.repeat(128)),true);
+  assert.equal(validPassword('a'.repeat(129)),false);
 });
 test('Register, login, profile authorization, recovery and logout',async()=>{
   const storage=mockStorage(),profiles=new Profiles({storage},{});

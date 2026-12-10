@@ -291,7 +291,7 @@ function openAuth(mode='login',username=''){
  $('claimKey').value=mode==='register'?editKey($('authUser').value):'';
  $('confirmLabel').hidden=mode==='login';$('claimLabel').hidden=mode!=='register';$('recoveryLabel').hidden=mode!=='recover';$('currentLabel').hidden=mode!=='password';
  $('passwordLabel').textContent=mode==='login'||mode==='register'?'Password':'New password';
- $('authPassword').minLength=mode==='login'?0:12;
+ $('authPassword').minLength=mode==='login'?0:8;
  $('authPassword').autocomplete=mode==='login'?'current-password':'new-password';
  $('authStatus').textContent='';authPreview();googleControls();
  if(!$('accountDialog').open)$('accountDialog').showModal();
