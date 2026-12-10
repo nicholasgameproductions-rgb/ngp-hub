@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="/profile-pages.css?v=3">
 </head>
 <body data-page="profiles">
-<header class="profile-top"><a href="/">NGP Hub</a><div class="account-nav"><a href="/profiles/" id="accountHome">My profile</a><button id="accountOpen" type="button">Log in</button><button id="logout" type="button" hidden>Log out</button></div></header>
+<header class="profile-top"><a href="/">NGP Hub</a><div class="account-nav"><a href="/profiles/" id="accountHome">Dashboard</a><a href="/profiles/" id="publicProfileLink" hidden>View profile</a><button id="accountOpen" type="button">Log in</button><button id="logout" type="button" hidden>Log out</button></div></header>
 <main class="profile-workspace">
   <section class="preview" aria-label="Public profile">
     <div id="wallpaper" class="wallpaper"></div>
@@ -59,8 +59,10 @@
   <label>Username<input id="authUser" required maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
   <label id="currentLabel" hidden>Current password<input id="currentPassword" type="password" maxlength="128" autocomplete="current-password"></label>
   <label><span id="passwordLabel">Password</span><input id="authPassword" type="password" required maxlength="128" autocomplete="current-password"></label>
+  <label id="confirmLabel" hidden>Confirm password<input id="confirmPassword" type="password" maxlength="128" autocomplete="new-password"></label>
   <label id="claimLabel" hidden>Original edit key (only for an existing profile)<input id="claimKey" type="password" maxlength="64" autocomplete="off"></label>
   <label id="recoveryLabel" hidden>Recovery key<input id="recoveryInput" type="password" maxlength="64" autocomplete="off"></label>
+  <p id="authURL" class="muted"></p>
   <button id="authSubmit" class="primary" type="submit">Log in</button>
   <p id="authStatus" role="status" class="muted"></p>
  </form>
@@ -70,6 +72,6 @@
 <audio id="profileAudio" preload="none" playsinline></audio>
 <div class="ngp-weather" aria-hidden="true"></div>
 <script src="/music-catalog.js?v=261" defer></script>
-<script src="/profile-pages.js?v=3" defer></script>
+<script src="/profile-pages.js?v=4" defer></script>
 <script src="/weather-interaction.js?v=318" defer></script>
 </body></html>
