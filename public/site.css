@@ -266,30 +266,6 @@ body:not([data-page=home]) .dock-controls .btn{min-height:34px}.dock-song{gap:10
 /* 3.0.2: global background weather and fold-out sound controls. */
 body{isolation:isolate}
 
-/* Explicit stacking: page background, weather, content. No negative-z weather. */
-body{isolation:isolate}
-body>main,body>.footer{position:relative;z-index:2}
-.hub-weather{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1;contain:strict}
-.hub-weather i{position:absolute;display:block;top:-26px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#fff6fc;opacity:var(--opacity);animation:ngp-snow var(--snow-time) linear var(--snow-delay) infinite}
-.hub-weather i.weather-flake{background:none;width:12px;height:12px;color:#fff6fc;font-style:normal;font-size:12px;line-height:1}
-.hub-weather i.weather-flake::before{content:"❄"}
-.hub-weather i:nth-child(n+49){display:none}
-html[data-snow-density=high] .hub-weather i{display:block}
-html[data-weather=rain] .hub-weather i{width:1.5px;height:26px;border-radius:1px;background:linear-gradient(transparent,#d6e2f3);opacity:calc(var(--opacity)*.85);animation:ngp-rain var(--rain-time) linear var(--rain-delay) infinite}
-html[data-weather=rain] .hub-weather i::before{content:none}
-html[data-weather=off] .hub-weather,html[data-motion=off] .hub-weather,body[data-page=play][data-game-active=true] .hub-weather{display:none}
-html[data-weather-paused=true] .hub-weather i{animation-play-state:paused}
-html[data-theme=light] .hub-weather i{background:#9c8695;opacity:.5;color:#9c8695}
-html[data-theme=light] .hub-weather i.weather-flake{background:none}
-html[data-theme=light][data-weather=rain] .hub-weather i{background:linear-gradient(transparent,#71849c)}
-@keyframes ngp-snow{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(var(--drift),55vh,0)}100%{transform:translate3d(0,115vh,0)}}
-@keyframes ngp-rain{from{transform:translate3d(0,0,0) rotate(10deg)}to{transform:translate3d(-12vw,115vh,0) rotate(10deg)}}
-.enter-screen{isolation:isolate}
-.enter-screen .entry-weather{position:absolute;z-index:0}
-.enter-screen .enter-inner{position:relative;z-index:1}
-body:has(.enter-screen:not([hidden]))>.hub-weather{visibility:hidden}
-@media(prefers-reduced-motion:reduce){.hub-weather{display:none}}
-@media(max-width:650px){.hub-weather i:nth-child(n+29){display:none}html[data-snow-density=high] .hub-weather i:nth-child(-n+44){display:block}html[data-snow-density=high] .hub-weather i:nth-child(n+45){display:none}}
 .volume-shell{position:relative;display:flex;align-items:center;flex:none;z-index:18}
 .volume-trigger{flex:none}.volume-trigger .sound-off,.volume-shell[data-muted=true] .volume-trigger .sound-on{display:none}.volume-shell[data-muted=true] .volume-trigger .sound-off{display:block}
 .volume-fold{position:absolute;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:180px;box-shadow:0 5px 18px #0003;opacity:0;visibility:hidden;pointer-events:none;transition:transform .2s ease,opacity .18s ease,visibility .2s}

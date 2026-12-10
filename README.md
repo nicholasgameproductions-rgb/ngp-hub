@@ -125,3 +125,7 @@ Global animated snow by default, optional rain/off, density, motion-aware weathe
 ## v3.0.3
 
 Default visible snowfall with 48 pre-phased particles (28 on small screens), snow/rain settings, and a dedicated weather layer on the sound-entry screen. Weather is painted above the page background but below content. Removed visitor wallpaper uploads, wallpaper selection, accent editing and alternative decorative themes. Original dark public design is the default; light display, reduced motion, weather and sound remain visitor accessibility/preferences. Existing music navigation and opening sequence are unchanged.
+
+## v3.0.4
+
+Recreated the saved profile's 12 ❅ snowflakes in #e8d5de, with original independent drifting animation and 24-flake heavy mode. Separate rain streaks and synchronized impact ripples; 80 rain drops on desktop, 48 on mobile by default. Inline weather layer renders over the entry and page backgrounds, without intercepting clicks or reloading music. Reduced-motion uses static particles. Weather is hidden during gameplay. Legacy broken weather preference is migrated once; future off/rain settings persist.
