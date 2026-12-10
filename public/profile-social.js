@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const $=id=>document.getElementById(id), dialog=$('featureDialog'), content=$('featureContent'), status=$('featureStatus');
-let me='',slug='',profile=null,active='settings',presence=false,heartbeatBusy=false;
+let me='',slug='',profile=null,active='settings',presence=false,heartbeatBusy=false,discoverSeq=0;
 const req=async(op,data)=>{const r=await fetch('/api/account/features/'+op,{method:data===undefined?'GET':'POST',headers:data===undefined?{}:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data),cache:'no-store'});const d=await r.json();if(!r.ok)throw Error(d.error||'Unavailable');return d;};
 const node=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text||'';if(cls)el.className=cls;return el;};
 function button(label,fn){const b=node('button',label);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn();}catch(e){status.textContent=e.message;}finally{b.disabled=false;}};return b;}
@@ -17,6 +17,14 @@ async function show(tab){
  for(const x of d.friends){const line=row('@'+x.username,x.state==='accepted'?(x.online?(x.track?'Listening to '+x.track:'Online'):'Offline'):(x.incoming?'Incoming request':'Request sent'));const a=node('a','Open profile');a.href='/'+encodeURIComponent(x.username);line.append(a);if(x.state==='pending'&&x.incoming)line.append(button('Accept',async()=>{await req('friends',{username:x.username,action:'accept'});await show(tab);}));line.append(button(x.state==='accepted'?'Remove':'Cancel',async()=>{await req('friends',{username:x.username,action:'remove'});await show(tab);}));content.append(line);}}
  }catch(e){if(active===tab)status.textContent=e.message;}
 }
+async function discover(){
+ const seq=++discoverSeq,query=$('discoverQuery').value.trim().replace(/^@/,'');$('discoverStatus').textContent='Loading…';$('discoverResults').replaceChildren();
+ try{const d=await req('discover?q='+encodeURIComponent(query));if(seq!==discoverSeq)return;$('discoverStatus').textContent=d.profiles.length?'':'No matching profiles.';
+ for(const p of d.profiles){const a=node('a','','discover-card');a.href='/'+encodeURIComponent(p.slug);const avatar=node('span',(p.name||p.slug).slice(0,1).toUpperCase(),'discover-avatar');if(p.avatar){const img=document.createElement('img');img.src='/api/profiles/'+encodeURIComponent(p.slug)+'/avatar';img.alt='';img.loading='lazy';img.onerror=()=>img.remove();avatar.append(img);}const details=node('span','','discover-details');details.append(node('strong',p.name),node('small','@'+p.slug),node('span',p.bio));a.append(avatar,details);$('discoverResults').append(a);}
+ }catch(e){if(seq===discoverSeq)$('discoverStatus').textContent=e.message;}
+}
+function openDiscover(){if(!$('discoverDialog').open)$('discoverDialog').showModal();void discover();}
+$('discoverWelcome').onclick=openDiscover;$('discoverOpen').onclick=openDiscover;$('discoverClose').onclick=()=>$('discoverDialog').close();$('discoverForm').onsubmit=e=>{e.preventDefault();void discover();};
 $('socialSettings').onclick=()=>{dialog.showModal();void show('settings');};$('closeFeatures').onclick=()=>dialog.close();for(const b of document.querySelectorAll('[data-feature]'))b.onclick=()=>show(b.dataset.feature);
 async function beat(){if(!me||!presence||heartbeatBusy||document.hidden)return;heartbeatBusy=true;try{await req('heartbeat',{track:$('profileAudio').paused||$('profileAudio').muted||!$('profileAudio').volume?'':$('trackTitle').textContent.slice(0,100)});}catch{}finally{heartbeatBusy=false;}}
 async function updateProfile(){if(!slug)return;try{const r=await fetch('/api/profiles/'+encodeURIComponent(slug)+'/social',{cache:'no-store'});if(!r.ok)return;profile=await r.json();$('userBadges').replaceChildren(...profile.badges.map(x=>node('span',x,'profile-badge')));$('userBadges').hidden=!profile.badges.length;$('userPresence').hidden=!profile.online;$('userPresence').textContent=profile.online?(profile.track?'Listening to '+profile.track:'Online'):'';

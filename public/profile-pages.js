@@ -75,7 +75,13 @@ for(const event of ['play','pause','ended'])audio.addEventListener(event,()=>{co
 audio.addEventListener('timeupdate',()=>{const t=audio.currentTime||0;$('time').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');$('seek').value=Number.isFinite(audio.duration)?Math.round(t/audio.duration*1000):0;});
 audio.addEventListener('error',()=>{if(audio.getAttribute('src'))status('This track could not load. Try the other song.',false);});
 $('seek').oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=audio.duration*Number($('seek').value)/1000;};
-$('volume').oninput=()=>audio.volume=Number($('volume').value)/100;
+let visitorPrefs={autoplay:true,mute:false,volume:null};
+try{const p=JSON.parse(localStorage.getItem('ngp-profile-audio'));if(p&&typeof p==='object'){if(typeof p.autoplay==='boolean')visitorPrefs.autoplay=p.autoplay;if(typeof p.mute==='boolean')visitorPrefs.mute=p.mute;if(Number.isInteger(p.volume)&&p.volume>=0&&p.volume<=100)visitorPrefs.volume=p.volume;}}catch{}
+function saveVisitor(){try{localStorage.setItem('ngp-profile-audio',JSON.stringify(visitorPrefs));}catch{}}
+function syncVisitor(){const b=$('muteProfile');b.textContent=audio.muted?'Unmute':'Mute';b.setAttribute('aria-pressed',String(audio.muted));b.setAttribute('aria-label',audio.muted?'Unmute profile music':'Mute profile music');$('visitorAutoplay').checked=visitorPrefs.autoplay;}
+$('volume').oninput=()=>{audio.volume=Number($('volume').value)/100;if($('editor').hidden){visitorPrefs.volume=Number($('volume').value);saveVisitor();}};
+$('muteProfile').onclick=()=>{audio.muted=!audio.muted;if($('editor').hidden){visitorPrefs.mute=audio.muted;saveVisitor();}syncVisitor();};
+$('visitorAutoplay').onchange=()=>{visitorPrefs.autoplay=$('visitorAutoplay').checked;saveVisitor();if(!visitorPrefs.autoplay)audio.pause();};syncVisitor();
 const defaults={linkStyle:'cards',align:'center',avatarShape:'circle',opacity:75,wallpaperDim:25,volume:25,entry:true,reactive:true};
 const platforms=[
  ['GitHub','github.com','https://github.com/','github'],
@@ -130,7 +136,10 @@ let bioTimer=0,lastBioKey='';
 function displayBio(text,effect){const b=$('bioPreview'),key=JSON.stringify([text,effect]);if(key===lastBioKey)return;lastBioKey=key;clearTimeout(bioTimer);b.dataset.effect=effect;b.classList.remove('bio-animate');b.textContent=text;b.removeAttribute('aria-label');if(!text||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(effect==='fade'){void b.offsetWidth;b.classList.add('bio-animate');}if(effect==='type'){const chars=Array.from(text);let i=0;b.setAttribute('aria-label',text);b.textContent='';const tick=()=>{b.textContent=chars.slice(0,++i).join('');if(i<chars.length)bioTimer=setTimeout(tick,Math.max(12,Math.min(45,2400/chars.length)));};tick();}}
 function display(p){
  const style={...defaults,...p.appearance};
- const extra=p.extras||{};root.style.cursor=extra.cursor==='custom'&&extra.cursorImage?'url("'+extra.cursorImage+'") '+extra.hotX+' '+extra.hotY+', auto':(['crosshair','pointer'].includes(extra.cursor)?extra.cursor:'auto');
+ const extra=p.extras||{},card=$('card');
+ card.dataset.font=extra.font||'system';card.dataset.nameEffect=extra.nameEffect||'none';card.dataset.cardWidth=extra.cardWidth||'normal';card.dataset.linkMotion=extra.linkMotion||'none';
+ card.style.setProperty('--profile-radius',(extra.radius??12)+'px');card.style.setProperty('--profile-blur',(extra.blur??12)+'px');
+ root.style.cursor=extra.cursor==='custom'&&extra.cursorImage?'url("'+extra.cursorImage+'") '+extra.hotX+' '+extra.hotY+', auto':(['crosshair','pointer'].includes(extra.cursor)?extra.cursor:'auto');
  root.style.setProperty('--accent',p.accent);root.style.setProperty('--bg',p.color);root.style.setProperty('--card-opacity',String(style.opacity/100));root.style.setProperty('--wallpaper-dim',String(style.wallpaperDim/100));
  root.dataset.weather=p.weather;root.dataset.reactiveWeather=String(style.reactive);
  $('card').dataset.layout=p.layout;$('card').dataset.align=style.align;$('card').dataset.avatarShape=style.avatarShape;
@@ -154,7 +163,7 @@ function display(p){
 function appearance(){return {linkStyle:$('linkStyle').value,align:$('align').value,avatarShape:$('avatarShape').value,opacity:Number($('opacity').value),wallpaperDim:Number($('wallpaperDim').value),volume:Number($('defaultVolume').value),entry:$('entryEnabled').checked,reactive:$('reactiveEnabled').checked};}
 function collect(){
  const links=[...$('linkFields').children].map(row=>({label:row.querySelector('.link-label').value.trim(),url:safeLink(row.querySelector('.link-url').value)||row.querySelector('.link-url').value.trim(),description:row.querySelector('.link-desc').value.trim(),featured:row.querySelector('.link-feature').checked})).filter(l=>l.label||l.url||l.description);
- return {slug:$('slug').value.trim().toLowerCase(),name:$('name').value.trim(),bio:$('bio').value,accent:$('accent').value,color:$('color').value,layout:$('layout').value,weather:$('weather').value,avatar,background,songs:[$('song1').value,$('song2').value].filter(Boolean),links,appearance:appearance(),extras:{bioEffect:$('bioEffect').value,cursor:$('cursorMode').value,cursorImage,hotX:Math.max(0,Math.min(31,Math.floor(Number($('hotX').value)||0))),hotY:Math.max(0,Math.min(31,Math.floor(Number($('hotY').value)||0)))}};
+ return {slug:$('slug').value.trim().toLowerCase(),name:$('name').value.trim(),bio:$('bio').value,accent:$('accent').value,color:$('color').value,layout:$('layout').value,weather:$('weather').value,avatar,background,songs:[$('song1').value,$('song2').value].filter(Boolean),links,appearance:appearance(),extras:{discover:$('discoverEnabled').checked,font:$('profileFont').value,nameEffect:$('nameEffect').value,cardWidth:$('cardWidth').value,linkMotion:$('linkMotion').value,radius:Number($('cardRadius').value),blur:Number($('cardBlur').value),bioEffect:$('bioEffect').value,cursor:$('cursorMode').value,cursorImage,hotX:Math.max(0,Math.min(31,Math.floor(Number($('hotX').value)||0))),hotY:Math.max(0,Math.min(31,Math.floor(Number($('hotY').value)||0)))}};
 }
 let baseline='',dirty=false,lastPreviewVolume=-1;
 function updateLinks(){
@@ -211,7 +220,24 @@ function applyAppearance(style){
  $('defaultVolume').value=a.volume;$('entryEnabled').checked=a.entry;$('reactiveEnabled').checked=a.reactive;
 }
 window.addEventListener('beforeunload',e=>{if(dirty&&!$('editor').hidden){e.preventDefault();e.returnValue='';}});
-function applyExtras(p){const e=p?.extras||{};$('bioEffect').value=e.bioEffect||'none';$('cursorMode').value=e.cursor||'default';cursorImage=e.cursorImage||'';$('hotX').value=e.hotX||0;$('hotY').value=e.hotY||0;}
+function applyExtras(p){const e=p?.extras||{};$('discoverEnabled').checked=e.discover===true;$('profileFont').value=e.font||'system';$('nameEffect').value=e.nameEffect||'none';$('cardWidth').value=e.cardWidth||'normal';$('linkMotion').value=e.linkMotion||'none';$('cardRadius').value=e.radius??12;$('cardBlur').value=e.blur??12;$('bioEffect').value=e.bioEffect||'none';$('cursorMode').value=e.cursor||'default';cursorImage=e.cursorImage||'';$('hotX').value=e.hotX||0;$('hotY').value=e.hotY||0;}
+const themeKeys=['font','nameEffect','cardWidth','linkMotion','radius','blur','bioEffect'];
+function exportStyle(){const p=collect();return {format:'ngp-theme',version:1,accent:p.accent,color:p.color,layout:p.layout,weather:p.weather,appearance:{...p.appearance},extras:Object.fromEntries(themeKeys.map(k=>[k,p.extras[k]]))};}
+function importStyle(t){
+ if(!t||t.format!=='ngp-theme'||t.version!==1)throw Error('Choose an NGP theme JSON file.');
+ const select=(id,value)=>{if(typeof value==='string'&&[...$(id).options].some(o=>o.value===value))$(id).value=value;};
+ const number=(id,value,min,max)=>{if(Number.isInteger(value)&&value>=min&&value<=max)$(id).value=value;};
+ for(const id of ['accent','color'])if(typeof t[id]==='string'&&/^#[0-9a-f]{6}$/i.test(t[id]))$(id).value=t[id];
+ select('layout',t.layout);select('weather',t.weather);
+ const a=t.appearance||{},e=t.extras||{};
+ for(const id of ['linkStyle','align','avatarShape'])select(id,a[id]);number('opacity',a.opacity,35,100);number('wallpaperDim',a.wallpaperDim,0,85);number('defaultVolume',a.volume,0,100);
+ if(typeof a.entry==='boolean')$('entryEnabled').checked=a.entry;if(typeof a.reactive==='boolean')$('reactiveEnabled').checked=a.reactive;
+ for(const [id,k] of [['profileFont','font'],['nameEffect','nameEffect'],['cardWidth','cardWidth'],['linkMotion','linkMotion'],['bioEffect','bioEffect']])select(id,e[k]);
+ number('cardRadius',e.radius,0,32);number('cardBlur',e.blur,0,24);preview();
+}
+$('exportTheme').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(exportStyle(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='ngp-theme.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('Theme exported.');};
+$('importTheme').onclick=()=>$('themeFile').click();
+$('themeFile').onchange=async()=>{const file=$('themeFile').files[0];if(!file)return;try{if(file.size>32000)throw Error('Theme file is too large.');importStyle(JSON.parse(await file.text()));status('Theme imported. Save changes to publish.');}catch(e){status(e.message);}finally{$('themeFile').value='';}};
 function edit(open){
   document.body.classList.toggle('profile-editing',open);if(!open)setPreviewSize('desktop');$('editor').hidden=!open;$('previewTag').hidden=!open;document.querySelector('.profile-workspace').classList.toggle('editing',open);
   $('shareProfile').hidden=open||!saved;$('editProfile').hidden=open||!saved||account?.username!==saved.slug;$('reportProfile').hidden=open||!saved;
@@ -225,7 +251,7 @@ function edit(open){
     $('linkFields').replaceChildren();for(const link of saved.links)addLink(link.label,link.url,link.description||'',Boolean(link.featured));
     applyAppearance(saved.appearance);applyExtras(saved);
   }
-  if(!open&&saved){document.body.classList.add('public-profile');dirty=false;display(saved);audio.volume=(saved.appearance?.volume??25)/100;$('volume').value=Math.round(audio.volume*100);}
+  if(!open&&saved){document.body.classList.add('public-profile');dirty=false;display(saved);audio.volume=(visitorPrefs.volume??saved.appearance?.volume??25)/100;audio.muted=visitorPrefs.mute;$('volume').value=Math.round(audio.volume*100);syncVisitor();}
   else if(open){lastPreviewVolume=-1;baseline=JSON.stringify(collect());dirty=false;preview();tab('identity');}
 }
 async function compress(file,maxSide,maxLength){
@@ -270,7 +296,7 @@ $('enterProfile').onclick=()=>{ $('profileEntry').hidden=true;unlock();audio.pla
 // Try audible playback first. Create the audio graph only when a gesture
 // permits it, so autoplay never routes sound into a suspended context.
 async function autoplayProfile(profile){
- if(!playlist.length)return;
+ if(!playlist.length||!visitorPrefs.autoplay)return;
  try{await audio.play();status('',false);}
  catch(e){
   if(e?.name!=='NotAllowedError'){status('This track could not start. Press Play to retry.',false);return;}

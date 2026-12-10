@@ -8,7 +8,12 @@ export function validExtras(x){
  if(!x||!['none','type','fade'].includes(x.bioEffect)||!['default','crosshair','pointer','custom'].includes(x.cursor)||typeof x.cursorImage!=='string'||x.cursorImage.length>24000||!Number.isInteger(x.hotX)||!Number.isInteger(x.hotY)||x.hotX<0||x.hotX>31||x.hotY<0||x.hotY>31)return null;
  if(x.cursorImage&&!/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(x.cursorImage))return null;
  if(x.cursor==='custom'&&!x.cursorImage)return null;
- return {bioEffect:x.bioEffect,cursor:x.cursor,cursorImage:x.cursorImage,hotX:x.hotX,hotY:x.hotY};
+ const result={bioEffect:x.bioEffect,cursor:x.cursor,cursorImage:x.cursorImage,hotX:x.hotX,hotY:x.hotY};
+ const enums={font:['system','mono','serif','rounded'],nameEffect:['none','glow','shimmer'],cardWidth:['compact','normal','wide'],linkMotion:['none','lift','underline']};
+ for(const [key,values] of Object.entries(enums)){if(x[key]!==undefined){if(!values.includes(x[key]))return null;result[key]=x[key];}}
+ for(const [key,max] of [['radius',32],['blur',24]]){if(x[key]!==undefined){if(!Number.isInteger(x[key])||x[key]<0||x[key]>max)return null;result[key]=x[key];}}
+ if(x.discover!==undefined){if(typeof x.discover!=='boolean')return null;result.discover=x.discover;}
+ return result;
 }
 export function setupFeatures(db){
  for(const q of [
@@ -88,6 +93,14 @@ export async function profileFeature(ctx,req,id,op){
 export async function accountFeature(ctx,req,op){
  const db=ctx.sql,session=await ctx.session(req),id=session?.slug,method=req.method;
  const origin=new URL(req.url).origin;
+ if(op==='discover'&&method==='GET'){
+  const q=(new URL(req.url).searchParams.get('q')||'').trim().toLowerCase().slice(0,40);
+  const matches=rows(db,`SELECT slug, json_extract(data,'$.name') AS name, json_extract(data,'$.bio') AS bio,
+    CASE WHEN length(json_extract(data,'$.avatar'))>0 THEN 1 ELSE 0 END AS avatar
+    FROM profiles WHERE json_extract(data,'$.extras.discover')=1
+    AND (instr(slug,?)>0 OR instr(lower(json_extract(data,'$.name')),?)>0) ORDER BY updated DESC, slug LIMIT 30`,q,q);
+  return json({profiles:matches.map(x=>({slug:x.slug,name:x.name,bio:String(x.bio||'').slice(0,120),avatar:Boolean(x.avatar)}))});
+ }
  if(method!=='GET'&&(method!=='POST'||req.headers.get('Origin')!==origin))return json({error:'Not allowed'},403);
  if(op.startsWith('admin/')){
   if(!ctx.permit(req,'admin-feature',120))return json({error:'Try again later'},429);
