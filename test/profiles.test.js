@@ -115,3 +115,33 @@ test('The standalone editor has all referenced controls and keeps two-song order
   assert.ok(js.includes("location.origin+'/'+encodeURIComponent(slug)"));
   new Function(js);
 });
+
+test('Expanded links preserve optional subtitles and featured flags; reject duplicates and limits',()=>{
+ const link={label:'My project',url:'https://github.com/example',description:'Open source stuff',featured:true};
+ const links=Array.from({length:12},(_,i)=>({...link,url:'https://github.com/example/'+i}));
+ assert.deepEqual(validateProfile({...sample,links}).links,links);
+ assert.equal(validateProfile({...sample,links:[...links,{label:'Extra',url:'https://example.org/'}]}),null);
+ assert.equal(validateProfile({...sample,links:[link,link]}),null);
+ assert.equal(validateProfile({...sample,links:[{...link,description:'x'.repeat(101)}]}),null);
+ assert.equal(validateProfile({...sample,links:[{...link,featured:'true'}]}),null);
+ assert.equal(validateProfile({...sample,links:[{...link,url:'https://localhost/'}]}),null);
+});
+test('Appearance settings round trip while old profiles remain valid',()=>{
+ const appearance={linkStyle:'icons',align:'left',avatarShape:'rounded',opacity:65,wallpaperDim:40,volume:35,entry:false,reactive:true};
+ assert.deepEqual(validateProfile({...sample,appearance}).appearance,appearance);
+ assert.deepEqual(validateProfile(sample),sample);
+ for(const invalid of [{opacity:101},{opacity:34},{wallpaperDim:-1},{volume:101},{linkStyle:'script'},{entry:'false'}]){
+  assert.equal(validateProfile({...sample,appearance:{...appearance,...invalid}}),null);
+ }
+});
+test('Smart link recognition uses exact hosts or subdomains and rejects unsafe URLs',async()=>{
+ const js=await readFile(new URL('../public/profile-pages.js',import.meta.url),'utf8');
+ const {safeLink,platform}=new Function(js.slice(js.indexOf('const platforms='),js.indexOf('const iconPaths='))+';return {safeLink,platform}')();
+ assert.equal(safeLink('github.com/example'),'https://github.com/example');
+ assert.equal(platform(safeLink('github.com/example'))[0],'GitHub');
+ assert.equal(platform('https://youtu.be/example')[0],'YouTube');
+ assert.equal(platform('https://github.com.evil.example/')[3],'link');
+ assert.equal(safeLink('javascript:alert(1)'),'');
+ assert.equal(safeLink('https://user:pass@example.com/'),'');
+ assert.equal(safeLink('https://localhost/'),'');
+});
