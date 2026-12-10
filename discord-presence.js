@@ -15,27 +15,65 @@ export function setupDiscord(db){
  db.exec('CREATE TABLE IF NOT EXISTS discord_identity (discord_id TEXT PRIMARY KEY, username TEXT NOT NULL)');
  db.exec('CREATE TABLE IF NOT EXISTS discord_live (discord_id TEXT PRIMARY KEY, username TEXT NOT NULL, status TEXT NOT NULL, activity TEXT NOT NULL, expires INTEGER NOT NULL)');
 }
-function resultPage(ok){return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NGP Discord</title><body style="background:#151517;color:#eee;font:16px system-ui;padding:32px"><h1>'+(ok?'Discord connected':'Connection unsuccessful')+'</h1><p>'+(ok?'Return to NGP Hub and select Refresh connection.':'Return to NGP Hub and try connecting again.')+'</p></body></html>',{status:ok?200:400,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",'Set-Cookie':'__Host-ngp_discord_flow=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0'}});}
+const callbackMessages = {
+ success: 'Return to NGP Hub. Your Discord account is connected.',
+ denied: 'Discord authorization was cancelled. Start a new connection from NGP Hub.',
+ config: 'Discord application configuration is incomplete.',
+ request: 'The authorization response was missing or expired. Start a new connection.',
+ expired: 'This connection request expired or was replaced. Close other authorization tabs and try again.',
+ browser: 'The browser did not return the connection cookie. Use the same browser, allow first-party cookies for NGP Hub, and start again.',
+ session: 'The NGP authorization session changed. Sign in again and start a new connection.',
+ client: 'Discord rejected the OAuth client credentials. Check the application ID and OAuth2 client secret in Cloudflare.',
+ grant: 'Discord rejected the authorization code. Check the exact redirect URL and start a fresh connection.',
+ token: 'Discord could not exchange the authorization code.',
+ identity: 'Discord did not return a valid account identity.',
+ duplicate: 'This Discord account is already linked to another NGP profile. Disconnect it there before linking here.',
+ unavailable: 'The connection service could not complete the request. Try again.'
+};
+function resultPage(reason){
+ const ok=reason==='success';
+ const message=callbackMessages[reason]||callbackMessages.unavailable;
+ return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NGP Discord</title><body style="background:#151517;color:#eee;font:16px system-ui;padding:32px"><h1>'+(ok?'Discord connected':'Connection unsuccessful')+'</h1><p>'+message+'</p><p>Connection result: '+(callbackMessages[reason]?reason:'unavailable')+'</p></body></html>',{status:ok?200:400,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"}});
+}
 export async function discordCallback(ctx,req){
  if(req.method!=='GET')return json({error:'Method not allowed'},405);
- const c=config(ctx,req),u=new URL(req.url),state=u.searchParams.get('state')||'',code=u.searchParams.get('code')||'';
- if(!c||!hex.test(state)||!code||code.length>512)return resultPage(false);
- const flow=get(ctx.sql,'SELECT * FROM discord_oauth WHERE state=? AND expires>?',state,Date.now());
- const browser=(req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('__Host-ngp_discord_flow='))?.split('=')[1]||'';
- if(!flow||!hex.test(browser)||await digest(browser)!==flow.browser)return resultPage(false);
- async function authorized(){return flow.slug==='@home'?typeof ctx.env.GUESTBOOK_ADMIN_TOKEN==='string'&&await digest(ctx.env.GUESTBOOK_ADMIN_TOKEN)===flow.binding:(await ctx.session(req))?.token===flow.binding;}
- if(!await authorized())return resultPage(false);
- if(!ctx.sql.exec('DELETE FROM discord_oauth WHERE state=? RETURNING state',state).toArray().length)return resultPage(false);
- try{
-  const response=await fetch('https://discord.com/api/v10/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:c.id,client_secret:c.secret,grant_type:'authorization_code',code,redirect_uri:c.redirect}),redirect:'error',signal:AbortSignal.timeout(8000)});
-  if(!response.ok)return resultPage(false);const t=await response.json();if(typeof t.access_token!=='string'||t.token_type?.toLowerCase()!=='bearer')return resultPage(false);
-  const user=await fetch('https://discord.com/api/v10/users/@me',{headers:{Authorization:'Bearer '+t.access_token},redirect:'error',signal:AbortSignal.timeout(8000)});
-  if(!user.ok)return resultPage(false);const data=await user.json();if(!validDiscordId(data.id)||!await authorized())return resultPage(false);
-  const used=get(ctx.sql,'SELECT slug FROM discord_links WHERE discord_id=?',data.id);if(used&&used.slug!==flow.slug)return resultPage(false);
-  ctx.sql.exec('INSERT INTO discord_links VALUES (?,?) ON CONFLICT(slug) DO UPDATE SET discord_id=excluded.discord_id',flow.slug,data.id);
-  const name=clean(data.global_name||data.username,80);if(name)ctx.sql.exec('INSERT INTO discord_identity VALUES (?,?) ON CONFLICT(discord_id) DO UPDATE SET username=excluded.username',data.id,name);
-  return resultPage(true);
- }catch{return resultPage(false);}
+ try {
+  const c=config(ctx,req),u=new URL(req.url),state=u.searchParams.get('state')||'',code=u.searchParams.get('code')||'';
+  if(!c)return resultPage('config');
+  if(u.searchParams.get('error')==='access_denied')return resultPage('denied');
+  if(!hex.test(state)||!code||code.length>512)return resultPage('request');
+  const flow=get(ctx.sql,'SELECT * FROM discord_oauth WHERE state=? AND expires>?',state,Date.now());
+  if(!flow)return resultPage('expired');
+  const browser=(req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('__Host-ngp_discord_flow='))?.split('=')[1]||'';
+  if(!hex.test(browser)||await digest(browser)!==flow.browser)return resultPage('browser');
+  async function authorized(){return flow.slug==='@home'?typeof ctx.env.GUESTBOOK_ADMIN_TOKEN==='string'&&await digest(ctx.env.GUESTBOOK_ADMIN_TOKEN)===flow.binding:(await ctx.session(req))?.token===flow.binding;}
+  if(!await authorized())return resultPage('session');
+  if(!ctx.sql.exec('DELETE FROM discord_oauth WHERE state=? RETURNING state',state).toArray().length)return resultPage('expired');
+  const response=await fetch('https://discord.com/api/v10/oauth2/token',{
+   method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded',Authorization:'Basic '+btoa(c.id+':'+c.secret)},
+   body:new URLSearchParams({grant_type:'authorization_code',code,redirect_uri:c.redirect}),
+   redirect:'error',signal:AbortSignal.timeout(12000)
+  });
+  if(!response.ok){
+   const error=await response.json().catch(()=>({}));
+   return resultPage(error.error==='invalid_client'||response.status===401?'client':error.error==='invalid_grant'||error.error==='invalid_request'?'grant':'token');
+  }
+  const t=await response.json();
+  if(typeof t.access_token!=='string'||t.token_type?.toLowerCase()!=='bearer')return resultPage('token');
+  const user=await fetch('https://discord.com/api/v10/users/@me',{headers:{Authorization:'Bearer '+t.access_token},redirect:'error',signal:AbortSignal.timeout(12000)});
+  if(!user.ok)return resultPage('identity');
+  const data=await user.json();
+  if(!validDiscordId(data.id))return resultPage('identity');
+  if(!await authorized())return resultPage('session');
+  const used=get(ctx.sql,'SELECT slug FROM discord_links WHERE discord_id=?',data.id);
+  if(used&&used.slug!==flow.slug)return resultPage('duplicate');
+  ctx.storage.transactionSync(()=>{
+   ctx.sql.exec('INSERT INTO discord_links VALUES (?,?) ON CONFLICT(slug) DO UPDATE SET discord_id=excluded.discord_id',flow.slug,data.id);
+   const name=clean(data.global_name||data.username,80);
+   if(name)ctx.sql.exec('INSERT INTO discord_identity VALUES (?,?) ON CONFLICT(discord_id) DO UPDATE SET username=excluded.username',data.id,name);
+  });
+  return resultPage('success');
+ }catch{return resultPage('unavailable');}
 }
 export async function publicDiscord(ctx,slug){
  const link=get(ctx.sql,'SELECT discord_id FROM discord_links WHERE slug=?',slug);if(!link)return json({linked:false});
