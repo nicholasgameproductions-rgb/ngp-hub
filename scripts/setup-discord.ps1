@@ -59,14 +59,31 @@ if ($guild -notmatch '^\d{17,20}$') {
     $guild = (Read-Host 'NGP Discord server ID').Trim()
     if ($guild -notmatch '^\d{17,20}$') { throw 'Invalid Discord server ID.' }
 }
-$install = "https://discord.com/oauth2/authorize?client_id=$id&scope=bot&permissions=0&guild_id=$guild&disable_guild_select=true"
-Start-Process $install
-Read-Host 'Authorize the bot in your server, then press Enter here' | Out-Null
-
-try {
-    $server = Invoke-RestMethod -Uri "https://discord.com/api/v10/guilds/$guild" -Headers @{ Authorization = "Bot $botToken" }
-    Write-Host "Bot installed in $($server.name)." -ForegroundColor Green
-} catch { throw 'Bot could not access the selected server. Complete the invitation first.' }
+# Allow the server picker, in case the public invite points to an old guild.
+$install = "https://discord.com/oauth2/authorize?client_id=$id&scope=bot&permissions=0&integration_type=0&guild_id=$guild"
+$server = $null
+while (-not $server) {
+    try {
+        $server = Invoke-RestMethod -Uri "https://discord.com/api/v10/guilds/$guild" -Headers @{ Authorization = "Bot $botToken" }
+        break
+    } catch {
+        Write-Host "Bot is not yet accessible in server $guild." -ForegroundColor Yellow
+    }
+    Write-Host 'In Discord Developer Portal > Installation, enable Guild Install.'
+    Write-Host 'Under Bot, leave Requires OAuth2 Code Grant disabled.'
+    Write-Host 'Select your server and finish Authorize in the browser.'
+    Write-Host $install
+    Start-Process $install
+    $choice = Read-Host 'Press Enter after authorizing, type a different server ID, or type Q to quit'
+    if ($choice -eq 'Q') { throw 'Setup cancelled before changing Worker secrets.' }
+    if ($choice -match '^\d{17,20}$') {
+        $guild = $choice
+        $install = "https://discord.com/oauth2/authorize?client_id=$id&scope=bot&permissions=0&integration_type=0&guild_id=$guild"
+    } elseif ($choice) {
+        Write-Host 'Enter a valid numeric Discord server ID.' -ForegroundColor Yellow
+    }
+}
+Write-Host "Bot installed in $($server.name)." -ForegroundColor Green
 
 Write-Host 'Checking Cloudflare login...'
 & npx.cmd --yes wrangler whoami
