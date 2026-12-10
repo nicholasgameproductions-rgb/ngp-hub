@@ -1,3 +1,4 @@
+import { setupFeatures, profileFeature, accountFeature, validExtras } from './profile-features.js';
 const slugPattern=/^[a-z0-9][a-z0-9_-]{2,23}$/;
 const keyPattern=/^[a-f0-9]{64}$/;
 const reserved=new Set(['home','play','projects','server','music','tools','workspace','updates','profiles','account','accounts','login','register','dashboard','api','assets','favicon','robots','sitemap','nicholasgp','nicholas','ngp','admin','administrator','staff','support','owner','moderator','official','system','root']);
@@ -20,7 +21,7 @@ export function validateProfile(p){
   const name=clean(p.name,40),bio=clean(p.bio,400);
   if(!name||bio===null||!image(p.avatar,80000)||!image(p.background,200000))return null;
   if(!/^#[0-9a-f]{6}$/i.test(p.accent)||!/^#[0-9a-f]{6}$/i.test(p.color)||!['rain','snow','off'].includes(p.weather)||!['glass','solid','minimal'].includes(p.layout))return null;
-  if(!Array.isArray(p.songs)||p.songs.length>2||new Set(p.songs).size!==p.songs.length||p.songs.some(id=>typeof id!=='string'||!/^track-(?:0[1-9]|[1-9][0-9]|1[0-3][0-9]|14[0-5])$/.test(id)))return null;
+  if(!Array.isArray(p.songs)||p.songs.length>2||new Set(p.songs).size!==p.songs.length||p.songs.some(id=>typeof id!=='string'||!/^(?:custom-1|track-(?:0[1-9]|[1-9][0-9]|1[0-3][0-9]|14[0-5]))$/.test(id)))return null;
   if(!Array.isArray(p.links)||p.links.length>12)return null;
   const links=[],seen=new Set();
   for(const link of p.links){
@@ -44,6 +45,7 @@ export function validateProfile(p){
       !Number.isInteger(a.volume)||a.volume<0||a.volume>100||typeof a.entry!=='boolean'||typeof a.reactive!=='boolean')return null;
     output.appearance={linkStyle:a.linkStyle,align:a.align,avatarShape:a.avatarShape,opacity:a.opacity,wallpaperDim:a.wallpaperDim,volume:a.volume,entry:a.entry,reactive:a.reactive};
   }
+  if(p.extras!==undefined){const extras=validExtras(p.extras);if(!extras)return null;output.extras=extras;}
   return output;
 }
 async function digest(value){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('');}
@@ -86,7 +88,7 @@ async function googleIdentity(config,code,verifier){
 
 export class Profiles{
   constructor(state,env){
-    this.sql=state.storage.sql;this.env=env;this.limits=new Map();
+    this.sql=state.storage.sql;this.storage=state.storage;this.env=env;this.limits=new Map();setupFeatures(this.sql);
     this.sql.exec('CREATE TABLE IF NOT EXISTS profiles (slug TEXT PRIMARY KEY, secret TEXT NOT NULL, data TEXT NOT NULL, updated INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS reports (slug TEXT PRIMARY KEY, count INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS accounts (slug TEXT PRIMARY KEY, salt TEXT NOT NULL, password TEXT NOT NULL, recovery TEXT NOT NULL)');
@@ -219,6 +221,7 @@ export class Profiles{
     return json({error:'Not found'},404);
   }
   async auth(req,op){
+    if(op.startsWith('features/'))return accountFeature(this,req,op.slice(9));
     if(op.startsWith('google/'))return this.google(req,op.slice(7));
     if(op==='me'&&req.method==='GET'){
       const s=await this.session(req);
@@ -285,6 +288,7 @@ export class Profiles{
       if(!await isAdmin())return json({error:'Not authorized'},403);
       return json({reports:this.sql.exec('SELECT slug,count FROM reports ORDER BY count DESC LIMIT 100').toArray()});
     }
+    if(slugPattern.test(id)&&parts.length===4&&['social','avatar','click','audio'].includes(op))return profileFeature(this,req,id,op);
     if(!slugPattern.test(id)||parts.length>4)return json({error:'Profile not found'},404);
     if(req.method==='GET'&&!op){const row=this.row(id);return row?json({profile:JSON.parse(row.data)}):json({error:'Profile not found'},404);}
     if(req.headers.get('Origin')!==u.origin)return json({error:'Origin not allowed'},403);
@@ -312,6 +316,7 @@ export class Profiles{
     if(!this.permit(req,req.method,req.method==='POST'?5:100))return json({error:'Too many requests; try later'},429);
     let p;try{p=validateProfile(await body(req));}catch{return json({error:'Invalid or oversized profile'},400);}
     if(!p||p.slug!==id)return json({error:'Check your username, images, links and songs'},400);
+    if(p.songs.includes('custom-1')&&!this.sql.exec('SELECT slug FROM custom_audio WHERE slug=?',id).toArray().length)return json({error:'Upload your custom song before publishing'},400);
     const secret=account?'account':await digest(token);
     if(account&&(await this.session(req))?.slug!==id)return json({error:'Session expired'},401);
     const row=this.row(id),now=Date.now();

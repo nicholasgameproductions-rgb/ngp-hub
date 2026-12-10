@@ -100,6 +100,13 @@ export default {async fetch(request,env,ctx){
    if(check.status!==200&&check.status!==404)return new Response('Profile service unavailable',{status:503});
    const page=await env.ASSETS.fetch(new Request(target,{method:request.method}));
    if(check.status===404&&page.ok)return secureProfilePage(new Response(page.body,{status:404,headers:page.headers}));
+   if(page.ok&&check.ok&&request.method==='GET'&&typeof HTMLRewriter!=='undefined'){
+    const {profile:p}=await check.json(),canonical=url.origin+'/'+slug;
+    const meta=[['og:title',p.name+' (@'+slug+')'],['og:description',p.bio||'NGP profile'],['og:url',canonical],['og:type','profile'],['og:image',p.avatar?url.origin+'/api/profiles/'+slug+'/avatar':url.origin+'/nicholasgp-avatar.png']];
+    const esc=x=>String(x).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const rewriter=new HTMLRewriter().on('title',{element(el){el.setInnerContent(p.name+' / NGP');}}).on('head',{element(el){el.append(meta.map(([key,val])=>'<meta property="'+key+'" content="'+esc(val)+'">').join('')+'<link rel="canonical" href="'+esc(canonical)+'">',{html:true});}});
+    return secureProfilePage(rewriter.transform(page));
+   }
    return page.ok?secureProfilePage(page):page;
  }
  if(url.pathname.startsWith('/api/profiles/')||url.pathname.startsWith('/api/account/'))return profiles(request,env);

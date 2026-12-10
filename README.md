@@ -69,3 +69,7 @@ npx wrangler secret put GOOGLE_CLIENT_SECRET
 ```
 
 Never commit the client secret. If using a custom domain, set `GOOGLE_ORIGIN` to that HTTPS origin and register its exact callback URI. Configure the Google consent screen and publish it or add test users as appropriate. Google login uses the authorization code flow with PKCE, one-time state and the Google subject identifier; it requests only the OpenID identity scope and does not retain Google access tokens or email addresses. Existing users can connect Google after signing in and confirming their current password. New Google users choose a public username after authorization.
+
+## Profile features
+
+Native profile extras support animated bios, custom 32px PNG cursors, one custom audio upload (4 MiB, MP3/OGG/WAV/M4A), account settings, opt-in presence, friend requests, link-click analytics, session revocation and server-assigned badges. Public profiles include Open Graph metadata. Admin dashboard: /admin/; enter the existing GUESTBOOK_ADMIN_TOKEN (never committed or persisted by the browser). Audio uploads use the existing Profiles SQLite Durable Object, so no new binding is required. New counters begin at zero. Only upload audio you have permission to share. Presence expires after 90 seconds and is off by default. Analytics are approximate and link clicks are retained for 90 days.

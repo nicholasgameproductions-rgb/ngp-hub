@@ -8,10 +8,10 @@
 <title>Profiles / NGP</title>
 <link rel="icon" href="/nicholasgp-avatar.png">
 <link rel="stylesheet" href="/weather.css">
-<link rel="stylesheet" href="/profile-pages.css?v=12">
+<link rel="stylesheet" href="/profile-pages.css?v=13">
 </head>
 <body data-page="profiles">
-<header class="profile-top"><a class="profile-brand" href="/"><img src="/nicholasgp-avatar.png" alt="" width="26" height="26"><span>NGP Hub</span></a><span class="profile-crumb">/ <a href="/profiles/">Profiles</a></span><div class="account-nav"><a href="/profiles/" id="accountHome">Dashboard</a><a href="/profiles/" id="publicProfileLink" hidden>View profile</a><button id="accountOpen" type="button">Log in</button><button id="logout" type="button" hidden>Log out</button></div></header>
+<header class="profile-top"><a class="profile-brand" href="/"><img src="/nicholasgp-avatar.png" alt="" width="26" height="26"><span>NGP Hub</span></a><span class="profile-crumb">/ <a href="/profiles/">Profiles</a></span><div class="account-nav"><a href="/profiles/" id="accountHome">Dashboard</a><a href="/profiles/" id="publicProfileLink" hidden>View profile</a><button id="accountOpen" type="button">Log in</button><button id="socialSettings" type="button" hidden>Account</button><button id="logout" type="button" hidden>Log out</button></div></header>
 <section id="accountWelcome" class="account-welcome" aria-labelledby="welcomeTitle"><div class="welcome-inner"><h1 id="welcomeTitle">NGP Profiles</h1><p>Personal pages for your links, bio and music.</p><div class="welcome-actions"><button id="welcomeRegister" class="primary" type="button">Create account</button><button id="welcomeLogin" type="button">Sign in</button></div><form id="findProfile" class="find-profile"><label for="findUsername">Find a profile</label><div><input id="findUsername" placeholder="username" minlength="3" maxlength="24" required autocapitalize="none" spellcheck="false"><button type="submit">Open</button></div><p id="findStatus" role="status"></p></form><p id="startupStatus" class="startup-status" role="status">Connecting…</p><noscript><p>Enable JavaScript to manage your profile.</p></noscript><a class="welcome-back" href="/">Back to NGP Hub</a></div></section>
 <main class="profile-workspace" hidden>
   <section class="preview" aria-label="Public profile">
@@ -22,7 +22,7 @@
       <div id="initial" class="user-avatar initial">?</div>
       <h1 id="namePreview">your name</h1>
       <p id="handlePreview" class="muted">@username</p>
-      <p id="bioPreview" class="bio"></p>
+      <p id="bioPreview" class="bio"></p><div id="userBadges" class="user-badges" hidden></div><p id="userPresence" class="muted" hidden></p>
       <div id="linksPreview" class="profile-links"></div>
       <section id="player" class="profile-player" aria-label="Profile music" hidden>
         <div class="track-row"><button type="button" id="playSong" class="play" aria-label="Play" title="Play" data-playing="false"><svg class="play-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><svg class="pause-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div class="track-info"><strong id="trackTitle"></strong><small id="trackIndex"></small></div><button type="button" id="previousSong" aria-label="Previous song" title="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-9 6 9 6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/></svg></button><button type="button" id="nextSong" aria-label="Next song" title="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l9 6-9 6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/></svg></button></div>
@@ -30,7 +30,7 @@
         <div class="track-row muted"><span id="time">0:00</span><span id="duration">0:00</span><label>Volume <input id="volume" type="range" min="0" max="100" value="25"></label></div>
         <details class="profile-queue"><summary>Playlist</summary><div id="playlist"></div></details>
       </section>
-      <div class="profile-footer"><span id="profileViews" class="profile-views" hidden title="Profile views"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="profileViewCount">—</span><span class="views-label">views</span></span><button id="shareProfile" type="button" hidden aria-label="Copy profile link" title="Copy profile link">Share profile</button><button id="editProfile" type="button" hidden>Edit</button><button id="reportProfile" type="button" hidden>Report</button></div>
+      <div class="profile-footer"><span id="profileViews" class="profile-views" hidden title="Profile views"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="profileViewCount">—</span><span class="views-label">views</span></span><button id="shareProfile" type="button" hidden aria-label="Copy profile link" title="Copy profile link">Share profile</button><button id="editProfile" type="button" hidden>Edit</button><button id="friendProfile" type="button" hidden>Add friend</button><button id="reportProfile" type="button" hidden>Report</button></div>
       <p id="publicStatus" class="muted" role="status"></p>
     </article>
   </section>
@@ -44,7 +44,7 @@
       <div class="profile-address"><p id="profileAddress" class="muted address"></p><button type="button" id="copyAddress">Copy URL</button></div>
       <label>Display name <input id="name" required maxlength="40" placeholder="your name"></label>
       <label>Bio <textarea id="bio" maxlength="400" rows="4" placeholder="a little about you"></textarea><span id="bioLength" class="muted">0 / 400</span></label>
-      <label>Avatar image <input id="avatar" type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="clearAvatar">Remove avatar</button>
+      <label>Bio animation <select id="bioEffect"><option value="none">None</option><option value="type">Typing</option><option value="fade">Fade</option></select></label><label>Avatar image <input id="avatar" type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="clearAvatar">Remove avatar</button>
       </div>
       <div data-editor-panel="links" hidden>
       <h3>Links <small id="linkCount" class="muted">0 / 12</small></h3>
@@ -62,10 +62,10 @@
       <div class="two"><label>Alignment <select id="align"><option value="center">Centered</option><option value="left">Left</option></select></label><label>Avatar shape <select id="avatarShape"><option value="circle">Circle</option><option value="rounded">Rounded</option><option value="square">Square</option></select></label></div>
       <label>Card opacity <input type="range" id="opacity" min="35" max="100" value="75"><output id="opacityValue">75%</output></label>
       <label>Wallpaper dim <input type="range" id="wallpaperDim" min="0" max="85" value="25"><output id="wallpaperDimValue">25%</output></label>
-      <label>Wallpaper <input id="background" type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="clearBackground">Remove wallpaper</button>
+      <label>Cursor <select id="cursorMode"><option value="default">Default</option><option value="crosshair">Crosshair</option><option value="pointer">Pointer</option><option value="custom">Custom PNG</option></select></label><label>Cursor image <input id="cursorFile" type="file" accept="image/png"></label><div class="two"><label>Hotspot X <input id="hotX" type="number" min="0" max="31" value="0"></label><label>Hotspot Y <input id="hotY" type="number" min="0" max="31" value="0"></label></div><label>Wallpaper <input id="background" type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="clearBackground">Remove wallpaper</button>
       </div>
       <div data-editor-panel="music" hidden>
-      <h3>Playlist</h3>
+      <h3>Playlist</h3><div class="custom-audio"><label>Custom song title <input id="customTitle" maxlength="100" placeholder="Song title"></label><label>Audio file <input id="customFile" type="file" accept=".mp3,.ogg,.wav,.m4a,audio/*"></label><button type="button" id="uploadAudio">Upload song</button><button type="button" id="removeAudio">Remove upload</button><p class="muted">One custom song, up to 4 MiB. Upload only audio you may share publicly.</p><p id="audioStatus" role="status"></p></div>
       <label>Search songs <input id="songSearch" type="search" placeholder="Search the music library"></label>
       <label>First song <select id="song1"><option value="">No song</option></select></label>
       <label>Second song <select id="song2"><option value="">No song</option></select></label>
@@ -80,7 +80,7 @@
     </form>
   </section>
 </main>
-<dialog id="accountDialog" class="account-dialog" aria-labelledby="authTitle">
+<dialog id="featureDialog" class="account-dialog" aria-labelledby="featureTitle"><div class="auth-heading"><h2 id="featureTitle">Account</h2><button type="button" id="closeFeatures" aria-label="Close">×</button></div><nav class="feature-tabs"><button data-feature="settings" type="button">Settings</button><button data-feature="friends" type="button">Friends</button><button data-feature="analytics" type="button">Analytics</button><button data-feature="security" type="button">Security</button></nav><section id="featureContent"></section><p id="featureStatus" role="status"></p></dialog><dialog id="accountDialog" class="account-dialog" aria-labelledby="authTitle">
  <section id="googleOnboarding" hidden><h2>Choose your username</h2><p class="muted">This will be your public profile address.</p><form id="googleClaimForm"><label>Username<input id="googleUsername" required minlength="3" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"></label><p id="googleAddress" class="muted address"></p><button class="primary" type="submit" id="googleClaim">Continue</button><p id="googleClaimStatus" role="status" class="muted"></p></form><button type="button" id="googleCancel">Cancel</button></section>
  <form id="authForm">
   <div class="auth-brand">NGP <span>/ Profiles</span></div><div class="auth-heading"><h2 id="authTitle">Sign in</h2><button type="button" id="authClose" aria-label="Close account window">×</button></div><p id="authDescription" class="auth-description"></p>
@@ -101,6 +101,6 @@
 <div class="ngp-weather" aria-hidden="true"></div>
 <script src="/music-catalog.js?v=261" defer></script>
 <script src="/profile-views.js?v=2" defer></script>
-<script src="/profile-pages.js?v=18" defer></script>
+<script src="/profile-social.js?v=1" defer></script><script src="/profile-pages.js?v=19" defer></script>
 <script src="/weather-interaction.js?v=318" defer></script>
 </body></html>
