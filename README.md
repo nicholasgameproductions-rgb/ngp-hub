@@ -82,6 +82,9 @@ Every account can customize profile fonts, name effects, card radius/width/blur 
 
 Profiles support ordered playlists of up to five tracks, including the existing single custom upload. Older profiles remain compatible.
 
-## Discord presence (3.2)
-
-Homepage: sign into /admin/ with the existing admin token, then use Homepage Discord presence. Public profiles: Account > Discord. Join [Lanyard](https://discord.com/servers/819285379982557265), copy your own Discord user ID and follow the one-time /set verification command. No Discord bot, OAuth app, API key or new Worker binding is required. Only linked accounts are displayed. Unlink at any time. The server returns only Discord username, status, game name and Spotify song/artist; it does not return raw presence objects, arbitrary KV entries or custom status text. Lanyard publishes presence via its own public API; see its documentation before joining. Presence refreshes approximately every 30 seconds and reports unavailable rather than guessing when the service is down.
+## Discord presence (OAuth)
+Create one Discord application at https://discord.com/developers/applications. Add this exact OAuth redirect:
+```
+https://ngp-hub.nicholasgameproductions.workers.dev/api/account/features/discord-callback
+```
+Set Worker secrets DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET and DISCORD_BRIDGE_SECRET (random 32+ characters). Enable Server Members Intent and Presence Intent in the app's Bot settings, and install the bot in your NGP server with no administrator permission. On an always-on Node 22+ host, run `npm install --prefix presence-bot` and `npm start --prefix presence-bot` with DISCORD_BOT_TOKEN, DISCORD_GUILD_ID and the same DISCORD_BRIDGE_SECRET supplied as environment secrets. Never commit credentials. The bot polls only linked IDs and sends minimal presence snapshots. No Lanyard server or user token is used. Users authorize the identify scope; OAuth tokens are not stored. They must share the NGP server with the bot for live presence. Existing links are retained. Unavailable or expired activity is not reported as online. The homepage is connected from /admin/ using the existing admin token; other profiles connect from Account > Discord.

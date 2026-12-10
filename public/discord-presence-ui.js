@@ -7,13 +7,17 @@ window.ngpDiscordLink={render(container,status,get,post,initial){
  async function refresh(){const seq=++version;const d=await get('status');if(seq===version&&marker.parentNode===container){state=d;draw();void update();}}
  async function run(fn){status.textContent='';try{await fn();}catch(e){status.textContent=e.message||'Discord connection unavailable.';}}
  function draw(){
-  if(marker.parentNode!==container)return;container.replaceChildren(marker);const p=el('p',state.linked?'Discord connected. Your public status, game name and Spotify activity can appear on your page.':'Connect your Discord account to display your live status, game name and Spotify activity.');container.append(p);
-  const help=el('a','Join the Lanyard server');help.href='https://discord.com/servers/819285379982557265';help.target='_blank';help.rel='noopener noreferrer';container.append(help);
-  if(state.linked){container.append(el('p','Connected Discord ID: '+state.linked,'muted'),button('Disconnect',()=>run(async()=>{await post('unlink',{});await refresh();status.textContent='Disconnected.';})));return;}
-  const input=el('input');input.placeholder='Discord user ID';input.inputMode='numeric';input.maxLength=20;input.setAttribute('aria-label','Discord user ID');if(state.pending)input.value=state.pending.discord_id;
-  const field=el('label','Your Discord user ID');field.append(input);container.append(field,button('Start verification',()=>run(async()=>{await post('begin',{id:input.value.trim()});await refresh();})));
-  container.append(el('p','Enable Developer Mode in Discord, then copy your own user ID. The verification command is public and expires after 10 minutes.','muted'));
-  if(state.pending){const cmd='/set key:ngp_verify value:'+state.pending.code;const code=el('code',cmd,'discord-verify-code');container.append(el('p','Run this command in the Lanyard server to confirm you control that Discord account.'),code,button('Copy command',()=>run(async()=>{await navigator.clipboard.writeText(cmd);status.textContent='Copied.';})),button('Verify connection',()=>run(async()=>{await post('verify',{});await refresh();status.textContent='Connected. You can remove the verification key with /del key:ngp_verify.';})));}
+  if(marker.parentNode!==container)return;container.replaceChildren(marker);
+  container.append(el('p',state.linked?'Discord connected. Your public status, game and Spotify activity may appear on your page.':'Connect your Discord account to display your public activity. No user ID or verification commands.'));
+  if(state.linked){container.append(button('Disconnect',()=>run(async()=>{await post('unlink',{});await refresh();status.textContent='Disconnected.';})));return;}
+  if(!state.enabled){container.append(el('p','Discord linking is not configured by the site owner yet.','muted'));return;}
+  container.append(button('Connect Discord',()=>run(async()=>{
+   const popup=window.open('about:blank','_blank','popup,width=520,height=680');
+   if(!popup)throw Error('Allow pop-ups to connect Discord.');
+   try{popup.opener=null;const data=await post('start',{});const dest=new URL(data.url);if(dest.origin!=='https://discord.com'||dest.pathname!=='/oauth2/authorize')throw Error('Invalid authorization URL');popup.location.replace(dest.href);status.textContent='Authorize in Discord, then refresh the connection here.';}catch(e){popup.close();throw e;}
+  })),button('Refresh connection',()=>run(async()=>{await refresh();status.textContent=state.linked?'Connected.':'Not connected yet.';})));
+  container.append(el('p','Live activity requires membership in the NGP Discord server and the NGP presence bot to be online.','muted'));
+  const link=el('a','Join NGP Discord');link.href='https://discord.gg/hNwd7EcJH';link.target='_blank';link.rel='noopener noreferrer';container.append(link);
  }
  draw();
 }};

@@ -1,4 +1,4 @@
-import { setupDiscord, publicDiscord, manageDiscord } from './discord-presence.js';
+import { setupDiscord, publicDiscord, manageDiscord, discordCallback, discordBridge } from './discord-presence.js';
 const json=(x,status=200)=>Response.json(x,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const slugRE=/^[a-z0-9][a-z0-9_-]{2,23}$/;
 const badges=['Owner','Developer','Verified','Early supporter','Contributor'];
@@ -93,6 +93,8 @@ export async function profileFeature(ctx,req,id,op){
  return json({error:'Not found'},404);
 }
 export async function accountFeature(ctx,req,op){
+ if(op==='discord-callback')return discordCallback(ctx,req);
+ if(op==='discord-bridge')return discordBridge(ctx,req);
  const db=ctx.sql,session=await ctx.session(req),id=session?.slug,method=req.method;
  const origin=new URL(req.url).origin;
  if(op==='discord-public'&&method==='GET'){

@@ -12,68 +12,79 @@ export function normalizeDiscord(data,id){
  }
  return {username,status,activity};
 }
+
+const get=(db,q,...a)=>db.exec(q,...a).toArray()[0];
+const rows=(db,q,...a)=>db.exec(q,...a).toArray();
+const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
+const hex=/^[a-f0-9]{64}$/;
+const origin='https://ngp-hub.nicholasgameproductions.workers.dev',callback='/api/account/features/discord-callback';
+async function digest(s){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('');}
+function config(ctx,req){const base=ctx.env.DISCORD_ORIGIN||origin;if(new URL(req.url).origin!==base||!validDiscordId(ctx.env.DISCORD_CLIENT_ID)||!ctx.env.DISCORD_CLIENT_SECRET)return null;return {id:ctx.env.DISCORD_CLIENT_ID,secret:ctx.env.DISCORD_CLIENT_SECRET,redirect:base+callback};}
+export function authorizationURL(c,state){const url=new URL('https://discord.com/oauth2/authorize');url.search=new URLSearchParams({client_id:c.id,response_type:'code',redirect_uri:c.redirect,scope:'identify',state,prompt:'consent'}).toString();return url.href;}
 export function setupDiscord(db){
  db.exec('CREATE TABLE IF NOT EXISTS discord_links (slug TEXT PRIMARY KEY, discord_id TEXT NOT NULL UNIQUE)');
- db.exec('CREATE TABLE IF NOT EXISTS discord_challenges (slug TEXT PRIMARY KEY, discord_id TEXT NOT NULL, code TEXT NOT NULL, expires INTEGER NOT NULL)');
+ db.exec('CREATE TABLE IF NOT EXISTS discord_oauth (state TEXT PRIMARY KEY, slug TEXT NOT NULL, binding TEXT NOT NULL, browser TEXT NOT NULL, expires INTEGER NOT NULL)');
+ db.exec('CREATE TABLE IF NOT EXISTS discord_live (discord_id TEXT PRIMARY KEY, username TEXT NOT NULL, status TEXT NOT NULL, activity TEXT NOT NULL, expires INTEGER NOT NULL)');
 }
-const get=(db,q,...a)=>db.exec(q,...a).toArray()[0];
-async function upstream(id,fetcher=fetch){
- if(!validDiscordId(id))return null;
- const res=await fetcher('https://api.lanyard.rest/v1/users/'+id,{headers:{Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(5000)});
- if(!res.ok)return null;
- const d=await res.json();
- return d.success===true&&d.data?.discord_user?.id===id?d.data:null;
+function resultPage(ok){return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NGP Discord</title><body style="background:#151517;color:#eee;font:16px system-ui;padding:32px"><h1>'+(ok?'Discord connected':'Connection unsuccessful')+'</h1><p>'+(ok?'Return to NGP Hub and select Refresh connection.':'Return to NGP Hub and try connecting again.')+'</p></body></html>',{status:ok?200:400,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",'Set-Cookie':'__Host-ngp_discord_flow=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0'}});}
+export async function discordCallback(ctx,req){
+ if(req.method!=='GET')return json({error:'Method not allowed'},405);
+ const c=config(ctx,req),u=new URL(req.url),state=u.searchParams.get('state')||'',code=u.searchParams.get('code')||'';
+ if(!c||!hex.test(state)||!code||code.length>512)return resultPage(false);
+ const flow=get(ctx.sql,'SELECT * FROM discord_oauth WHERE state=? AND expires>?',state,Date.now());
+ const browser=(req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('__Host-ngp_discord_flow='))?.split('=')[1]||'';
+ if(!flow||!hex.test(browser)||await digest(browser)!==flow.browser)return resultPage(false);
+ async function authorized(){return flow.slug==='@home'?typeof ctx.env.GUESTBOOK_ADMIN_TOKEN==='string'&&await digest(ctx.env.GUESTBOOK_ADMIN_TOKEN)===flow.binding:(await ctx.session(req))?.token===flow.binding;}
+ if(!await authorized())return resultPage(false);
+ if(!ctx.sql.exec('DELETE FROM discord_oauth WHERE state=? RETURNING state',state).toArray().length)return resultPage(false);
+ try{
+  const response=await fetch('https://discord.com/api/v10/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:c.id,client_secret:c.secret,grant_type:'authorization_code',code,redirect_uri:c.redirect}),redirect:'error',signal:AbortSignal.timeout(8000)});
+  if(!response.ok)return resultPage(false);const t=await response.json();if(typeof t.access_token!=='string'||t.token_type?.toLowerCase()!=='bearer')return resultPage(false);
+  const user=await fetch('https://discord.com/api/v10/users/@me',{headers:{Authorization:'Bearer '+t.access_token},redirect:'error',signal:AbortSignal.timeout(8000)});
+  if(!user.ok)return resultPage(false);const data=await user.json();if(!validDiscordId(data.id)||!await authorized())return resultPage(false);
+  const used=get(ctx.sql,'SELECT slug FROM discord_links WHERE discord_id=?',data.id);if(used&&used.slug!==flow.slug)return resultPage(false);
+  ctx.sql.exec('INSERT INTO discord_links VALUES (?,?) ON CONFLICT(slug) DO UPDATE SET discord_id=excluded.discord_id',flow.slug,data.id);
+  return resultPage(true);
+ }catch{return resultPage(false);}
 }
-const cache=new Map(),pending=new Map();
 export async function publicDiscord(ctx,slug){
- const link=get(ctx.sql,'SELECT discord_id FROM discord_links WHERE slug=?',slug);
- if(!link)return json({linked:false});
- const id=link.discord_id,now=Date.now(),cached=cache.get(id);
- if(cached&&cached.until>now)return json({linked:true,presence:cached.value});
- let work=pending.get(id);
- if(!work){if(pending.size>=40)return json({linked:true,presence:null});work=(async()=>{let value=null;try{value=normalizeDiscord(await upstream(id),id);}catch{}if(cache.size>=1000)cache.delete(cache.keys().next().value);cache.set(id,{value,until:Date.now()+(value?25000:15000)});return value;})();pending.set(id,work);}
- let value;try{value=await work;}finally{if(pending.get(id)===work)pending.delete(id);}
- // An unlink or relink during the provider request must take effect immediately.
- if(get(ctx.sql,'SELECT discord_id FROM discord_links WHERE slug=?',slug)?.discord_id!==id)return json({linked:false});
- return json({linked:true,presence:value});
+ const link=get(ctx.sql,'SELECT discord_id FROM discord_links WHERE slug=?',slug);if(!link)return json({linked:false});
+ const p=get(ctx.sql,'SELECT username,status,activity FROM discord_live WHERE discord_id=? AND expires>?',link.discord_id,Date.now());
+ return json({linked:true,presence:p?{username:p.username,status:p.status,activity:JSON.parse(p.activity)}:null});
 }
 export async function manageDiscord(ctx,req,slug,action,session=null){
- const db=ctx.sql,method=req.method;
- if(action==='status'&&method==='GET'){
-  const link=get(db,'SELECT discord_id FROM discord_links WHERE slug=?',slug);
-  const pending=get(db,'SELECT discord_id,code,expires FROM discord_challenges WHERE slug=? AND expires>?',slug,Date.now());
-  return json({linked:link?.discord_id||null,pending:pending||null});
- }
+ const db=ctx.sql,method=req.method,c=config(ctx,req);
+ if(action==='status'&&method==='GET'){const link=get(db,'SELECT discord_id FROM discord_links WHERE slug=?',slug);return json({linked:link?.discord_id||null,enabled:Boolean(c)});}
  if(method!=='POST')return json({error:'Method not allowed'},405);
  if(req.headers.get('Origin')!==new URL(req.url).origin)return json({error:'Not allowed'},403);
  if(!ctx.permit(req,'discord-link',30))return json({error:'Try again later'},429);
- if(action==='unlink'){
-  db.exec('DELETE FROM discord_links WHERE slug=?',slug);db.exec('DELETE FROM discord_challenges WHERE slug=?',slug);return json({ok:true});
- }
- if(action==='begin'){
-  if(!req.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'JSON required'},415);
-  let x;try{const reader=req.body?.getReader();if(!reader)throw Error();let size=0,raw='';const decoder=new TextDecoder();try{while(true){const chunk=await reader.read();if(chunk.done)break;size+=chunk.value.byteLength;if(size>512){await reader.cancel();throw Error();}raw+=decoder.decode(chunk.value,{stream:true});}raw+=decoder.decode();}finally{reader.releaseLock();}x=JSON.parse(raw);}catch{return json({error:'Invalid input'},400);}
-  if(!validDiscordId(x?.id))return json({error:'Enter your Discord user ID'},400);
-  if(session&&(await ctx.session(req))?.token!==session.token)return json({error:'Session expired'},401);
-  const used=get(db,'SELECT slug FROM discord_links WHERE discord_id=?',x.id);if(used&&used.slug!==slug)return json({error:'Discord account already linked'},409);
-  const code=crypto.randomUUID(),expires=Date.now()+10*60000;
-  db.exec('DELETE FROM discord_challenges WHERE expires<=?',Date.now());
-  db.exec('INSERT INTO discord_challenges VALUES (?,?,?,?) ON CONFLICT(slug) DO UPDATE SET discord_id=excluded.discord_id,code=excluded.code,expires=excluded.expires',slug,x.id,code,expires);
-  return json({code,expires});
- }
- if(action==='verify'){
-  const challenge=get(db,'SELECT discord_id,code,expires FROM discord_challenges WHERE slug=? AND expires>?',slug,Date.now());
-  if(!challenge)return json({error:'Start a new verification first'},409);
-  let data;try{data=await upstream(challenge.discord_id);}catch{}
-  if(data?.kv?.ngp_verify!==challenge.code)return json({error:'Verification not found. Join Lanyard, run the /set command and retry.'},409);
-  if(session&&(await ctx.session(req))?.token!==session.token)return json({error:'Session expired'},401);
-  const latest=get(db,'SELECT discord_id,code,expires FROM discord_challenges WHERE slug=? AND expires>?',slug,Date.now());
-  if(latest?.code!==challenge.code)return json({error:'Verification expired or changed'},409);
-  const used=get(db,'SELECT slug FROM discord_links WHERE discord_id=?',challenge.discord_id);
-  if(used&&used.slug!==slug)return json({error:'Discord account already linked'},409);
-  db.exec('INSERT INTO discord_links VALUES (?,?) ON CONFLICT(slug) DO UPDATE SET discord_id=excluded.discord_id',slug,challenge.discord_id);
-  db.exec('DELETE FROM discord_challenges WHERE slug=?',slug);cache.delete(challenge.discord_id);
-  return json({ok:true});
- }
- return json({error:'Unknown action'},404);
+ if(session&&(await ctx.session(req))?.token!==session.token)return json({error:'Session expired'},401);
+ if(action==='unlink'){db.exec('DELETE FROM discord_links WHERE slug=?',slug);db.exec('DELETE FROM discord_oauth WHERE slug=?',slug);return json({ok:true});}
+ if(action!=='start')return json({error:'Unknown action'},404);
+ if(!c)return json({error:'Discord connection is not configured'},503);
+ const state=random(),browser=random(),browserHash=await digest(browser),binding=session?.token||await digest(ctx.env.GUESTBOOK_ADMIN_TOKEN);
+ if(session&&(await ctx.session(req))?.token!==session.token)return json({error:'Session expired'},401);
+ db.exec('DELETE FROM discord_oauth WHERE expires<=? OR slug=?',Date.now(),slug);
+ db.exec('INSERT INTO discord_oauth VALUES (?,?,?,?,?)',state,slug,binding,browserHash,Date.now()+600000);
+ const res=json({url:authorizationURL(c,state)});res.headers.set('Set-Cookie','__Host-ngp_discord_flow='+browser+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600');return res;
+}
+export function validateSnapshot(p){
+ if(!p||!validDiscordId(p.id)||!['online','idle','dnd','offline'].includes(p.status))return null;
+ const username=clean(p.username,80);if(!username)return null;
+ let activity=null;if(p.status!=='offline'&&p.activity&&['playing','listening'].includes(p.activity.type)&&clean(p.activity.name)){activity={type:p.activity.type,name:clean(p.activity.name),detail:p.activity.type==='listening'?clean(p.activity.detail):''};}
+ return {id:p.id,username,status:p.status,activity};
+}
+export async function discordBridge(ctx,req){
+ const secret=ctx.env.DISCORD_BRIDGE_SECRET,provided=(req.headers.get('Authorization')||'').replace(/^Bearer /,'');
+ if(typeof secret!=='string'||secret.length<32||provided.length!==secret.length||await digest(provided)!==await digest(secret))return json({error:'Not authorized'},403);
+ if(!ctx.permit(req,'discord-bridge',2400))return json({error:'Rate limited'},429);
+ const db=ctx.sql;
+ if(req.method==='GET')return json({ids:rows(db,'SELECT DISTINCT discord_id FROM discord_links ORDER BY discord_id LIMIT 1001').map(x=>x.discord_id)});
+ if(req.method!=='POST'||!req.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'Invalid request'},400);
+ try{const reader=req.body?.getReader();if(!reader)throw Error();let raw='',size=0;const decoder=new TextDecoder();try{while(true){const chunk=await reader.read();if(chunk.done)break;size+=chunk.value.byteLength;if(size>180000){await reader.cancel();throw Error();}raw+=decoder.decode(chunk.value,{stream:true});}raw+=decoder.decode();}finally{reader.releaseLock();}
+ const data=JSON.parse(raw);if(!Array.isArray(data)||data.length>1001)return json({error:'Invalid snapshot'},400);
+ const now=Date.now();db.exec('DELETE FROM discord_live WHERE expires<=?',now);
+ for(const value of data){const p=validateSnapshot(value);if(!p||!get(db,'SELECT slug FROM discord_links WHERE discord_id=?',p.id))continue;db.exec('INSERT INTO discord_live VALUES (?,?,?,?,?) ON CONFLICT(discord_id) DO UPDATE SET username=excluded.username,status=excluded.status,activity=excluded.activity,expires=excluded.expires',p.id,p.username,p.status,JSON.stringify(p.activity),now+75000);}
+ return json({ok:true});
+ }catch{return json({error:'Invalid snapshot'},400);}
 }
