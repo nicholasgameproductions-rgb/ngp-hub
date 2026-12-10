@@ -44,6 +44,7 @@ export class Profiles{
     this.sql.exec('CREATE TABLE IF NOT EXISTS accounts (slug TEXT PRIMARY KEY, salt TEXT NOT NULL, password TEXT NOT NULL, recovery TEXT NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, slug TEXT NOT NULL, expires INTEGER NOT NULL)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS sessions_slug ON sessions(slug)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS auth_limits (bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)');
   }
   row(slug){return this.sql.exec('SELECT * FROM profiles WHERE slug=?',slug).toArray()[0];}
   permit(req,kind,max){
@@ -51,6 +52,15 @@ export class Profiles{
     for(const [k,v] of this.limits)if(v.until<=now)this.limits.delete(k);
     if(!this.limits.has(key)){if(this.limits.size>=5000)return false;this.limits.set(key,{until:now+3600000,count:0});}
     return ++this.limits.get(key).count<=max;
+  }
+  permitAccount(id,op){
+    const now=Date.now(),bucket=op+':'+id;
+    this.sql.exec('DELETE FROM auth_limits WHERE expires<=?',now);
+    const count=this.sql.exec('SELECT count FROM auth_limits WHERE bucket=?',bucket).toArray()[0]?.count||0;
+    if(count>=30)return false;
+    if(!count&&this.sql.exec('SELECT COUNT(*) AS n FROM auth_limits').one().n>=10000)return false;
+    this.sql.exec('INSERT INTO auth_limits VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1',bucket,now+15*60000);
+    return true;
   }
   account(id){return this.sql.exec('SELECT * FROM accounts WHERE slug=?',id).toArray()[0];}
   async session(req){
@@ -60,8 +70,9 @@ export class Profiles{
     const row=this.sql.exec('SELECT * FROM sessions WHERE token=? AND expires>?',key,Date.now()).toArray()[0];
     return row&&this.account(row.slug)?row:null;
   }
-  async newSession(id,recovery){
+  async newSession(id,recovery,expectedPassword){
     const token=randomKey(),secret=await digest(token),now=Date.now();
+    if(this.account(id)?.password!==expectedPassword)return json({error:'Account changed. Log in again.'},409);
     this.sql.exec('DELETE FROM sessions WHERE expires<=?',now);
     this.sql.exec('DELETE FROM sessions WHERE slug=? AND token NOT IN (SELECT token FROM sessions WHERE slug=? ORDER BY expires DESC LIMIT 9)',id,id);
     this.sql.exec('INSERT INTO sessions VALUES (?,?,?)',secret,id,now+30*DAY);
@@ -98,14 +109,16 @@ export class Profiles{
       if(this.sql.exec('SELECT COUNT(*) AS n FROM accounts').one().n>=1000)return json({error:'Account capacity reached'},503);
       this.sql.exec('INSERT INTO accounts VALUES (?,?,?,?)',id,salt,password,recoveryHash);
       if(latest)this.sql.exec('UPDATE profiles SET secret=? WHERE slug=?','account',id);
-      return this.newSession(id,recovery);
+      return this.newSession(id,recovery,password);
     }
     const account=this.account(id);
+    if((op==='login'||op==='recover')&&!this.permitAccount(id,op))return json({error:'Too many attempts. Try again later.'},429);
     if(op==='login'){
       const computed=await passwordHash(p.password,account?.salt||'0'.repeat(64));
       if(!account||!equal(computed,account.password))return json({error:'Incorrect username or password'},401);
+      this.sql.exec('DELETE FROM auth_limits WHERE bucket=?','login:'+id);
       if(this.account(id)?.password!==account.password)return json({error:'Account changed. Try again.'},409);
-      return this.newSession(id);
+      return this.newSession(id,undefined,account.password);
     }
     if(op==='recover'){
       if(!account||!keyPattern.test(p.recovery||'')||!equal(await digest(p.recovery),account.recovery))return json({error:'Invalid recovery key'},403);
@@ -117,7 +130,7 @@ export class Profiles{
     if(this.account(id)?.password!==account.password)return json({error:'Account changed. Try again.'},409);
     this.sql.exec('UPDATE accounts SET salt=?,password=?,recovery=? WHERE slug=?',salt,password,recoveryHash,id);
     this.sql.exec('DELETE FROM sessions WHERE slug=?',id);
-    return this.newSession(id,recovery);
+    return this.newSession(id,recovery,password);
   }
   async fetch(req){
     const u=new URL(req.url);
@@ -131,9 +144,10 @@ export class Profiles{
       if(!await isAdmin())return json({error:'Not authorized'},403);
       return json({reports:this.sql.exec('SELECT slug,count FROM reports ORDER BY count DESC LIMIT 100').toArray()});
     }
-    if(!validUsername(id)||parts.length>4)return json({error:'Profile not found or reserved username'},404);
+    if(!slugPattern.test(id)||parts.length>4)return json({error:'Profile not found'},404);
     if(req.method==='GET'&&!op){const row=this.row(id);return row?json({profile:JSON.parse(row.data)}):json({error:'Profile not found'},404);}
     if(req.headers.get('Origin')!==u.origin)return json({error:'Origin not allowed'},403);
+    if(!validUsername(id)&&!this.row(id))return json({error:'Reserved username'},400);
     if(op==='report'&&req.method==='POST'){
       if(!this.permit(req,'report',8))return json({error:'Try again later'},429);
       if(!this.row(id))return json({error:'Profile not found'},404);
