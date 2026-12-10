@@ -155,3 +155,16 @@ body[data-page=home] #voiceMini { bottom: 16px; }
 @media (prefers-reduced-motion: reduce) {
   .boot-line::after { animation: none; width: 100%; }
 }
+
+/* A single composited atmosphere layer, no blur filters on moving particles. */
+.ngp-weather .weather-mist {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 100%, rgba(155,184,213,.22), transparent 72%);
+}
+html[data-weather=snow] .ngp-weather .weather-mist {
+  background: radial-gradient(ellipse at 50% 100%, rgba(225,207,228,.23), transparent 75%);
+}
+html[data-theme=light] .ngp-weather .weather-mist { background: radial-gradient(ellipse at 50% 100%, rgba(85,112,136,.18), transparent 74%); }
