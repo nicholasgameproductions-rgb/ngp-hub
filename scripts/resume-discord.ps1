@@ -18,35 +18,59 @@ try {
         $guild = (Read-Host 'Enter your NGP server ID').Trim()
         if ($guild -notmatch '^\d{17,20}$' -or ($servers.Count -gt 0 -and $guild -notin $servers.id)) { throw 'Invalid server ID.' }
     }
-    Write-Host 'The existing Discord application ID and client secret will not be changed.'
-    Write-Host 'This replaces only DISCORD_BRIDGE_SECRET, because the previous setup did not retain its value.'
-    if ((Read-Host 'Type SETUP to continue').Trim() -ne 'SETUP') { throw 'Cancelled.' }
+    # Retain the bridge key encrypted for this Windows user, so a failed
+    # deployment check never requires generating yet another key.
+    $stateDir = Join-Path $env:LOCALAPPDATA 'NGP Hub'
+    $keyFile = Join-Path $stateDir 'discord-bridge.dpapi'
+    $newKey = -not (Test-Path -LiteralPath $keyFile)
+    if (-not $newKey) {
+        $saved = (Get-Content -LiteralPath $keyFile -Raw).Trim() | ConvertTo-SecureString
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($saved)
+        try { $bridge = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr); $saved.Dispose() }
+        if ($bridge -notmatch '^[a-f0-9]{64}$') { throw 'Saved bridge key is invalid.' }
+        Write-Host 'Using the existing encrypted bridge key.'
+    } else {
+        Write-Host 'This replaces only DISCORD_BRIDGE_SECRET. The Discord app ID and client secret stay unchanged.'
+        if ((Read-Host 'Type SETUP to continue').Trim() -ne 'SETUP') { throw 'Cancelled.' }
+        $bytes = New-Object byte[] 32
+        $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+        try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
+        $bridge = [BitConverter]::ToString($bytes).Replace('-','').ToLowerInvariant()
+        [Array]::Clear($bytes,0,$bytes.Length)
+        New-Item -ItemType Directory -Path $stateDir -Force | Out-Null
+        ConvertTo-SecureString $bridge -AsPlainText -Force | ConvertFrom-SecureString | Set-Content -LiteralPath $keyFile -Encoding ASCII
+    }
 
-    $bytes = New-Object byte[] 32
-    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
-    try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
-    $bridge = [BitConverter]::ToString($bytes).Replace('-','').ToLowerInvariant()
-    [Array]::Clear($bytes,0,$bytes.Length)
-
-    # Use the individual secret command to deploy just this binding.
-    $bridge | & npx.cmd --yes wrangler secret put DISCORD_BRIDGE_SECRET --name $worker
-    if ($LASTEXITCODE -ne 0) { throw 'Could not update the bridge secret.' }
-
-    $ready = $false
-    for ($attempt = 1; $attempt -le 12; $attempt++) {
+    function Test-Bridge {
         try {
-            $health = Invoke-RestMethod -Uri "$origin/api/account/features/discord-bridge" -Headers @{Authorization="Bearer $bridge";'Cache-Control'='no-cache'} -UseBasicParsing -TimeoutSec 15
-            if ($null -ne $health.PSObject.Properties['ids']) { $ready = $true; break }
-        } catch {
-            $status = $_.Exception.Response.StatusCode
-            Write-Host "Bridge check $attempt of 12 ($status)." -ForegroundColor Yellow
+            $result = Invoke-RestMethod -Uri "$origin/api/account/features/discord-bridge" -Headers @{Authorization="Bearer $bridge";'Cache-Control'='no-cache'} -UseBasicParsing -TimeoutSec 15
+            return ($null -ne $result.PSObject.Properties['ids'])
+        } catch { return $false }
+    }
+
+    $ready = Test-Bridge
+    if (-not $ready) {
+        if (-not $newKey) {
+            Write-Host 'The saved key is not accepted yet. Do not rotate it again.'
+            $retry = (Read-Host 'Type DEPLOY to re-upload the same key, or press Enter to check only').Trim()
+        } else { $retry = 'DEPLOY' }
+        if ($retry -eq 'DEPLOY') {
+            $bridge | & npx.cmd --yes wrangler secret put DISCORD_BRIDGE_SECRET --name $worker
+            if ($LASTEXITCODE -ne 0) { throw 'Could not update the bridge secret. The encrypted key was retained for retry.' }
         }
-        if ($attempt -lt 12) { Start-Sleep -Seconds 5 }
+        Write-Host 'Checking the deployed bridge. Durable Object updates may be deferred for up to five minutes.'
+        for ($attempt = 1; $attempt -le 36; $attempt++) {
+            if (Test-Bridge) { $ready = $true; break }
+            Write-Host "Bridge not authorized yet ($attempt/36). The key has not been changed." -ForegroundColor Yellow
+            if ($attempt -lt 36) { Start-Sleep -Seconds 10 }
+        }
     }
     if (-not $ready) {
-        Write-Host 'The live Worker still rejects the updated secret. Check the active deployment and Worker name in Cloudflare. Do not deploy the old downloaded source.'
+        Write-Host 'The encrypted key is saved for next time; no need to reset your Discord app.'
         & npx.cmd --yes wrangler secret list --name $worker
-        throw 'Bridge verification failed; bot not started.'
+        & npx.cmd --yes wrangler deployments list --name $worker
+        throw 'Bridge verification failed. Check which Worker deployment is serving the public site.'
     }
 
     Write-Host 'Bridge authorized.' -ForegroundColor Green
