@@ -137,12 +137,12 @@ $('profileForm').onsubmit=async e=>{
   if(!keyPattern.test(key)){status('Enter your private edit key.');return;}
   const wasSaved=Boolean(saved);busy=true;$('publish').disabled=true;
   // Keep the key even if the response is interrupted after the server writes.
-  const stored=remember(p.slug,key);
+  let stored=wasSaved?false:remember(p.slug,key);
   try{
     const result=await api(p.slug,wasSaved?'PUT':'POST',p,key);
-    saved=result.profile;history.replaceState(null,'',shareURL(saved.slug));document.title=saved.name+' / NGP';
+    stored=remember(p.slug,key);saved=result.profile;history.replaceState(null,'',shareURL(saved.slug));document.title=saved.name+' / NGP';
     $('key').value=key;edit(false);status('Profile published. Copy the link and save your private edit key.',false);
-    if(!stored){edit(true);status('Browser storage is unavailable. Copy your edit key before leaving.');}
+    if(!stored){edit(true);$('key').value=key;status('Browser storage is unavailable. Copy your edit key before leaving.');}
   }catch(err){status(err.message);}finally{busy=false;$('publish').disabled=false;}
 };
 async function copy(value){if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);return;}throw Error('Clipboard unavailable');}
