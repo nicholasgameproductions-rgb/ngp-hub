@@ -5,3 +5,14 @@ compatibility_date = "2026-01-01"
 directory = "./public"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
+
+[vars]
+DISCORD_INVITE_CODE = "hNwd7EcJH"
+
+[[durable_objects.bindings]]
+name = "GUESTBOOK"
+class_name = "Guestbook"
+
+[[migrations]]
+tag = "guestbook-v1"
+new_sqlite_classes = ["Guestbook"]
