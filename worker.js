@@ -1,3 +1,5 @@
+import { visits } from './visits.js';
+export { Visits } from './visits.js';
 import { listening } from './listening.js';
 export { ListeningRoom } from './listening.js';
 import { guestbook } from './guestbook.js';
@@ -73,6 +75,7 @@ const getStatus=createStatusService();
 export default {async fetch(request,env,ctx){
  const url=new URL(request.url);
  if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
+ if(url.pathname==='/api/visits')return visits(request,env);
  if(url.pathname==='/api/listening')return listening(request,env);
  if(url.pathname==='/api/guestbook'||url.pathname==='/api/guestbook/admin')return guestbook(request,env);
  if(url.pathname==='/api/discord'&&request.method==='GET')return discordStatus(request,env);
