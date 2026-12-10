@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="/site.css?v=311">
     <link rel="stylesheet" href="/weather.css" id="ngp-weather-style">
     <link rel="stylesheet" href="/community.css?v=1">
-    <link rel="stylesheet" href="/atmosphere.css?v=1">
+    <link rel="stylesheet" href="/atmosphere.css?v=2">
   </head>
   <body data-page="play">
     <a class="skip-link" href="#home">Skip to content</a>
@@ -118,6 +118,7 @@
               <a href="https://github.com/nicholasgameproductions-rgb/ngp-hub/issues" target="_blank" rel="noopener">report a bug</a>
             </div>
             <div class="profile-foot">
+              <span class="visit-total" aria-label="Total site visits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><strong id="visitCount">…</strong> visits</span>
               <a class="home-live-link" href="/server/"><span id="profileLiveDot" class="dot"></span><span id="profileLiveLabel">server status</span></a><span id="localClock" aria-label="Your local time"></span><a href="/play/" id="profileGameReturn" hidden>return to game ↗</a><span id="profileHint" role="status"></span>
             </div>
           </div>
@@ -901,6 +902,7 @@ nicholasgp</textarea></label>
     <script src="/weather-interaction.js?v=310" defer></script>
     <script src="/community.js?v=1" defer></script>
     <script src="/atmosphere.js?v=1" defer></script>
+    <script src="/visits.js?v=1" defer></script>
     <div class="ngp-weather" aria-hidden="true">
       <div class="snowfield">
         <span class="snowfall" style="--x:2.00%;--y:17.98vh;--size:13px;--opacity:0.72;--duration:13s;--delay:-2.210s;--drift:-24px">❅</span>
