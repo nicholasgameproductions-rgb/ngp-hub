@@ -6,6 +6,7 @@ if(!catalog.has('track-145'))catalog.set('track-145',{id:'track-145',title:'i lo
 const slugPattern=/^[a-z0-9][a-z0-9_-]{2,23}$/,keyPattern=/^[a-f0-9]{64}$/;
 const pathUser=location.pathname.match(/^\/([a-z0-9][a-z0-9_-]{2,23})\/?$/i)?.[1];
 const requested=((pathUser&&pathUser.toLowerCase()!=='profiles'?pathUser:'')||new URLSearchParams(location.search).get('u')||'').toLowerCase();
+if(requested){document.body.classList.add('public-profile');$('accountWelcome').hidden=true;document.querySelector('.profile-workspace').hidden=false;$('namePreview').textContent='Loading profile…';$('handlePreview').textContent='@'+requested;$('initial').hidden=true;}
 let account=null,authMode='login',authBusy=false,google={enabled:false,linked:false,pending:false};
 let saved=null,avatar='',background='',playlist=[],index=0,busy=false,uploading=0;
 let context,analyser,bins,peak=.03,previous=0,pulse=0,sampleTime=0;
@@ -38,7 +39,7 @@ const editKey=slug=>{try{return localStorage.getItem('ngp-profile-key:'+slug)||'
 function shareURL(slug){return location.origin+'/'+encodeURIComponent(slug);}
 async function api(slug,method='GET',data,key,op=''){
   const headers={};if(data)headers['Content-Type']='application/json';if(key)headers.Authorization='Bearer '+key;
-  const response=await fetch('/api/profiles/'+encodeURIComponent(slug)+op,{method,credentials:'same-origin',headers,body:data?JSON.stringify(data):undefined,cache:'no-store'});
+  const response=await fetch('/api/profiles/'+encodeURIComponent(slug)+op,{method,credentials:'same-origin',headers,body:data?JSON.stringify(data):undefined,cache:'no-store',...(method==='GET'?{signal:AbortSignal.timeout(8000)}:{})});
   let result;try{result=await response.json();}catch{throw Error('Profile service unavailable.');}
   if(!response.ok)throw Error(result.error||'Request failed.');return result;
 }
@@ -275,7 +276,7 @@ document.addEventListener('pointerdown',connectOnGesture);document.addEventListe
 $('enterQuietProfile').onclick=()=>{ $('profileEntry').hidden=true;$('shareProfile').focus({preventScroll:true}); };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('profileEntry').hidden)$('enterQuietProfile').click();});
 async function accountAPI(op,data){
- const r=await fetch('/api/account/'+op,{method:data===undefined?'GET':'POST',credentials:'same-origin',headers:data===undefined?{}:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data),cache:'no-store'});
+ const r=await fetch('/api/account/'+op,{method:data===undefined?'GET':'POST',credentials:'same-origin',headers:data===undefined?{}:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data),cache:'no-store',...(data===undefined?{signal:AbortSignal.timeout(8000)}:{})});
  const result=await r.json();if(!r.ok)throw Error(result.error||'Account service unavailable');return result;
 }
 function accountNav(){
@@ -401,16 +402,19 @@ $('googleClaimForm').onsubmit=async e=>{
  finally{authBusy=false;$('googleClaim').disabled=false;}
 };
 async function start(){
- try{const session=await accountAPI('me');if(session.username)account=session;}catch{}
- try{google=await accountAPI('google/status');}catch{}
+ const [sessionResult,googleResult]=await Promise.allSettled([accountAPI('me'),accountAPI('google/status')]);
+ if(sessionResult.status==='fulfilled'&&sessionResult.value.username)account=sessionResult.value;
+ if(googleResult.status==='fulfilled')google=googleResult.value;
+ $('startupStatus').textContent=sessionResult.status==='rejected'?'Account service unavailable. Try signing in again.':'';
  accountNav();googleControls();
  if(requested){
+  showWelcome(false);
   if(!slugPattern.test(requested)){status('Invalid username.',false);return;}
-  try{saved=(await api(requested)).profile;document.title=saved.name+' / NGP';edit(false);document.body.classList.add('public-profile');void autoplayProfile(saved);}catch(e){$('namePreview').textContent='Profile unavailable';$('bioPreview').textContent='';status(e.message,false);}
- }else if(account?.hasProfile){try{saved=(await api(account.username)).profile;edit(true);}catch(e){status(e.message,false);}}
- else if(account){edit(true);}else{showWelcome(true);}
+  try{saved=(await api(requested)).profile;document.title=saved.name+' / NGP';edit(false);document.body.classList.add('public-profile');document.dispatchEvent(new CustomEvent('ngp-profile-ready',{detail:{slug:saved.slug,countVisit:account?.username!==saved.slug}}));void autoplayProfile(saved);}catch(e){$('namePreview').textContent='Profile unavailable';$('bioPreview').textContent='';status(e.message,false);}
+ }else if(account?.hasProfile){showWelcome(false);try{saved=(await api(account.username)).profile;edit(true);document.dispatchEvent(new CustomEvent('ngp-profile-ready',{detail:{slug:saved.slug,countVisit:false}}));}catch(e){$('namePreview').textContent='Could not load your profile';$('handlePreview').textContent='@'+account.username;status(e.message,false);}}
+ else if(account){showWelcome(false);edit(true);}else{showWelcome(true);}
  const returned=new URLSearchParams(location.search).get('google');
  if(returned){history.replaceState(null,'','/profiles/');if(account)showWelcome(false);restoreDraft();if(google.pending)showGoogleClaim();else if(returned==='error'){openAuth(account?'password':'login');$('authStatus').textContent='Google sign-in did not complete. Try again.';}else if(returned==='linked'){status('Google account connected.');}}
 }
-start();
+start().catch(error=>{console.error('Profile startup:',error);if(requested){showWelcome(false);$('namePreview').textContent='Could not load profile';status('Reload the page to try again.',false);}else{showWelcome(true);$('startupStatus').textContent='Something went wrong. Reload or try signing in.';}});
 })();

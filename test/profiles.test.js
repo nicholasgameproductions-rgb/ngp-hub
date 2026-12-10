@@ -214,3 +214,14 @@ test('Google signup, replay prevention, returning login and protected account li
  assert.equal(storage.googleIdentities.get(sub),'password-user');
  assert.equal((await (await status({cookie:oldSession})).json()).linked,true);
 });
+
+
+test('Profile loading has a visible fallback and emits independent view events',async()=>{
+ const html=await readFile(new URL('../public/profiles/index.html',import.meta.url),'utf8');
+ const js=await readFile(new URL('../public/profile-pages.js',import.meta.url),'utf8');
+ const views=await readFile(new URL('../public/profile-views.js',import.meta.url),'utf8');
+ assert.ok(html.includes('id="startupStatus"'));
+ assert.ok(html.includes('id="profileViewCount"'));
+ assert.ok(js.includes('ngp-profile-ready'));
+ assert.ok(views.includes('/api/profile-views/'));
+});

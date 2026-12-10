@@ -57,7 +57,7 @@ export class Visits {
   }
 }
 
-export async function visits(request, env) {
+export async function visits(request, env, scope = 'hub') {
   if (!env.VISITS) return json({ error: 'Visit counter unavailable' }, 503);
-  return env.VISITS.get(env.VISITS.idFromName('hub')).fetch(request);
+  return env.VISITS.get(env.VISITS.idFromName(scope)).fetch(request);
 }

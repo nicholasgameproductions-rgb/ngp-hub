@@ -8,12 +8,12 @@
 <title>Profiles / NGP</title>
 <link rel="icon" href="/nicholasgp-avatar.png">
 <link rel="stylesheet" href="/weather.css">
-<link rel="stylesheet" href="/profile-pages.css?v=9">
+<link rel="stylesheet" href="/profile-pages.css?v=10">
 </head>
 <body data-page="profiles">
-<header class="profile-top"><a href="/">NGP Hub</a><div class="account-nav"><a href="/profiles/" id="accountHome">Dashboard</a><a href="/profiles/" id="publicProfileLink" hidden>View profile</a><button id="accountOpen" type="button">Log in</button><button id="logout" type="button" hidden>Log out</button></div></header>
-<section id="accountWelcome" class="account-welcome" hidden aria-labelledby="welcomeTitle"><div class="welcome-inner"><h1 id="welcomeTitle">Profiles</h1><p>Create a page with your links, music and bio.</p><div class="welcome-actions"><button id="welcomeRegister" class="primary" type="button">Create account</button><button id="welcomeLogin" type="button">Sign in</button></div><small>Already have a profile? Sign in to edit it.</small></div></section>
-<main class="profile-workspace">
+<header class="profile-top"><a class="profile-brand" href="/"><img src="/nicholasgp-avatar.png" alt="" width="24" height="24">NGP Hub</a><div class="account-nav"><a href="/profiles/" id="accountHome">Dashboard</a><a href="/profiles/" id="publicProfileLink" hidden>View profile</a><button id="accountOpen" type="button">Log in</button><button id="logout" type="button" hidden>Log out</button></div></header>
+<section id="accountWelcome" class="account-welcome" aria-labelledby="welcomeTitle"><div class="welcome-inner"><h1 id="welcomeTitle">Profiles</h1><p>Create a page with your links, music and bio.</p><div class="welcome-actions"><button id="welcomeRegister" class="primary" type="button">Create account</button><button id="welcomeLogin" type="button">Sign in</button></div><p id="startupStatus" class="startup-status" role="status">Connecting…</p><noscript><p>Enable JavaScript to manage your profile.</p></noscript><a class="welcome-back" href="/">Back to NGP Hub</a></div></section>
+<main class="profile-workspace" hidden>
   <section class="preview" aria-label="Public profile">
     <span class="preview-tag" id="previewTag" hidden>Preview</span>
     <div id="wallpaper" class="wallpaper"></div>
@@ -30,7 +30,7 @@
         <div class="track-row muted"><span id="time">0:00</span><span id="duration">0:00</span><label>Volume <input id="volume" type="range" min="0" max="100" value="25"></label></div>
         <details class="profile-queue"><summary>Playlist</summary><div id="playlist"></div></details>
       </section>
-      <div class="profile-footer"><button id="shareProfile" type="button" hidden aria-label="Copy profile link" title="Copy profile link">Share profile</button><button id="editProfile" type="button" hidden>Edit</button><button id="reportProfile" type="button" hidden>Report</button></div>
+      <div class="profile-footer"><span id="profileViews" class="profile-views" hidden title="Profile views"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="profileViewCount">—</span><span class="views-label">views</span></span><button id="shareProfile" type="button" hidden aria-label="Copy profile link" title="Copy profile link">Share profile</button><button id="editProfile" type="button" hidden>Edit</button><button id="reportProfile" type="button" hidden>Report</button></div>
       <p id="publicStatus" class="muted" role="status"></p>
     </article>
   </section>
@@ -100,6 +100,7 @@
 <audio id="profileAudio" preload="metadata" playsinline></audio>
 <div class="ngp-weather" aria-hidden="true"></div>
 <script src="/music-catalog.js?v=261" defer></script>
-<script src="/profile-pages.js?v=15" defer></script>
+<script src="/profile-pages.js?v=16" defer></script>
+<script src="/profile-views.js?v=1" defer></script>
 <script src="/weather-interaction.js?v=318" defer></script>
 </body></html>

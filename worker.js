@@ -105,6 +105,19 @@ export default {async fetch(request,env,ctx){
  if(url.pathname.startsWith('/api/profiles/')||url.pathname.startsWith('/api/account/'))return profiles(request,env);
  if(url.pathname==='/api/presence'||url.pathname.startsWith('/api/voice/'))return live(request,env);
  if(url.pathname==='/api/visits')return visits(request,env);
+ const profileVisit=/^\/api\/profile-views\/([a-z0-9][a-z0-9_-]{2,23})$/.exec(url.pathname);
+ if(profileVisit){
+  const slug=profileVisit[1];
+  if(!['GET','POST'].includes(request.method))return Response.json({error:'Method not allowed'},{status:405,headers});
+  const check=await profiles(new Request(new URL('/api/profiles/'+slug,url.origin)),env);
+  if(!check.ok)return Response.json({error:'Profile unavailable'},{status:check.status,headers});
+  if(request.method==='POST'){
+   const session=await profiles(new Request(new URL('/api/account/me',url.origin),{headers:{Cookie:request.headers.get('Cookie')||''}}),env);
+   if(!session.ok)return Response.json({error:'Account service unavailable'},{status:503,headers});
+   if((await session.json()).username===slug)return visits(new Request(request.url),env,'profile:'+slug);
+  }
+  return visits(request,env,'profile:'+slug);
+ }
  if(url.pathname==='/api/listening')return listening(request,env);
  if(url.pathname==='/api/guestbook'||url.pathname==='/api/guestbook/admin')return guestbook(request,env);
  if(url.pathname==='/api/discord'&&request.method==='GET')return discordStatus(request,env);
