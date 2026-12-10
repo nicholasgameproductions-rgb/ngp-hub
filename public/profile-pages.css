@@ -59,3 +59,30 @@
 .track-row .track-info{min-width:0}.track-row button{padding:7px 8px}.track-row label{display:flex;align-items:center;gap:5px}
 @media(max-width:800px){.profile-workspace.editing{grid-template-columns:1fr}.editing .preview{height:auto;max-height:none;min-height:460px;position:relative}.editor{padding:18px 16px 10px}.preview-tag{top:10px;left:12px}.user-card{padding:27px 19px 18px}.profile-top{gap:10px;flex-wrap:wrap}.account-nav{gap:6px}}
 @media(prefers-reduced-motion:reduce){.profile-links .public-link{transition:none}.public-link:hover{transform:none}}
+
+/* Keep editing controls neutral; the preview owns the user's accent. */
+:root{--panel-ink:#eeeef0;--panel-muted:#a4a4ad;--panel-line:#ffffff16}
+.profile-top{max-width:none;height:62px;border-bottom:1px solid var(--panel-line);background:#111113;padding:0 26px}
+.profile-top a:first-child{font-size:14px;letter-spacing:-.02em}.account-nav a{font-size:13px}
+.editor,.account-dialog{--accent:#e5e5e7;--ink:var(--panel-ink);--muted:var(--panel-muted);--line:var(--panel-line);background:#151517}
+.profile-workspace.editing{grid-template-columns:minmax(0,1fr) minmax(340px,420px)}
+.editor{padding:26px 24px 14px;border-left:1px solid var(--panel-line)}.editor h2{font-size:20px;font-weight:600}
+.editor-tabs{gap:0;padding:4px 0 0;margin:16px 0 20px;border-bottom:1px solid var(--line)}
+.editor-tabs button{border:0;border-radius:0;background:none;color:var(--muted);padding:12px 4px;border-bottom:2px solid transparent;font-size:13px}
+.editor-tabs button[aria-pressed=true]{background:none;border-color:var(--ink);color:var(--ink)}
+.editor label{font-size:13px;gap:7px;margin:14px 0}.editor input,.editor textarea,.editor select,.account-dialog input,.account-dialog textarea{background:#101012;border-color:#ffffff20;border-radius:6px;min-height:38px}
+.editor button,.account-dialog button{border-radius:6px}.editor .primary,.account-dialog .primary{background:#ececee;color:#171719}
+.editor-save{background:#151517;border-color:var(--line);padding-top:14px}
+.profile-address{display:flex;align-items:center;gap:8px;margin-top:-7px}.profile-address .address{flex:1;margin:0;font-size:11px;color:var(--muted)}.profile-address button{white-space:nowrap;flex:none}
+.editor .link-row{background:transparent;border-color:#ffffff16;border-radius:7px;padding:12px}
+.link-row-platform{color:var(--muted)}.link-presets button{font-size:11px;background:transparent}
+.preview-tag{font-size:11px;letter-spacing:0;color:#c4c4c8;background:#171719b8;padding:4px 9px;border-radius:5px}
+.user-card{box-shadow:0 10px 40px #0002;border-radius:12px}.user-card[data-layout=glass]{backdrop-filter:blur(8px)}
+.profile-links .public-link{border-radius:7px;padding:9px 12px;transition:background .15s,border-color .15s;transform:none}.public-link:hover{transform:none}
+.link-icon{background:none;width:26px;height:26px}.link-copy strong{font-weight:550}
+.profile-player{border-radius:7px;padding:10px}
+.google-button{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#f7f7f7;color:#202124;border:1px solid #dadce0;font-size:14px;padding:12px!important;font-weight:550}
+.google-button:hover{background:#e8eaed;color:#202124}.google-button:disabled{opacity:.7}
+#googleArea{margin:20px 0 12px}#googleInfo:empty{display:none}.account-dialog h2{font-size:20px}
+#googleOnboarding .primary{width:100%}#googleCancel{margin-top:10px}
+@media(max-width:800px){.profile-workspace.editing{grid-template-columns:1fr}.profile-top{height:auto;min-height:62px;padding:12px 16px}.editor{border-left:0;padding:18px 16px 10px}.user-card{border-radius:10px}}
