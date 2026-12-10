@@ -1,82 +1,985 @@
-<!doctype html><html lang="en" data-theme="dark" data-palette="graphite" data-home-rose="on" data-weather="snow"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111112"><meta name="description" content="Explore the public projects and tools by Nicholas Game Productions."><title>Projects / NGP</title><link rel="canonical" href="https://ngp-hub.nicholasgameproductions.workers.dev/projects/"><meta property="og:type" content="website"><meta property="og:site_name" content="NGP Hub"><meta property="og:title" content="Projects / NGP"><meta property="og:description" content="Explore the public projects and tools by Nicholas Game Productions."><meta property="og:url" content="https://ngp-hub.nicholasgameproductions.workers.dev/projects/"><meta property="og:image" content="https://ngp-hub.nicholasgameproductions.workers.dev/nicholasgp-avatar.png"><meta name="twitter:card" content="summary"><link rel="icon" type="image/png" href="/nicholasgp-avatar.png"><link rel="stylesheet" href="/site.css?v=304"><style id="ngp-weather-style">/* NGP weather: independently rendered, click-through visual effects. */
-.ngp-weather{position:fixed;inset:0;z-index:55;pointer-events:none;overflow:hidden;display:block;isolation:isolate}
-.ngp-weather .snowfield,.ngp-weather .rainfield{position:absolute;inset:0;pointer-events:none}
-.ngp-weather .rainfield{display:none}
-.ngp-weather .snowfall{position:absolute;left:var(--x);top:0;color:#e8d5de;font:400 var(--size)/1 Arial,sans-serif;opacity:var(--opacity);animation:ngp-fall var(--duration) linear var(--delay) infinite;will-change:transform}
-.ngp-weather .snowfall:nth-child(n+13){display:none}
-html[data-snow-density=high] .ngp-weather .snowfall{display:block}
-.ngp-weather .drop{position:absolute;left:var(--x);top:0;bottom:0;width:2px;opacity:var(--opacity)}
-.ngp-weather .drop > .rain-streak{display:block;position:absolute;top:0;left:0;width:var(--size);height:var(--length);background:linear-gradient(180deg,transparent,rgba(204,220,241,.75));border-radius:2px;animation:ngp-rain-fall var(--duration) linear var(--delay) infinite;will-change:transform}
-.ngp-weather .drop::after{content:"";position:absolute;bottom:3px;left:-6px;width:13px;height:4px;border:1px solid rgba(204,220,241,.6);border-radius:50%;animation:ngp-rain-splash var(--duration) linear var(--delay) infinite;will-change:transform,opacity}
-.ngp-weather .drop:nth-child(n+81){display:none}
-html[data-snow-density=high] .ngp-weather .drop{display:block}
-html[data-weather=rain] .ngp-weather .snowfield{display:none}
-html[data-weather=rain] .ngp-weather .rainfield{display:block}
-html[data-weather=off] .ngp-weather,body[data-page=play][data-game-active=true] .ngp-weather{display:none}
-html[data-theme=light] .ngp-weather .snowfall{color:#806475}
-html[data-theme=light] .ngp-weather .drop > .rain-streak{background:linear-gradient(180deg,transparent,rgba(82,109,146,.8))}
-html[data-theme=light] .ngp-weather .drop::after{border-color:rgba(82,109,146,.6)}
-@keyframes ngp-fall{0%{transform:translate3d(0,-25px,0)}50%{transform:translate3d(var(--drift),50vh,0)}100%{transform:translate3d(0,105vh,0)}}
-@keyframes ngp-rain-fall{0%{transform:translate3d(0,-50px,0) rotate(var(--wind-angle,0deg));opacity:1}84%{transform:translate3d(0,calc(100vh - 25px),0) rotate(var(--wind-angle,0deg));opacity:1}85%,100%{transform:translate3d(0,105vh,0) rotate(var(--wind-angle,0deg));opacity:0}}
-@keyframes ngp-rain-splash{0%,83%{opacity:0;transform:scale(.2)}85%{opacity:.8;transform:scale(.3)}100%{opacity:0;transform:scale(1.7)}}
-html[data-weather-paused=true] .ngp-weather .snowfall,html[data-weather-paused=true] .ngp-weather .drop > .rain-streak,html[data-weather-paused=true] .ngp-weather .drop::after{animation-play-state:paused}
-/* Weather selection is independent of general reduced motion. */
-html[data-weather=snow] .ngp-weather .snowfall{animation:ngp-fall var(--duration) linear var(--delay) infinite!important}
-html[data-weather=rain] .ngp-weather .drop > .rain-streak{animation:ngp-rain-fall var(--duration) linear var(--delay) infinite!important}
-html[data-weather=rain] .ngp-weather .drop::after{animation:ngp-rain-splash var(--duration) linear var(--delay) infinite!important}
-html[data-weather-paused=true] .ngp-weather .snowfall,html[data-weather-paused=true] .ngp-weather .drop > .rain-streak,html[data-weather-paused=true] .ngp-weather .drop::after{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){html:not([data-weather-ready]) .ngp-weather{display:none}}
-@media(max-width:650px){.ngp-weather .drop:nth-child(n+49){display:none}html[data-snow-density=high] .ngp-weather .drop:nth-child(-n+72){display:block}html[data-snow-density=high] .ngp-weather .drop:nth-child(n+73){display:none}}
-.ngp-weather .snowfall,.ngp-weather .drop{pointer-events:none;will-change:transform,translate}
-.ngp-weather .weather-canvas{position:absolute;inset:0;display:none;width:100%;height:100%;pointer-events:none}
-.ngp-weather[data-canvas-weather=true] .weather-canvas{display:block}
-.ngp-weather[data-canvas-weather=true] .snowfield,.ngp-weather[data-canvas-weather=true] .rainfield{display:none}
-</style></head><body data-page="projects"><a class="skip-link" href="#home">Skip to content</a><header><div class="wrap nav"><a href="/" class="brand"><img src="/nicholasgp-avatar.png" alt="" width="29" height="29"><span>nicholasgp</span></a><nav class="navlinks" aria-label="Main navigation"><a href="/" data-nav="home">Home</a><a href="/play/" data-nav="play">Play</a><a href="/projects/" data-nav="projects">Projects</a><a href="/server/" data-nav="server">Server</a><a href="/music/" data-nav="music">Music</a><a href="/tools/" data-nav="tools">Tools</a><a href="/workspace/" data-nav="workspace">Workspace</a><a href="/updates/" data-nav="updates">Updates</a></nav><button class="btn ghost" id="quickSearch" aria-label="Quick navigation"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="search-word">Search</span></button><button class="btn iconbtn" id="theme" aria-label="Toggle theme" title="Light / dark"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button class="btn iconbtn" id="openPrefs" aria-label="Appearance and playback settings" title="Settings"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--bg)"/><circle cx="15" cy="12" r="2" fill="var(--bg)"/><circle cx="10" cy="18" r="2" fill="var(--bg)"/></svg></button></div><div class="status-strip"><div class="wrap status-strip-inner"><a class="status-link" href="/server/" aria-label="NicholasSMP server status"><span class="status-beacon"><i class="dot" id="heroDot"></i></span><strong>NicholasSMP</strong><span class="status-separator" aria-hidden="true"></span><span id="heroState" role="status" aria-live="polite">Checking…</span><span id="heroCount"></span><span class="status-arrow" aria-hidden="true">↗</span></a><span class="status-right"><a href="/play/" id="gameReturn" hidden>Game running · Return ↗</a><span id="stripUpdated" class="strip-updated"></span></span></div></div></header><main class="wrap" id="home" tabindex="-1"><section class="landing" data-route="home" hidden>
+<!doctype html>
+<html lang="en" data-theme="dark" data-palette="graphite" data-home-rose="on" data-weather="snow">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#111112">
+    <meta name="description" content="Explore the public projects and tools by Nicholas Game Productions.">
+    <title>Projects / NGP</title>
+    <link rel="canonical" href="https://ngp-hub.nicholasgameproductions.workers.dev/projects/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="NGP Hub">
+    <meta property="og:title" content="Projects / NGP">
+    <meta property="og:description" content="Explore the public projects and tools by Nicholas Game Productions.">
+    <meta property="og:url" content="https://ngp-hub.nicholasgameproductions.workers.dev/projects/">
+    <meta property="og:image" content="https://ngp-hub.nicholasgameproductions.workers.dev/nicholasgp-avatar.png">
+    <meta name="twitter:card" content="summary">
+    <link rel="icon" type="image/png" href="/nicholasgp-avatar.png">
+    <link rel="stylesheet" href="/site.css?v=304">
+    <link rel="stylesheet" href="/weather.css" id="ngp-weather-style">
+  </head>
+  <body data-page="projects">
+    <a class="skip-link" href="#home">Skip to content</a>
+    <header>
+      <div class="wrap nav">
+        <a href="/" class="brand"><img src="/nicholasgp-avatar.png" alt="" width="29" height="29"><span>nicholasgp</span></a>
+        <nav class="navlinks" aria-label="Main navigation">
+          <a href="/" data-nav="home">Home</a><a href="/play/" data-nav="play">Play</a><a href="/projects/" data-nav="projects">Projects</a><a href="/server/" data-nav="server">Server</a><a href="/music/" data-nav="music">Music</a><a href="/tools/" data-nav="tools">Tools</a><a href="/workspace/" data-nav="workspace">Workspace</a><a href="/updates/" data-nav="updates">Updates</a>
+        </nav>
+        <button class="btn ghost" id="quickSearch" aria-label="Quick navigation"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="search-word">Search</span></button><button class="btn iconbtn" id="theme" aria-label="Toggle theme" title="Light / dark"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button class="btn iconbtn" id="openPrefs" aria-label="Appearance and playback settings" title="Settings"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--bg)"/><circle cx="15" cy="12" r="2" fill="var(--bg)"/><circle cx="10" cy="18" r="2" fill="var(--bg)"/></svg></button>
+      </div>
+      <div class="status-strip">
+        <div class="wrap status-strip-inner">
+          <a class="status-link" href="/server/" aria-label="NicholasSMP server status"><span class="status-beacon"><i class="dot" id="heroDot"></i></span><strong>NicholasSMP</strong><span class="status-separator" aria-hidden="true"></span><span id="heroState" role="status" aria-live="polite">Checking…</span><span id="heroCount"></span><span class="status-arrow" aria-hidden="true">↗</span></a><span class="status-right"><a href="/play/" id="gameReturn" hidden>Game running · Return ↗</a><span id="stripUpdated" class="strip-updated"></span></span>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="home" tabindex="-1">
+      <section class="landing" data-route="home" hidden>
 
-<div class="profile-corner profile-corner-left"><div class="volume-shell volume-home" id="homeVolumeShell" data-open="false" data-muted="false"><button type="button" class="profile-icon volume-trigger" id="homeVolToggle" aria-label="Volume controls" aria-expanded="false" aria-controls="homeVolPanel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4V4Z"/><path class="sound-on" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="sound-off" d="m15 9 6 6m0-6-6 6"/></svg></button><div class="volume-fold" id="homeVolPanel"><label for="homeVolume" class="volume-caption">Volume <span id="homeVolPercent">25%</span></label><input id="homeVolume" type="range" min="0" max="100" value="25" aria-label="Music volume"><button type="button" class="text-button volume-mute" id="homeMute" aria-pressed="false">mute</button></div></div></div>
-<div class="profile-corner profile-corner-right"><button class="profile-icon" id="profilePrefs" type="button" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--panel)"/><circle cx="15" cy="12" r="2" fill="var(--panel)"/><circle cx="10" cy="18" r="2" fill="var(--panel)"/></svg></button><button class="profile-icon" id="profileExpand" type="button" aria-label="Toggle fullscreen" title="Fullscreen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg></button></div>
-<div class="home-stage"><div class="profile-card">
-<div class="profile-head">
-<div class="avatar-ring"><img class="avatar" src="/nicholasgp-avatar.png" alt="nicholasgp avatar" width="118" height="118" decoding="async"></div>
-<h1 class="home-name">nicholasgp</h1>
-<div class="profile-symbols"><a href="https://github.com/nicholasgameproductions-rgb" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3a3 3 0 0 0-.8-2.2c3-.3 6.2-1.5 6.2-7a5.4 5.4 0 0 0-1.5-3.8 5 5 0 0 0-.2-3.8S17.5 2 15 3.7a13 13 0 0 0-6 0C6.5 2 5.3 2.2 5.3 2.2A5 5 0 0 0 5.1 6a5.4 5.4 0 0 0-1.5 3.8c0 5.5 3.2 6.7 6.2 7A3 3 0 0 0 9 19v3"/></svg></a><button id="shareHome" type="button" title="Share profile" aria-label="Share profile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M5 11v9h14v-9"/></svg></button><button id="profileAvatarCopy" type="button" aria-label="Copy avatar URL" title="Copy avatar URL"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg></button></div>
-<div class="typing-line"><span id="profileTypingFallback">dev &amp; gamer</span><img id="profileTyping" alt="dev and gamer; creator of NGP Client; owner of NicholasSMP" width="460" height="30" hidden></div>
-<p class="profile-description">creator of NGP Client R20 · owner of NicholasSMP<br>usually coding or listening to music</p>
-<p class="maya-line">my favorite person, always — maya ♡</p>
-<p class="profile-location"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Nicholas Game Productions</span></p>
-</div>
-<div class="home-listen">
-      <div class="listen-heading"><span class="listen-label"><span class="home-status-dot" aria-hidden="true"></span><span id="homeListening">music</span></span><span id="openingSequence" class="opening-sequence">opening track 1 / 2</span><a href="/music/">playlist ↗</a></div>
+        <div class="profile-corner profile-corner-left">
+          <div class="volume-shell volume-home" id="homeVolumeShell" data-open="false" data-muted="false">
+            <button type="button" class="profile-icon volume-trigger" id="homeVolToggle" aria-label="Volume controls" aria-expanded="false" aria-controls="homeVolPanel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4V4Z"/><path class="sound-on" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="sound-off" d="m15 9 6 6m0-6-6 6"/></svg></button>
+            <div class="volume-fold" id="homeVolPanel">
+              <label for="homeVolume" class="volume-caption">Volume <span id="homeVolPercent">25%</span></label><input id="homeVolume" type="range" min="0" max="100" value="25" aria-label="Music volume"><button type="button" class="text-button volume-mute" id="homeMute" aria-pressed="false">mute</button>
+            </div>
+          </div>
+        </div>
+        <div class="profile-corner profile-corner-right">
+          <button class="profile-icon" id="profilePrefs" type="button" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--panel)"/><circle cx="15" cy="12" r="2" fill="var(--panel)"/><circle cx="10" cy="18" r="2" fill="var(--panel)"/></svg></button><button class="profile-icon" id="profileExpand" type="button" aria-label="Toggle fullscreen" title="Fullscreen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg></button>
+        </div>
+        <div class="home-stage">
+          <div class="profile-card">
+            <div class="profile-head">
+              <div class="avatar-ring">
+                <img class="avatar" src="/nicholasgp-avatar.png" alt="nicholasgp avatar" width="118" height="118" decoding="async">
+              </div>
+              <h1 class="home-name">nicholasgp</h1>
+              <div class="profile-symbols">
+                <a href="https://github.com/nicholasgameproductions-rgb" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3a3 3 0 0 0-.8-2.2c3-.3 6.2-1.5 6.2-7a5.4 5.4 0 0 0-1.5-3.8 5 5 0 0 0-.2-3.8S17.5 2 15 3.7a13 13 0 0 0-6 0C6.5 2 5.3 2.2 5.3 2.2A5 5 0 0 0 5.1 6a5.4 5.4 0 0 0-1.5 3.8c0 5.5 3.2 6.7 6.2 7A3 3 0 0 0 9 19v3"/></svg></a><button id="shareHome" type="button" title="Share profile" aria-label="Share profile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M5 11v9h14v-9"/></svg></button><button id="profileAvatarCopy" type="button" aria-label="Copy avatar URL" title="Copy avatar URL"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg></button>
+              </div>
+              <div class="typing-line">
+                <span id="profileTypingFallback">dev &amp; gamer</span><img id="profileTyping" alt="dev and gamer; creator of NGP Client; owner of NicholasSMP" width="460" height="30" hidden>
+              </div>
+              <p class="profile-description">creator of NGP Client R20 · owner of NicholasSMP<br>usually coding or listening to music</p>
+              <p class="maya-line">my favorite person, always — maya ♡</p>
+              <p class="profile-location">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Nicholas Game Productions</span>
+              </p>
+            </div>
+            <div class="home-listen">
+      <div class="listen-heading">
+                <span class="listen-label"><span class="home-status-dot" aria-hidden="true"></span><span id="homeListening">music</span></span><span id="openingSequence" class="opening-sequence">opening track 1 / 2</span><a href="/music/">playlist ↗</a>
+              </div>
       <div class="home-now">
-        <div class="home-now-art" aria-hidden="true"><span class="sound-bars"><i></i><i></i><i></i><i></i><i></i></span></div>
-        <div class="home-now-meta"><a href="/music/" id="homeTrack">Nightcrawler - Instrumental Slowed</a><small id="homeArtist">fam0uz</small></div>
+        <div class="home-now-art" aria-hidden="true">
+                  <span class="sound-bars"><i></i><i></i><i></i><i></i><i></i></span>
+                </div>
+        <div class="home-now-meta">
+                  <a href="/music/" id="homeTrack">Nightcrawler - Instrumental Slowed</a><small id="homeArtist">fam0uz</small>
+                </div>
         <button class="btn ghost transport-icon" id="homePrev" aria-label="Previous track"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14m13-14-10 7 10 7z"/></svg></button><button class="btn ghost transport-icon" id="homePlay" aria-label="Play music">▶</button><button class="btn ghost transport-icon" id="homeNext" aria-label="Next track"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
       </div>
-      <details class="player-details" id="profilePlayerDetails"><summary>player controls</summary><div class="home-seek"><span id="homeElapsed">0:00</span><input type="range" id="homeSeek" aria-label="Seek music" min="0" max="1000" value="0" disabled><span id="homeDuration">0:00</span></div>
-      <div class="home-listen-bottom"><div class="home-music-actions"><button class="text-button" id="homeFavorite" type="button" aria-pressed="false">save song</button><button class="text-button" id="homeShuffle" type="button" aria-pressed="true">shuffle on</button></div><button class="text-button" type="button" id="homeVolumeShortcut">volume ↗</button></div>
-      <p class="home-audio-note" id="homeAudioNote" role="status"></p><p class="home-next-note" id="homeNextNote"></p><div class="extra-music-actions"><button class="text-button" id="profileReplay" type="button">replay</button><button class="text-button" id="profileShareTrack" type="button">share song</button><button class="text-button" id="profileRepeat" type="button">repeat all</button></div></details>
+      <details class="player-details" id="profilePlayerDetails">
+                <summary>player controls</summary>
+                <div class="home-seek">
+                  <span id="homeElapsed">0:00</span><input type="range" id="homeSeek" aria-label="Seek music" min="0" max="1000" value="0" disabled><span id="homeDuration">0:00</span>
+                </div>
+      <div class="home-listen-bottom">
+                  <div class="home-music-actions">
+                    <button class="text-button" id="homeFavorite" type="button" aria-pressed="false">save song</button><button class="text-button" id="homeShuffle" type="button" aria-pressed="true">shuffle on</button>
+                  </div>
+                  <button class="text-button" type="button" id="homeVolumeShortcut">volume ↗</button>
+                </div>
+      <p class="home-audio-note" id="homeAudioNote" role="status">
+                </p>
+                <p class="home-next-note" id="homeNextNote">
+                </p>
+                <div class="extra-music-actions">
+                  <button class="text-button" id="profileReplay" type="button">replay</button><button class="text-button" id="profileShareTrack" type="button">share song</button><button class="text-button" id="profileRepeat" type="button">repeat all</button>
+                </div>
+              </details>
     </div>
-<nav class="profile-nav" aria-label="Hub navigation"><a href="/play/">play</a><a href="/server/">server</a><a href="/music/">music</a><a href="/tools/">tools</a><a href="/tools/?tool=typing">typing svg</a><a href="/projects/">projects</a><button class="text-button" id="profileMore" type="button" aria-expanded="false" aria-controls="profileDrawer">more ↗</button></nav>
-<div class="profile-foot"><a class="home-live-link" href="/server/"><span id="profileLiveDot" class="dot"></span><span id="profileLiveLabel">server status</span></a><span id="localClock" aria-label="Your local time"></span><a href="/play/" id="profileGameReturn" hidden>return to game ↗</a><span id="profileHint" role="status"></span></div>
-</div>
-<details class="profile-drawer" id="profileDrawer"><summary>more from NGP</summary><div class="personal-projects">
-      <div class="projects-heading"><h2>my stuff</h2><a href="/projects/">all projects ↗</a></div>
-      <div class="personal-row"><a href="/play/"><strong>NGP Client R20</strong><small>Minecraft 1.12.2 / JS &amp; WASM</small></a><a class="personal-action play-action" href="/play/">play ↗</a></div>
-      <div class="personal-row"><a href="/server/"><strong>NicholasSMP</strong><small class="server-inline"><span class="dot" id="homeLiveDot"></span><span id="homeLiveText">checking status…</span></small></a><div class="row-actions"><button class="text-button personal-action" id="copyHomeIP" type="button">copy ip</button><button class="text-button personal-action" id="homeVote" type="button">vote ↗</button></div></div>
-      <div class="personal-row"><a href="https://ngp-typing-svg.nicholasgameproductions.workers.dev/" target="_blank" rel="noopener"><strong>NGP Typing SVG</strong><small>animated text for GitHub profiles</small></a><a class="personal-action" href="/tools/?tool=typing">create ↗</a></div>
-    </div><nav class="drawer-nav" aria-label="More pages"><a href="/projects/">projects</a><a href="/workspace/">workspace</a><a href="/updates/">updates</a></nav></details>
-</div></section><section id="play" data-route="play" class="section" hidden><div class="game-page"><div class="game-heading"><img src="https://nicholasgameproductions-rgb.github.io/ngpclientfr/logo.png" width="40" height="40" alt="" decoding="async"><div><h2>NGP Client R20</h2><p class="sub">Minecraft 1.12.2 · play directly in your browser</p></div><a href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/" class="text-button" target="_blank" rel="noopener">Standalone ↗</a></div><div class="game-shell" id="gameShell"><div class="game-toolbar"><span id="gameTitle">Play in browser</span><div class="game-tools" id="gameTools" hidden><button type="button" class="btn ghost" id="gameFocus">Focus game</button><button type="button" class="btn ghost" id="gameFullscreen">Fullscreen</button><a class="btn ghost" id="gameExternal" href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/files/1_1UT12/WASM/" target="_blank" rel="noopener">New tab ↗</a><button type="button" class="btn ghost" id="gameStop">Close game</button></div></div><div class="game-start" id="gameStart"><div class="game-start-inner"><h3>Choose your build</h3><p class="sub">WASM for supported browsers, JavaScript for compatibility.</p><p id="wasmSupport" role="status" class="fine">Checking browser support…</p><div class="game-editions"><label><input type="radio" name="gameEdition" id="gameWasm" value="wasm" checked><span><strong>WASM</strong><small>WebAssembly GC</small></span></label><label><input type="radio" name="gameEdition" id="gameJs" value="js"><span><strong>JavaScript</strong><small>If WASM doesn’t work</small></span></label></div><label class="game-java"><input type="checkbox" id="gameJava"> Enable Java bridge</label><button type="button" class="btn primary" id="gameLaunch">Play here</button><a class="text-button" id="gameFallback" href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/files/1_1UT12/WASM/?build=r20-world-height&amp;java=0" target="_blank" rel="noopener">open separately ↗</a><noscript><p><a href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/files/1_1UT12/WASM/?build=r20-world-height&amp;java=0">Open WASM client</a></p></noscript></div></div><div class="game-viewport" id="gameViewport" hidden><iframe id="clientFrame" title="NGP Client game" allow="fullscreen; autoplay; gamepad" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="game-state" id="gameState" role="status" aria-live="polite"></div></div><div class="game-bottom"><div><h3>NicholasSMP</h3><p class="sub">Multiplayer → Add server</p><div class="server-copy-row"><code>nicholasgp.englishisfun.site</code><button class="btn" id="launchCopyIP">Copy</button></div><div class="play-links"><a href="/server/">Live status ↗</a><a href="https://topeaglerservers.com/vote/2fd704c0" target="_blank" rel="noopener">Vote ↗</a></div></div><div class="game-help"><h3>Controls &amp; saves</h3><p>Click the game to focus. Esc releases the mouse.</p><p>Save and quit before closing. Embedded worlds may be separate from standalone saves.</p><div class="play-links"><a href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/java-setup.html" target="_blank" rel="noopener">Java setup</a><a href="https://github.com/nicholasgameproductions-rgb/ngpclientfr" target="_blank" rel="noopener">Source</a><a href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">Notices</a></div></div></div></div></section><section id="music" data-route="music" class="section music-section" hidden><div class="music-heading"><div><h2>Music</h2><p class="sub">Nightcrawler → i love u. → your playlist. Save songs, shuffle, or build your own queue.</p></div><label class="btn import-btn">Import audio<input type="file" id="localMusic" accept="audio/*,.ogg,.m4a,.mp3,.wav,.flac,.opus" multiple></label></div><div class="library-layout"><div class="library-main"><div class="library-toolbar"><div class="library-tabs" role="group" aria-label="Filter library"><button id="allMusic" class="library-tab" aria-pressed="true">All songs</button><button id="savedMusic" class="library-tab" aria-pressed="false">Favorites</button><button id="recentMusic" class="library-tab" aria-pressed="false">Recent</button><button id="localFilter" class="library-tab" aria-pressed="false">Local</button></div><span class="label" id="musicCount"></span></div><div class="library-search"><input class="input search" type="search" id="musicSearch" placeholder="Search tracks or artists" aria-label="Search music"><select id="musicSort" aria-label="Sort tracks"><option value="original">Playlist order</option><option value="title">Title A–Z</option><option value="artist">Artist A–Z</option></select></div><div class="library-actions"><button class="btn ghost" id="playResults">Play results</button><button class="btn ghost" id="queueResults">Queue results</button><button class="btn ghost" id="randomTrack">Random song</button><button class="btn ghost" id="jumpTrack">Find playing</button><button class="text-button" id="clearRecent">Clear recent</button></div><div class="library-columns" aria-hidden="true"><span>#</span><span>Title / artist</span><span>Time</span><span></span><span></span></div><div id="musicQueue" class="music-queue" aria-label="Tracks"></div></div><aside class="library-side"><div class="now-playing"><div class="now-label"><span class="playing-dot" id="playDot"></span><span id="playerState">Paused</span></div><div class="now-meta"><h3 id="trackTitle">Nightcrawler - Instrumental Slowed</h3><p class="sub" id="trackArtist">fam0uz</p></div><div class="seekrow"><span id="elapsed">0:00</span><input type="range" id="musicSeek" min="0" max="1000" value="0" disabled aria-label="Seek"><span id="duration">0:00</span></div><div class="music-controls"><button class="btn ghost transport" id="prevMusic" aria-label="Previous track">‹‹</button><button class="btn primary transport play" id="playMusic" aria-label="Play">▶</button><button class="btn ghost transport" id="nextMusic" aria-label="Next track">››</button></div><div class="player-options"><button class="btn ghost" id="shuffleMusic" aria-pressed="true">Shuffle on</button><button class="btn ghost" id="repeatMusic" aria-label="Repeat mode">Repeat all</button><button class="btn ghost" id="favoriteMusic" aria-pressed="false">Save</button><button class="btn ghost" id="replayMusic">Replay</button><button class="btn ghost" id="shareTrack">Copy song link</button><button class="btn ghost" id="muteMusic" aria-pressed="false">Mute</button></div><label class="player-field"><span>Volume</span><input type="range" id="musicVolume" min="0" max="100" value="25" aria-label="Music volume"></label><label class="player-field"><span>Speed</span><select id="musicRate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label><label class="player-field"><span>Sleep timer</span><select id="sleepMusic"><option value="0">Off</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label><p class="fine" id="sleepNote"></p><p id="musicNote" class="fine" role="status"></p></div><div class="up-next"><div class="queue-heading"><h3>Up next <span id="queueCount"></span></h3><button class="text-button" id="clearNext">Clear</button></div><p id="nextPreview" class="fine"></p><div id="nextList" class="next-list"></div><button class="btn ghost" id="shuffleQueue">Shuffle queue</button><button class="btn ghost" id="queueFavorite">Queue favorites</button><div class="actions playlist-transfer"><button class="btn ghost" id="exportPlaylist">Export playlist</button><label class="btn ghost import-btn">Import playlist<input id="importPlaylist" type="file" accept="application/json,.json"></label></div><p id="playlistNote" class="fine" role="status"></p></div><p class="library-note">Imported files stay on your device. Song credits are shown as provided in the client library.</p></aside></div></section><section id="projects" data-route="projects" class="section"><div class="sectionhead"><div><h2>Projects</h2><p class="sub">Games, web projects and tools by nicholasgp.</p></div><span id="projectCount" class="label" aria-live="polite"></span></div><div class="toolbar"><input class="input search" type="search" id="search" aria-label="Search projects" placeholder="Search projects..."><div class="tabs" id="filters" aria-label="Filter projects"></div></div><div class="cards" id="projectList"></div><p class="notice" id="noProjects" hidden>No matching projects. Try another search or filter.</p></section><section id="server" data-route="server" class="section" hidden><div class="sectionhead"><div><h2>NicholasSMP</h2><p class="sub">Season 2 · Minecraft 1.12.2</p></div><button class="btn" id="refreshStatus">↻ Refresh status</button></div><div class="servergrid"><div class="panel"><div class="statusline"><h3>Server status</h3><span id="serverState" class="status"><i class="dot"></i><span>Checking…</span></span></div><div class="metrics"><div class="metric"><strong id="players">—</strong><small>Players online</small></div><div class="metric"><strong id="ping">—</strong><small>Ping</small></div><div class="metric"><strong id="version">—</strong><small>Version</small></div></div><div class="address"><code id="serverAddress">nicholasgp.englishisfun.site</code><button class="btn" id="copyAddress">Copy IP</button></div><p class="fine" id="statusNote" aria-live="polite">Fetching public server status…</p><div class="capacity" role="progressbar" aria-label="Server player capacity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span id="capacityBar"></span></div><div class="history-head"><strong>Recent checks</strong><small>On this device</small></div><div class="trend"><div class="trend-head"><span>Player history</span><strong id="trendPeak">—</strong></div><svg id="statusTrend" viewBox="0 0 320 96" role="img" aria-label="Recent player counts on this device"></svg><p id="trendNote" class="fine">Collecting status checks…</p></div><div id="statusHistory" class="history"></div><button class="btn ghost" id="clearHistory">Clear history</button> <button class="btn ghost" id="exportHistory">Export CSV</button> <button class="btn ghost" id="copyServerReport">Copy status report</button></div><div class="panel"><h3>Come play</h3><p class="sub">Survival without keep inventory, custom equipment, an economy and more.</p><h3 class="small-heading">Game modes</h3><div class="modes"><span class="mode">Survival</span><span class="mode">OneBlock</span><span class="mode">KitPvP</span><span class="mode">Pillars of Fortune</span><span class="mode">Dungeons</span><span class="mode">Block Party</span><span class="mode">Sand Run</span></div><a class="btn primary" href="/play/">Play NGP Client</a><ol class="join-steps"><li>Open NGP Client, or use a compatible 1.12.2 client.</li><li>Open Multiplayer and choose Add Server.</li><li>Paste the address shown here and connect.</li></ol><div class="actions"><a class="btn ghost" href="https://topeaglerservers.com/vote/2fd704c0" target="_blank" rel="noopener">Vote for NicholasSMP ↗</a></div><p class="fine">Status checks and player history can be delayed. History is stored on this device, not a global leaderboard.</p></div></div></section><section id="tools" data-route="tools" class="section" hidden><div class="sectionhead"><div><h2>Developer tools</h2><p class="sub">Minecraft and developer utilities. File processing and SVG previews run locally.</p></div></div><div class="toolsgrid"><div class="tool-sidebar"><input class="input" id="toolFilter" type="search" placeholder="Find a tool" aria-label="Find a tool"><div class="toolmenu" role="tablist" aria-label="Developer utilities"><button class="tab" role="tab" aria-selected="true" data-tool="typing">Typing SVG</button><button class="tab" role="tab" aria-selected="false" data-tool="json">JSON formatter</button><button class="tab" role="tab" aria-selected="false" data-tool="encode">Text encoder</button><button class="tab" role="tab" aria-selected="false" data-tool="hash">SHA-256 hash</button><button class="tab" role="tab" aria-selected="false" data-tool="time">Timestamp</button><button class="tab" role="tab" aria-selected="false" data-tool="uuid">UUID generator</button><button class="tab" role="tab" aria-selected="false" data-tool="color">Color contrast</button><button class="tab" role="tab" aria-selected="false" data-tool="text">Text lab</button><button class="tab" role="tab" aria-selected="false" data-tool="password">Password generator</button><button class="tab" role="tab" aria-selected="false" data-tool="mc">Minecraft colors</button><button class="tab" role="tab" aria-selected="false" data-tool="image">Image converter</button><button class="tab" role="tab" aria-selected="false" data-tool="tellraw">Tellraw builder</button><button class="tab" role="tab" aria-selected="false" data-tool="device">Device info</button><button class="tab" role="tab" aria-selected="false" data-tool="coords">Nether / chunks</button><button class="tab" role="tab" aria-selected="false" data-tool="commands">Minecraft commands</button><button class="tab" role="tab" aria-selected="false" data-tool="motd">MOTD builder</button><button class="tab" role="tab" aria-selected="false" data-tool="regex">Regex tester</button><button class="tab" role="tab" aria-selected="false" data-tool="stacks">Stack calculator</button><button class="tab" role="tab" aria-selected="false" data-tool="distance">Coordinate distance</button><button class="tab" role="tab" aria-selected="false" data-tool="bytes">File sizes</button><button class="tab" role="tab" aria-selected="false" data-tool="rgb">Color converter</button><button class="tab" role="tab" aria-selected="false" data-tool="url">URL inspector</button><button class="tab" role="tab" aria-selected="false" data-tool="duration">Duration calculator</button><button class="tab" role="tab" aria-selected="false" data-tool="jsondiff">JSON compare</button><button class="tab" role="tab" aria-selected="false" data-tool="picker">Random picker</button><button class="tab" role="tab" aria-selected="false" data-tool="filehash">File checksum</button></div><p class="fine" id="toolFilterNote"></p></div><div class="panel toolbody"><div data-pane="typing" role="tabpanel" class="typing-studio"><div class="svg-heading"><div><h3>NGP Typing SVG</h3><p class="sub">Make animated text for profiles, GitHub and websites.</p></div><a class="text-button" href="https://ngp-typing-svg.nicholasgameproductions.workers.dev/" target="_blank" rel="noopener">Standalone editor ↗</a></div>
-<div class="svg-presets"><span>Presets</span><button class="btn ghost" data-svg-preset="profile">Profile</button><button class="btn ghost" data-svg-preset="github">GitHub</button><button class="btn ghost" data-svg-preset="server">Minecraft</button><button class="btn ghost" data-svg-preset="minimal">Minimal</button><button class="btn ghost" data-svg-preset="discord">Discord</button></div>
-<div class="svg-workspace"><div class="svg-editor">
+            <nav class="profile-nav" aria-label="Hub navigation">
+              <a href="/play/">play</a><a href="/server/">server</a><a href="/music/">music</a><a href="/tools/">tools</a><a href="/tools/?tool=typing">typing svg</a><a href="/projects/">projects</a><button class="text-button" id="profileMore" type="button" aria-expanded="false" aria-controls="profileDrawer">more ↗</button>
+            </nav>
+            <div class="profile-foot">
+              <a class="home-live-link" href="/server/"><span id="profileLiveDot" class="dot"></span><span id="profileLiveLabel">server status</span></a><span id="localClock" aria-label="Your local time"></span><a href="/play/" id="profileGameReturn" hidden>return to game ↗</a><span id="profileHint" role="status"></span>
+            </div>
+          </div>
+          <details class="profile-drawer" id="profileDrawer">
+            <summary>more from NGP</summary>
+            <div class="personal-projects">
+      <div class="projects-heading">
+                <h2>my stuff</h2>
+                <a href="/projects/">all projects ↗</a>
+              </div>
+      <div class="personal-row">
+                <a href="/play/"><strong>NGP Client R20</strong><small>Minecraft 1.12.2 / JS &amp; WASM</small></a><a class="personal-action play-action" href="/play/">play ↗</a>
+              </div>
+      <div class="personal-row">
+                <a href="/server/"><strong>NicholasSMP</strong><small class="server-inline"><span class="dot" id="homeLiveDot"></span><span id="homeLiveText">checking status…</span></small></a>
+                <div class="row-actions">
+                  <button class="text-button personal-action" id="copyHomeIP" type="button">copy ip</button><button class="text-button personal-action" id="homeVote" type="button">vote ↗</button>
+                </div>
+              </div>
+      <div class="personal-row">
+                <a href="https://ngp-typing-svg.nicholasgameproductions.workers.dev/" target="_blank" rel="noopener"><strong>NGP Typing SVG</strong><small>animated text for GitHub profiles</small></a><a class="personal-action" href="/tools/?tool=typing">create ↗</a>
+              </div>
+    </div>
+            <nav class="drawer-nav" aria-label="More pages">
+              <a href="/projects/">projects</a><a href="/workspace/">workspace</a><a href="/updates/">updates</a>
+            </nav>
+          </details>
+        </div>
+      </section>
+      <section id="play" data-route="play" class="section" hidden>
+        <div class="game-page">
+          <div class="game-heading">
+            <img src="https://nicholasgameproductions-rgb.github.io/ngpclientfr/logo.png" width="40" height="40" alt="" decoding="async">
+            <div>
+              <h2>NGP Client R20</h2>
+              <p class="sub">Minecraft 1.12.2 · play directly in your browser</p>
+            </div>
+            <a href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/" class="text-button" target="_blank" rel="noopener">Standalone ↗</a>
+          </div>
+          <div class="game-shell" id="gameShell">
+            <div class="game-toolbar">
+              <span id="gameTitle">Play in browser</span>
+              <div class="game-tools" id="gameTools" hidden>
+                <button type="button" class="btn ghost" id="gameFocus">Focus game</button><button type="button" class="btn ghost" id="gameFullscreen">Fullscreen</button><a class="btn ghost" id="gameExternal" href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/files/1_1UT12/WASM/" target="_blank" rel="noopener">New tab ↗</a><button type="button" class="btn ghost" id="gameStop">Close game</button>
+              </div>
+            </div>
+            <div class="game-start" id="gameStart">
+              <div class="game-start-inner">
+                <h3>Choose your build</h3>
+                <p class="sub">WASM for supported browsers, JavaScript for compatibility.</p>
+                <p id="wasmSupport" role="status" class="fine">Checking browser support…</p>
+                <div class="game-editions">
+                  <label><input type="radio" name="gameEdition" id="gameWasm" value="wasm" checked><span><strong>WASM</strong><small>WebAssembly GC</small></span></label><label><input type="radio" name="gameEdition" id="gameJs" value="js"><span><strong>JavaScript</strong><small>If WASM doesn’t work</small></span></label>
+                </div>
+                <label class="game-java"><input type="checkbox" id="gameJava"> Enable Java bridge</label><button type="button" class="btn primary" id="gameLaunch">Play here</button><a class="text-button" id="gameFallback" href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/files/1_1UT12/WASM/?build=r20-world-height&amp;java=0" target="_blank" rel="noopener">open separately ↗</a><noscript>
+                  <p>
+                    <a href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/files/1_1UT12/WASM/?build=r20-world-height&amp;java=0">Open WASM client</a>
+                  </p>
+                </noscript>
+              </div>
+            </div>
+            <div class="game-viewport" id="gameViewport" hidden>
+              <iframe id="clientFrame" title="NGP Client game" allow="fullscreen; autoplay; gamepad" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
+            <div class="game-state" id="gameState" role="status" aria-live="polite">
+            </div>
+          </div>
+          <div class="game-bottom">
+            <div>
+              <h3>NicholasSMP</h3>
+              <p class="sub">Multiplayer → Add server</p>
+              <div class="server-copy-row">
+                <code>nicholasgp.englishisfun.site</code><button class="btn" id="launchCopyIP">Copy</button>
+              </div>
+              <div class="play-links">
+                <a href="/server/">Live status ↗</a><a href="https://topeaglerservers.com/vote/2fd704c0" target="_blank" rel="noopener">Vote ↗</a>
+              </div>
+            </div>
+            <div class="game-help">
+              <h3>Controls &amp; saves</h3>
+              <p>Click the game to focus. Esc releases the mouse.</p>
+              <p>Save and quit before closing. Embedded worlds may be separate from standalone saves.</p>
+              <div class="play-links">
+                <a href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/java-setup.html" target="_blank" rel="noopener">Java setup</a><a href="https://github.com/nicholasgameproductions-rgb/ngpclientfr" target="_blank" rel="noopener">Source</a><a href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">Notices</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="music" data-route="music" class="section music-section" hidden>
+        <div class="music-heading">
+          <div>
+            <h2>Music</h2>
+            <p class="sub">Nightcrawler → i love u. → your playlist. Save songs, shuffle, or build your own queue.</p>
+          </div>
+          <label class="btn import-btn">Import audio<input type="file" id="localMusic" accept="audio/*,.ogg,.m4a,.mp3,.wav,.flac,.opus" multiple></label>
+        </div>
+        <div class="library-layout">
+          <div class="library-main">
+            <div class="library-toolbar">
+              <div class="library-tabs" role="group" aria-label="Filter library">
+                <button id="allMusic" class="library-tab" aria-pressed="true">All songs</button><button id="savedMusic" class="library-tab" aria-pressed="false">Favorites</button><button id="recentMusic" class="library-tab" aria-pressed="false">Recent</button><button id="localFilter" class="library-tab" aria-pressed="false">Local</button>
+              </div>
+              <span class="label" id="musicCount"></span>
+            </div>
+            <div class="library-search">
+              <input class="input search" type="search" id="musicSearch" placeholder="Search tracks or artists" aria-label="Search music"><select id="musicSort" aria-label="Sort tracks"><option value="original">Playlist order</option><option value="title">Title A–Z</option><option value="artist">Artist A–Z</option></select>
+            </div>
+            <div class="library-actions">
+              <button class="btn ghost" id="playResults">Play results</button><button class="btn ghost" id="queueResults">Queue results</button><button class="btn ghost" id="randomTrack">Random song</button><button class="btn ghost" id="jumpTrack">Find playing</button><button class="text-button" id="clearRecent">Clear recent</button>
+            </div>
+            <div class="library-columns" aria-hidden="true">
+              <span>#</span><span>Title / artist</span><span>Time</span><span></span><span></span>
+            </div>
+            <div id="musicQueue" class="music-queue" aria-label="Tracks">
+            </div>
+          </div>
+          <aside class="library-side">
+            <div class="now-playing">
+              <div class="now-label">
+                <span class="playing-dot" id="playDot"></span><span id="playerState">Paused</span>
+              </div>
+              <div class="now-meta">
+                <h3 id="trackTitle">Nightcrawler - Instrumental Slowed</h3>
+                <p class="sub" id="trackArtist">fam0uz</p>
+              </div>
+              <div class="seekrow">
+                <span id="elapsed">0:00</span><input type="range" id="musicSeek" min="0" max="1000" value="0" disabled aria-label="Seek"><span id="duration">0:00</span>
+              </div>
+              <div class="music-controls">
+                <button class="btn ghost transport" id="prevMusic" aria-label="Previous track">‹‹</button><button class="btn primary transport play" id="playMusic" aria-label="Play">▶</button><button class="btn ghost transport" id="nextMusic" aria-label="Next track">››</button>
+              </div>
+              <div class="player-options">
+                <button class="btn ghost" id="shuffleMusic" aria-pressed="true">Shuffle on</button><button class="btn ghost" id="repeatMusic" aria-label="Repeat mode">Repeat all</button><button class="btn ghost" id="favoriteMusic" aria-pressed="false">Save</button><button class="btn ghost" id="replayMusic">Replay</button><button class="btn ghost" id="shareTrack">Copy song link</button><button class="btn ghost" id="muteMusic" aria-pressed="false">Mute</button>
+              </div>
+              <label class="player-field"><span>Volume</span><input type="range" id="musicVolume" min="0" max="100" value="25" aria-label="Music volume"></label><label class="player-field"><span>Speed</span><select id="musicRate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label><label class="player-field"><span>Sleep timer</span><select id="sleepMusic"><option value="0">Off</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label>
+              <p class="fine" id="sleepNote">
+              </p>
+              <p id="musicNote" class="fine" role="status">
+              </p>
+            </div>
+            <div class="up-next">
+              <div class="queue-heading">
+                <h3>Up next <span id="queueCount"></span>
+                </h3>
+                <button class="text-button" id="clearNext">Clear</button>
+              </div>
+              <p id="nextPreview" class="fine">
+              </p>
+              <div id="nextList" class="next-list">
+              </div>
+              <button class="btn ghost" id="shuffleQueue">Shuffle queue</button><button class="btn ghost" id="queueFavorite">Queue favorites</button>
+              <div class="actions playlist-transfer">
+                <button class="btn ghost" id="exportPlaylist">Export playlist</button><label class="btn ghost import-btn">Import playlist<input id="importPlaylist" type="file" accept="application/json,.json"></label>
+              </div>
+              <p id="playlistNote" class="fine" role="status">
+              </p>
+            </div>
+            <p class="library-note">Imported files stay on your device. Song credits are shown as provided in the client library.</p>
+          </aside>
+        </div>
+      </section>
+      <section id="projects" data-route="projects" class="section">
+        <div class="sectionhead">
+          <div>
+            <h2>Projects</h2>
+            <p class="sub">Games, web projects and tools by nicholasgp.</p>
+          </div>
+          <span id="projectCount" class="label" aria-live="polite"></span>
+        </div>
+        <div class="toolbar">
+          <input class="input search" type="search" id="search" aria-label="Search projects" placeholder="Search projects...">
+          <div class="tabs" id="filters" aria-label="Filter projects">
+          </div>
+        </div>
+        <div class="cards" id="projectList">
+        </div>
+        <p class="notice" id="noProjects" hidden>No matching projects. Try another search or filter.</p>
+      </section>
+      <section id="server" data-route="server" class="section" hidden>
+        <div class="sectionhead">
+          <div>
+            <h2>NicholasSMP</h2>
+            <p class="sub">Season 2 · Minecraft 1.12.2</p>
+          </div>
+          <button class="btn" id="refreshStatus">↻ Refresh status</button>
+        </div>
+        <div class="servergrid">
+          <div class="panel">
+            <div class="statusline">
+              <h3>Server status</h3>
+              <span id="serverState" class="status"><i class="dot"></i><span>Checking…</span></span>
+            </div>
+            <div class="metrics">
+              <div class="metric">
+                <strong id="players">—</strong><small>Players online</small>
+              </div>
+              <div class="metric">
+                <strong id="ping">—</strong><small>Ping</small>
+              </div>
+              <div class="metric">
+                <strong id="version">—</strong><small>Version</small>
+              </div>
+            </div>
+            <div class="address">
+              <code id="serverAddress">nicholasgp.englishisfun.site</code><button class="btn" id="copyAddress">Copy IP</button>
+            </div>
+            <p class="fine" id="statusNote" aria-live="polite">Fetching public server status…</p>
+            <div class="capacity" role="progressbar" aria-label="Server player capacity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+              <span id="capacityBar"></span>
+            </div>
+            <div class="history-head">
+              <strong>Recent checks</strong><small>On this device</small>
+            </div>
+            <div class="trend">
+              <div class="trend-head">
+                <span>Player history</span><strong id="trendPeak">—</strong>
+              </div>
+              <svg id="statusTrend" viewBox="0 0 320 96" role="img" aria-label="Recent player counts on this device"></svg>
+              <p id="trendNote" class="fine">Collecting status checks…</p>
+            </div>
+            <div id="statusHistory" class="history">
+            </div>
+            <button class="btn ghost" id="clearHistory">Clear history</button> <button class="btn ghost" id="exportHistory">Export CSV</button> <button class="btn ghost" id="copyServerReport">Copy status report</button>
+          </div>
+          <div class="panel">
+            <h3>Come play</h3>
+            <p class="sub">Survival without keep inventory, custom equipment, an economy and more.</p>
+            <h3 class="small-heading">Game modes</h3>
+            <div class="modes">
+              <span class="mode">Survival</span><span class="mode">OneBlock</span><span class="mode">KitPvP</span><span class="mode">Pillars of Fortune</span><span class="mode">Dungeons</span><span class="mode">Block Party</span><span class="mode">Sand Run</span>
+            </div>
+            <a class="btn primary" href="/play/">Play NGP Client</a>
+            <ol class="join-steps">
+              <li>Open NGP Client, or use a compatible 1.12.2 client.</li>
+              <li>Open Multiplayer and choose Add Server.</li>
+              <li>Paste the address shown here and connect.</li>
+            </ol>
+            <div class="actions">
+              <a class="btn ghost" href="https://topeaglerservers.com/vote/2fd704c0" target="_blank" rel="noopener">Vote for NicholasSMP ↗</a>
+            </div>
+            <p class="fine">Status checks and player history can be delayed. History is stored on this device, not a global leaderboard.</p>
+          </div>
+        </div>
+      </section>
+      <section id="tools" data-route="tools" class="section" hidden>
+        <div class="sectionhead">
+          <div>
+            <h2>Developer tools</h2>
+            <p class="sub">Minecraft and developer utilities. File processing and SVG previews run locally.</p>
+          </div>
+        </div>
+        <div class="toolsgrid">
+          <div class="tool-sidebar">
+            <input class="input" id="toolFilter" type="search" placeholder="Find a tool" aria-label="Find a tool">
+            <div class="toolmenu" role="tablist" aria-label="Developer utilities">
+              <button class="tab" role="tab" aria-selected="true" data-tool="typing">Typing SVG</button><button class="tab" role="tab" aria-selected="false" data-tool="json">JSON formatter</button><button class="tab" role="tab" aria-selected="false" data-tool="encode">Text encoder</button><button class="tab" role="tab" aria-selected="false" data-tool="hash">SHA-256 hash</button><button class="tab" role="tab" aria-selected="false" data-tool="time">Timestamp</button><button class="tab" role="tab" aria-selected="false" data-tool="uuid">UUID generator</button><button class="tab" role="tab" aria-selected="false" data-tool="color">Color contrast</button><button class="tab" role="tab" aria-selected="false" data-tool="text">Text lab</button><button class="tab" role="tab" aria-selected="false" data-tool="password">Password generator</button><button class="tab" role="tab" aria-selected="false" data-tool="mc">Minecraft colors</button><button class="tab" role="tab" aria-selected="false" data-tool="image">Image converter</button><button class="tab" role="tab" aria-selected="false" data-tool="tellraw">Tellraw builder</button><button class="tab" role="tab" aria-selected="false" data-tool="device">Device info</button><button class="tab" role="tab" aria-selected="false" data-tool="coords">Nether / chunks</button><button class="tab" role="tab" aria-selected="false" data-tool="commands">Minecraft commands</button><button class="tab" role="tab" aria-selected="false" data-tool="motd">MOTD builder</button><button class="tab" role="tab" aria-selected="false" data-tool="regex">Regex tester</button><button class="tab" role="tab" aria-selected="false" data-tool="stacks">Stack calculator</button><button class="tab" role="tab" aria-selected="false" data-tool="distance">Coordinate distance</button><button class="tab" role="tab" aria-selected="false" data-tool="bytes">File sizes</button><button class="tab" role="tab" aria-selected="false" data-tool="rgb">Color converter</button><button class="tab" role="tab" aria-selected="false" data-tool="url">URL inspector</button><button class="tab" role="tab" aria-selected="false" data-tool="duration">Duration calculator</button><button class="tab" role="tab" aria-selected="false" data-tool="jsondiff">JSON compare</button><button class="tab" role="tab" aria-selected="false" data-tool="picker">Random picker</button><button class="tab" role="tab" aria-selected="false" data-tool="filehash">File checksum</button>
+            </div>
+            <p class="fine" id="toolFilterNote">
+            </p>
+          </div>
+          <div class="panel toolbody">
+            <div data-pane="typing" role="tabpanel" class="typing-studio">
+              <div class="svg-heading">
+                <div>
+                  <h3>NGP Typing SVG</h3>
+                  <p class="sub">Make animated text for profiles, GitHub and websites.</p>
+                </div>
+                <a class="text-button" href="https://ngp-typing-svg.nicholasgameproductions.workers.dev/" target="_blank" rel="noopener">Standalone editor ↗</a>
+              </div>
+              <div class="svg-presets">
+                <span>Presets</span><button class="btn ghost" data-svg-preset="profile">Profile</button><button class="btn ghost" data-svg-preset="github">GitHub</button><button class="btn ghost" data-svg-preset="server">Minecraft</button><button class="btn ghost" data-svg-preset="minimal">Minimal</button><button class="btn ghost" data-svg-preset="discord">Discord</button>
+              </div>
+              <div class="svg-workspace">
+                <div class="svg-editor">
 <label class="field"><span>Text · one phrase per line</span><textarea id="svgText" maxlength="3000" rows="5">Nicholas Game Productions
-nicholasgp</textarea></label><p class="fine" id="svgCount"></p>
-<div class="fields"><label class="field"><span>Text color</span><input class="input" id="svgColor" type="color" value="#dcb6c9"></label><label class="field"><span>Background color</span><input class="input" id="svgBackground" type="color" value="#190f15"></label></div><label class="prefs-check"><input type="checkbox" id="svgTransparent" checked> Transparent background</label>
-<div class="fields"><label class="field"><span>Width (px)</span><input class="input" id="svgWidth" type="number" min="40" max="2400" value="600"></label><label class="field"><span>Height (px)</span><input class="input" id="svgHeight" type="number" min="20" max="1200" value="64"></label><label class="field"><span>Font size</span><input class="input" id="svgSize" type="number" min="8" max="160" value="24"></label><label class="field"><span>Font</span><select id="svgFont"><option>monospace</option><option>sans-serif</option><option>serif</option><option>system-ui</option><option>Courier New</option><option>Arial</option></select></label><label class="field"><span>Typing duration (ms)</span><input class="input" id="svgTime" type="number" min="100" max="30000" value="3500"></label><label class="field"><span>Hold (ms)</span><input class="input" id="svgPause" type="number" min="0" max="30000" value="500"></label></div>
-<details class="svg-advanced"><summary>Advanced settings</summary><div class="fields"><label class="field"><span>Delay per phrase (ms)</span><input class="input" id="svgDelay" type="number" min="0" max="30000" value="0"></label><label class="field"><span>Padding (px)</span><input class="input" id="svgPadding" type="number" min="0" max="100" value="8"></label><label class="field"><span>Font weight</span><input class="input" id="svgWeight" type="number" min="100" max="900" value="500"></label><label class="field"><span>Letter spacing (px)</span><input class="input" id="svgSpacing" type="number" min="-10" max="30" value="0"></label></div><label class="prefs-check"><input type="checkbox" id="svgCenter" checked> Center horizontally</label><label class="prefs-check"><input type="checkbox" id="svgVCenter" checked> Center vertically</label><label class="prefs-check"><input type="checkbox" id="svgRepeat" checked> Loop animation</label><label class="prefs-check"><input type="checkbox" id="svgMultiline"> Stack phrases</label></details>
-<div class="actions"><button class="btn ghost" id="svgReset">Reset</button><button class="btn ghost" id="svgSave">Save preset locally</button><button class="btn ghost" id="svgLoad">Load saved preset</button></div>
-</div><div class="svg-preview-side"><div class="svg-preview-top"><span>Live preview</span><button class="text-button" id="svgReplay">Replay</button></div><div class="svg-preview-stage" id="svgStage" data-surface="dark"><img id="svgPreview" alt="Animated text preview"></div><div class="svg-preview-options"><label class="field"><span>Preview surface</span><select id="svgSurface"><option value="dark">Dark</option><option value="light">Light</option><option value="checker">Transparency grid</option><option value="rose">Rose</option></select></label><span id="svgDimensions" class="fine"></span></div><p class="fine" id="svgNote" aria-live="polite"></p>
-<div class="svg-export"><h4>Share or export</h4><label class="field"><span>Embed format</span><select id="svgFormat"><option value="svg">SVG · GitHub / web</option><option value="gif">GIF · Discord / chat</option></select></label><p id="svgFormatNote" class="fine"></p><label class="field"><span>Direct image URL</span><textarea id="svgPublicURL" readonly rows="3" aria-label="Generated public image URL"></textarea></label><div class="actions"><button class="btn primary" id="copySVG">Copy image URL</button><button class="btn" id="copyMarkdown">Markdown</button><button class="btn" id="svgCopyHTML">HTML</button><button class="btn" id="svgDownload">Download</button><a class="btn ghost" id="openSVG" target="_blank" rel="noopener">Open image ↗</a><button class="btn ghost" id="svgShareEditor">Share editable settings</button></div><p class="fine">SVG previews are generated locally with the NGP renderer. Public URLs contain the text and settings you enter; share only what you want others to see.</p></div></div></div></div><div data-pane="json" role="tabpanel" hidden><h3>JSON formatter</h3><p class="sub">Format, minify or validate JSON without uploading it.</p><label class="field"><span>Input</span><textarea id="jsonInput" spellcheck="false">{"project":"NGP","active":true}</textarea></label><div class="actions"><button class="btn primary" id="formatJSON">Format</button><button class="btn" id="minifyJSON">Minify</button><button class="btn" id="validateJSON">Validate</button></div><label class="field"><span>Result</span><textarea id="jsonOutput" readonly></textarea></label><button class="btn" data-copy="jsonOutput">Copy result</button><p class="fine" id="jsonNote" role="status"></p></div><div data-pane="encode" role="tabpanel" hidden><h3>Text encoder</h3><p class="sub">Convert Unicode text to and from Base64 or URL encoding.</p><label class="field"><span>Input</span><textarea id="encodeInput" spellcheck="false"></textarea></label><div class="fields"><label class="field"><span>Format</span><select id="encodeType"><option value="base64">Base64</option><option value="url">URL component</option></select></label><label class="field"><span>Operation</span><select id="encodeMode"><option value="encode">Encode</option><option value="decode">Decode</option></select></label></div><button class="btn primary" id="convert">Convert</button><label class="field"><span>Result</span><textarea id="encodeOutput" readonly></textarea></label><button class="btn" data-copy="encodeOutput">Copy result</button><p class="fine" id="encodeNote" role="status"></p></div><div data-pane="hash" role="tabpanel" hidden><h3>SHA-256 hash</h3><p class="sub">Generate a SHA-256 fingerprint of a text string or local file.</p><label class="field"><span>Text</span><textarea id="hashInput"></textarea></label><label class="field"><span>Or select a file (up to 50 MB)</span><input class="input" type="file" id="hashFile"></label><button class="btn primary" id="hashBtn">Generate hash</button><label class="field"><span>SHA-256 (hex)</span><textarea id="hashOutput" readonly></textarea></label><button class="btn" data-copy="hashOutput">Copy hash</button><p class="fine" id="hashNote" role="status"></p></div><div data-pane="time" role="tabpanel" hidden><h3>Unix timestamp</h3><p class="sub">Convert seconds or milliseconds to UTC and local time.</p><label class="field"><span>Timestamp</span><input class="input" id="timestamp" inputmode="numeric"></label><label class="field"><span>Unit</span><select id="timestampUnit"><option value="s">Seconds</option><option value="ms">Milliseconds</option></select></label><div class="actions"><button class="btn primary" id="convertTime">Convert</button><button class="btn" id="nowTime">Use current time</button></div><label class="field"><span>Result</span><textarea id="timeOutput" readonly></textarea></label><button class="btn" data-copy="timeOutput">Copy result</button></div><div data-pane="uuid" role="tabpanel" hidden><h3>UUID generator</h3><p class="sub">Generate random version 4 UUIDs locally using browser cryptography.</p><label class="field"><span>Quantity (1–100)</span><input type="number" class="input" id="uuidCount" min="1" max="100" value="5"></label><button class="btn primary" id="generateUUID">Generate</button><label class="field"><span>UUIDs</span><textarea id="uuidOutput" readonly rows="7"></textarea></label><button class="btn" data-copy="uuidOutput">Copy UUIDs</button></div><div data-pane="color" role="tabpanel" hidden><h3>Color contrast</h3><p class="sub">Check WCAG contrast ratios before choosing text and background colors.</p><div class="fields"><label class="field"><span>Text color</span><input class="input" type="color" id="textColor" value="#d6a0b3"></label><label class="field"><span>Background</span><input class="input" type="color" id="bgColor" value="#121113"></label></div><div id="contrastSample" class="contrast-sample">Nicholas Game Productions</div><p id="contrastResult" class="fine" role="status"></p><button class="btn" id="swapColors">Swap colors</button></div><div data-pane="text" role="tabpanel" hidden><h3>Text lab</h3><p class="sub">Count, clean and transform text locally.</p><label class="field"><span>Input</span><textarea id="labText" spellcheck="false"></textarea></label><p class="fine" id="labStats" role="status"></p><div class="actions"><button class="btn" data-transform="upper">UPPERCASE</button><button class="btn" data-transform="lower">lowercase</button><button class="btn" data-transform="trim">Trim lines</button><button class="btn" data-transform="unique">Unique lines</button><button class="btn" data-transform="sort">Sort lines</button><button class="btn" data-copy="labText">Copy</button></div></div><div data-pane="password" role="tabpanel" hidden><h3>Password generator</h3><p class="sub">Cryptographically random passwords. Generated locally; never saved.</p><label class="field"><span>Length (16–128)</span><input class="input" id="passLength" type="number" min="16" max="128" value="24"></label><label><input type="checkbox" id="passSymbols" checked> Include symbols</label><label class="field"><span>Generated password</span><input class="input" id="passOutput" readonly autocomplete="off" spellcheck="false"></label><div class="actions"><button class="btn primary" id="genPassword">Generate</button><button class="btn" data-copy="passOutput">Copy</button></div><p class="fine" id="passNote"></p></div><div data-pane="mc" role="tabpanel" hidden><h3>Minecraft color preview</h3><p class="sub">Preview legacy 1.12.2 color and formatting codes for chat, MOTDs and prefixes.</p><label class="field"><span>Text with &amp; or § codes</span><textarea id="mcText">&amp;6&amp;lNicholasSMP &amp;8| &amp;bSurvival</textarea></label><div id="mcSwatches" class="mc-swatches" aria-label="Color codes"></div><div class="mc-preview" id="mcPreview" aria-live="polite"></div><div class="actions"><button class="btn" id="mcSection">Copy § codes</button><button class="btn" id="mcAmp">Copy &amp; codes</button><button class="btn" id="mcPlain">Copy plain text</button></div></div><div data-pane="image" role="tabpanel" hidden><h3>Image converter</h3><p class="sub">Resize and convert images locally. Nothing is uploaded.</p><label class="field"><span>Image (up to 20 MB)</span><input class="input" type="file" id="imageFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp"></label><div class="fields"><label class="field"><span>Width (px)</span><input class="input" type="number" id="imageWidth" min="1" max="4096" value="512"></label><label class="field"><span>Height (px)</span><input class="input" type="number" id="imageHeight" min="1" max="4096" value="512"></label></div><label class="prefs-check"><input type="checkbox" id="imageLock" checked> Keep aspect ratio</label><div class="fields"><label class="field"><span>Format</span><select id="imageFormat"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select></label><label class="field"><span>Quality</span><input type="range" id="imageQuality" min="10" max="100" value="90"></label></div><div class="image-preview" id="imagePreview"><canvas id="imageCanvas" hidden></canvas></div><p id="imageNote" class="fine" role="status">Select an image.</p><button class="btn primary" id="imageDownload" disabled>Convert &amp; download</button></div><div data-pane="tellraw" role="tabpanel" hidden><h3>Minecraft tellraw builder</h3><p class="sub">Build a Java 1.12.2 command with JSON escaping handled for you.</p><label class="field"><span>Target</span><input class="input" id="tellTarget" value="@a" placeholder="@a or player name"></label><label class="field"><span>Message</span><textarea id="tellText">Welcome to NicholasSMP!</textarea></label><div class="fields"><label class="field"><span>Color</span><select id="tellColor"><option>white</option><option>gold</option><option>aqua</option><option>green</option><option>red</option><option>yellow</option><option>gray</option><option>dark_purple</option><option>blue</option></select></label><label class="prefs-check"><input type="checkbox" id="tellBold"> Bold</label></div><div class="mc-preview" id="tellPreview"></div><label class="field"><span>Command</span><textarea id="tellOutput" readonly></textarea></label><p class="fine" id="tellNote"></p><button class="btn" data-copy="tellOutput">Copy command</button></div><div data-pane="device" role="tabpanel" hidden><h3>Device information</h3><p class="sub">Local browser capabilities, useful for troubleshooting the client.</p><pre id="deviceOutput" class="device-output"></pre><div class="actions"><button class="btn" id="deviceRefresh">Refresh</button><button class="btn" id="deviceCopy">Copy report</button></div></div>
-<div data-pane="coords" role="tabpanel" hidden><h3>Nether coordinates &amp; chunks</h3><p class="sub">Java 1.12.2 horizontal coordinates. Y stays the same for this calculator.</p><label class="field"><span>Starting dimension</span><select id="coordDim"><option value="overworld">Overworld → Nether</option><option value="nether">Nether → Overworld</option></select></label><div class="fields"><label class="field"><span>X</span><input class="input" type="number" id="coordX" value="0" step="any"></label><label class="field"><span>Z</span><input class="input" type="number" id="coordZ" value="0" step="any"></label></div><pre class="device-output" id="coordResult"></pre><button class="btn" id="coordCopy">Copy result</button></div>
-<div data-pane="commands" role="tabpanel" hidden><h3>Minecraft command builder</h3><p class="sub">Java 1.12.2 commands. Review before running as an operator.</p><label class="field"><span>Command</span><select id="cmdKind"><option value="give">Give item</option><option value="tp">Teleport to coordinates</option><option value="effect">Apply potion effect</option><option value="gamemode">Gamemode</option></select></label><label class="field"><span>Player / selector</span><input class="input" id="cmdTarget" value="@p"></label><label class="field"><span id="cmdArgsLabel">Item ID, amount, data</span><input class="input" id="cmdArgs" value="minecraft:diamond 1 0"></label><textarea id="cmdOutput" readonly aria-label="Generated command"></textarea><p class="fine" id="cmdNote"></p><button class="btn" data-copy="cmdOutput">Copy command</button></div>
-<div data-pane="motd" role="tabpanel" hidden><h3>Server MOTD</h3><p class="sub">Two lines with legacy Minecraft color codes. Export a server.properties entry.</p><label class="field"><span>Line 1</span><input class="input" id="motdOne" maxlength="160" value="&amp;6&amp;lNicholasSMP"></label><label class="field"><span>Line 2</span><input class="input" id="motdTwo" maxlength="160" value="&amp;bSurvival &amp;8| &amp;aOneBlock"></label><div class="motd-preview"><div class="motd-icon">MC</div><div><strong>Minecraft Server</strong><div id="motdPreview"></div></div></div><textarea id="motdOutput" readonly aria-label="Server properties MOTD"></textarea><div class="actions"><button class="btn" data-copy="motdOutput">Copy server.properties line</button><button class="btn" id="motdRaw">Copy colored text</button></div></div>
-<div data-pane="regex" role="tabpanel" hidden><h3>Regex tester</h3><p class="sub">Find matches using JavaScript regex. Runs in a disposable worker with a time limit.</p><div class="fields"><label class="field"><span>Pattern</span><input class="input" id="regexPattern" value="\b\w+\b" maxlength="250"></label><label class="field"><span>Flags</span><input class="input" id="regexFlags" value="gi" maxlength="7"></label></div><label class="field"><span>Text</span><textarea id="regexText" maxlength="10000">NicholasSMP NGP Client</textarea></label><button class="btn primary" id="regexRun">Test pattern</button><pre class="device-output" id="regexOutput" role="status"></pre></div><div data-pane="stacks" role="tabpanel" hidden><h3>Stack calculator</h3><label class="field"><span>Items</span><input class="input" id="stackCount" type="number" value="1728"></label><label class="field"><span>Stack size</span><select id="stackSize"><option>64</option><option>16</option><option>1</option></select></label><div class="actions"><button class="btn primary" id="stacksRun">Calculate</button><button class="btn" id="stacksCopy">Copy result</button></div><pre class="device-output extra-result" id="stacksResult" role="status"></pre></div><div data-pane="distance" role="tabpanel" hidden><h3>Coordinate distance</h3><label class="field"><span>From (X Y Z)</span><input class="input" id="distFrom" type="text" value="0 64 0"></label><label class="field"><span>To (X Y Z)</span><input class="input" id="distTo" type="text" value="120 70 -80"></label><div class="actions"><button class="btn primary" id="distanceRun">Calculate</button><button class="btn" id="distanceCopy">Copy result</button></div><pre class="device-output extra-result" id="distanceResult" role="status"></pre></div><div data-pane="bytes" role="tabpanel" hidden><h3>File sizes</h3><label class="field"><span>Size</span><input class="input" id="byteValue" type="number" value="1"></label><label class="field"><span>Unit</span><select id="byteUnit"><option>B</option><option>KB</option><option>MB</option><option>GB</option><option>KiB</option><option>MiB</option><option>GiB</option></select></label><div class="actions"><button class="btn primary" id="bytesRun">Calculate</button><button class="btn" id="bytesCopy">Copy result</button></div><pre class="device-output extra-result" id="bytesResult" role="status"></pre></div><div data-pane="rgb" role="tabpanel" hidden><h3>Color converter</h3><label class="field"><span>HEX color</span><input class="input" id="rgbHex" type="text" value="#190d14"></label><input id="rgbPicker" type="color" value="#190d14" aria-label="Pick color"><div id="rgbSample" class="contrast-sample"></div><div class="actions"><button class="btn primary" id="rgbRun">Calculate</button><button class="btn" id="rgbCopy">Copy result</button></div><pre class="device-output extra-result" id="rgbResult" role="status"></pre></div><div data-pane="url" role="tabpanel" hidden><h3>URL inspector</h3><p class="sub">Inspect a link without visiting it.</p><label class="field"><span>URL</span><input class="input" id="urlValue" type="text" value="https://example.com/path?key=value#section"></label><div class="actions"><button class="btn primary" id="urlRun">Calculate</button><button class="btn" id="urlCopy">Copy result</button></div><pre class="device-output extra-result" id="urlResult" role="status"></pre></div><div data-pane="duration" role="tabpanel" hidden><h3>Duration calculator</h3><label class="field"><span>First (HH:MM:SS)</span><input class="input" id="durationA" type="text" value="01:30:00"></label><label class="field"><span>Operation</span><select id="durationOp"><option>Add</option><option>Subtract</option></select></label><label class="field"><span>Second (HH:MM:SS)</span><input class="input" id="durationB" type="text" value="00:45:30"></label><div class="actions"><button class="btn primary" id="durationRun">Calculate</button><button class="btn" id="durationCopy">Copy result</button></div><pre class="device-output extra-result" id="durationResult" role="status"></pre></div><div data-pane="jsondiff" role="tabpanel" hidden><h3>JSON compare</h3><p class="sub">Ignores object key order.</p><label class="field"><span>Before</span><textarea id="diffA" maxlength="50000">{"enabled":true}</textarea></label><label class="field"><span>After</span><textarea id="diffB" maxlength="50000">{"enabled":false}</textarea></label><div class="actions"><button class="btn primary" id="jsondiffRun">Calculate</button><button class="btn" id="jsondiffCopy">Copy result</button></div><pre class="device-output extra-result" id="jsondiffResult" role="status"></pre></div><div data-pane="picker" role="tabpanel" hidden><h3>Random picker</h3><p class="sub">One entry per line. Draws without replacement.</p><label class="field"><span>Entries</span><textarea id="pickEntries" maxlength="50000"></textarea></label><button class="btn" id="pickReset">Reset draw</button><div class="actions"><button class="btn primary" id="pickerRun">Pick one</button><button class="btn" id="pickerCopy">Copy result</button></div><pre class="device-output extra-result" id="pickerResult" role="status"></pre></div><div data-pane="filehash" role="tabpanel" hidden><h3>File checksum</h3><p class="sub">Local file hashing, up to 64 MB. Nothing uploaded.</p><label class="field"><span>File</span><input class="input" id="checksumInput" type="file" value=""></label><label class="field"><span>Algorithm</span><select id="hashAlgorithm"><option>SHA-256</option><option>SHA-512</option></select></label><div class="actions"><button class="btn primary" id="filehashRun">Calculate</button><button class="btn" id="filehashCopy">Copy result</button></div><pre class="device-output extra-result" id="filehashResult" role="status"></pre></div></div></div></section><section id="workspace" data-route="workspace" class="section" hidden><div class="sectionhead"><div><h2>Workspace</h2><p class="sub">Your own notes, tasks, snippets and timers. Saved in this browser, not shared with other visitors.</p></div><span class="label" id="noteState" role="status"></span></div><div class="panel"><label class="field"><span>Notes</span><textarea id="scratchpad" rows="7" maxlength="100000" placeholder="Write something here…"></textarea></label><div class="actions"><button class="btn primary" id="copyNotes">Copy notes</button><button class="btn" id="downloadNotes">Download .txt</button><button class="btn ghost" id="clearNotes">Clear</button></div><p class="fine" id="noteCount"></p></div><div class="workspace-split"><div class="panel"><h3>Task list</h3><form id="taskForm" class="task-form"><input class="input" id="taskInput" maxlength="180" placeholder="Add a task…" required><button class="btn primary" type="submit">Add</button></form><div id="taskList"></div><p class="fine" id="taskCount"></p><button class="btn ghost" id="clearDone">Clear completed</button></div><div class="panel"><h3>Focus timer</h3><div id="timerDisplay" class="timer-display" role="timer">25:00</div><label class="field"><span>Minutes</span><input type="number" class="input" id="timerMinutes" min="1" max="180" value="25"></label><div class="actions"><button class="btn primary" id="timerStart">Start</button><button class="btn" id="timerReset">Reset</button></div><p class="fine" id="timerNote" role="status">Runs while you browse the site.</p></div></div><div class="workspace-split"><div class="panel"><h3>Snippets</h3><p class="sub">Commands and code saved on this device.</p><label class="field"><span>Name</span><input class="input" id="snippetName" type="text" value=""></label><label class="field"><span>Content</span><textarea id="snippetText" maxlength="50000"></textarea></label><div class="actions"><button class="btn primary" id="saveSnippet">Save snippet</button><button class="btn" id="cancelSnippet">New</button><button class="btn" id="exportSnippets">Export JSON</button><label class="btn import-btn">Import JSON<input id="importSnippets" type="file" accept=".json,application/json"></label></div><p id="snippetNote" class="fine" role="status"></p><input class="input" id="snippetSearch" type="search" placeholder="Search snippets" aria-label="Search snippets"><div id="snippetList"></div></div><div class="panel"><h3>Stopwatch</h3><div class="timer-display" id="watchTime">00:00.0</div><div class="actions"><button class="btn primary" id="watchToggle">Start</button><button class="btn" id="watchLap">Lap</button><button class="btn" id="watchReset">Reset</button><button class="btn" id="watchCopy">Copy laps</button></div><pre id="watchLaps" class="device-output"></pre></div></div></section><section id="updates" data-route="updates" class="section" hidden><div class="sectionhead"><div><h2>Updates</h2><p class="sub">Recent public repository activity on GitHub. This is not a release changelog.</p></div><button class="btn" id="refreshUpdates">↻ Refresh</button></div><div class="panel"><div class="updates" id="updateList"><p class="notice">Loading public repositories…</p></div><a class="btn ghost" style="margin-top:14px" href="https://github.com/nicholasgameproductions-rgb?tab=repositories" target="_blank" rel="noopener">All repositories ↗</a></div></section></main><audio id="musicAudio" preload="auto" playsinline></audio><footer class="wrap footer"><span>nicholas game productions / 2026</span><nav aria-label="Footer navigation"><a href="/">profile</a><a href="https://github.com/nicholasgameproductions-rgb" target="_blank" rel="noopener">github ↗</a><button class="text-button" id="sharePage" type="button">share page</button><button class="text-button" id="backTop">back to top ↑</button></nav></footer><dialog id="commandMenu" aria-labelledby="commandTitle"><div class="command-head"><h3 id="commandTitle">Go to…</h3><button class="btn ghost" id="closeCommand" aria-label="Close search">Esc</button></div><input class="input" id="commandInput" type="search" placeholder="Find a project, tool or page" aria-label="Find a project, tool or page"><div id="commandResults"></div></dialog><dialog id="prefsDialog" aria-labelledby="prefsTitle"><div class="command-head"><h3 id="prefsTitle">Settings</h3><button class="btn ghost" id="closePrefs">Close</button></div><div class="prefs-group"><h4>Display</h4><label class="field"><span>Appearance</span><select id="appearance"><option value="graphite">Original dark</option><option value="light">Light (accessibility)</option></select></label></div><div class="prefs-group"><h4>Background effects</h4><p class="fine">Move your mouse to change the wind.</p><label class="field"><span>Background weather</span><select id="profileSnow"><option value="snow">Snow</option><option value="rain">Rain</option><option value="off">Off</option></select></label><label class="field"><span>Weather intensity</span><select id="profileSnowDensity"><option value="low">Normal</option><option value="high">Heavy</option></select></label><label class="prefs-check"><input type="checkbox" id="profileShowPlace" checked> Show profile label</label><label class="prefs-check"><input type="checkbox" id="profileAnimate" checked> Animated NGP text</label></div><div class="prefs-group"><h4>Playback &amp; accessibility</h4><label class="prefs-check"><input type="checkbox" id="reduceFx"> Reduce other animations</label><label class="prefs-check"><input type="checkbox" id="startMusic" checked> Try to play music on arrival</label><label class="prefs-check"><input type="checkbox" id="showClock" checked> Show local clock on home</label></div><p class="fine">Sound and accessibility preferences apply only to your browser. NGP Hub’s public design is fixed.</p><div class="actions"><button class="btn ghost" id="copyPublicLink" type="button">Copy public hub link</button></div><div class="actions"><button class="btn" id="resetPrefs">Reset appearance</button></div></dialog><div class="toast" id="toast" role="status" hidden></div><div class="music-dock" id="musicDock"><div class="dock-wrap"><a class="dock-song" href="/music/"><span class="dock-icon">♫</span><span><strong id="dockTitle">Nightcrawler - Instrumental Slowed</strong><small id="dockArtist">fam0uz</small></span></a><div class="dock-controls"><button class="btn ghost" id="dockPrev" aria-label="Previous track">‹‹</button><button class="btn primary" id="dockPlay" aria-label="Play">▶</button><button class="btn ghost" id="dockNext" aria-label="Next track">››</button><div class="volume-shell volume-dock" id="dockVolumeShell" data-open="false" data-muted="false"><button type="button" class="btn ghost volume-dock-trigger volume-trigger" id="dockVolToggle" aria-label="Volume controls" aria-expanded="false" aria-controls="dockVolPanel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4V4Z"/><path class="sound-on" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="sound-off" d="m15 9 6 6m0-6-6 6"/></svg></button><div class="volume-fold" id="dockVolPanel"><label for="dockVolume" class="volume-caption">Volume <span id="dockVolPercent">25%</span></label><input id="dockVolume" type="range" min="0" max="100" value="25" aria-label="Music volume"><button type="button" class="text-button volume-mute" id="dockMute" aria-pressed="false">mute</button></div></div><a class="btn ghost dock-library" href="/music/">Playlist</a></div></div><div class="dock-progress" aria-hidden="true"><span id="dockProgress"></span></div></div><div class="enter-screen" id="enterScreen" role="dialog" aria-modal="true" aria-label="Enter NGP Hub" hidden><div class="enter-inner"><button id="enterSound" class="enter-button"><img class="entry-avatar" src="/nicholasgp-avatar.png" width="88" height="88" alt=""><span class="entry-name">nicholasgp</span><span class="entry-action">click to enter</span></button><button class="quiet-enter" id="enterQuiet">enter without music</button></div></div><script src="/site.js?v=302" defer></script><script src="/music-catalog.js?v=261" defer></script><script src="/music-player.js?v=302" defer></script><script src="/extras.js?v=308" defer></script><script src="/studio.js?v=303" defer></script><script src="/game.js?v=261" defer></script><script src="/workbench.js?v=303" defer></script><script src="/utility-pack.js?v=261" defer></script><script src="/typing-studio.js?v=302" defer></script><script src="/hub-effects.js?v=305" defer></script><script src="/weather-interaction.js?v=308" defer></script><div class="ngp-weather" aria-hidden="true"><div class="snowfield"><span class="snowfall" style="--x:2.00%;--y:17.98vh;--size:13px;--opacity:0.72;--duration:13s;--delay:-2.210s;--drift:-24px">❅</span><span class="snowfall" style="--x:39.31%;--y:76.08vh;--size:15px;--opacity:0.82;--duration:20s;--delay:-15.761s;--drift:-5px">❅</span><span class="snowfall" style="--x:76.62%;--y:40.17vh;--size:17px;--opacity:0.92;--duration:15s;--delay:-6.091s;--drift:14px">❅</span><span class="snowfall" style="--x:13.93%;--y:4.27vh;--size:19px;--opacity:0.72;--duration:22s;--delay:-0.530s;--drift:-15px">❅</span><span class="snowfall" style="--x:51.24%;--y:62.36vh;--size:21px;--opacity:0.82;--duration:17s;--delay:-10.916s;--drift:4px">❅</span><span class="snowfall" style="--x:88.55%;--y:26.46vh;--size:13px;--opacity:0.92;--duration:24s;--delay:-6.244s;--drift:23px">❅</span><span class="snowfall" style="--x:25.86%;--y:84.55vh;--size:15px;--opacity:0.72;--duration:19s;--delay:-16.686s;--drift:-6px">❅</span><span class="snowfall" style="--x:63.17%;--y:48.65vh;--size:17px;--opacity:0.82;--duration:14s;--delay:-6.947s;--drift:13px">❅</span><span class="snowfall" style="--x:0.48%;--y:12.74vh;--size:19px;--opacity:0.92;--duration:21s;--delay:-2.400s;--drift:-16px">❅</span><span class="snowfall" style="--x:37.79%;--y:70.84vh;--size:21px;--opacity:0.72;--duration:16s;--delay:-11.717s;--drift:3px">❅</span><span class="snowfall" style="--x:75.10%;--y:34.93vh;--size:13px;--opacity:0.82;--duration:23s;--delay:-8.058s;--drift:22px">❅</span><span class="snowfall" style="--x:12.41%;--y:93.03vh;--size:15px;--opacity:0.92;--duration:18s;--delay:-17.431s;--drift:-7px">❅</span><span class="snowfall" style="--x:49.72%;--y:57.12vh;--size:17px;--opacity:0.72;--duration:13s;--delay:-7.623s;--drift:12px">❅</span><span class="snowfall" style="--x:87.03%;--y:21.22vh;--size:19px;--opacity:0.82;--duration:20s;--delay:-4.089s;--drift:-17px">❅</span><span class="snowfall" style="--x:24.34%;--y:79.31vh;--size:21px;--opacity:0.92;--duration:15s;--delay:-12.337s;--drift:2px">❅</span><span class="snowfall" style="--x:61.65%;--y:43.41vh;--size:13px;--opacity:0.72;--duration:22s;--delay:-9.691s;--drift:21px">❅</span><span class="snowfall" style="--x:98.96%;--y:7.50vh;--size:15px;--opacity:0.82;--duration:17s;--delay:-0.995s;--drift:-8px">❅</span><span class="snowfall" style="--x:36.27%;--y:65.60vh;--size:17px;--opacity:0.92;--duration:24s;--delay:-16.238s;--drift:11px">❅</span><span class="snowfall" style="--x:73.58%;--y:29.69vh;--size:19px;--opacity:0.72;--duration:19s;--delay:-5.598s;--drift:-18px">❅</span><span class="snowfall" style="--x:10.89%;--y:87.79vh;--size:21px;--opacity:0.82;--duration:14s;--delay:-12.777s;--drift:1px">❅</span><span class="snowfall" style="--x:48.20%;--y:51.88vh;--size:13px;--opacity:0.92;--duration:21s;--delay:-11.144s;--drift:20px">❅</span><span class="snowfall" style="--x:85.51%;--y:15.98vh;--size:15px;--opacity:0.72;--duration:16s;--delay:-2.379s;--drift:-9px">❅</span><span class="snowfall" style="--x:22.82%;--y:74.07vh;--size:17px;--opacity:0.82;--duration:23s;--delay:-17.635s;--drift:10px">❅</span><span class="snowfall" style="--x:60.13%;--y:38.17vh;--size:19px;--opacity:0.92;--duration:18s;--delay:-6.926s;--drift:-19px">❅</span></div><div class="rainfield"><span class="drop" style="--x:2.00%;--y:17.98vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.00s;--delay:-0.170s"><span class="rain-streak"></span></span><span class="drop" style="--x:39.31%;--y:76.08vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.14s;--delay:-0.898s"><span class="rain-streak"></span></span><span class="drop" style="--x:76.62%;--y:40.17vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.28s;--delay:-0.520s"><span class="rain-streak"></span></span><span class="drop" style="--x:13.93%;--y:4.27vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.42s;--delay:-0.034s"><span class="rain-streak"></span></span><span class="drop" style="--x:51.24%;--y:62.36vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.56s;--delay:-1.002s"><span class="rain-streak"></span></span><span class="drop" style="--x:88.55%;--y:26.46vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.70s;--delay:-0.442s"><span class="rain-streak"></span></span><span class="drop" style="--x:25.86%;--y:84.55vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.84s;--delay:-1.616s"><span class="rain-streak"></span></span><span class="drop" style="--x:63.17%;--y:48.65vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.00s;--delay:-0.496s"><span class="rain-streak"></span></span><span class="drop" style="--x:0.48%;--y:12.74vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.14s;--delay:-0.130s"><span class="rain-streak"></span></span><span class="drop" style="--x:37.79%;--y:70.84vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.28s;--delay:-0.937s"><span class="rain-streak"></span></span><span class="drop" style="--x:75.10%;--y:34.93vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.42s;--delay:-0.497s"><span class="rain-streak"></span></span><span class="drop" style="--x:12.41%;--y:93.03vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.56s;--delay:-1.511s"><span class="rain-streak"></span></span><span class="drop" style="--x:49.72%;--y:57.12vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.70s;--delay:-0.997s"><span class="rain-streak"></span></span><span class="drop" style="--x:87.03%;--y:21.22vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.84s;--delay:-0.376s"><span class="rain-streak"></span></span><span class="drop" style="--x:24.34%;--y:79.31vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.00s;--delay:-0.822s"><span class="rain-streak"></span></span><span class="drop" style="--x:61.65%;--y:43.41vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.14s;--delay:-0.502s"><span class="rain-streak"></span></span><span class="drop" style="--x:98.96%;--y:7.50vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.28s;--delay:-0.075s"><span class="rain-streak"></span></span><span class="drop" style="--x:36.27%;--y:65.60vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.42s;--delay:-0.961s"><span class="rain-streak"></span></span><span class="drop" style="--x:73.58%;--y:29.69vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.56s;--delay:-0.460s"><span class="rain-streak"></span></span><span class="drop" style="--x:10.89%;--y:87.79vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.70s;--delay:-1.551s"><span class="rain-streak"></span></span><span class="drop" style="--x:48.20%;--y:51.88vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.84s;--delay:-0.976s"><span class="rain-streak"></span></span><span class="drop" style="--x:85.51%;--y:15.98vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.00s;--delay:-0.149s"><span class="rain-streak"></span></span><span class="drop" style="--x:22.82%;--y:74.07vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.14s;--delay:-0.874s"><span class="rain-streak"></span></span><span class="drop" style="--x:60.13%;--y:38.17vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.28s;--delay:-0.493s"><span class="rain-streak"></span></span><span class="drop" style="--x:97.44%;--y:2.26vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.42s;--delay:-0.004s"><span class="rain-streak"></span></span><span class="drop" style="--x:34.75%;--y:60.36vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.56s;--delay:-0.969s"><span class="rain-streak"></span></span><span class="drop" style="--x:72.06%;--y:24.46vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.70s;--delay:-0.406s"><span class="rain-streak"></span></span><span class="drop" style="--x:9.37%;--y:82.55vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.84s;--delay:-1.577s"><span class="rain-streak"></span></span><span class="drop" style="--x:46.68%;--y:46.65vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.00s;--delay:-0.475s"><span class="rain-streak"></span></span><span class="drop" style="--x:83.99%;--y:10.74vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.14s;--delay:-0.106s"><span class="rain-streak"></span></span><span class="drop" style="--x:21.30%;--y:68.84vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.28s;--delay:-0.910s"><span class="rain-streak"></span></span><span class="drop" style="--x:58.61%;--y:32.93vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.42s;--delay:-0.467s"><span class="rain-streak"></span></span><span class="drop" style="--x:95.92%;--y:91.03vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.56s;--delay:-1.477s"><span class="rain-streak"></span></span><span class="drop" style="--x:33.23%;--y:55.12vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.70s;--delay:-0.961s"><span class="rain-streak"></span></span><span class="drop" style="--x:70.54%;--y:19.22vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.84s;--delay:-0.337s"><span class="rain-streak"></span></span><span class="drop" style="--x:7.85%;--y:77.31vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.00s;--delay:-0.801s"><span class="rain-streak"></span></span><span class="drop" style="--x:45.16%;--y:41.41vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.14s;--delay:-0.478s"><span class="rain-streak"></span></span><span class="drop" style="--x:82.47%;--y:5.50vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.28s;--delay:-0.048s"><span class="rain-streak"></span></span><span class="drop" style="--x:19.78%;--y:63.60vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.42s;--delay:-0.931s"><span class="rain-streak"></span></span><span class="drop" style="--x:57.09%;--y:27.69vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.56s;--delay:-0.426s"><span class="rain-streak"></span></span><span class="drop" style="--x:94.40%;--y:85.79vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.70s;--delay:-1.515s"><span class="rain-streak"></span></span><span class="drop" style="--x:31.71%;--y:49.88vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.84s;--delay:-0.937s"><span class="rain-streak"></span></span><span class="drop" style="--x:69.02%;--y:13.98vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.00s;--delay:-0.127s"><span class="rain-streak"></span></span><span class="drop" style="--x:6.33%;--y:72.07vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.14s;--delay:-0.850s"><span class="rain-streak"></span></span><span class="drop" style="--x:43.64%;--y:36.17vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.28s;--delay:-0.465s"><span class="rain-streak"></span></span><span class="drop" style="--x:80.95%;--y:94.26vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.42s;--delay:-1.394s"><span class="rain-streak"></span></span><span class="drop" style="--x:18.26%;--y:58.36vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.56s;--delay:-0.935s"><span class="rain-streak"></span></span><span class="drop" style="--x:55.57%;--y:22.45vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.70s;--delay:-0.370s"><span class="rain-streak"></span></span><span class="drop" style="--x:92.88%;--y:80.55vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.84s;--delay:-1.538s"><span class="rain-streak"></span></span><span class="drop" style="--x:30.19%;--y:44.64vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.00s;--delay:-0.454s"><span class="rain-streak"></span></span><span class="drop" style="--x:67.50%;--y:8.74vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.14s;--delay:-0.082s"><span class="rain-streak"></span></span><span class="drop" style="--x:4.81%;--y:66.83vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.28s;--delay:-0.883s"><span class="rain-streak"></span></span><span class="drop" style="--x:42.12%;--y:30.93vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.42s;--delay:-0.437s"><span class="rain-streak"></span></span><span class="drop" style="--x:79.43%;--y:89.03vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.56s;--delay:-1.444s"><span class="rain-streak"></span></span><span class="drop" style="--x:16.74%;--y:53.12vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.70s;--delay:-0.925s"><span class="rain-streak"></span></span><span class="drop" style="--x:54.05%;--y:17.22vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.84s;--delay:-0.298s"><span class="rain-streak"></span></span><span class="drop" style="--x:91.36%;--y:75.31vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.00s;--delay:-0.780s"><span class="rain-streak"></span></span><span class="drop" style="--x:28.67%;--y:39.41vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.14s;--delay:-0.454s"><span class="rain-streak"></span></span><span class="drop" style="--x:65.98%;--y:3.50vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.28s;--delay:-0.020s"><span class="rain-streak"></span></span><span class="drop" style="--x:3.29%;--y:61.60vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.42s;--delay:-0.900s"><span class="rain-streak"></span></span><span class="drop" style="--x:40.60%;--y:25.69vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.56s;--delay:-0.393s"><span class="rain-streak"></span></span><span class="drop" style="--x:77.91%;--y:83.79vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.70s;--delay:-1.479s"><span class="rain-streak"></span></span><span class="drop" style="--x:15.22%;--y:47.88vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.84s;--delay:-0.898s"><span class="rain-streak"></span></span><span class="drop" style="--x:52.53%;--y:11.98vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.00s;--delay:-0.106s"><span class="rain-streak"></span></span><span class="drop" style="--x:89.84%;--y:70.07vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.14s;--delay:-0.826s"><span class="rain-streak"></span></span><span class="drop" style="--x:27.15%;--y:34.17vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.28s;--delay:-0.438s"><span class="rain-streak"></span></span><span class="drop" style="--x:64.46%;--y:92.26vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.42s;--delay:-1.364s"><span class="rain-streak"></span></span><span class="drop" style="--x:1.77%;--y:56.36vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.56s;--delay:-0.902s"><span class="rain-streak"></span></span><span class="drop" style="--x:39.08%;--y:20.45vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.70s;--delay:-0.334s"><span class="rain-streak"></span></span><span class="drop" style="--x:76.39%;--y:78.55vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.84s;--delay:-1.498s"><span class="rain-streak"></span></span><span class="drop" style="--x:13.70%;--y:42.64vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.00s;--delay:-0.432s"><span class="rain-streak"></span></span><span class="drop" style="--x:51.01%;--y:6.74vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.14s;--delay:-0.057s"><span class="rain-streak"></span></span><span class="drop" style="--x:88.32%;--y:64.83vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.28s;--delay:-0.856s"><span class="rain-streak"></span></span><span class="drop" style="--x:25.63%;--y:28.93vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.42s;--delay:-0.407s"><span class="rain-streak"></span></span><span class="drop" style="--x:62.94%;--y:87.02vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.56s;--delay:-1.411s"><span class="rain-streak"></span></span><span class="drop" style="--x:0.25%;--y:51.12vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.70s;--delay:-0.888s"><span class="rain-streak"></span></span><span class="drop" style="--x:37.56%;--y:15.21vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.84s;--delay:-0.259s"><span class="rain-streak"></span></span><span class="drop" style="--x:74.87%;--y:73.31vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.00s;--delay:-0.759s"><span class="rain-streak"></span></span><span class="drop" style="--x:12.18%;--y:37.41vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.14s;--delay:-0.429s"><span class="rain-streak"></span></span><span class="drop" style="--x:49.49%;--y:95.50vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.28s;--delay:-1.273s"><span class="rain-streak"></span></span><span class="drop" style="--x:86.80%;--y:59.60vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.42s;--delay:-0.870s"><span class="rain-streak"></span></span><span class="drop" style="--x:24.11%;--y:23.69vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.56s;--delay:-0.360s"><span class="rain-streak"></span></span><span class="drop" style="--x:61.42%;--y:81.79vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.70s;--delay:-1.443s"><span class="rain-streak"></span></span><span class="drop" style="--x:98.73%;--y:45.88vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.84s;--delay:-0.859s"><span class="rain-streak"></span></span><span class="drop" style="--x:36.04%;--y:9.98vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.00s;--delay:-0.085s"><span class="rain-streak"></span></span><span class="drop" style="--x:73.35%;--y:68.07vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.14s;--delay:-0.801s"><span class="rain-streak"></span></span><span class="drop" style="--x:10.66%;--y:32.17vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.28s;--delay:-0.411s"><span class="rain-streak"></span></span><span class="drop" style="--x:47.97%;--y:90.26vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.42s;--delay:-1.333s"><span class="rain-streak"></span></span><span class="drop" style="--x:85.28%;--y:54.36vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.56s;--delay:-0.869s"><span class="rain-streak"></span></span><span class="drop" style="--x:22.59%;--y:18.45vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.70s;--delay:-0.298s"><span class="rain-streak"></span></span><span class="drop" style="--x:59.90%;--y:76.55vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.84s;--delay:-1.459s"><span class="rain-streak"></span></span><span class="drop" style="--x:97.21%;--y:40.64vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.00s;--delay:-0.411s"><span class="rain-streak"></span></span><span class="drop" style="--x:34.52%;--y:4.74vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.14s;--delay:-0.033s"><span class="rain-streak"></span></span><span class="drop" style="--x:71.83%;--y:62.83vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.28s;--delay:-0.828s"><span class="rain-streak"></span></span><span class="drop" style="--x:9.14%;--y:26.93vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.42s;--delay:-0.377s"><span class="rain-streak"></span></span><span class="drop" style="--x:46.45%;--y:85.02vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.56s;--delay:-1.378s"><span class="rain-streak"></span></span><span class="drop" style="--x:83.76%;--y:49.12vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.70s;--delay:-0.852s"><span class="rain-streak"></span></span><span class="drop" style="--x:21.07%;--y:13.21vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.84s;--delay:-0.220s"><span class="rain-streak"></span></span><span class="drop" style="--x:58.38%;--y:71.31vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.00s;--delay:-0.737s"><span class="rain-streak"></span></span><span class="drop" style="--x:95.69%;--y:35.40vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.14s;--delay:-0.405s"><span class="rain-streak"></span></span><span class="drop" style="--x:33.00%;--y:93.50vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.28s;--delay:-1.246s"><span class="rain-streak"></span></span><span class="drop" style="--x:70.31%;--y:57.59vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.42s;--delay:-0.840s"><span class="rain-streak"></span></span><span class="drop" style="--x:7.62%;--y:21.69vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.56s;--delay:-0.327s"><span class="rain-streak"></span></span><span class="drop" style="--x:44.93%;--y:79.79vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.70s;--delay:-1.407s"><span class="rain-streak"></span></span><span class="drop" style="--x:82.24%;--y:43.88vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.84s;--delay:-0.820s"><span class="rain-streak"></span></span><span class="drop" style="--x:19.55%;--y:7.98vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.00s;--delay:-0.064s"><span class="rain-streak"></span></span><span class="drop" style="--x:56.86%;--y:66.07vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.14s;--delay:-0.777s"><span class="rain-streak"></span></span><span class="drop" style="--x:94.17%;--y:30.17vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.28s;--delay:-0.384s"><span class="rain-streak"></span></span><span class="drop" style="--x:31.48%;--y:88.26vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.42s;--delay:-1.303s"><span class="rain-streak"></span></span><span class="drop" style="--x:68.79%;--y:52.36vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.56s;--delay:-0.836s"><span class="rain-streak"></span></span><span class="drop" style="--x:6.10%;--y:16.45vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.70s;--delay:-0.261s"><span class="rain-streak"></span></span><span class="drop" style="--x:43.41%;--y:74.55vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.84s;--delay:-1.420s"><span class="rain-streak"></span></span><span class="drop" style="--x:80.72%;--y:38.64vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.00s;--delay:-0.390s"><span class="rain-streak"></span></span><span class="drop" style="--x:18.03%;--y:2.74vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.14s;--delay:-0.009s"><span class="rain-streak"></span></span><span class="drop" style="--x:55.34%;--y:60.83vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.28s;--delay:-0.801s"><span class="rain-streak"></span></span><span class="drop" style="--x:92.65%;--y:24.93vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.42s;--delay:-0.346s"><span class="rain-streak"></span></span><span class="drop" style="--x:29.96%;--y:83.02vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.56s;--delay:-1.345s"><span class="rain-streak"></span></span><span class="drop" style="--x:67.27%;--y:47.12vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.70s;--delay:-0.816s"><span class="rain-streak"></span></span><span class="drop" style="--x:4.58%;--y:11.21vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.84s;--delay:-0.180s"><span class="rain-streak"></span></span><span class="drop" style="--x:41.89%;--y:69.31vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.00s;--delay:-0.716s"><span class="rain-streak"></span></span></div></div></body></html>
+nicholasgp</textarea></label>
+                  <p class="fine" id="svgCount">
+                  </p>
+                  <div class="fields">
+                    <label class="field"><span>Text color</span><input class="input" id="svgColor" type="color" value="#dcb6c9"></label><label class="field"><span>Background color</span><input class="input" id="svgBackground" type="color" value="#190f15"></label>
+                  </div>
+                  <label class="prefs-check"><input type="checkbox" id="svgTransparent" checked> Transparent background</label>
+                  <div class="fields">
+                    <label class="field"><span>Width (px)</span><input class="input" id="svgWidth" type="number" min="40" max="2400" value="600"></label><label class="field"><span>Height (px)</span><input class="input" id="svgHeight" type="number" min="20" max="1200" value="64"></label><label class="field"><span>Font size</span><input class="input" id="svgSize" type="number" min="8" max="160" value="24"></label><label class="field"><span>Font</span><select id="svgFont"><option>monospace</option><option>sans-serif</option><option>serif</option><option>system-ui</option><option>Courier New</option><option>Arial</option></select></label><label class="field"><span>Typing duration (ms)</span><input class="input" id="svgTime" type="number" min="100" max="30000" value="3500"></label><label class="field"><span>Hold (ms)</span><input class="input" id="svgPause" type="number" min="0" max="30000" value="500"></label>
+                  </div>
+                  <details class="svg-advanced">
+                    <summary>Advanced settings</summary>
+                    <div class="fields">
+                      <label class="field"><span>Delay per phrase (ms)</span><input class="input" id="svgDelay" type="number" min="0" max="30000" value="0"></label><label class="field"><span>Padding (px)</span><input class="input" id="svgPadding" type="number" min="0" max="100" value="8"></label><label class="field"><span>Font weight</span><input class="input" id="svgWeight" type="number" min="100" max="900" value="500"></label><label class="field"><span>Letter spacing (px)</span><input class="input" id="svgSpacing" type="number" min="-10" max="30" value="0"></label>
+                    </div>
+                    <label class="prefs-check"><input type="checkbox" id="svgCenter" checked> Center horizontally</label><label class="prefs-check"><input type="checkbox" id="svgVCenter" checked> Center vertically</label><label class="prefs-check"><input type="checkbox" id="svgRepeat" checked> Loop animation</label><label class="prefs-check"><input type="checkbox" id="svgMultiline"> Stack phrases</label>
+                  </details>
+                  <div class="actions">
+                    <button class="btn ghost" id="svgReset">Reset</button><button class="btn ghost" id="svgSave">Save preset locally</button><button class="btn ghost" id="svgLoad">Load saved preset</button>
+                  </div>
+                </div>
+                <div class="svg-preview-side">
+                  <div class="svg-preview-top">
+                    <span>Live preview</span><button class="text-button" id="svgReplay">Replay</button>
+                  </div>
+                  <div class="svg-preview-stage" id="svgStage" data-surface="dark">
+                    <img id="svgPreview" alt="Animated text preview">
+                  </div>
+                  <div class="svg-preview-options">
+                    <label class="field"><span>Preview surface</span><select id="svgSurface"><option value="dark">Dark</option><option value="light">Light</option><option value="checker">Transparency grid</option><option value="rose">Rose</option></select></label><span id="svgDimensions" class="fine"></span>
+                  </div>
+                  <p class="fine" id="svgNote" aria-live="polite">
+                  </p>
+                  <div class="svg-export">
+                    <h4>Share or export</h4>
+                    <label class="field"><span>Embed format</span><select id="svgFormat"><option value="svg">SVG · GitHub / web</option><option value="gif">GIF · Discord / chat</option></select></label>
+                    <p id="svgFormatNote" class="fine">
+                    </p>
+                    <label class="field"><span>Direct image URL</span><textarea id="svgPublicURL" readonly rows="3" aria-label="Generated public image URL"></textarea></label>
+                    <div class="actions">
+                      <button class="btn primary" id="copySVG">Copy image URL</button><button class="btn" id="copyMarkdown">Markdown</button><button class="btn" id="svgCopyHTML">HTML</button><button class="btn" id="svgDownload">Download</button><a class="btn ghost" id="openSVG" target="_blank" rel="noopener">Open image ↗</a><button class="btn ghost" id="svgShareEditor">Share editable settings</button>
+                    </div>
+                    <p class="fine">SVG previews are generated locally with the NGP renderer. Public URLs contain the text and settings you enter; share only what you want others to see.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div data-pane="json" role="tabpanel" hidden>
+              <h3>JSON formatter</h3>
+              <p class="sub">Format, minify or validate JSON without uploading it.</p>
+              <label class="field"><span>Input</span><textarea id="jsonInput" spellcheck="false">{"project":"NGP","active":true}</textarea></label>
+              <div class="actions">
+                <button class="btn primary" id="formatJSON">Format</button><button class="btn" id="minifyJSON">Minify</button><button class="btn" id="validateJSON">Validate</button>
+              </div>
+              <label class="field"><span>Result</span><textarea id="jsonOutput" readonly></textarea></label><button class="btn" data-copy="jsonOutput">Copy result</button>
+              <p class="fine" id="jsonNote" role="status">
+              </p>
+            </div>
+            <div data-pane="encode" role="tabpanel" hidden>
+              <h3>Text encoder</h3>
+              <p class="sub">Convert Unicode text to and from Base64 or URL encoding.</p>
+              <label class="field"><span>Input</span><textarea id="encodeInput" spellcheck="false"></textarea></label>
+              <div class="fields">
+                <label class="field"><span>Format</span><select id="encodeType"><option value="base64">Base64</option><option value="url">URL component</option></select></label><label class="field"><span>Operation</span><select id="encodeMode"><option value="encode">Encode</option><option value="decode">Decode</option></select></label>
+              </div>
+              <button class="btn primary" id="convert">Convert</button><label class="field"><span>Result</span><textarea id="encodeOutput" readonly></textarea></label><button class="btn" data-copy="encodeOutput">Copy result</button>
+              <p class="fine" id="encodeNote" role="status">
+              </p>
+            </div>
+            <div data-pane="hash" role="tabpanel" hidden>
+              <h3>SHA-256 hash</h3>
+              <p class="sub">Generate a SHA-256 fingerprint of a text string or local file.</p>
+              <label class="field"><span>Text</span><textarea id="hashInput"></textarea></label><label class="field"><span>Or select a file (up to 50 MB)</span><input class="input" type="file" id="hashFile"></label><button class="btn primary" id="hashBtn">Generate hash</button><label class="field"><span>SHA-256 (hex)</span><textarea id="hashOutput" readonly></textarea></label><button class="btn" data-copy="hashOutput">Copy hash</button>
+              <p class="fine" id="hashNote" role="status">
+              </p>
+            </div>
+            <div data-pane="time" role="tabpanel" hidden>
+              <h3>Unix timestamp</h3>
+              <p class="sub">Convert seconds or milliseconds to UTC and local time.</p>
+              <label class="field"><span>Timestamp</span><input class="input" id="timestamp" inputmode="numeric"></label><label class="field"><span>Unit</span><select id="timestampUnit"><option value="s">Seconds</option><option value="ms">Milliseconds</option></select></label>
+              <div class="actions">
+                <button class="btn primary" id="convertTime">Convert</button><button class="btn" id="nowTime">Use current time</button>
+              </div>
+              <label class="field"><span>Result</span><textarea id="timeOutput" readonly></textarea></label><button class="btn" data-copy="timeOutput">Copy result</button>
+            </div>
+            <div data-pane="uuid" role="tabpanel" hidden>
+              <h3>UUID generator</h3>
+              <p class="sub">Generate random version 4 UUIDs locally using browser cryptography.</p>
+              <label class="field"><span>Quantity (1–100)</span><input type="number" class="input" id="uuidCount" min="1" max="100" value="5"></label><button class="btn primary" id="generateUUID">Generate</button><label class="field"><span>UUIDs</span><textarea id="uuidOutput" readonly rows="7"></textarea></label><button class="btn" data-copy="uuidOutput">Copy UUIDs</button>
+            </div>
+            <div data-pane="color" role="tabpanel" hidden>
+              <h3>Color contrast</h3>
+              <p class="sub">Check WCAG contrast ratios before choosing text and background colors.</p>
+              <div class="fields">
+                <label class="field"><span>Text color</span><input class="input" type="color" id="textColor" value="#d6a0b3"></label><label class="field"><span>Background</span><input class="input" type="color" id="bgColor" value="#121113"></label>
+              </div>
+              <div id="contrastSample" class="contrast-sample">Nicholas Game Productions</div>
+              <p id="contrastResult" class="fine" role="status">
+              </p>
+              <button class="btn" id="swapColors">Swap colors</button>
+            </div>
+            <div data-pane="text" role="tabpanel" hidden>
+              <h3>Text lab</h3>
+              <p class="sub">Count, clean and transform text locally.</p>
+              <label class="field"><span>Input</span><textarea id="labText" spellcheck="false"></textarea></label>
+              <p class="fine" id="labStats" role="status">
+              </p>
+              <div class="actions">
+                <button class="btn" data-transform="upper">UPPERCASE</button><button class="btn" data-transform="lower">lowercase</button><button class="btn" data-transform="trim">Trim lines</button><button class="btn" data-transform="unique">Unique lines</button><button class="btn" data-transform="sort">Sort lines</button><button class="btn" data-copy="labText">Copy</button>
+              </div>
+            </div>
+            <div data-pane="password" role="tabpanel" hidden>
+              <h3>Password generator</h3>
+              <p class="sub">Cryptographically random passwords. Generated locally; never saved.</p>
+              <label class="field"><span>Length (16–128)</span><input class="input" id="passLength" type="number" min="16" max="128" value="24"></label><label><input type="checkbox" id="passSymbols" checked> Include symbols</label><label class="field"><span>Generated password</span><input class="input" id="passOutput" readonly autocomplete="off" spellcheck="false"></label>
+              <div class="actions">
+                <button class="btn primary" id="genPassword">Generate</button><button class="btn" data-copy="passOutput">Copy</button>
+              </div>
+              <p class="fine" id="passNote">
+              </p>
+            </div>
+            <div data-pane="mc" role="tabpanel" hidden>
+              <h3>Minecraft color preview</h3>
+              <p class="sub">Preview legacy 1.12.2 color and formatting codes for chat, MOTDs and prefixes.</p>
+              <label class="field"><span>Text with &amp; or § codes</span><textarea id="mcText">&amp;6&amp;lNicholasSMP &amp;8| &amp;bSurvival</textarea></label>
+              <div id="mcSwatches" class="mc-swatches" aria-label="Color codes">
+              </div>
+              <div class="mc-preview" id="mcPreview" aria-live="polite">
+              </div>
+              <div class="actions">
+                <button class="btn" id="mcSection">Copy § codes</button><button class="btn" id="mcAmp">Copy &amp; codes</button><button class="btn" id="mcPlain">Copy plain text</button>
+              </div>
+            </div>
+            <div data-pane="image" role="tabpanel" hidden>
+              <h3>Image converter</h3>
+              <p class="sub">Resize and convert images locally. Nothing is uploaded.</p>
+              <label class="field"><span>Image (up to 20 MB)</span><input class="input" type="file" id="imageFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp"></label>
+              <div class="fields">
+                <label class="field"><span>Width (px)</span><input class="input" type="number" id="imageWidth" min="1" max="4096" value="512"></label><label class="field"><span>Height (px)</span><input class="input" type="number" id="imageHeight" min="1" max="4096" value="512"></label>
+              </div>
+              <label class="prefs-check"><input type="checkbox" id="imageLock" checked> Keep aspect ratio</label>
+              <div class="fields">
+                <label class="field"><span>Format</span><select id="imageFormat"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select></label><label class="field"><span>Quality</span><input type="range" id="imageQuality" min="10" max="100" value="90"></label>
+              </div>
+              <div class="image-preview" id="imagePreview">
+                <canvas id="imageCanvas" hidden></canvas>
+              </div>
+              <p id="imageNote" class="fine" role="status">Select an image.</p>
+              <button class="btn primary" id="imageDownload" disabled>Convert &amp; download</button>
+            </div>
+            <div data-pane="tellraw" role="tabpanel" hidden>
+              <h3>Minecraft tellraw builder</h3>
+              <p class="sub">Build a Java 1.12.2 command with JSON escaping handled for you.</p>
+              <label class="field"><span>Target</span><input class="input" id="tellTarget" value="@a" placeholder="@a or player name"></label><label class="field"><span>Message</span><textarea id="tellText">Welcome to NicholasSMP!</textarea></label>
+              <div class="fields">
+                <label class="field"><span>Color</span><select id="tellColor"><option>white</option><option>gold</option><option>aqua</option><option>green</option><option>red</option><option>yellow</option><option>gray</option><option>dark_purple</option><option>blue</option></select></label><label class="prefs-check"><input type="checkbox" id="tellBold"> Bold</label>
+              </div>
+              <div class="mc-preview" id="tellPreview">
+              </div>
+              <label class="field"><span>Command</span><textarea id="tellOutput" readonly></textarea></label>
+              <p class="fine" id="tellNote">
+              </p>
+              <button class="btn" data-copy="tellOutput">Copy command</button>
+            </div>
+            <div data-pane="device" role="tabpanel" hidden>
+              <h3>Device information</h3>
+              <p class="sub">Local browser capabilities, useful for troubleshooting the client.</p>
+              <pre id="deviceOutput" class="device-output"></pre>
+              <div class="actions">
+                <button class="btn" id="deviceRefresh">Refresh</button><button class="btn" id="deviceCopy">Copy report</button>
+              </div>
+            </div>
+            <div data-pane="coords" role="tabpanel" hidden>
+              <h3>Nether coordinates &amp; chunks</h3>
+              <p class="sub">Java 1.12.2 horizontal coordinates. Y stays the same for this calculator.</p>
+              <label class="field"><span>Starting dimension</span><select id="coordDim"><option value="overworld">Overworld → Nether</option><option value="nether">Nether → Overworld</option></select></label>
+              <div class="fields">
+                <label class="field"><span>X</span><input class="input" type="number" id="coordX" value="0" step="any"></label><label class="field"><span>Z</span><input class="input" type="number" id="coordZ" value="0" step="any"></label>
+              </div>
+              <pre class="device-output" id="coordResult"></pre><button class="btn" id="coordCopy">Copy result</button>
+            </div>
+            <div data-pane="commands" role="tabpanel" hidden>
+              <h3>Minecraft command builder</h3>
+              <p class="sub">Java 1.12.2 commands. Review before running as an operator.</p>
+              <label class="field"><span>Command</span><select id="cmdKind"><option value="give">Give item</option><option value="tp">Teleport to coordinates</option><option value="effect">Apply potion effect</option><option value="gamemode">Gamemode</option></select></label><label class="field"><span>Player / selector</span><input class="input" id="cmdTarget" value="@p"></label><label class="field"><span id="cmdArgsLabel">Item ID, amount, data</span><input class="input" id="cmdArgs" value="minecraft:diamond 1 0"></label><textarea id="cmdOutput" readonly aria-label="Generated command"></textarea>
+              <p class="fine" id="cmdNote">
+              </p>
+              <button class="btn" data-copy="cmdOutput">Copy command</button>
+            </div>
+            <div data-pane="motd" role="tabpanel" hidden>
+              <h3>Server MOTD</h3>
+              <p class="sub">Two lines with legacy Minecraft color codes. Export a server.properties entry.</p>
+              <label class="field"><span>Line 1</span><input class="input" id="motdOne" maxlength="160" value="&amp;6&amp;lNicholasSMP"></label><label class="field"><span>Line 2</span><input class="input" id="motdTwo" maxlength="160" value="&amp;bSurvival &amp;8| &amp;aOneBlock"></label>
+              <div class="motd-preview">
+                <div class="motd-icon">MC</div>
+                <div>
+                  <strong>Minecraft Server</strong>
+                  <div id="motdPreview">
+                  </div>
+                </div>
+              </div>
+              <textarea id="motdOutput" readonly aria-label="Server properties MOTD"></textarea>
+              <div class="actions">
+                <button class="btn" data-copy="motdOutput">Copy server.properties line</button><button class="btn" id="motdRaw">Copy colored text</button>
+              </div>
+            </div>
+            <div data-pane="regex" role="tabpanel" hidden>
+              <h3>Regex tester</h3>
+              <p class="sub">Find matches using JavaScript regex. Runs in a disposable worker with a time limit.</p>
+              <div class="fields">
+                <label class="field"><span>Pattern</span><input class="input" id="regexPattern" value="\b\w+\b" maxlength="250"></label><label class="field"><span>Flags</span><input class="input" id="regexFlags" value="gi" maxlength="7"></label>
+              </div>
+              <label class="field"><span>Text</span><textarea id="regexText" maxlength="10000">NicholasSMP NGP Client</textarea></label><button class="btn primary" id="regexRun">Test pattern</button><pre class="device-output" id="regexOutput" role="status"></pre>
+            </div>
+            <div data-pane="stacks" role="tabpanel" hidden>
+              <h3>Stack calculator</h3>
+              <label class="field"><span>Items</span><input class="input" id="stackCount" type="number" value="1728"></label><label class="field"><span>Stack size</span><select id="stackSize"><option>64</option><option>16</option><option>1</option></select></label>
+              <div class="actions">
+                <button class="btn primary" id="stacksRun">Calculate</button><button class="btn" id="stacksCopy">Copy result</button>
+              </div>
+              <pre class="device-output extra-result" id="stacksResult" role="status"></pre>
+            </div>
+            <div data-pane="distance" role="tabpanel" hidden>
+              <h3>Coordinate distance</h3>
+              <label class="field"><span>From (X Y Z)</span><input class="input" id="distFrom" type="text" value="0 64 0"></label><label class="field"><span>To (X Y Z)</span><input class="input" id="distTo" type="text" value="120 70 -80"></label>
+              <div class="actions">
+                <button class="btn primary" id="distanceRun">Calculate</button><button class="btn" id="distanceCopy">Copy result</button>
+              </div>
+              <pre class="device-output extra-result" id="distanceResult" role="status"></pre>
+            </div>
+            <div data-pane="bytes" role="tabpanel" hidden>
+              <h3>File sizes</h3>
+              <label class="field"><span>Size</span><input class="input" id="byteValue" type="number" value="1"></label><label class="field"><span>Unit</span><select id="byteUnit"><option>B</option><option>KB</option><option>MB</option><option>GB</option><option>KiB</option><option>MiB</option><option>GiB</option></select></label>
+              <div class="actions">
+                <button class="btn primary" id="bytesRun">Calculate</button><button class="btn" id="bytesCopy">Copy result</button>
+              </div>
+              <pre class="device-output extra-result" id="bytesResult" role="status"></pre>
+            </div>
+            <div data-pane="rgb" role="tabpanel" hidden>
+              <h3>Color converter</h3>
+              <label class="field"><span>HEX color</span><input class="input" id="rgbHex" type="text" value="#190d14"></label><input id="rgbPicker" type="color" value="#190d14" aria-label="Pick color">
+              <div id="rgbSample" class="contrast-sample">
+              </div>
+              <div class="actions">
+                <button class="btn primary" id="rgbRun">Calculate</button><button class="btn" id="rgbCopy">Copy result</button>
+              </div>
+              <pre class="device-output extra-result" id="rgbResult" role="status"></pre>
+            </div>
+            <div data-pane="url" role="tabpanel" hidden>
+              <h3>URL inspector</h3>
+              <p class="sub">Inspect a link without visiting it.</p>
+              <label class="field"><span>URL</span><input class="input" id="urlValue" type="text" value="https://example.com/path?key=value#section"></label>
+              <div class="actions">
+                <button class="btn primary" id="urlRun">Calculate</button><button class="btn" id="urlCopy">Copy result</button>
+              </div>
+              <pre class="device-output extra-result" id="urlResult" role="status"></pre>
+            </div>
+            <div data-pane="duration" role="tabpanel" hidden>
+              <h3>Duration calculator</h3>
+              <label class="field"><span>First (HH:MM:SS)</span><input class="input" id="durationA" type="text" value="01:30:00"></label><label class="field"><span>Operation</span><select id="durationOp"><option>Add</option><option>Subtract</option></select></label><label class="field"><span>Second (HH:MM:SS)</span><input class="input" id="durationB" type="text" value="00:45:30"></label>
+              <div class="actions">
+                <button class="btn primary" id="durationRun">Calculate</button><button class="btn" id="durationCopy">Copy result</button>
+              </div>
+              <pre class="device-output extra-result" id="durationResult" role="status"></pre>
+            </div>
+            <div data-pane="jsondiff" role="tabpanel" hidden>
+              <h3>JSON compare</h3>
+              <p class="sub">Ignores object key order.</p>
+              <label class="field"><span>Before</span><textarea id="diffA" maxlength="50000">{"enabled":true}</textarea></label><label class="field"><span>After</span><textarea id="diffB" maxlength="50000">{"enabled":false}</textarea></label>
+              <div class="actions">
+                <button class="btn primary" id="jsondiffRun">Calculate</button><button class="btn" id="jsondiffCopy">Copy result</button>
+              </div>
+              <pre class="device-output extra-result" id="jsondiffResult" role="status"></pre>
+            </div>
+            <div data-pane="picker" role="tabpanel" hidden>
+              <h3>Random picker</h3>
+              <p class="sub">One entry per line. Draws without replacement.</p>
+              <label class="field"><span>Entries</span><textarea id="pickEntries" maxlength="50000"></textarea></label><button class="btn" id="pickReset">Reset draw</button>
+              <div class="actions">
+                <button class="btn primary" id="pickerRun">Pick one</button><button class="btn" id="pickerCopy">Copy result</button>
+              </div>
+              <pre class="device-output extra-result" id="pickerResult" role="status"></pre>
+            </div>
+            <div data-pane="filehash" role="tabpanel" hidden>
+              <h3>File checksum</h3>
+              <p class="sub">Local file hashing, up to 64 MB. Nothing uploaded.</p>
+              <label class="field"><span>File</span><input class="input" id="checksumInput" type="file" value=""></label><label class="field"><span>Algorithm</span><select id="hashAlgorithm"><option>SHA-256</option><option>SHA-512</option></select></label>
+              <div class="actions">
+                <button class="btn primary" id="filehashRun">Calculate</button><button class="btn" id="filehashCopy">Copy result</button>
+              </div>
+              <pre class="device-output extra-result" id="filehashResult" role="status"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="workspace" data-route="workspace" class="section" hidden>
+        <div class="sectionhead">
+          <div>
+            <h2>Workspace</h2>
+            <p class="sub">Your own notes, tasks, snippets and timers. Saved in this browser, not shared with other visitors.</p>
+          </div>
+          <span class="label" id="noteState" role="status"></span>
+        </div>
+        <div class="panel">
+          <label class="field"><span>Notes</span><textarea id="scratchpad" rows="7" maxlength="100000" placeholder="Write something here…"></textarea></label>
+          <div class="actions">
+            <button class="btn primary" id="copyNotes">Copy notes</button><button class="btn" id="downloadNotes">Download .txt</button><button class="btn ghost" id="clearNotes">Clear</button>
+          </div>
+          <p class="fine" id="noteCount">
+          </p>
+        </div>
+        <div class="workspace-split">
+          <div class="panel">
+            <h3>Task list</h3>
+            <form id="taskForm" class="task-form">
+              <input class="input" id="taskInput" maxlength="180" placeholder="Add a task…" required><button class="btn primary" type="submit">Add</button>
+            </form>
+            <div id="taskList">
+            </div>
+            <p class="fine" id="taskCount">
+            </p>
+            <button class="btn ghost" id="clearDone">Clear completed</button>
+          </div>
+          <div class="panel">
+            <h3>Focus timer</h3>
+            <div id="timerDisplay" class="timer-display" role="timer">25:00</div>
+            <label class="field"><span>Minutes</span><input type="number" class="input" id="timerMinutes" min="1" max="180" value="25"></label>
+            <div class="actions">
+              <button class="btn primary" id="timerStart">Start</button><button class="btn" id="timerReset">Reset</button>
+            </div>
+            <p class="fine" id="timerNote" role="status">Runs while you browse the site.</p>
+          </div>
+        </div>
+        <div class="workspace-split">
+          <div class="panel">
+            <h3>Snippets</h3>
+            <p class="sub">Commands and code saved on this device.</p>
+            <label class="field"><span>Name</span><input class="input" id="snippetName" type="text" value=""></label><label class="field"><span>Content</span><textarea id="snippetText" maxlength="50000"></textarea></label>
+            <div class="actions">
+              <button class="btn primary" id="saveSnippet">Save snippet</button><button class="btn" id="cancelSnippet">New</button><button class="btn" id="exportSnippets">Export JSON</button><label class="btn import-btn">Import JSON<input id="importSnippets" type="file" accept=".json,application/json"></label>
+            </div>
+            <p id="snippetNote" class="fine" role="status">
+            </p>
+            <input class="input" id="snippetSearch" type="search" placeholder="Search snippets" aria-label="Search snippets">
+            <div id="snippetList">
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Stopwatch</h3>
+            <div class="timer-display" id="watchTime">00:00.0</div>
+            <div class="actions">
+              <button class="btn primary" id="watchToggle">Start</button><button class="btn" id="watchLap">Lap</button><button class="btn" id="watchReset">Reset</button><button class="btn" id="watchCopy">Copy laps</button>
+            </div>
+            <pre id="watchLaps" class="device-output"></pre>
+          </div>
+        </div>
+      </section>
+      <section id="updates" data-route="updates" class="section" hidden>
+        <div class="sectionhead">
+          <div>
+            <h2>Updates</h2>
+            <p class="sub">Recent public repository activity on GitHub. This is not a release changelog.</p>
+          </div>
+          <button class="btn" id="refreshUpdates">↻ Refresh</button>
+        </div>
+        <div class="panel">
+          <div class="updates" id="updateList">
+            <p class="notice">Loading public repositories…</p>
+          </div>
+          <a class="btn ghost" style="margin-top:14px" href="https://github.com/nicholasgameproductions-rgb?tab=repositories" target="_blank" rel="noopener">All repositories ↗</a>
+        </div>
+      </section>
+    </main>
+    <audio id="musicAudio" preload="auto" playsinline></audio>
+    <footer class="wrap footer">
+      <span>nicholas game productions / 2026</span>
+      <nav aria-label="Footer navigation">
+        <a href="/">profile</a><a href="https://github.com/nicholasgameproductions-rgb" target="_blank" rel="noopener">github ↗</a><button class="text-button" id="sharePage" type="button">share page</button><button class="text-button" id="backTop">back to top ↑</button>
+      </nav>
+    </footer>
+    <dialog id="commandMenu" aria-labelledby="commandTitle">
+      <div class="command-head">
+        <h3 id="commandTitle">Go to…</h3>
+        <button class="btn ghost" id="closeCommand" aria-label="Close search">Esc</button>
+      </div>
+      <input class="input" id="commandInput" type="search" placeholder="Find a project, tool or page" aria-label="Find a project, tool or page">
+      <div id="commandResults">
+      </div>
+    </dialog>
+    <dialog id="prefsDialog" aria-labelledby="prefsTitle">
+      <div class="command-head">
+        <h3 id="prefsTitle">Settings</h3>
+        <button class="btn ghost" id="closePrefs">Close</button>
+      </div>
+      <div class="prefs-group">
+        <h4>Display</h4>
+        <label class="field"><span>Appearance</span><select id="appearance"><option value="graphite">Original dark</option><option value="light">Light (accessibility)</option></select></label>
+      </div>
+      <div class="prefs-group">
+        <h4>Background effects</h4>
+        <p class="fine">Move your mouse to change the wind.</p>
+        <label class="field"><span>Background weather</span><select id="profileSnow"><option value="snow">Snow</option><option value="rain">Rain</option><option value="off">Off</option></select></label><label class="field"><span>Weather intensity</span><select id="profileSnowDensity"><option value="low">Normal</option><option value="high">Heavy</option></select></label><label class="prefs-check"><input type="checkbox" id="profileShowPlace" checked> Show profile label</label><label class="prefs-check"><input type="checkbox" id="profileAnimate" checked> Animated NGP text</label>
+      </div>
+      <div class="prefs-group">
+        <h4>Playback &amp; accessibility</h4>
+        <label class="prefs-check"><input type="checkbox" id="reduceFx"> Reduce other animations</label><label class="prefs-check"><input type="checkbox" id="startMusic" checked> Try to play music on arrival</label><label class="prefs-check"><input type="checkbox" id="showClock" checked> Show local clock on home</label>
+      </div>
+      <p class="fine">Sound and accessibility preferences apply only to your browser. NGP Hub’s public design is fixed.</p>
+      <div class="actions">
+        <button class="btn ghost" id="copyPublicLink" type="button">Copy public hub link</button>
+      </div>
+      <div class="actions">
+        <button class="btn" id="resetPrefs">Reset appearance</button>
+      </div>
+    </dialog>
+    <div class="toast" id="toast" role="status" hidden>
+    </div>
+    <div class="music-dock" id="musicDock">
+      <div class="dock-wrap">
+        <a class="dock-song" href="/music/"><span class="dock-icon">♫</span><span><strong id="dockTitle">Nightcrawler - Instrumental Slowed</strong><small id="dockArtist">fam0uz</small></span></a>
+        <div class="dock-controls">
+          <button class="btn ghost" id="dockPrev" aria-label="Previous track">‹‹</button><button class="btn primary" id="dockPlay" aria-label="Play">▶</button><button class="btn ghost" id="dockNext" aria-label="Next track">››</button>
+          <div class="volume-shell volume-dock" id="dockVolumeShell" data-open="false" data-muted="false">
+            <button type="button" class="btn ghost volume-dock-trigger volume-trigger" id="dockVolToggle" aria-label="Volume controls" aria-expanded="false" aria-controls="dockVolPanel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4V4Z"/><path class="sound-on" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="sound-off" d="m15 9 6 6m0-6-6 6"/></svg></button>
+            <div class="volume-fold" id="dockVolPanel">
+              <label for="dockVolume" class="volume-caption">Volume <span id="dockVolPercent">25%</span></label><input id="dockVolume" type="range" min="0" max="100" value="25" aria-label="Music volume"><button type="button" class="text-button volume-mute" id="dockMute" aria-pressed="false">mute</button>
+            </div>
+          </div>
+          <a class="btn ghost dock-library" href="/music/">Playlist</a>
+        </div>
+      </div>
+      <div class="dock-progress" aria-hidden="true">
+        <span id="dockProgress"></span>
+      </div>
+    </div>
+    <div class="enter-screen" id="enterScreen" role="dialog" aria-modal="true" aria-label="Enter NGP Hub" hidden>
+      <div class="enter-inner">
+        <button id="enterSound" class="enter-button"><img class="entry-avatar" src="/nicholasgp-avatar.png" width="88" height="88" alt=""><span class="entry-name">nicholasgp</span><span class="entry-action">click to enter</span></button><button class="quiet-enter" id="enterQuiet">enter without music</button>
+      </div>
+    </div>
+    <script src="/site.js?v=302" defer></script>
+    <script src="/music-catalog.js?v=261" defer></script>
+    <script src="/music-player.js?v=302" defer></script>
+    <script src="/extras.js?v=308" defer></script>
+    <script src="/studio.js?v=303" defer></script>
+    <script src="/game.js?v=261" defer></script>
+    <script src="/workbench.js?v=303" defer></script>
+    <script src="/utility-pack.js?v=261" defer></script>
+    <script src="/typing-studio.js?v=302" defer></script>
+    <script src="/hub-effects.js?v=305" defer></script>
+    <script src="/weather-interaction.js?v=309" defer></script>
+    <div class="ngp-weather" aria-hidden="true">
+      <div class="snowfield">
+        <span class="snowfall" style="--x:2.00%;--y:17.98vh;--size:13px;--opacity:0.72;--duration:13s;--delay:-2.210s;--drift:-24px">❅</span>
+        <span class="snowfall" style="--x:39.31%;--y:76.08vh;--size:15px;--opacity:0.82;--duration:20s;--delay:-15.761s;--drift:-5px">❅</span>
+        <span class="snowfall" style="--x:76.62%;--y:40.17vh;--size:17px;--opacity:0.92;--duration:15s;--delay:-6.091s;--drift:14px">❅</span>
+        <span class="snowfall" style="--x:13.93%;--y:4.27vh;--size:19px;--opacity:0.72;--duration:22s;--delay:-0.530s;--drift:-15px">❅</span>
+        <span class="snowfall" style="--x:51.24%;--y:62.36vh;--size:21px;--opacity:0.82;--duration:17s;--delay:-10.916s;--drift:4px">❅</span>
+        <span class="snowfall" style="--x:88.55%;--y:26.46vh;--size:13px;--opacity:0.92;--duration:24s;--delay:-6.244s;--drift:23px">❅</span>
+        <span class="snowfall" style="--x:25.86%;--y:84.55vh;--size:15px;--opacity:0.72;--duration:19s;--delay:-16.686s;--drift:-6px">❅</span>
+        <span class="snowfall" style="--x:63.17%;--y:48.65vh;--size:17px;--opacity:0.82;--duration:14s;--delay:-6.947s;--drift:13px">❅</span>
+        <span class="snowfall" style="--x:0.48%;--y:12.74vh;--size:19px;--opacity:0.92;--duration:21s;--delay:-2.400s;--drift:-16px">❅</span>
+        <span class="snowfall" style="--x:37.79%;--y:70.84vh;--size:21px;--opacity:0.72;--duration:16s;--delay:-11.717s;--drift:3px">❅</span>
+        <span class="snowfall" style="--x:75.10%;--y:34.93vh;--size:13px;--opacity:0.82;--duration:23s;--delay:-8.058s;--drift:22px">❅</span>
+        <span class="snowfall" style="--x:12.41%;--y:93.03vh;--size:15px;--opacity:0.92;--duration:18s;--delay:-17.431s;--drift:-7px">❅</span>
+        <span class="snowfall" style="--x:49.72%;--y:57.12vh;--size:17px;--opacity:0.72;--duration:13s;--delay:-7.623s;--drift:12px">❅</span>
+        <span class="snowfall" style="--x:87.03%;--y:21.22vh;--size:19px;--opacity:0.82;--duration:20s;--delay:-4.089s;--drift:-17px">❅</span>
+        <span class="snowfall" style="--x:24.34%;--y:79.31vh;--size:21px;--opacity:0.92;--duration:15s;--delay:-12.337s;--drift:2px">❅</span>
+        <span class="snowfall" style="--x:61.65%;--y:43.41vh;--size:13px;--opacity:0.72;--duration:22s;--delay:-9.691s;--drift:21px">❅</span>
+        <span class="snowfall" style="--x:98.96%;--y:7.50vh;--size:15px;--opacity:0.82;--duration:17s;--delay:-0.995s;--drift:-8px">❅</span>
+        <span class="snowfall" style="--x:36.27%;--y:65.60vh;--size:17px;--opacity:0.92;--duration:24s;--delay:-16.238s;--drift:11px">❅</span>
+        <span class="snowfall" style="--x:73.58%;--y:29.69vh;--size:19px;--opacity:0.72;--duration:19s;--delay:-5.598s;--drift:-18px">❅</span>
+        <span class="snowfall" style="--x:10.89%;--y:87.79vh;--size:21px;--opacity:0.82;--duration:14s;--delay:-12.777s;--drift:1px">❅</span>
+        <span class="snowfall" style="--x:48.20%;--y:51.88vh;--size:13px;--opacity:0.92;--duration:21s;--delay:-11.144s;--drift:20px">❅</span>
+        <span class="snowfall" style="--x:85.51%;--y:15.98vh;--size:15px;--opacity:0.72;--duration:16s;--delay:-2.379s;--drift:-9px">❅</span>
+        <span class="snowfall" style="--x:22.82%;--y:74.07vh;--size:17px;--opacity:0.82;--duration:23s;--delay:-17.635s;--drift:10px">❅</span>
+        <span class="snowfall" style="--x:60.13%;--y:38.17vh;--size:19px;--opacity:0.92;--duration:18s;--delay:-6.926s;--drift:-19px">❅</span>
+      </div>
+      <div class="rainfield">
+        <span class="drop" style="--x:2.00%;--y:17.98vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.00s;--delay:-0.170s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:39.31%;--y:76.08vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.14s;--delay:-0.898s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:76.62%;--y:40.17vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.28s;--delay:-0.520s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:13.93%;--y:4.27vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.42s;--delay:-0.034s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:51.24%;--y:62.36vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.56s;--delay:-1.002s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:88.55%;--y:26.46vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.70s;--delay:-0.442s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:25.86%;--y:84.55vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.84s;--delay:-1.616s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:63.17%;--y:48.65vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.00s;--delay:-0.496s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:0.48%;--y:12.74vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.14s;--delay:-0.130s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:37.79%;--y:70.84vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.28s;--delay:-0.937s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:75.10%;--y:34.93vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.42s;--delay:-0.497s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:12.41%;--y:93.03vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.56s;--delay:-1.511s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:49.72%;--y:57.12vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.70s;--delay:-0.997s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:87.03%;--y:21.22vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.84s;--delay:-0.376s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:24.34%;--y:79.31vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.00s;--delay:-0.822s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:61.65%;--y:43.41vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.14s;--delay:-0.502s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:98.96%;--y:7.50vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.28s;--delay:-0.075s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:36.27%;--y:65.60vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.42s;--delay:-0.961s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:73.58%;--y:29.69vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.56s;--delay:-0.460s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:10.89%;--y:87.79vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.70s;--delay:-1.551s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:48.20%;--y:51.88vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.84s;--delay:-0.976s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:85.51%;--y:15.98vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.00s;--delay:-0.149s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:22.82%;--y:74.07vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.14s;--delay:-0.874s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:60.13%;--y:38.17vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.28s;--delay:-0.493s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:97.44%;--y:2.26vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.42s;--delay:-0.004s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:34.75%;--y:60.36vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.56s;--delay:-0.969s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:72.06%;--y:24.46vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.70s;--delay:-0.406s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:9.37%;--y:82.55vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.84s;--delay:-1.577s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:46.68%;--y:46.65vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.00s;--delay:-0.475s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:83.99%;--y:10.74vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.14s;--delay:-0.106s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:21.30%;--y:68.84vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.28s;--delay:-0.910s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:58.61%;--y:32.93vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.42s;--delay:-0.467s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:95.92%;--y:91.03vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.56s;--delay:-1.477s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:33.23%;--y:55.12vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.70s;--delay:-0.961s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:70.54%;--y:19.22vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.84s;--delay:-0.337s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:7.85%;--y:77.31vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.00s;--delay:-0.801s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:45.16%;--y:41.41vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.14s;--delay:-0.478s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:82.47%;--y:5.50vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.28s;--delay:-0.048s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:19.78%;--y:63.60vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.42s;--delay:-0.931s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:57.09%;--y:27.69vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.56s;--delay:-0.426s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:94.40%;--y:85.79vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.70s;--delay:-1.515s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:31.71%;--y:49.88vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.84s;--delay:-0.937s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:69.02%;--y:13.98vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.00s;--delay:-0.127s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:6.33%;--y:72.07vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.14s;--delay:-0.850s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:43.64%;--y:36.17vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.28s;--delay:-0.465s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:80.95%;--y:94.26vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.42s;--delay:-1.394s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:18.26%;--y:58.36vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.56s;--delay:-0.935s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:55.57%;--y:22.45vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.70s;--delay:-0.370s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:92.88%;--y:80.55vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.84s;--delay:-1.538s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:30.19%;--y:44.64vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.00s;--delay:-0.454s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:67.50%;--y:8.74vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.14s;--delay:-0.082s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:4.81%;--y:66.83vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.28s;--delay:-0.883s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:42.12%;--y:30.93vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.42s;--delay:-0.437s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:79.43%;--y:89.03vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.56s;--delay:-1.444s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:16.74%;--y:53.12vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.70s;--delay:-0.925s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:54.05%;--y:17.22vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.84s;--delay:-0.298s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:91.36%;--y:75.31vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.00s;--delay:-0.780s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:28.67%;--y:39.41vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.14s;--delay:-0.454s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:65.98%;--y:3.50vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.28s;--delay:-0.020s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:3.29%;--y:61.60vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.42s;--delay:-0.900s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:40.60%;--y:25.69vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.56s;--delay:-0.393s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:77.91%;--y:83.79vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.70s;--delay:-1.479s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:15.22%;--y:47.88vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.84s;--delay:-0.898s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:52.53%;--y:11.98vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.00s;--delay:-0.106s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:89.84%;--y:70.07vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.14s;--delay:-0.826s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:27.15%;--y:34.17vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.28s;--delay:-0.438s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:64.46%;--y:92.26vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.42s;--delay:-1.364s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:1.77%;--y:56.36vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.56s;--delay:-0.902s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:39.08%;--y:20.45vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.70s;--delay:-0.334s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:76.39%;--y:78.55vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.84s;--delay:-1.498s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:13.70%;--y:42.64vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.00s;--delay:-0.432s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:51.01%;--y:6.74vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.14s;--delay:-0.057s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:88.32%;--y:64.83vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.28s;--delay:-0.856s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:25.63%;--y:28.93vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.42s;--delay:-0.407s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:62.94%;--y:87.02vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.56s;--delay:-1.411s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:0.25%;--y:51.12vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.70s;--delay:-0.888s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:37.56%;--y:15.21vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.84s;--delay:-0.259s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:74.87%;--y:73.31vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.00s;--delay:-0.759s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:12.18%;--y:37.41vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.14s;--delay:-0.429s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:49.49%;--y:95.50vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.28s;--delay:-1.273s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:86.80%;--y:59.60vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.42s;--delay:-0.870s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:24.11%;--y:23.69vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.56s;--delay:-0.360s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:61.42%;--y:81.79vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.70s;--delay:-1.443s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:98.73%;--y:45.88vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.84s;--delay:-0.859s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:36.04%;--y:9.98vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.00s;--delay:-0.085s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:73.35%;--y:68.07vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.14s;--delay:-0.801s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:10.66%;--y:32.17vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.28s;--delay:-0.411s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:47.97%;--y:90.26vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.42s;--delay:-1.333s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:85.28%;--y:54.36vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.56s;--delay:-0.869s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:22.59%;--y:18.45vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.70s;--delay:-0.298s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:59.90%;--y:76.55vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.84s;--delay:-1.459s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:97.21%;--y:40.64vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.00s;--delay:-0.411s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:34.52%;--y:4.74vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.14s;--delay:-0.033s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:71.83%;--y:62.83vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.28s;--delay:-0.828s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:9.14%;--y:26.93vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.42s;--delay:-0.377s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:46.45%;--y:85.02vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.56s;--delay:-1.378s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:83.76%;--y:49.12vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.70s;--delay:-0.852s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:21.07%;--y:13.21vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.84s;--delay:-0.220s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:58.38%;--y:71.31vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.00s;--delay:-0.737s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:95.69%;--y:35.40vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.14s;--delay:-0.405s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:33.00%;--y:93.50vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.28s;--delay:-1.246s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:70.31%;--y:57.59vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.42s;--delay:-0.840s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:7.62%;--y:21.69vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.56s;--delay:-0.327s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:44.93%;--y:79.79vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.70s;--delay:-1.407s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:82.24%;--y:43.88vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.84s;--delay:-0.820s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:19.55%;--y:7.98vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.00s;--delay:-0.064s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:56.86%;--y:66.07vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.14s;--delay:-0.777s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:94.17%;--y:30.17vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.28s;--delay:-0.384s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:31.48%;--y:88.26vh;--size:1.0px;--length:18px;--opacity:0.35;--duration:1.42s;--delay:-1.303s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:68.79%;--y:52.36vh;--size:1.3px;--length:23px;--opacity:0.47;--duration:1.56s;--delay:-0.836s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:6.10%;--y:16.45vh;--size:1.6px;--length:28px;--opacity:0.59;--duration:1.70s;--delay:-0.261s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:43.41%;--y:74.55vh;--size:1.0px;--length:33px;--opacity:0.71;--duration:1.84s;--delay:-1.420s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:80.72%;--y:38.64vh;--size:1.3px;--length:38px;--opacity:0.35;--duration:1.00s;--delay:-0.390s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:18.03%;--y:2.74vh;--size:1.6px;--length:43px;--opacity:0.47;--duration:1.14s;--delay:-0.009s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:55.34%;--y:60.83vh;--size:1.0px;--length:18px;--opacity:0.59;--duration:1.28s;--delay:-0.801s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:92.65%;--y:24.93vh;--size:1.3px;--length:23px;--opacity:0.71;--duration:1.42s;--delay:-0.346s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:29.96%;--y:83.02vh;--size:1.6px;--length:28px;--opacity:0.35;--duration:1.56s;--delay:-1.345s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:67.27%;--y:47.12vh;--size:1.0px;--length:33px;--opacity:0.47;--duration:1.70s;--delay:-0.816s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:4.58%;--y:11.21vh;--size:1.3px;--length:38px;--opacity:0.59;--duration:1.84s;--delay:-0.180s"><span class="rain-streak"></span></span>
+        <span class="drop" style="--x:41.89%;--y:69.31vh;--size:1.6px;--length:43px;--opacity:0.71;--duration:1.00s;--delay:-0.716s"><span class="rain-streak"></span></span>
+      </div>
+    </div>
+  </body>
+</html>
