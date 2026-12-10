@@ -16,11 +16,6 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
   const random = (a, b) => a + Math.random() * (b - a);
   const lerp = (a, b, dt, time) => a + (b - a) * (1 - Math.exp(-dt / time));
-  const snowLayers = [
-    { weight: .49, radius: [0.65, 1.35], speed: [18, 38], alpha: [.32, .58], depth: .35 },
-    { weight: .36, radius: [1.2, 2.4], speed: [34, 66], alpha: [.45, .8], depth: .68 },
-    { weight: .15, radius: [2.5, 4.2], speed: [54, 100], alpha: [.22, .48], depth: 1 }
-  ];
   const rainLayers = [
     { weight: .46, length: [22, 38], speed: [650, 940], width: .7, alpha: .27, depth: .4 },
     { weight: .37, length: [38, 65], speed: [1000, 1440], width: 1, alpha: .43, depth: .7 },
@@ -28,7 +23,8 @@
   ];
 
   let width = 1, height = 1, ratio = 1, mode = '';
-  let flakes = [], drops = [], wet = [], sprites = [], spriteKey = '';
+  let flakes = [], drops = [], wet = [];
+  let sprite = null, spriteLight = null, powder = null;
   let frame = 0, last = 0, elapsed = 0, quality = 1, average = 16.7, tuneAt = 0;
   let wind = 0, pointer = null, pointerY = null, lastPointer = 0, gust = 0, scroll = 0;
   let lastY = window.scrollY || 0, lastWheel = -Infinity, bass = 0, testUntil = 0;
@@ -39,17 +35,11 @@
     return pick < planes[0].weight ? 0 : pick < planes[0].weight + planes[1].weight ? 1 : 2;
   }
 
-  function snowflake(index, anywhere = true) {
-    const band = layerFor(index, snowLayers);
-    const p = snowLayers[band];
-    return {
-      band, x: random(0, width), y: anywhere ? random(0, height) : -12,
-      radius: random(...p.radius), speed: random(...p.speed),
-      alpha: random(...p.alpha), phase: random(0, Math.PI * 2),
-      sway: random(6, 24), angle: random(0, Math.PI * 2), spin: random(-.55, .55),
-      variant: index % 6
-    };
-  }
+function snowflake(i,n) {
+  return {x:(i+Math.random())/n*width,y:Math.random()*height,phase:Math.random()*Math.PI*2,
+    speed:25+Math.random()*45,size:4+Math.random()*10,length:20,alpha:.30+Math.random()*.60,splash:0,splashX:0,crystal:i%3===0};
+}
+
 
   function raindrop(index, anywhere = true) {
     const band = layerFor(index, rainLayers);
@@ -101,86 +91,107 @@
       drops.length = Math.min(drops.length, count);
       while (drops.length < count) drops.push(raindrop(drops.length));
     } else {
-      const count = Math.round(clamp(width * height / 7200, 45, 230) * (heavy ? 1.65 : 1) * quality * (still ? .4 : 1));
+      const count = Math.round((heavy ? 34 : 22) * (still ? .4 : 1));
       flakes.length = Math.min(flakes.length, count);
-      while (flakes.length < count) flakes.push(snowflake(flakes.length));
+      while (flakes.length < count) flakes.push(snowflake(flakes.length, count));
     }
   }
 
-  // Six irregular flake silhouettes, with separate near/far focus.
-  // No snowflake characters or identical glowing circles.
-  function snowSprites(light) {
-    const key = light ? 'light' : 'dark';
-    if (spriteKey === key) return;
-    sprites = Array.from({ length: 18 }, (_, i) => {
-      const image = document.createElement('canvas');
-      image.width = image.height = 48;
-      const pen = image.getContext('2d');
-      const band = Math.floor(i / 6), variant = i % 6;
-      const rgb = light ? '100,88,104' : '243,244,249';
-      const phase = variant * 1.73;
-      if (band === 2) {
-        const fade = pen.createRadialGradient(24, 24, 2, 24, 24, 22);
-        fade.addColorStop(0, 'rgba(' + rgb + ',.8)');
-        fade.addColorStop(.48, 'rgba(' + rgb + ',.48)');
-        fade.addColorStop(1, 'rgba(' + rgb + ',0)');
-        pen.fillStyle = fade;
-        pen.fillRect(0, 0, 48, 48);
-      } else {
-        pen.fillStyle = 'rgb(' + rgb + ')';
-        pen.beginPath();
-        for (let j = 0; j < 12; j++) {
-          const a = j * Math.PI / 6;
-          const radius = 15 + Math.sin(j * 2.41 + phase) * 3.2 + Math.cos(j * 1.13 + phase) * 2;
-          const x = 24 + Math.cos(a) * radius;
-          const y = 24 + Math.sin(a) * radius * .86;
-          if (!j) pen.moveTo(x, y); else pen.lineTo(x, y);
-        }
-        pen.closePath();
-        pen.fill();
-        if (band === 1) {
-          pen.globalAlpha = .38;
-          pen.beginPath();
-          pen.arc(16 + variant, 18, 8, 0, Math.PI * 2);
-          pen.fill();
-        }
-      }
-      return image;
-    });
-    spriteKey = key;
-  }
+function snowWrap(x, width) {
+  const margin = 85;
+  const span = width + margin * 2;
+  return ((x + margin) % span + span) % span - margin;
+}
 
-  function snow(dt, light) {
-    snowSprites(light);
-    const seconds = dt / 1000;
-    const pulse = bass * bass;
-    for (let i = 0; i < flakes.length; i++) {
-      const p = flakes[i], plane = snowLayers[p.band];
-      const drift = Math.sin(elapsed * .00085 + p.phase + p.y * .005) * p.sway;
-      p.x += (drift + (wind * 43 + gust * 20) * plane.depth) * seconds;
-      p.y += (p.speed * (1 + pulse * .65) - scroll * .12 * plane.depth) * seconds;
-      p.angle += p.spin * seconds;
-      if (pointer !== null && pointerY !== null && dt) {
-        const dx = p.x - pointer, dy = p.y - pointerY;
-        const distance = Math.hypot(dx, dy);
-        if (distance > 2 && distance < 95) {
-          const force = (1 - distance / 95) * 40 * seconds * plane.depth;
-          p.x += dx / distance * force;
-          p.y += dy / distance * force;
+function snowStep(p, dt, w, h, wind, rain, scroll = 0) {
+  const seconds = dt / 1000;
+  const speed = p.speed * Math.max(rain ? 0.55 : 0.75, h / 850);
+  const drift = rain ? 0 : Math.sin(p.y * 0.009 + p.phase) * 7;
+  const depth = p.depth ?? 0.65;
+  const vx = wind * speed * (rain ? 0.4 : 1.85) + drift + scroll * .018 * depth;
+
+  p.x = snowWrap(p.x + vx * seconds, w);
+  p.y += (speed - scroll * .16 * depth) * seconds;
+  p.splash = Math.max(0, p.splash - seconds);
+
+  if (p.y > h + (rain ? 0 : 36)) {
+    if (rain) {
+      p.splashX = p.x;
+      p.splash = 0.23;
+    }
+    p.y = -p.length - 12;
+    p.x = snowWrap(p.x + Math.sin(p.phase + p.y) * 40, w);
+  } else if (p.y < -p.length - 48) {
+    p.y = h + 32;
+  }
+  return vx;
+}
+
+function weatherPulse(energy, strength = 1) {
+  const p = clamp(energy * strength, 0, 1);
+  // Keep the quiet baseline restrained, then open up on actual hits.
+  const hit = p * p;
+  return {
+    hit,
+    snowSpeed: 1 + hit * 4.2,
+    snowSize: 1 + hit * 1.25,
+    snowWind: hit * 1.5,
+    rainSpeed: hit,
+    rainLength: 1 + hit * .38,
+    rainWidth: 1 + hit * .08,
+    rainBrightness: 1 + hit * .34,
+    brightness: 1 + hit * 1.65
+  };
+}
+
+function snow(dt,light) {
+  const fx = weatherPulse(bass, 1.35);
+  const musicWind = Math.sin(elapsed * .004) * bass * 1.15;
+  const pointerKick = gust * 1.4;
+  if(!sprite || spriteLight!==light) {
+    sprite=document.createElement('canvas');
+    sprite.width=sprite.height=64;
+    const brush=sprite.getContext('2d');
+    brush.strokeStyle=light?'#806475':'#e8edf8';
+    brush.lineWidth=2.2;brush.lineCap='round';
+    brush.beginPath();
+    for(let arm=0;arm<6;arm++) {
+      const angle=arm*Math.PI/3, x=Math.cos(angle), y=Math.sin(angle);
+      brush.moveTo(32,32);brush.lineTo(32+x*25,32+y*25);
+      for(const d of [12,19]) {
+        for(const side of [-1,1]) {
+          const tip=angle+side*.65;
+          brush.moveTo(32+x*d,32+y*d);
+          brush.lineTo(32+x*d-Math.cos(tip)*7,32+y*d-Math.sin(tip)*7);
         }
       }
-      wrap(p, 24);
-      if (p.y > height + 18) Object.assign(p, snowflake(i, false));
-      else if (p.y < -24) p.y = height + 16;
-      const size = p.radius * (p.band === 2 ? 3 : 2.65);
-      ctx.globalAlpha = clamp(p.alpha * (1 + pulse * .4), 0, 1);
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.angle);
-      ctx.drawImage(sprites[p.band * 6 + p.variant], -size / 2, -size / 2, size, size);
-      ctx.restore();
     }
+    brush.stroke();
+    powder=document.createElement('canvas');powder.width=powder.height=32;
+    const fog=powder.getContext('2d');
+    const glow=fog.createRadialGradient(16,16,0,16,16,15);
+    glow.addColorStop(0,light?'rgba(125,100,122,.9)':'rgba(236,242,255,.95)');
+    glow.addColorStop(.28,light?'rgba(125,100,122,.6)':'rgba(236,242,255,.65)');
+    glow.addColorStop(1,'transparent');
+    fog.fillStyle=glow;fog.fillRect(0,0,32,32);
+    spriteLight=light;
   }
+  for(const p of flakes) {
+    const angle = Math.sin(p.phase + elapsed*.0012);
+    snowStep(p,dt*fx.snowSpeed,width,height,wind + angle*fx.snowWind + pointerKick + musicWind,false,scroll/fx.snowSpeed);
+    if(pointer!==null && pointerY!==null) {
+      const dx=p.x-pointer,dy=p.y-pointerY,dist2=dx*dx+dy*dy;
+      if(dist2>4 && dist2<180*180) {
+        const dist=Math.sqrt(dist2), push=(1-dist/180)*210*dt/1000;
+        p.x=snowWrap(p.x+dx/dist*push,width);p.y+=dy/dist*push;
+      }
+    }
+    ctx.globalAlpha=Math.min(1,p.alpha*fx.brightness);
+    const size=p.size*1.6*fx.snowSize;
+    ctx.drawImage(p.crystal?sprite:powder,p.x-size/2,p.y-size/2,size,size);
+  }
+}
+
 
   function rain(dt, light) {
     const seconds = dt / 1000;
@@ -228,16 +239,18 @@
   function windowGlass(dt, light) {
     if (root.dataset.glass === 'off' || reduced.matches || root.dataset.motion === 'off') return;
     if (mode === 'snow') {
-      ctx.fillStyle = light ? '#7b7280' : '#d7dde7';
-      ctx.globalAlpha = .05;
-      const edge = Math.min(70, width * .08);
-      ctx.fillRect(0, 0, 1, height);
-      ctx.fillRect(width - 1, 0, 1, height);
-      // Sparse frost only at the window edges; never a second snowfield.
-      for (let i = 0; i < 24; i++) {
-        const x = (i % 2 ? width - 1 : 0) + (i % 2 ? -1 : 1) * ((i * 23) % Math.max(1, edge));
-        const y = ((i * 137) % height);
-        ctx.fillRect(x, y, 1, 1 + i % 3);
+      const count = width < 650 ? 12 : 24;
+      while (wet.length < count) {
+        const i = wet.length;
+        const edge = Math.random() < .68;
+        const x = edge ? width * (i % 2 ? .76 + Math.random() * .23 : .01 + Math.random() * .23) : Math.random() * width;
+        wet.push({ x, y: Math.random() * height, r: .8 + Math.random() * 1.6 });
+      }
+      const fx = weatherPulse(bass, 1.35);
+      for (const p of wet) {
+        ctx.globalAlpha = .15 + fx.hit * .1;
+        const size = p.r * 5;
+        ctx.drawImage(powder, p.x - size / 2, p.y - size / 2, size, size);
       }
       return;
     }
@@ -283,7 +296,7 @@
     const dt = clamp(raw, 0, 50);
     elapsed += dt;
     const still = reduced.matches || root.dataset.motion === 'off';
-    if (!still && raw > 0 && raw < 150) {
+    if (!still && mode === 'rain' && raw > 0 && raw < 150) {
       average = lerp(average, raw, dt, 380);
       if (elapsed - tuneAt > 2400) {
         tuneAt = elapsed;
