@@ -27,14 +27,17 @@ async function discover(){
 }
 function openDiscover(){if(!$('discoverDialog').open)$('discoverDialog').showModal();void discover();}
 $('discoverWelcome').onclick=openDiscover;$('discoverOpen').onclick=openDiscover;$('discoverClose').onclick=()=>$('discoverDialog').close();$('discoverForm').onsubmit=e=>{e.preventDefault();void discover();};
-$('socialSettings').onclick=()=>{dialog.showModal();void show('settings');};$('closeFeatures').onclick=()=>dialog.close();for(const b of document.querySelectorAll('[data-feature]'))b.onclick=()=>show(b.dataset.feature);
+$('socialSettings').onclick=()=>{dialog.showModal();void show('settings');};
+$('editorDiscord').onclick=()=>{if(!me)return;if(!dialog.open)dialog.showModal();void show('discord/status');};
+async function discordShortcut(){const account=me;try{const d=await req('discord/status');if(account!==me||!me)return;$('editorDiscordLabel').textContent=d.linked?(d.handle?'@'+d.handle:d.username||'Connected'):'Connect your account';}catch{if(account===me)$('editorDiscordLabel').textContent='Manage connection';}}
+document.addEventListener('ngp-discord-changed',()=>void discordShortcut());$('closeFeatures').onclick=()=>dialog.close();for(const b of document.querySelectorAll('[data-feature]'))b.onclick=()=>show(b.dataset.feature);
 async function beat(){if(!me||!presence||heartbeatBusy||document.hidden)return;heartbeatBusy=true;try{await req('heartbeat',{track:$('profileAudio').paused||$('profileAudio').muted||!$('profileAudio').volume?'':$('trackTitle').textContent.slice(0,100)});}catch{}finally{heartbeatBusy=false;}}
 async function updateProfile(){if(!slug)return;try{const r=await fetch('/api/profiles/'+encodeURIComponent(slug)+'/social',{cache:'no-store'});if(!r.ok)return;profile=await r.json();$('userBadges').replaceChildren(...profile.badges.map(x=>node('span',x,'profile-badge')));$('userBadges').hidden=!profile.badges.length;$('userPresence').hidden=!profile.online;$('userPresence').textContent=profile.online?(profile.track?'Listening to '+profile.track:'Online'):'';
  const b=$('friendProfile');b.hidden=!me||me===slug||(!profile.canRequest&&!profile.relationship);const rel=profile.relationship;$('messageProfile').hidden=!me||me===slug||rel?.state!=='accepted';b.textContent=rel?.state==='accepted'?'Friends':rel?.state==='pending'?(rel.sender===me?'Request sent':'Accept request'):'Add friend';
  }catch{}}
 $('messageProfile').onclick=()=>{if(!slug||!me)return;dialog.showModal();active='inbox';status.textContent='';for(const b of document.querySelectorAll('[data-feature]'))b.setAttribute('aria-pressed',String(b.dataset.feature==='inbox'));void window.ngpCommunity.openThread(slug,content,status,()=>show('inbox'));};
 $('friendProfile').onclick=async()=>{try{const rel=profile?.relationship;if(rel?.state==='accepted'||(rel?.state==='pending'&&rel.sender===me))return;await req('friends',{username:slug,action:rel?'accept':'request'});await updateProfile();}catch(e){$('publicStatus').textContent=e.message;}};
-document.addEventListener('ngp-account',async e=>{me=e.detail.username||'';presence=false;$('messageProfile').hidden=true;if(!me&&dialog.open)dialog.close();const current=me;if(me){try{const cfg=await req('settings');if(me===current)presence=cfg.presence;}catch{}void beat();}void updateProfile();});
+document.addEventListener('ngp-account',async e=>{me=e.detail.username||'';$('editorDiscord').hidden=!me;if(me)void discordShortcut();presence=false;$('messageProfile').hidden=true;if(!me&&dialog.open)dialog.close();const current=me;if(me){try{const cfg=await req('settings');if(me===current)presence=cfg.presence;}catch{}void beat();}void updateProfile();});
 document.addEventListener('ngp-profile-ready',e=>{slug=e.detail.slug;void updateProfile();});
 setInterval(()=>{void beat();if(!document.hidden)void updateProfile();},30000);for(const type of ['play','pause','ended'])$('profileAudio').addEventListener(type,()=>void beat());
 })();

@@ -13,6 +13,8 @@ export function setupDiscord(db){
  db.exec('CREATE TABLE IF NOT EXISTS discord_links (slug TEXT PRIMARY KEY, discord_id TEXT NOT NULL UNIQUE)');
  db.exec('CREATE TABLE IF NOT EXISTS discord_oauth (state TEXT PRIMARY KEY, slug TEXT NOT NULL, binding TEXT NOT NULL, browser TEXT NOT NULL, expires INTEGER NOT NULL)');
  db.exec('CREATE TABLE IF NOT EXISTS discord_identity (discord_id TEXT PRIMARY KEY, username TEXT NOT NULL)');
+ db.exec('CREATE TABLE IF NOT EXISTS discord_profile_details (discord_id TEXT PRIMARY KEY, handle TEXT NOT NULL, avatar TEXT NOT NULL)');
+ db.exec('CREATE TABLE IF NOT EXISTS discord_display (slug TEXT PRIMARY KEY, presence INTEGER NOT NULL DEFAULT 1)');
  db.exec('CREATE TABLE IF NOT EXISTS discord_live (discord_id TEXT PRIMARY KEY, username TEXT NOT NULL, status TEXT NOT NULL, activity TEXT NOT NULL, expires INTEGER NOT NULL)');
 }
 const callbackMessages = {
@@ -79,6 +81,8 @@ export async function discordCallback(ctx,req){
    ctx.sql.exec('INSERT INTO discord_links VALUES (?,?) ON CONFLICT(slug) DO UPDATE SET discord_id=excluded.discord_id',flow.slug,data.id);
    const name=clean(data.global_name||data.username,80);
    if(name)ctx.sql.exec('INSERT INTO discord_identity VALUES (?,?) ON CONFLICT(discord_id) DO UPDATE SET username=excluded.username',data.id,name);
+   const avatar=typeof data.avatar==='string'&&/^(?:a_)?[a-f0-9]{32}$/.test(data.avatar)?data.avatar:'';
+   ctx.sql.exec('INSERT INTO discord_profile_details VALUES (?,?,?) ON CONFLICT(discord_id) DO UPDATE SET handle=excluded.handle,avatar=excluded.avatar',data.id,clean(data.username,32),avatar);
   });
   return resultPage('success');
  }catch(error){
@@ -89,16 +93,26 @@ export async function discordCallback(ctx,req){
 export async function publicDiscord(ctx,slug){
  const link=get(ctx.sql,'SELECT discord_id FROM discord_links WHERE slug=?',slug);if(!link)return json({linked:false});
  const p=get(ctx.sql,'SELECT username,status,activity FROM discord_live WHERE discord_id=? AND expires>?',link.discord_id,Date.now());
- const identity=get(ctx.sql,'SELECT username FROM discord_identity WHERE discord_id=?',link.discord_id);return json({linked:true,username:p?.username||identity?.username||'',presence:p?{username:p.username,status:p.status,activity:JSON.parse(p.activity)}:null});
+ const identity=get(ctx.sql,'SELECT username FROM discord_identity WHERE discord_id=?',link.discord_id);
+ const details=get(ctx.sql,'SELECT handle,avatar FROM discord_profile_details WHERE discord_id=?',link.discord_id);
+ const showPresence=get(ctx.sql,'SELECT presence FROM discord_display WHERE slug=?',slug)?.presence!==0;
+ return json({linked:true,username:p?.username||identity?.username||'',handle:details?.handle||'',avatar:details?.avatar&&/^(?:a_)?[a-f0-9]{32}$/.test(details.avatar)?'https://cdn.discordapp.com/avatars/'+link.discord_id+'/'+details.avatar+'.png?size=128':'',profileUrl:details?'https://discord.com/users/'+link.discord_id:'',showPresence,presence:showPresence&&p?{username:p.username,status:p.status,activity:JSON.parse(p.activity)}:null});
 }
 export async function manageDiscord(ctx,req,slug,action,session=null){
  const db=ctx.sql,method=req.method,c=config(ctx,req);
- if(action==='status'&&method==='GET'){const link=get(db,'SELECT discord_id FROM discord_links WHERE slug=?',slug);const live=link&&get(db,'SELECT status FROM discord_live WHERE discord_id=? AND expires>?',link.discord_id,Date.now());return json({linked:link?.discord_id||null,enabled:Boolean(c),live:Boolean(live)});}
+ if(action==='status'&&method==='GET'){const link=get(db,'SELECT discord_id FROM discord_links WHERE slug=?',slug);const live=link&&get(db,'SELECT status FROM discord_live WHERE discord_id=? AND expires>?',link.discord_id,Date.now());const identity=link&&get(db,'SELECT username FROM discord_identity WHERE discord_id=?',link.discord_id);const details=link&&get(db,'SELECT handle FROM discord_profile_details WHERE discord_id=?',link.discord_id);return json({linked:Boolean(link),username:identity?.username||'',handle:details?.handle||'',enabled:Boolean(c),live:Boolean(live&&live.status!=='unavailable'),showPresence:get(db,'SELECT presence FROM discord_display WHERE slug=?',slug)?.presence!==0});}
  if(method!=='POST')return json({error:'Method not allowed'},405);
  if(req.headers.get('Origin')!==new URL(req.url).origin)return json({error:'Not allowed'},403);
  if(!ctx.permit(req,'discord-link',30))return json({error:'Try again later'},429);
  if(session&&(await ctx.session(req))?.token!==session.token)return json({error:'Session expired'},401);
- if(action==='unlink'){db.exec('DELETE FROM discord_links WHERE slug=?',slug);db.exec('DELETE FROM discord_oauth WHERE slug=?',slug);return json({ok:true});}
+ if(action==='display'){
+  if(!get(db,'SELECT discord_id FROM discord_links WHERE slug=?',slug))return json({error:'Connect Discord first'},400);
+  let data;try{data=await req.json();}catch{return json({error:'Invalid request'},400);}
+  if(typeof data?.showPresence!=='boolean')return json({error:'Invalid preference'},400);
+  if(session&&(await ctx.session(req))?.token!==session.token)return json({error:'Session expired'},401);
+  db.exec('INSERT INTO discord_display VALUES (?,?) ON CONFLICT(slug) DO UPDATE SET presence=excluded.presence',slug,Number(data.showPresence));return json({ok:true});
+ }
+ if(action==='unlink'){db.exec('DELETE FROM discord_links WHERE slug=?',slug);db.exec('DELETE FROM discord_oauth WHERE slug=?',slug);db.exec('DELETE FROM discord_display WHERE slug=?',slug);return json({ok:true});}
  if(action!=='start')return json({error:'Unknown action'},404);
  if(!c)return json({error:'Discord connection is not configured'},503);
  const state=random(),browser=random(),browserHash=await digest(browser),binding=session?.token||await digest(ctx.env.GUESTBOOK_ADMIN_TOKEN);

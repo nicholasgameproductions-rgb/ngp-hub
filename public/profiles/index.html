@@ -8,7 +8,7 @@
 <title>Profiles / NGP</title>
 <link rel="icon" href="/nicholasgp-avatar.png">
 <link rel="stylesheet" href="/weather.css?v=319">
-<link rel="stylesheet" href="/profile-pages.css?v=18">
+<link rel="stylesheet" href="/profile-pages.css?v=19">
 </head>
 <body data-page="profiles">
 <header class="profile-top"><a class="profile-brand" href="/"><img src="/nicholasgp-avatar.png" alt="" width="26" height="26"><span>NGP Hub</span></a><span class="profile-crumb">/ <a href="/profiles/">Profiles</a></span><div class="account-nav"><a href="/profiles/" id="accountHome">Dashboard</a><a href="/profiles/" id="publicProfileLink" hidden>View profile</a><button id="accountOpen" type="button">Log in</button><button id="discoverOpen" type="button">Explore</button><button id="socialSettings" type="button" hidden>Account</button><button id="logout" type="button" hidden>Log out</button></div></header>
@@ -22,7 +22,7 @@
       <div id="initial" class="user-avatar initial">?</div>
       <h1 id="namePreview">your name</h1>
       <p id="handlePreview" class="muted">@username</p>
-      <p id="bioPreview" class="bio"></p><div id="userBadges" class="user-badges" hidden></div><p id="userPresence" class="muted" hidden></p><section class="discord-presence-card" data-discord-presence="profile" hidden aria-label="Discord presence"><div class="discord-presence-heading"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 6 5 7c-2 3-3 6-3 9l5 2 1-2m8-10 3 1c2 3 3 6 3 9l-5 2-1-2M7 16c3 1 7 1 10 0M9 12h.01M15 12h.01" stroke-linecap="round"/></svg><strong>Discord</strong><span class="discord-live-state" data-discord-state></span></div><div class="discord-presence-body"><strong data-discord-name></strong><span data-discord-activity></span><small data-discord-detail></small></div></section>
+      <p id="bioPreview" class="bio"></p><div id="userBadges" class="user-badges" hidden></div><p id="userPresence" class="muted" hidden></p><section class="discord-presence-card" data-discord-presence="profile" hidden aria-label="Discord presence"><div class="discord-presence-heading"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 6 5 7c-2 3-3 6-3 9l5 2 1-2m8-10 3 1c2 3 3 6 3 9l-5 2-1-2M7 16c3 1 7 1 10 0M9 12h.01M15 12h.01" stroke-linecap="round"/></svg><strong>Discord</strong><span class="discord-live-state" data-discord-state></span></div><div class="discord-profile-identity"><img data-discord-avatar alt="" width="42" height="42" hidden><div class="discord-presence-body"><strong data-discord-name></strong><small data-discord-handle></small><span data-discord-activity></span><small data-discord-detail></small></div><a data-discord-profile href="#" target="_blank" rel="noopener noreferrer" hidden aria-label="Open Discord profile" title="Open Discord profile">↗</a></div></section>
       <div id="linksPreview" class="profile-links"></div>
       <section id="profileWidgets" class="profile-widgets" aria-label="Widgets" hidden></section>
       <section id="player" class="profile-player" aria-label="Profile music" hidden>
@@ -37,7 +37,7 @@
   </section>
   <section id="editor" class="editor" hidden aria-labelledby="editorTitle"><div class="editor-head">
     <h2 id="editorTitle">Create your profile</h2>
-    <p class="muted">Edit your page and preview changes before saving.</p><div class="editor-account" id="editorAccount" hidden><div><span id="editorHandle"></span><small id="editorViewCount">Views —</small></div><button type="button" id="editorCopy">Copy link</button></div>
+    <p class="muted">Edit your page and preview changes before saving.</p><div class="editor-account" id="editorAccount" hidden><div><span id="editorHandle"></span><small id="editorViewCount">Views —</small></div><button type="button" id="editorCopy">Copy link</button></div><button type="button" id="editorDiscord" class="discord-editor-shortcut" hidden><span>Discord</span><small id="editorDiscordLabel">Connect your account</small><span aria-hidden="true">›</span></button>
     </div><div class="editor-tabs" role="group" aria-label="Profile editor sections"><button type="button" data-editor-tab="identity" aria-pressed="true">Profile</button><button type="button" data-editor-tab="links" aria-pressed="false">Links</button><button type="button" data-editor-tab="appearance" aria-pressed="false">Style</button><button type="button" data-editor-tab="music" aria-pressed="false">Music</button></div>
     <form id="profileForm" novalidate>
       <div data-editor-panel="identity">
@@ -102,6 +102,6 @@
 <div class="ngp-weather" aria-hidden="true"></div>
 <script src="/music-catalog.js?v=261" defer></script>
 <script src="/profile-views.js?v=2" defer></script>
-<script src="/discord-presence-ui.js?v=5" defer></script><script src="/profile-community.js?v=1" defer></script><script src="/profile-social.js?v=5" defer></script><script src="/profile-pages.js?v=22" defer></script>
+<script src="/discord-presence-ui.js?v=6" defer></script><script src="/profile-community.js?v=1" defer></script><script src="/profile-social.js?v=6" defer></script><script src="/profile-pages.js?v=22" defer></script>
 <script src="/weather-interaction.js?v=319" defer></script>
 </body></html>
