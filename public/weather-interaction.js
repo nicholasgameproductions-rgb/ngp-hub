@@ -42,9 +42,9 @@ function step(p, dt, w, h, wind, rain) {
 }
 
 const RAIN_PLANES = [
-  { speed: 370, variation: 210, length: 12, width: .65, alpha: .17, share: .48 },
-  { speed: 640, variation: 250, length: 23, width: .9, alpha: .28, share: .36 },
-  { speed: 930, variation: 320, length: 40, width: 1.3, alpha: .43, share: .16 }
+  { speed: 420, variation: 230, length: 17, width: .55, alpha: .20 },
+  { speed: 730, variation: 300, length: 30, width: .78, alpha: .35 },
+  { speed: 1050, variation: 420, length: 53, width: 1.05, alpha: .48 }
 ];
 
 function rainCount(w, h, heavy) {
@@ -58,7 +58,7 @@ function rainDrop(i, n, w, h, random = Math.random) {
     layer, x: (i + random()) / n * w, y: random() * h,
     speed: plane.speed + random() * plane.variation,
     length: plane.length * (.75 + random() * .6),
-    floor: h - random() * (layer === 2 ? 22 : 65),
+    floor: h + 80 + random() * 90,
     vx: 0, vy: 0
   };
 }
@@ -76,7 +76,7 @@ function advanceRain(drop, dt, w, h, wind, gust, beat, random = Math.random) {
     const impact = { x, y: drop.floor, layer: drop.layer };
     drop.x = -60 + random() * (w + 120);
     drop.y = -drop.length - random() * 80 + speed * Math.max(0, seconds - impactTime);
-    drop.floor = h - random() * (drop.layer === 2 ? 22 : 65);
+    drop.floor = h + 80 + random() * 90;
     return impact;
   }
   drop.x = wrap(drop.x + drop.vx * seconds, w);
@@ -94,8 +94,8 @@ function weatherPulse(energy, strength = 1) {
     snowSize: 1 + hit * 1.25,
     snowWind: hit * 1.5,
     rainSpeed: hit,
-    rainLength: 1 + hit * 2.1,
-    rainWidth: 1 + hit * .85,
+    rainLength: 1 + hit * 1.45,
+    rainWidth: 1 + hit * .3,
     brightness: 1 + hit * 1.65
   };
 }
@@ -107,6 +107,35 @@ function splashShape(age, life, layer) {
     opacity: (1 - t) * (1 - t),
     lift: Math.max(0, 31 * age - 90 * age * age)
   };
+}
+
+// Surface tension keeps small droplets pinned. Larger beads accelerate,
+// with short stick/slip pauses as they encounter dry patches on the pane.
+function glassStep(drop, dt, random = Math.random) {
+  const seconds = Math.min(.08, Math.max(0, dt / 1000));
+  drop.wait -= seconds;
+  if (drop.wait > 0) return;
+  if (drop.r < 1.8) return;
+  const terminal = 9 + drop.r * drop.r * 3.5;
+  drop.v = Math.min(terminal, drop.v + (12 + drop.r * 11) * seconds);
+  drop.y += drop.v * seconds;
+  drop.x += Math.sin(drop.y * .036 + drop.phase) * Math.min(3, drop.v * .055) * seconds;
+  if (random() < seconds * .18) {
+    drop.wait = .18 + random() * .75;
+    drop.v *= .2;
+  }
+}
+
+function mergeGlass(a, b) {
+  const distance = Math.hypot(a.x-b.x, a.y-b.y);
+  if (distance > (a.r+b.r)*.68) return false;
+  const ma = a.r*a.r, mb = b.r*b.r, mass = ma+mb;
+  a.x = (a.x*ma+b.x*mb)/mass;
+  a.y = Math.max(a.y,b.y);
+  a.r = Math.min(8,Math.sqrt(mass));
+  a.wait = Math.min(a.wait,b.wait,0);
+  a.v = Math.max(a.v,b.v);
+  return true;
 }
 
 const canvas=document.createElement('canvas');
@@ -121,7 +150,7 @@ let width=0,height=0,dpr=1,particles=[],drops=[],splashes=[];
 let mode='',wind=0,pointer=null,last=null,frame=0,bass=0,elapsed=0;
 let pointerY=null, pointerKick=0, previousX=null, lastPointer=0;
 let quality=1, frameAverage=16.7, lastTune=0;
-let sprite=null, spriteLight=null, powder=null, glassSprite=null, glassLight=null, glass=[];
+let sprite=null, spriteLight=null, powder=null, glassSprites=[], glassLight=null, glass=[], beads=[], mergeAt=0;
 const random=Math.random;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -132,7 +161,7 @@ function allowed() {
 
 function resize() {
   const w=Math.max(1,innerWidth), h=Math.max(1,innerHeight);
-  const ratio=root.dataset.weather==='rain' ? Math.min(devicePixelRatio||1,1,Math.sqrt(1500000/(w*h))) : Math.min(devicePixelRatio||1,1.25);
+  const ratio=root.dataset.weather==='rain' ? Math.min(devicePixelRatio||1,1,Math.sqrt(1250000/(w*h))) : Math.min(devicePixelRatio||1,1.25);
   if(w===width && h===height && ratio===dpr)return;
   for(const p of particles) {
     p.x*=w/Math.max(1,width);
@@ -144,7 +173,7 @@ function resize() {
     drop.y*=h/Math.max(1,height);
     drop.floor*=h/Math.max(1,height);
   }
-  splashes=[];glass=[];
+  splashes=[];glass=[];beads=[];
   width=w;height=h;dpr=ratio;
   canvas.width=Math.round(w*dpr);
   canvas.height=Math.round(h*dpr);
@@ -161,7 +190,7 @@ function configure() {
   const next=root.dataset.weather==='rain'?'rain':'snow';
   const heavy=root.dataset.snowDensity==='high';
   if(next!==mode) {
-    mode=next;particles=[];drops=[];splashes=[];glass=[];sprite=null;
+    mode=next;particles=[];drops=[];splashes=[];glass=[];beads=[];sprite=null;
   }
   if(mode==='rain') {
     const n=Math.max(24,Math.round(rainCount(width,height,heavy)*quality));
@@ -223,106 +252,147 @@ function drawSnow(dt,light,fx) {
 
 function drawRain(dt,light,fx) {
   const gust=Math.sin(elapsed*.0009)*.65+Math.sin(elapsed*.0027)*.35;
-  const secs=dt/1000;
-  for(let i=splashes.length-1;i>=0;i--) {
-    const s=splashes[i];
-    s.age+=secs;
-    if(s.age>=s.life) {
-      splashes[i]=splashes[splashes.length-1];
-      splashes.pop();
-    }
-  }
-  for(const drop of drops) {
-    const impact=advanceRain(drop,dt,width,height,wind + pointerKick*.7,gust,fx.rainSpeed);
-    if(impact && impact.layer>0 && impact.x>=0 && impact.x<=width && splashes.length<Math.round(18*quality)) {
-      splashes.push({...impact,age:0,life:.28+random()*.17,spread:.75+random()*.5});
-    }
-  }
-  ctx.strokeStyle=light?'#607c9b':'#c7d9ee';
+  for(const drop of drops) advanceRain(drop,dt,width,height,wind+pointerKick*.7,gust,fx.rainSpeed);
+
+  // The ground isn't visible through this virtual window. Don't draw
+  // fake puddles on the bottom of the page. Rain continues out of frame.
+  ctx.strokeStyle=light?'#637c93':'#c9d9e7';
   ctx.lineCap='butt';
-  // One stroke per depth plane, not one per drop.
   for(let i=0;i<RAIN_PLANES.length;i++) {
     const plane=RAIN_PLANES[i];
-    ctx.lineWidth=plane.width*fx.rainWidth;
-    ctx.globalAlpha=Math.min(.9,plane.alpha*fx.brightness);
-    ctx.beginPath();
-    for(const drop of drops) {
-      if(drop.layer!==i || drop.y < -80 || drop.x < -80 || drop.x > width+80)continue;
-      const length=drop.length*fx.rainLength;
-      const dx=drop.vx/Math.max(1,drop.vy)*length;
-      ctx.moveTo(drop.x-dx,drop.y-length);
-      ctx.lineTo(drop.x,drop.y);
+    // Thin, faint tails leading into a brighter falling tip.
+    for(let pass=0;pass<2;pass++) {
+      ctx.lineWidth=plane.width*fx.rainWidth*(pass===0?.65:1);
+      ctx.globalAlpha=Math.min(.78,plane.alpha*fx.brightness*(pass===0?.34:.88));
+      ctx.beginPath();
+      for(const drop of drops) {
+        if(drop.layer!==i || drop.y < -100 || drop.x < -100 || drop.x > width+100)continue;
+        const length=drop.length*fx.rainLength;
+        const dx=drop.vx/Math.max(1,drop.vy)*length;
+        const from=pass===0?1:.42,to=pass===0?.42:0;
+        ctx.moveTo(drop.x-dx*from,drop.y-length*from);
+        ctx.lineTo(drop.x-dx*to,drop.y-length*to);
+      }
+      ctx.stroke();
     }
-    ctx.stroke();
-  }
-  // Quantize fading into two batches to avoid per-splash draw calls.
-  ctx.lineWidth=.65;
-  for(let phase=0;phase<2;phase++) {
-    ctx.globalAlpha=phase===0?.30:.12;
-    ctx.beginPath();
-    for(const s of splashes) {
-      if((s.age/s.life<.5?0:1)!==phase)continue;
-      const shape=splashShape(s.age,s.life,s.layer);
-      const radius=shape.radius*s.spread;
-      ctx.moveTo(s.x+radius,s.y);
-      ctx.ellipse(s.x,s.y,radius,shape.radius*.23,0,0,Math.PI*2);
-    }
-    ctx.stroke();
   }
 }
 
-function makeGlass(light) {
-  const image=document.createElement('canvas');image.width=48;image.height=72;
+function makeGlass(light, variant) {
+  const image=document.createElement('canvas');image.width=64;image.height=80;
   const pen=image.getContext('2d');
-  const shade=pen.createRadialGradient(19,22,3,24,36,29);
-  shade.addColorStop(0,light?'rgba(75,99,119,.08)':'rgba(215,230,250,.12)');
-  shade.addColorStop(.68,'rgba(130,160,185,.16)');
-  shade.addColorStop(.92,'rgba(10,20,35,.40)');
-  shade.addColorStop(1,'rgba(225,238,255,.42)');
-  pen.beginPath();pen.ellipse(24,36,18,26,0,0,Math.PI*2);
-  pen.fillStyle=shade;pen.fill();
-  pen.strokeStyle='rgba(240,248,255,.55)';pen.lineWidth=2;
-  pen.beginPath();pen.ellipse(23,34,14,21,0,Math.PI*1.12,Math.PI*1.65);pen.stroke();
-  pen.fillStyle='rgba(255,255,255,.42)';pen.beginPath();pen.ellipse(16,21,3,5,-.4,0,Math.PI*2);pen.fill();
+  const skew=(variant-1.5)*2;
+  // Irregular meniscus, dark refracted rim, light gathered at the lower
+  // edge and a tiny off-centre reflection. No outlined blue bubble.
+  const shape=()=>{
+    pen.beginPath();
+    pen.moveTo(32+skew,10);
+    pen.bezierCurveTo(43+skew,8,54,24,54,43);
+    pen.bezierCurveTo(55,62,44,73,30,72);
+    pen.bezierCurveTo(15,72,8,61,9,44);
+    pen.bezierCurveTo(8,28,20-skew,13,32+skew,10);
+    pen.closePath();
+  };
+  shape();
+  pen.fillStyle=light?'rgba(31,49,63,.21)':'rgba(0,0,0,.32)';pen.fill();
+  pen.save();pen.clip();
+  const lens=pen.createLinearGradient(0,10,0,73);
+  lens.addColorStop(0,'rgba(8,12,20,.46)');
+  lens.addColorStop(.28,'rgba(100,127,152,.10)');
+  lens.addColorStop(.62,'rgba(190,210,224,.025)');
+  lens.addColorStop(.87,'rgba(205,220,232,.18)');
+  lens.addColorStop(1,'rgba(239,248,255,.57)');
+  pen.fillStyle=lens;pen.fillRect(0,0,64,80);
+  const rim=pen.createRadialGradient(31,41,13,31,41,32);
+  rim.addColorStop(0,'rgba(0,0,0,0)');
+  rim.addColorStop(.72,'rgba(0,0,0,.015)');
+  rim.addColorStop(1,'rgba(0,0,0,.39)');
+  pen.fillStyle=rim;pen.fillRect(0,0,64,80);
+  pen.strokeStyle='rgba(238,248,255,.67)';pen.lineWidth=2;
+  pen.beginPath();
+  pen.moveTo(15,48);pen.bezierCurveTo(16,62,27,68,40,64);pen.stroke();
+  pen.fillStyle='rgba(255,255,255,.64)';
+  pen.beginPath();pen.ellipse(21+skew*.3,24,3.5,1.7,-.65,0,Math.PI*2);pen.fill();
+  pen.restore();
   return image;
 }
 
-function newGlass(i) {
-  const side=i%2;
-  const x=width*(side? .82+random()*.17 : .01+random()*.17);
-  return {x,y:random()*height,size:3+random()*8,speed:9+random()*25,phase:random()*6.28,delay:random()*4};
+function newGlass(i, pinned=false) {
+  const edge=random()<.68;
+  const x=edge ? width*(i%2 ? .76+random()*.23 : .01+random()*.23) : random()*width;
+  const r=pinned ? .6+random()*1.35 : 1.8+Math.pow(random(),2)*4.4;
+  return {x,y:random()*height,r, v:0,phase:random()*6.28,wait:pinned?Infinity:random()*4,
+    variant:i%4,trail:[],lastY:0};
 }
 
 function drawGlass(dt,light,fx) {
-  if(root.dataset.glass==='off' || root.dataset.motion==='off' ||
-    reducedMotion.matches) return;
+  if(root.dataset.glass==='off' || root.dataset.motion==='off' || reducedMotion.matches)return;
   if(mode==='rain' && quality<.6)return;
-  const n=width<650?8:14;
-  while(glass.length<n)glass.push(newGlass(glass.length));
-  if(!glassSprite||glassLight!==light){glassSprite=makeGlass(light);glassLight=light;}
-  for(let i=0;i<n;i++) {
-    const p=glass[i];
-    if(mode==='rain') {
-      p.delay-=dt/1000;
-      if(p.delay<0) {
-        const speed=p.speed*(1+fx.hit*.5);
-        p.y+=speed*dt/1000;
-        p.x+=Math.sin(elapsed*.001+p.phase)*dt*.002;
-      }
-      if(p.y>height+30){glass[i]=newGlass(i);glass[i].y=-15;continue;}
-      ctx.globalAlpha=.65;
-      const size=p.size*2;
-      ctx.drawImage(glassSprite,p.x-size/2,p.y-size,size,size*1.5);
-      // A short transparent runoff trail above moving glass droplets.
-      if(p.delay<0 && p.size>6) {
-        ctx.strokeStyle='rgba(175,200,223,.17)';ctx.lineWidth=.65;
-        ctx.beginPath();ctx.moveTo(p.x,p.y-size*.9);ctx.lineTo(p.x,p.y-size*2.4);ctx.stroke();
-      }
-    } else {
-      ctx.globalAlpha=.24+fx.hit*.16;
-      const size=p.size*2.5;
-      ctx.drawImage(sprite,p.x-size/2,p.y-size/2,size,size);
+  if(mode!=='rain') {
+    // Cold glass collects tiny out-of-focus crystals, not giant symbols.
+    const n=width<650?12:24;
+    while(glass.length<n)glass.push(newGlass(glass.length,true));
+    for(const p of glass) {
+      ctx.globalAlpha=.15+fx.hit*.1;
+      const size=p.r*5;
+      ctx.drawImage(powder,p.x-size/2,p.y-size/2,size,size);
     }
+    return;
+  }
+  const n=width<650?9:16;
+  const micro=width<650?28:58;
+  while(glass.length<n)glass.push(newGlass(glass.length));
+  while(beads.length<micro)beads.push(newGlass(beads.length,true));
+  if(!glassSprites.length||glassLight!==light) {
+    glassSprites=Array.from({length:4},(_,i)=>makeGlass(light,i));glassLight=light;
+  }
+
+  for(const p of glass) {
+    glassStep(p,dt);
+    if(p.y>height+20) {
+      Object.assign(p,newGlass(p.variant),{y:-10});
+      continue;
+    }
+    // Store a short actual path rather than a straight decorative tail.
+    if(p.v>1 && (p.trail.length===0 || p.y-p.lastY>3.5)){
+      p.trail.push({x:p.x,y:p.y});p.lastY=p.y;
+      if(p.trail.length>12)p.trail.shift();
+    }
+  }
+  if(elapsed>=mergeAt) {
+    mergeAt=elapsed+180;
+    for(let i=0;i<glass.length;i++) {
+      const p=glass[i];
+      for(let j=0;j<beads.length;j++) {
+        if(mergeGlass(p,beads[j])) {
+          beads[j]=newGlass(j,true);
+          break;
+        }
+      }
+      for(let j=i+1;j<glass.length;j++) {
+        if(mergeGlass(p,glass[j]))glass[j]=newGlass(j);
+      }
+    }
+  }
+
+  // Condensation sits on the glass; wind and audio affect the rain
+  // behind it, but cannot magically accelerate adhered water.
+  ctx.globalAlpha=light?.65:.78;
+  for(const p of beads) {
+    const w=p.r*2.5;
+    ctx.drawImage(glassSprites[p.variant],p.x-w/2,p.y-w*.65,w,w*1.25);
+  }
+  for(const p of glass) {
+    if(p.trail.length>1) {
+      ctx.lineWidth=Math.max(.45,p.r*.22);ctx.lineCap='round';
+      ctx.globalAlpha=.18;ctx.strokeStyle=light?'#647b8b':'#b7c5d3';ctx.beginPath();
+      ctx.moveTo(p.trail[0].x,p.trail[0].y);
+      for(let j=1;j<p.trail.length;j++)ctx.lineTo(p.trail[j].x,p.trail[j].y);
+      ctx.lineTo(p.x,p.y);ctx.stroke();
+    }
+    const w=p.r*2.5, h=w*(1.02+Math.min(.62,p.v/140));
+    ctx.globalAlpha=.88;
+    ctx.drawImage(glassSprites[p.variant],p.x-w/2,p.y-h*.72,w,h);
   }
 }
 
