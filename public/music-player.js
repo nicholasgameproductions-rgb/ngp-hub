@@ -12,7 +12,8 @@ function createFocusAudio(audio, doc, win) {
   audio.crossOrigin = 'anonymous';
   let context, dry, wet, analyser, bins, attached = false, lastAway;
   let focused = doc.hasFocus();
-  let floor = 0, previous = 0, pulse = 0, lastSample = 0;
+  let floor = 0, previous = 0, pulse = 0, lastSample = 0, lastBeat = -1;
+  let wave, peak = .025;
 
   function away() {
     return doc.hidden || !focused;
@@ -52,10 +53,11 @@ function createFocusAudio(audio, doc, win) {
     if (typeof context.createAnalyser === 'function') {
       analyser = context.createAnalyser();
       analyser.fftSize = 2048;
-      analyser.smoothingTimeConstant = 0.18;
+      analyser.smoothingTimeConstant = 0.08;
       analyser.minDecibels = -85;
       analyser.maxDecibels = -25;
       bins = new Uint8Array(analyser.frequencyBinCount);
+      wave = new Float32Array(analyser.fftSize);
       source.connect(analyser);
       analyser.connect(dry);
       analyser.connect(filter);
@@ -90,31 +92,50 @@ function createFocusAudio(audio, doc, win) {
   doc.addEventListener('pointerdown', unlock, true);
   doc.addEventListener('keydown', unlock, true);
   audio.addEventListener('playing', unlock);
+  // Sample the actual audio, not the playback timer. Adaptive scaling
+  // keeps quiet songs reactive without making silence look like a beat.
   function bass() {
     if (!analyser || context.state !== 'running' || audio.paused || audio.muted || audio.volume === 0) {
       floor = previous = pulse = lastSample = 0;
+      peak = .025; lastBeat = -1;
       return 0;
     }
     const now = context.currentTime;
-    const dt = lastSample ? Math.max(0.001, Math.min(0.1, now - lastSample)) : 0.016;
+    const dt = lastSample ? Math.max(0, Math.min(.15, now-lastSample)) : .016;
+    if(lastSample && dt < .015) return pulse;
     lastSample = now;
     analyser.getByteFrequencyData(bins);
-    const hz = context.sampleRate / analyser.fftSize;
-    let sum = 0, n = 0;
-    for (let i = Math.max(1, Math.ceil(35 / hz)); i <= Math.min(bins.length - 1, Math.floor(200 / hz)); i++) {
-      const amplitude = Math.max(0, (bins[i] / 255 - 0.05) / 0.95);
-      sum += amplitude * amplitude;
-      n++;
+    const hz = (context.sampleRate || 48000) / analyser.fftSize;
+    let sum = 0, weights = 0;
+    for(let i=Math.max(1,Math.floor(35/hz));i<=Math.min(bins.length-1,Math.ceil(250/hz));i++) {
+      const weight = i*hz<=125 ? 1 : .45;
+      const v = bins[i]/255;
+      // FFT bytes are logarithmic; recover a linear-ish energy signal.
+      const amplitude = v > 0 ? Math.pow(10, (v-1)*3) : 0;
+      sum += amplitude*amplitude*weight; weights += weight;
     }
-    const energy = n ? Math.sqrt(sum / n) : 0;
-    floor += (energy - floor) * (1 - Math.exp(-dt / (energy < floor ? 0.3 : 1.2)));
-    const onset = Math.max(0, energy - previous);
-    const accent = Math.max(0, energy - floor);
-    previous = energy;
-    const target = Math.min(1, energy * 0.27 + accent * 2.4 + onset * 4.2);
-    pulse += (target - pulse) * (1 - Math.exp(-dt / (target > pulse ? 0.025 : 0.22)));
-    return Math.max(0, Math.min(1, pulse));
+    let rms = 0;
+    if(typeof analyser.getFloatTimeDomainData === 'function') {
+      analyser.getFloatTimeDomainData(wave);
+      for(let i=0;i<wave.length;i+=4) rms += wave[i]*wave[i];
+      rms = Math.sqrt(rms/Math.ceil(wave.length/4));
+    }
+    const energy = (weights ? Math.sqrt(sum/weights) : 0)*.78 + rms*.22;
+    peak = Math.max(.025, energy, peak*Math.exp(-dt/4));
+    const normalized = Math.min(1,energy/peak);
+    floor += (normalized-floor)*(1-Math.exp(-dt/.85));
+    const rise = Math.max(0, normalized-previous);
+    previous = normalized;
+    const onset = Math.max(0, normalized-floor);
+    if(energy>.0008 && now-lastBeat>.16 && (rise>.085 || onset>.24 && rise>.025)) {
+      pulse = Math.max(pulse,.9);
+      lastBeat=now;
+    }
+    const base = energy>.0008 ? Math.min(.55, normalized*.36+onset*.6) : 0;
+    pulse = Math.max(base,pulse*Math.exp(-dt/.16));
+    return Math.min(1,pulse);
   }
+  audio.addEventListener('pause', () => bass());
   return { unlock, sync, bass };
 }
 const focusAudio = createFocusAudio(audio, document, window);
