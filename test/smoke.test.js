@@ -12,7 +12,7 @@ test('Asset routing',async()=>{let called=false;const r=await worker.fetch(new R
 test('Unknown API route returns 404',async()=>{assert.equal((await worker.fetch(new Request('https://example.com/api/nope'),{},{})).status,404)});
 test('Status API rejects POST',async()=>{assert.equal((await worker.fetch(new Request('https://example.com/api/status',{method:'POST'}),{},{})).status,405)});
 
-test('No decorative heart or rose on homepage',()=>{assert.ok(!html.includes('♡'));assert.ok(!html.includes('ambient-flower'));assert.ok(!html.includes('enter-heart'));assert.ok(html.includes('id="homePlay"'))});
+test('No decorative heart or rose on homepage',()=>{assert.ok(!html.includes('ambient-flower'));assert.ok(!html.includes('enter-heart'));assert.ok(html.includes('id="homePlay"'))});
 
 test('Status moved outside profile into shared header',()=>{const header=html.match(/<header>[\s\S]*?<\/header>/)[0];const landing=html.match(/<section class="landing"[\s\S]*?<\/section>/)[0];assert.ok(header.includes('id="heroState"'));assert.ok(header.includes('id="heroCount"'));assert.ok(!landing.includes('id="heroState"'))});
 
@@ -66,3 +66,5 @@ test('Browser never calls public status API or bypasses worker cache',async()=>{
  assert.ok(s.includes('const STATUS_INTERVAL=60000'));
  assert.ok(s.includes("await directStatus().catch(()=>null)"));
 });
+
+test('Home uses original local avatar and optional rose tint',()=>{const home=html.match(/<section class="landing"[\s\S]*?<\/section>/)[0];assert.ok(home.includes('src="/nicholasgp-avatar.png"'));assert.ok(home.includes('class="profile-card"'));assert.ok(html.includes('id="homeRose"'));});

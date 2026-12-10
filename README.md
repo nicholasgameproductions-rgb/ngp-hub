@@ -97,3 +97,7 @@ Nine more utilities: item stacks, coordinate distance, file size conversion, HEX
 ## v2.6.2
 
 Rate-limit fix: direct server MOTD first, same-origin cached status fallback only, one-minute browser polling, two-minute upstream cache, immediate stop on HTTP 429 and at least five minutes of cooldown (longer when Retry-After requests it). Last known results are labeled stale, not offline. Cache is per Cloudflare location with per-isolate request deduplication; no new bindings required.
+
+## v2.7
+
+Centered personal profile with the original pixel avatar, optional rose tint, short bio, integrated music and project links. Existing player controls, server status, settings and pages remain intact. Rose tint changes the graphite homepage only and is optional.
