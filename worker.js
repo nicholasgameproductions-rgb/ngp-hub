@@ -73,13 +73,15 @@ export default {async fetch(request,env,ctx){
  if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
  if(url.pathname==='/api/guestbook'||url.pathname==='/api/guestbook/admin')return guestbook(request,env);
  if(url.pathname==='/api/discord'&&request.method==='GET')return discordStatus(request,env);
- if(request.method!=='GET'&&!(request.method==='HEAD'&&url.pathname==='/api/intro-audio'))return new Response('Method not allowed',{status:405,headers:{Allow:'GET'}});
+ if(request.method!=='GET'&&!(request.method==='HEAD'&&(url.pathname==='/api/intro-audio'||url.pathname.startsWith('/api/audio/'))))return new Response('Method not allowed',{status:405,headers:{Allow:'GET'}});
  if(url.pathname==='/api/health')return Response.json({ok:true,service:'ngp-hub',version:'3.0.8'}, {headers});
- if(url.pathname==='/api/intro-audio'){
+ if(url.pathname==='/api/intro-audio'||url.pathname.startsWith('/api/audio/')){
+   const file=url.pathname==='/api/intro-audio'?'track-145.ogg':url.pathname.slice('/api/audio/'.length);
+   if(!/^track-(?:0[1-9]|[1-9][0-9]|1[0-3][0-9]|14[0-5])\.(?:ogg|m4a)$/.test(file))return Response.json({error:'Track not found'},{status:404,headers});
    const sources=[
-     'https://raw.githubusercontent.com/nicholasgameproductions-rgb/ngpclientfr/main/music/track-145.ogg',
-     'https://cdn.jsdelivr.net/gh/nicholasgameproductions-rgb/ngpclientfr@main/music/track-145.ogg',
-     'https://nicholasgameproductions-rgb.github.io/ngpclientfr/music/track-145.ogg'
+     'https://raw.githubusercontent.com/nicholasgameproductions-rgb/ngpclientfr/main/music/'+file,
+     'https://cdn.jsdelivr.net/gh/nicholasgameproductions-rgb/ngpclientfr@main/music/'+file,
+     'https://nicholasgameproductions-rgb.github.io/ngpclientfr/music/'+file
    ];
    const range=request.headers.get('Range');
    for(const source of sources){
@@ -88,12 +90,12 @@ export default {async fetch(request,env,ctx){
        if(upstream.status!==200&&upstream.status!==206){upstream.body?.cancel();continue}
        const type=upstream.headers.get('Content-Type')||'';
        if(/text\/html|application\/json/i.test(type)){upstream.body?.cancel();continue}
-       const responseHeaders=new Headers({'Content-Type':'audio/ogg','Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff'});
+       const responseHeaders=new Headers({'Content-Type':file.endsWith('.m4a')?'audio/mp4':'audio/ogg','Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff'});
        for(const key of ['Content-Length','Content-Range','Accept-Ranges','ETag','Last-Modified']){const v=upstream.headers.get(key);if(v)responseHeaders.set(key,v)}
        return new Response(request.method==='HEAD'?null:upstream.body,{status:upstream.status,headers:responseHeaders});
      }catch{}
    }
-   return Response.json({error:'NGP Client intro track unavailable'},{status:502,headers});
+   return Response.json({error:'Track unavailable'},{status:502,headers});
  }
  if(url.pathname==='/api/status'){
    // Query parameters cannot bypass the cache.
