@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import worker from '../worker.js';
 const html = await readFile(new URL('../public/index.html',import.meta.url),'utf8');
 test('HTML contains required sections and controls',()=>{for(const id of ['projects','server','tools','updates','search','projectList','hashBtn','svgPreview','refreshStatus'])assert.ok(html.includes('id="'+id+'"'),id)});
-test('Shared scripts parse',async()=>{for(const file of ['site.js','music-catalog.js','music-player.js','extras.js','studio.js','game.js']){const code=await readFile(new URL('../public/'+file,import.meta.url),'utf8');new vm.Script(code);assert.ok(html.includes('src="/'+file+'"')||html.includes('src="/'+file+'?'))}});
+test('Shared scripts parse',async()=>{for(const file of ['site.js','music-catalog.js','music-player.js','extras.js','studio.js','game.js','workbench.js']){const code=await readFile(new URL('../public/'+file,import.meta.url),'utf8');new vm.Script(code);assert.ok(html.includes('src="/'+file+'"')||html.includes('src="/'+file+'?'))}});
 test('Each page has a direct route and initial page state',async()=>{for(const page of ['play','projects','server','music','tools','workspace','updates']){const doc=await readFile(new URL('../public/'+page+'/index.html',import.meta.url),'utf8');assert.ok(doc.includes('data-page="'+page+'"'));assert.ok(doc.includes('data-route="'+page+'"'))}});
 test('Intro is first in music player',async()=>{const code=await readFile(new URL('../public/music-player.js',import.meta.url),'utf8');assert.match(code,/const tracks=\[\{id:'intro-wiv'/);assert.match(code,/setSource\(index,0\);play\(\)/)});
 test('Asset routing',async()=>{let called=false;const r=await worker.fetch(new Request('https://example.com/'),{ASSETS:{fetch:()=>{called=true;return new Response('ok')}}},{});assert.ok(called);assert.equal(await r.text(),'ok')});
@@ -52,3 +52,5 @@ test('CSS does not hide an entire route using a hardcoded allowlist',async()=>{
 test('Embedded launcher uses original client and does not start before a click',async()=>{const code=await readFile(new URL('../public/game.js',import.meta.url),'utf8');assert.ok(html.includes('id="clientFrame"'));assert.ok(html.includes('allowfullscreen'));assert.ok(!/<iframe[^>]*id="clientFrame"[^>]*\ssrc=/.test(html));assert.match(code,/event\.origin!==origin\|\|event\.source!==frame\.contentWindow/);assert.match(code,/data\.token!==token/)});
 
 test('Home exposes direct project links and shared music controls',()=>{for(const id of ['homePrev','homeVolume','homePlay','homeNext'])assert.ok(html.includes('id="'+id+'"'));assert.ok(html.includes('class="personal-projects"'));assert.equal([...html.matchAll(/<audio\b/g)].length,1)});
+
+test('New workbench controls available',()=>{for(const id of ['coordResult','cmdOutput','motdOutput','regexRun','customWallpaper','exportPlaylist','importPlaylist','homeFavorite'])assert.ok(html.includes('id="'+id+'"'))});

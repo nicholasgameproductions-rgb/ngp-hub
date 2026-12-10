@@ -32,3 +32,5 @@ test('source fallback succeeds and speed persists',async()=>{const {ids,a,calls}
 test('duration and seeking stay synchronized',async()=>{const {ids,a}=harness();ids.playMusic.onclick();await settle();a.duration=133;a.emit('loadedmetadata');ids.homeSeek.value=500;ids.homeSeek.oninput();a.emit('timeupdate');assert.equal(a.currentTime,66.5);assert.equal(ids.elapsed.textContent,'1:06');assert.equal(ids.musicQueue.children[0].children[2].textContent,'2:13')});
 
 test('Home volume and previous controls use shared player',async()=>{const {ids,a}=harness();ids.homeVolume.value='41';ids.homeVolume.oninput();assert.equal(a.volume,.41);ids.nextMusic.onclick();await settle();ids.homePrev.onclick();await settle();assert.equal(ids.trackTitle.textContent,'i love u. - slowed + reverb')});
+
+test('Homepage favorite control shares library favorites',()=>{const {ids}=harness();ids.homeFavorite.onclick();ids.savedMusic.onclick();assert.equal(ids.musicQueue.children.length,1);assert.equal(ids.homeFavorite.attrs['aria-pressed'],'true')});

@@ -77,3 +77,7 @@ Replaced the accumulated stylesheet with a single compact design system. Plain t
 ## v2.3
 
 Personal homepage with a compact profile, actual project list and one shared music player. Added homepage previous-track and volume controls. Simplified navigation icons and copy; no new dependencies or game changes.
+
+## v2.4
+
+Personal homepage with original client theme artwork and live server information. Custom local wallpaper, accent presets and opacity controls. Added Nether coordinate/chunk calculator, Java 1.12.2 command builder, MOTD editor, time-limited regex tester, status report copying and JSON playlist import/export. Local audio is not exported. All eight routes and embedded client retained.
