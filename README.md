@@ -113,3 +113,7 @@ Public-facing refinement of all eight pages. Consistent optional rose tint acros
 ## v3.0
 
 NGP Typing Studio uses the project's original SVG renderer locally for instant previews. Added five presets, full canvas/font/timing/position controls, background and transparency, stacked lines, SVG download, GIF export through the public typing service, Markdown/HTML/direct link output, local preset storage and editable share links. All pages use shared rose/graphite palette tokens and consistent control styling. Public profile label no longer publishes a location. The existing server rate-limit protection remains unchanged.
+
+## v3.0.1
+
+Automatic opening sequence is Nightcrawler (track-124) then i love u. (intro-wiv), followed by shuffle or the saved manual queue. Repeat-one cannot interrupt the automatic opening. Explicit song selections, shared song links, mute and quiet entry remain respected. Both opening songs are excluded from later automatic shuffle cycles. Compact desktop profile, grouped appearance settings and improved entry and navigation.

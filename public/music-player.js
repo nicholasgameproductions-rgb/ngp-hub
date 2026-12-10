@@ -8,7 +8,8 @@ const notify=t=>{try{toast(t)}catch{}};
 const owner='nicholasgameproductions-rgb', repo=owner+'/ngpclientfr';
 const urls=file=>['https://cdn.jsdelivr.net/gh/'+repo+'@main/music/'+encodeURIComponent(file),'https://'+owner+'.github.io/ngpclientfr/music/'+encodeURIComponent(file),'https://raw.githubusercontent.com/'+repo+'/main/music/'+encodeURIComponent(file)];
 const catalog=Array.isArray(window.NGP_HUB_TRACKS)?window.NGP_HUB_TRACKS:[];
-const tracks=[{id:'intro-wiv',title:'i love u. - slowed + reverb - wiv',intro:true,urls:['/api/intro-audio?v=26',...urls('track-145.ogg')]},...catalog.filter(t=>t.id!=='track-145'&&t.file!=='track-145.ogg').map(t=>({...t,urls:urls(t.file)}))];
+const night=catalog.find(t=>t.id==='track-124')||{id:'track-124',title:'Nightcrawler - Instrumental Slowed - fam0uz',file:'track-124.m4a'};
+const tracks=[{...night,intro:true,urls:urls(night.file)},{id:'intro-wiv',title:'i love u. - slowed + reverb - wiv',intro:true,urls:['/api/intro-audio?v=26',...urls('track-145.ogg')]},...catalog.filter(t=>!['track-124','track-145'].includes(t.id)&&!['track-124.m4a','track-145.ogg'].includes(t.file)).map(t=>({...t,urls:urls(t.file)}))];
 const saved=read('ngp-hub-music',{})||{};
 const durations=read('ngp-track-durations',{})||{};
 const favorites=new Set(Array.isArray(saved.favorites)?saved.favorites:[]);
@@ -19,6 +20,8 @@ let upcoming=(Array.isArray(saved.queue)?saved.queue:[]).map(id=>tracks.findInde
 const requested=new URL(location.href).searchParams.get('track');
 const explicit=tracks.findIndex(t=>t.id===requested);
 if(explicit>=0)index=explicit;
+// New automatic listening session starts with the two opening tracks. A deliberate track selection overrides it.
+let opening=explicit>=0?2:0;
 audio.volume=Number.isFinite(saved.volume)?Math.min(1,Math.max(0,saved.volume)):.25;
 audio.muted=saved.muted===true;
 audio.playbackRate=[.75,1,1.25,1.5].includes(saved.rate)?saved.rate:1;
@@ -72,13 +75,13 @@ async function play(retry=true){if(document.body.dataset.gameActive==='true'){no
  try{await audio.play();if(g===generation&&req===playRequest&&intent){note('');updateControls()}}
  catch(e){if(g!==generation||req!==playRequest||!intent)return;if(e?.name==='NotAllowedError'){intent=false;note('Press play to start audio.');updateControls();if(!dismissed&&document.body.dataset.page==='home')reveal()}else if(e?.name!=='AbortError')failSource(g)}}
 function pause(remember=true){intent=false;playRequest++;audio.pause();note('');if(remember)try{sessionStorage.setItem('ngp-sound-mode','quiet')}catch{}updateControls()}
-function choose(i,go=true,remember=true){if(!tracks[i])return;if(remember&&i!==index){played.push(index);played=played.slice(-100)}intent=false;playRequest++;pendingPosition=null;index=i;bag=bag.filter(j=>j!==i);setSource(i,0);note('');updateControls();if(go)play()}
+function choose(i,go=true,remember=true,automaticOpening=false){if(!tracks[i])return;if(!automaticOpening)opening=2;if(remember&&i!==index){played.push(index);played=played.slice(-100)}intent=false;playRequest++;pendingPosition=null;index=i;bag=bag.filter(j=>j!==i);setSource(i,0);note('');updateControls();if(go)play()}
 
 function mix(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
-function shuffled(){bag=mix(tracks.map((_,i)=>i).filter(i=>i!==0&&i!==index))}
-function nextIndex(){if(upcoming.length)return upcoming[0];if(shuffle)return bag[bag.length-1]??null;return index+1<tracks.length?index+1:repeat==='all'&&tracks.length>1?1:null}
-function showNextPreview(){const i=nextIndex(),t=tracks[i];const text=t?'next: '+parts(t)[0]:shuffle&&repeat==='all'?'next: new shuffle cycle':'end of playlist';$('homeNextNote').textContent=text;$('nextPreview').textContent=text}
-function next(auto=false){if(upcoming.length){const i=upcoming.shift();choose(i);drawNext();return}let i=index+1;if(shuffle&&tracks.length>2){bag=bag.filter(j=>j!==index&&tracks[j]);if(!bag.length){if(auto===true&&repeat==='off'){pause();return}shuffled()}i=bag.pop()}if(i>=tracks.length||i==null){if(auto===true&&repeat==='off'){pause();return}i=tracks.length>1?1:0}choose(i)}
+function shuffled(){bag=mix(tracks.map((_,i)=>i).filter(i=>i>=2&&i!==index))}
+function nextIndex(){if(opening===0&&index===0)return 1;if(opening===2&&repeat==='one')return index;if(upcoming.length)return upcoming[0];if(shuffle)return bag[bag.length-1]??null;return index+1<tracks.length?index+1:repeat==='all'&&tracks.length>2?2:null}
+function showNextPreview(){const i=nextIndex(),t=tracks[i];const text=t?'next: '+parts(t)[0]:shuffle&&repeat==='all'?'next: new shuffle cycle':'end of playlist';$('homeNextNote').textContent=text;$('nextPreview').textContent=text;$('openingSequence').textContent=opening===0?'opening track 1 / 2':opening===1?'opening track 2 / 2':shuffle?'shuffle':'playlist order'}
+function next(auto=false){if(opening===0&&index===0){opening=1;choose(1,true,true,true);return}if(opening===1)opening=2;if(upcoming.length){const i=upcoming.shift();choose(i);drawNext();return}let i=index+1;if(shuffle&&tracks.length>2){bag=bag.filter(j=>j!==index&&tracks[j]);if(!bag.length){if(auto===true&&repeat==='off'){pause();return}shuffled()}i=bag.pop()}if(i>=tracks.length||i==null){if(auto===true&&repeat==='off'){pause();return}i=tracks.length>2?2:0}choose(i)}
 function previous(){if(audio.currentTime>3){audio.currentTime=0;return}choose(played.length?played.pop():Math.max(0,index-1),true,false)}
 function seek(value){if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=audio.duration*Number(value)/1000}
 audio.addEventListener('loadedmetadata',()=>{if(Number.isFinite(audio.duration)){durations[tracks[index].id]=audio.duration;if(!tracks[index].local)put('ngp-track-durations',durations);const r=$('musicQueue').querySelector('[data-track="'+index+'"] .track-time');if(r)r.textContent=fmt(audio.duration)}if(pendingPosition!==null&&Number.isFinite(audio.duration)){try{audio.currentTime=Math.min(pendingPosition,audio.duration)}catch{}pendingPosition=null}progress()});
@@ -86,7 +89,7 @@ audio.addEventListener('timeupdate',progress);audio.addEventListener('durationch
 audio.addEventListener('error',()=>{if(!switching)failSource(generation)});
 audio.addEventListener('playing',()=>{if(!intent){audio.pause();return}failed=false;note('');const t=tracks[index];if(t&&!t.local){recent=[t.id,...recent.filter(x=>x!==t.id)].slice(0,50);put('ngp-recent-music',recent)}try{sessionStorage.setItem('ngp-sound-mode','sound')}catch{}dismiss();if(filter==='recent')drawLibrary();else updateControls()});
 audio.addEventListener('pause',()=>{if(!switching)updateControls()});
-audio.addEventListener('ended',()=>{if(repeat==='one'){audio.currentTime=0;play()}else next(true)});
+audio.addEventListener('ended',()=>{if(opening>=2&&repeat==='one'){audio.currentTime=0;play()}else next(true)});
 for(const id of ['playMusic','homePlay','dockPlay'])$(id).onclick=()=>audio.paused&&!intent?play():pause();
 for(const id of ['prevMusic','dockPrev','homePrev'])$(id).onclick=previous;for(const id of ['nextMusic','homeNext','dockNext'])$(id).onclick=()=>next(false);
 $('replayMusic').onclick=()=>{if(loaded===index)audio.currentTime=0;play()};
@@ -100,7 +103,7 @@ $('favoriteMusic').onclick=$('homeFavorite').onclick=()=>toggleFavorite(index);
 $('allMusic').onclick=()=>setFilter('all');$('savedMusic').onclick=()=>setFilter('saved');$('recentMusic').onclick=()=>setFilter('recent');$('localFilter').onclick=()=>setFilter('local');
 $('playResults').onclick=()=>{const list=visibleTracks().map(x=>x.i);if(!list.length)return notify('No songs to play.');const order=shuffle?mix(list.slice()):list;const first=order.shift();upcoming=order.slice(0,100);choose(first);drawNext()};
 $('queueResults').onclick=()=>{const list=visibleTracks().map(x=>x.i);upcoming=upcoming.concat(list).slice(0,100);drawNext();notify('Added search results to queue.')};
-$('randomTrack').onclick=()=>{const pool=visibleTracks().map(x=>x.i).filter(i=>i!==index&&i!==0);if(pool.length)choose(pool[Math.floor(Math.random()*pool.length)]);else notify('No other matching songs.')};
+$('randomTrack').onclick=()=>{const pool=visibleTracks().map(x=>x.i).filter(i=>i!==index&&i>=2);if(pool.length)choose(pool[Math.floor(Math.random()*pool.length)]);else notify('No other matching songs.')};
 $('jumpTrack').onclick=()=>{$('musicSearch').value='';setFilter('all');const row=[...$('musicQueue').children].find(r=>Number(r.dataset.track)===index);row?.scrollIntoView?.({block:'center',behavior:'auto'});row?.querySelector('.track-select')?.focus()};
 $('clearRecent').onclick=()=>{recent=[];put('ngp-recent-music',recent);if(filter==='recent')drawLibrary();notify('Listening history cleared.')};
 $('shuffleQueue').onclick=()=>{mix(upcoming);drawNext()};
