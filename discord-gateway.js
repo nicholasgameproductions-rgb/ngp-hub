@@ -89,7 +89,8 @@ export class DiscordGateway {
 
   health() {
     return {
-      version: 'gateway-v2', enabled: this.configured(), phase: this.phase,
+      version: 'gateway-v3', enabled: this.configured(), phase: this.phase,
+      config: { token: Boolean(this.env.DISCORD_BOT_TOKEN), bridge: Boolean(this.env.DISCORD_BRIDGE_SECRET), guild: snowflake.test(this.env.DISCORD_GUILD_ID || '') },
       connected: this.ready, guildReady: this.guildReady,
       linked: this.links.size, known: [...this.presences.values()].filter(p=>p.status!=='unavailable').length,
       missingMembers: this.missingMembers.size,
@@ -122,16 +123,19 @@ export class DiscordGateway {
     const path=new URL(request.url).pathname;
     if (!['/tick','/health'].includes(path) || request.method!=='POST') return new Response(null,{status:404});
     if (!this.configured()) {
-      this.phase='disabled'; this.stop(); await this.state.storage.deleteAlarm();
+      this.phase='disabled'; this.stop();
+      try { await this.state.storage.deleteAlarm(); } catch { this.lastError='alarm-delete'; }
       return Response.json(this.health());
     }
-    await this.wake(30000);
+    try { await this.wake(30000); }
+    catch(error) { this.lastError='alarm-schedule'; console.warn('Discord alarm setup failed:',error?.name || 'Error'); }
     if (Date.now()-this.lastTick>=10000) await this.tick();
     return Response.json(this.health(),{headers:{'Cache-Control':'no-store'}});
   }
 
   changed() {
     this.dirty=true;
+    // Alarm scheduling is best-effort; cron still recovers the connection.
     this.state.waitUntil(this.wake(3000).catch(()=>{this.lastError='alarm-schedule';}));
   }
 
@@ -357,14 +361,32 @@ export class DiscordGateway {
 export async function tickDiscord(env) {
   if (!env.DISCORD_GATEWAY || !env.DISCORD_BOT_TOKEN || !env.DISCORD_BRIDGE_SECRET) return;
   const stub=env.DISCORD_GATEWAY.get(env.DISCORD_GATEWAY.idFromName('shared'));
-  const response=await stub.fetch(new Request('https://internal.invalid/tick',{method:'POST'}));
+  const response=await stub.fetch(new Request(origin+'/tick',{method:'POST'}));
   if (!response.ok) throw Error('Gateway tick failed: '+response.status);
 }
 
 export async function discordGatewayHealth(env) {
-  if (!env.DISCORD_GATEWAY) return {version:'gateway-v2',enabled:false,phase:'binding-missing'};
-  const stub=env.DISCORD_GATEWAY.get(env.DISCORD_GATEWAY.idFromName('shared'));
-  const response=await stub.fetch(new Request('https://internal.invalid/health',{method:'POST'}));
-  if (!response.ok) return {version:'gateway-v2',enabled:false,phase:'health-unavailable'};
-  return response.json();
+  const version='gateway-v3';
+  const config={token:Boolean(env.DISCORD_BOT_TOKEN),bridge:Boolean(env.DISCORD_BRIDGE_SECRET),guild:snowflake.test(env.DISCORD_GUILD_ID||'')};
+  if (!env.DISCORD_GATEWAY) return {version,enabled:false,phase:'binding-missing',config};
+  try {
+    const stub=env.DISCORD_GATEWAY.get(env.DISCORD_GATEWAY.idFromName('shared'));
+    // /tick exists in every version of the object, including the original
+    // deployment. Cloudflare can temporarily run older object code.
+    const response=await stub.fetch(new Request(origin+'/tick',{method:'POST'}));
+    if (!response.ok) {
+      console.warn('Discord object returned HTTP',response.status);
+      return {version,enabled:null,phase:'object-http-error',httpStatus:response.status,config};
+    }
+    const body=await response.text();
+    let data;
+    try { data=JSON.parse(body); } catch {
+      return {version,enabled:body==='Disabled'?false:null,phase:body==='Disabled'?'object-disabled':'object-invalid-response',config};
+    }
+    if (!data.version) return {version,enabled:null,phase:'object-previous-version',connected:data.ready===true,linked:Number.isInteger(data.linked)?data.linked:null,config};
+    return {...data,workerVersion:version,workerConfig:config};
+  } catch(error) {
+    console.error('Discord object request failed:',error?.message || error?.name || 'Error');
+    return {version,enabled:null,phase:'object-exception',errorType:error?.name||'Error',config};
+  }
 }

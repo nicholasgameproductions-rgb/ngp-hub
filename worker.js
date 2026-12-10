@@ -93,7 +93,7 @@ export default {
  async fetch(request,env,ctx){
  const url=new URL(request.url);
  if(url.pathname==='/api/discord/health'&&request.method==='GET'){
-  try{return Response.json(await discordGatewayHealth(env),{headers});}catch{return Response.json({version:'gateway-v2',phase:'health-unavailable'},{status:503,headers});}
+  return Response.json(await discordGatewayHealth(env),{headers});
  }
  if(!url.pathname.startsWith('/api/')){
    const asset=await env.ASSETS.fetch(request);
