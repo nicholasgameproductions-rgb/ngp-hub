@@ -171,8 +171,9 @@ export class Profiles{
     if(!this.permit(req,req.method,req.method==='POST'?5:100))return json({error:'Too many requests; try later'},429);
     let p;try{p=validateProfile(await body(req));}catch{return json({error:'Invalid or oversized profile'},400);}
     if(!p||p.slug!==id)return json({error:'Check your username, images, links and songs'},400);
-    const secret=account?'account':await digest(token),row=this.row(id),now=Date.now();
+    const secret=account?'account':await digest(token);
     if(account&&(await this.session(req))?.slug!==id)return json({error:'Session expired'},401);
+    const row=this.row(id),now=Date.now();
     if(Boolean(this.account(id))!==Boolean(account))return json({error:'Account changed. Reload and try again.'},409);
     if(req.method==='POST'){
       if(row)return json({error:'Username already taken'},409);
