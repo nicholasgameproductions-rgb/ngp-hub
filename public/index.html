@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-palette="graphite" data-home-rose="on" data-weather="snow">
+<html lang="en" data-theme="dark" data-palette="graphite" data-home-rose="on" data-weather="snow" data-reactive-weather="true">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="/site.css?v=311">
     <link rel="stylesheet" href="/weather.css" id="ngp-weather-style">
     <link rel="stylesheet" href="/community.css?v=1">
-    <link rel="stylesheet" href="/atmosphere.css?v=5">
+    <link rel="stylesheet" href="/atmosphere.css?v=6">
   </head>
   <body data-page="home">
     <div class="hub-boot" id="hubBoot" role="status" aria-label="Loading NGP Hub" hidden>
@@ -884,6 +884,8 @@ nicholasgp</textarea></label>
         <label class="prefs-check"><input type="checkbox" id="reactiveWeather" checked> Weather reacts to music</label>
         <label class="prefs-check"><input type="checkbox" id="glassWeather" checked> Glass droplets and frost</label>
         <label class="field"><span>Audio reaction · <span id="weatherSignalLabel">Play music to test</span></span><meter id="weatherSignal" min="0" max="1" value="0" aria-label="Live audio reaction" style="width:100%;height:8px;accent-color:var(--accent)"></meter></label>
+        <div class="actions"><button class="btn ghost" id="weatherReconnect" type="button">Reconnect audio</button><button class="btn ghost" id="weatherTest" type="button">Test weather pulse</button></div>
+        <p class="fine">The test is a visual preview, not a music beat. Weather respects system reduced-motion settings.</p>
         <p class="fine">Move your mouse to change the wind.</p>
         <label class="field"><span>Weather</span><select id="profileSnow"><option value="snow">Snow</option><option value="rain">Rain</option><option value="off">Off</option></select></label><label class="field"><span>Density</span><select id="profileSnowDensity"><option value="low">Normal</option><option value="high">Heavy</option></select></label><label class="prefs-check"><input type="checkbox" id="profileShowPlace" checked> Show profile label</label><label class="prefs-check"><input type="checkbox" id="profileAnimate" checked> Animated text</label>
       </div>
@@ -930,7 +932,7 @@ nicholasgp</textarea></label>
     </div>
     <script src="/site.js?v=311" defer></script>
     <script src="/music-catalog.js?v=261" defer></script>
-    <script src="/music-player.js?v=316" defer></script>
+    <script src="/music-player.js?v=317" defer></script>
     <script src="/extras.js?v=309" defer></script>
     <script src="/studio.js?v=303" defer></script>
     <script src="/game.js?v=261" defer></script>
@@ -938,9 +940,9 @@ nicholasgp</textarea></label>
     <script src="/utility-pack.js?v=261" defer></script>
     <script src="/typing-studio.js?v=302" defer></script>
     <script src="/hub-effects.js?v=305" defer></script>
-    <script src="/weather-interaction.js?v=316" defer></script>
+    <script src="/weather-interaction.js?v=317" defer></script>
     <script src="/community.js?v=1" defer></script>
-    <script src="/atmosphere.js?v=4" defer></script>
+    <script src="/atmosphere.js?v=5" defer></script>
     <script src="/visits.js?v=1" defer></script>
     <script src="/live.js?v=1" defer></script>
     <script src="/voice.js?v=1" defer></script>
