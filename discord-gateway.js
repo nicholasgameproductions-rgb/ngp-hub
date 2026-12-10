@@ -49,6 +49,22 @@ export class DiscordGateway {
     this.lastRequest = 0;
     this.ack = true;
     this.summary = '';
+    this.phase = 'starting';
+    this.lastError = '';
+    this.lastTick = 0;
+    this.lastAck = 0;
+    this.lastPacket = 0;
+    this.lastChunk = 0;
+    this.lastPresence = 0;
+    this.packetCount = 0;
+    this.chunkCount = 0;
+    this.presenceCount = 0;
+    this.missingMembers = new Set();
+    this.lastClose = 0;
+    this.dirty = false;
+    this.lastFullRequest = 0;
+    this.memberCount = null;
+    this.nextAlarm = 0;
   }
 
   configured() {
@@ -71,11 +87,52 @@ export class DiscordGateway {
     return response.json();
   }
 
-  async fetch(request) {
-    if (new URL(request.url).pathname !== '/tick' || request.method !== 'POST') return new Response(null,{status:404});
-    if (!this.configured()) { this.stop(); return new Response('Disabled'); }
+  health() {
+    return {
+      version: 'gateway-v2', enabled: this.configured(), phase: this.phase,
+      connected: this.ready, guildReady: this.guildReady,
+      linked: this.links.size, known: [...this.presences.values()].filter(p=>p.status!=='unavailable').length,
+      missingMembers: this.missingMembers.size,
+      lastTick: this.lastTick || null, lastSync: this.lastSync || null,
+      lastHeartbeatAck: this.lastAck || null, lastPacket: this.lastPacket || null,
+      lastMemberChunk: this.lastChunk || null, lastPresence: this.lastPresence || null,
+      packets: this.packetCount, chunks: this.chunkCount, presenceEvents: this.presenceCount,
+      closeCode: this.lastClose || null, error: this.lastError || null,
+      nextAlarm: this.nextAlarm || null
+    };
+  }
+
+  async wake(delay=30000) {
+    if (!this.configured()) return;
+    const at=Date.now()+delay;
+    const previous=await this.state.storage.getAlarm();
+    if (previous===null || previous<=Date.now() || previous>at) {
+      await this.state.storage.setAlarm(at);
+      this.nextAlarm=at;
+    } else this.nextAlarm=previous;
+  }
+
+  async alarm() {
+    this.nextAlarm=0;
     await this.tick();
-    return Response.json({ ready:this.ready, linked:this.links.size });
+    if (this.configured()) await this.wake(this.links.size?30000:60000);
+  }
+
+  async fetch(request) {
+    const path=new URL(request.url).pathname;
+    if (!['/tick','/health'].includes(path) || request.method!=='POST') return new Response(null,{status:404});
+    if (!this.configured()) {
+      this.phase='disabled'; this.stop(); await this.state.storage.deleteAlarm();
+      return Response.json(this.health());
+    }
+    await this.wake(30000);
+    if (Date.now()-this.lastTick>=10000) await this.tick();
+    return Response.json(this.health(),{headers:{'Cache-Control':'no-store'}});
+  }
+
+  changed() {
+    this.dirty=true;
+    this.state.waitUntil(this.wake(3000).catch(()=>{this.lastError='alarm-schedule';}));
   }
 
   send(op, d) {
@@ -111,6 +168,9 @@ export class DiscordGateway {
     if ([4003,4004,4005,4007,4009,4010,4011,4012,4013,4014].includes(code)) {
       this.session = null; this.seq = null; this.endpoint = gateway;
     }
+    this.lastClose=code;
+    this.phase=fatal?'configuration-error':'reconnecting';
+    this.lastError='gateway-close-'+code;
     this.failures++;
     this.retryAt = Date.now() + (fatal ? 900000 : Math.min(300000,10000 * 2 ** Math.min(this.failures,5)));
     if (fatal) console.warn('Discord Gateway configuration rejected:',code);
@@ -120,6 +180,7 @@ export class DiscordGateway {
   async connect() {
     if (this.connecting || this.socket || Date.now() < this.retryAt || !this.links.size) return;
     this.connecting = true;
+    this.phase='connecting';
     try {
       const controller = new AbortController();
       const timeout = setTimeout(()=>controller.abort(),15000);
@@ -136,15 +197,19 @@ export class DiscordGateway {
       this.ack = true;
       socket.addEventListener('message', event => {
         if (this.socket !== socket) return;
-        try { this.receive(JSON.parse(event.data)); }
-        catch(error) { console.warn('Discord Gateway packet failed:',error?.name || 'Error'); }
+        try {
+          const raw=typeof event.data==='string'?event.data:new TextDecoder().decode(event.data);
+          this.receive(JSON.parse(raw));
+        } catch(error) { this.lastError='packet-parse'; console.warn('Discord Gateway packet failed:',error?.name || 'Error'); }
       });
       socket.addEventListener('close', event => { if (this.socket === socket) this.disconnect(event.code); });
       socket.addEventListener('error', () => { if (this.socket === socket) this.disconnect(); });
       socket.accept();
+      this.phase='awaiting-hello';
     } catch(error) {
       console.warn('Discord Gateway upgrade failed:',error?.name || 'Error');
       this.disconnect();
+      this.lastError='upgrade-'+(error?.name||'Error');
     } finally { this.connecting = false; }
   }
 
@@ -154,7 +219,12 @@ export class DiscordGateway {
     const name = this.links.get(id) || p.user?.global_name || p.user?.username;
     if (!name) return;
     const snapshot = gatewaySnapshot(id,name,p);
-    if (snapshot) this.presences.set(id,snapshot);
+    if (snapshot && snapshot.status!=='unavailable') {
+      this.presences.set(id,snapshot);
+      this.missingMembers.delete(id);
+      this.lastPresence=Date.now();
+      this.changed();
+    }
   }
 
   names(members) {
@@ -168,6 +238,8 @@ export class DiscordGateway {
   }
 
   receive(packet) {
+    this.packetCount++;
+    this.lastPacket=Date.now();
     if (Number.isInteger(packet.s)) this.seq = packet.s;
     const {op,d,t} = packet;
     if (op === 10) {
@@ -179,11 +251,12 @@ export class DiscordGateway {
         this.heartbeat();
         if (this.socket) this.heartbeatTimer = setInterval(() => this.heartbeat(),interval);
       },Math.random()*interval);
+      this.phase='identifying';
       if (this.session && this.seq !== null) this.send(6,{token:this.env.DISCORD_BOT_TOKEN,session_id:this.session,seq:this.seq});
       else this.send(2,{token:this.env.DISCORD_BOT_TOKEN,intents,properties:{os:'linux',browser:'ngp-hub',device:'ngp-hub'},large_threshold:250});
       return;
     }
-    if (op === 11) { this.ack = true; return; }
+    if (op === 11) { this.ack = true; this.lastAck=Date.now(); return; }
     if (op === 1) { this.send(1,this.seq); this.ack = false; return; }
     if (op === 7) { this.disconnect(); return; }
     if (op === 9) {
@@ -194,31 +267,45 @@ export class DiscordGateway {
     if (t === 'READY') {
       this.session=d.session_id; this.endpoint=resumeEndpoint(d.resume_gateway_url);
       this.ready=true; this.failures=0; this.guildReady=false;
-      this.presences.clear(); this.requested.clear();
+      this.phase='awaiting-guild'; this.lastError=''; this.lastClose=0;
+      this.presences.clear(); this.requested.clear(); this.missingMembers.clear();
+      this.changed();
       console.log('NGP Discord Gateway ready');
     } else if (t === 'RESUMED') {
       this.ready=true; this.guildReady=true; this.failures=0;
-      this.requested.clear();
+      this.phase='connected'; this.lastError=''; this.lastClose=0;
+      this.requested.clear(); this.changed();
     } else if (t === 'GUILD_CREATE' && d.id === this.env.DISCORD_GUILD_ID) {
-      this.guildReady=!d.unavailable; this.names(d.members);
-      for (const p of d.presences || []) this.remember(p);
-    } else if (t === 'GUILD_DELETE' && d.id === this.env.DISCORD_GUILD_ID) {
-      this.guildReady=false; this.presences.clear(); this.requested.clear();
-    } else if (t === 'GUILD_MEMBERS_CHUNK' && d.guild_id === this.env.DISCORD_GUILD_ID) {
+      this.guildReady=!d.unavailable;
+      this.phase=this.guildReady?'connected':'guild-unavailable';
+      this.memberCount=Number.isInteger(d.member_count)?d.member_count:null;
       this.names(d.members);
       for (const p of d.presences || []) this.remember(p);
+      this.changed();
+    } else if (t === 'GUILD_DELETE' && d.id === this.env.DISCORD_GUILD_ID) {
+      this.guildReady=false; this.phase='guild-unavailable'; this.presences.clear(); this.requested.clear(); this.changed();
+    } else if (t === 'GUILD_MEMBERS_CHUNK' && d.guild_id === this.env.DISCORD_GUILD_ID) {
+      this.chunkCount++; this.lastChunk=Date.now();
+      this.names(d.members);
+      for (const id of d.not_found || []) if (this.links.has(id)) { this.missingMembers.add(id); this.presences.delete(id); }
+      for (const p of d.presences || []) this.remember(p);
+      this.changed();
     } else if (t === 'PRESENCE_UPDATE' && d.guild_id === this.env.DISCORD_GUILD_ID) {
+      if (this.links.has(d.user?.id)) this.presenceCount++;
       this.remember(d);
     } else if (t === 'GUILD_MEMBER_REMOVE' && d.guild_id === this.env.DISCORD_GUILD_ID) {
       this.presences.delete(d.user?.id); this.requested.delete(d.user?.id);
+      if (this.links.has(d.user?.id)) this.missingMembers.add(d.user.id);
+      this.changed();
     } else if (t === 'RATE_LIMITED' && d?.opcode === 8) {
       this.lastRequest = Date.now() + Math.max(60000,Number(d.retry_after || 60)*1000);
     }
   }
 
   async tick() {
-    if (this.syncing) return;
+    if (this.syncing || !this.configured()) return;
     this.syncing = true;
+    this.lastTick=Date.now();
     try {
       const data = await this.bridge();
       if (!Array.isArray(data.ids)) throw Error('Invalid presence bridge response');
@@ -227,7 +314,9 @@ export class DiscordGateway {
       this.links = new Map(data.ids.filter(id=>snowflake.test(id)).map(id=>[id,identities.get(id)||previous.get(id)||'']));
       for (const id of this.presences.keys()) if (!this.links.has(id)) this.presences.delete(id);
       for (const id of this.requested.keys()) if (!this.links.has(id)) this.requested.delete(id);
-      if (!this.links.size) { this.stop(); this.session=null; this.seq=null; return; }
+      for (const id of this.missingMembers) if (!this.links.has(id)) this.missingMembers.delete(id);
+      if (!this.links.size) { this.phase='no-linked-accounts'; this.stop(); this.session=null; this.seq=null; return; }
+      if (this.socket && this.socket.readyState!==1) this.disconnect();
       if (this.socket && !this.ready && Date.now()-this.openedAt>90000) this.disconnect();
       await this.connect();
       if (!this.ready || !this.guildReady) return;
@@ -237,23 +326,30 @@ export class DiscordGateway {
         if (batch.length && this.send(8,{guild_id:this.env.DISCORD_GUILD_ID,user_ids:batch,presences:true,nonce:String(now)})) {
           this.lastRequest=now;
           for (const id of batch) this.requested.set(id,now);
+        } else if (this.memberCount!==null && this.memberCount<=1000 && now-this.lastFullRequest>=300000 && [...this.links.keys()].some(id=>!this.presences.has(id)&&!this.missingMembers.has(id))) {
+          if (this.send(8,{guild_id:this.env.DISCORD_GUILD_ID,query:'',limit:0,presences:true,nonce:'full-'+now})) {
+            this.lastFullRequest=now; this.lastRequest=now;
+          }
         }
       }
-      if (now-this.lastSync<45000) return;
+      if (now-this.lastSync<(this.dirty?10000:25000)) return;
       const items=[];
       for (const [id,name] of this.links) {
         const p=this.presences.get(id);
         if (p) items.push(p);
         else if (name) { const unknown=gatewaySnapshot(id,name,null); if (unknown) items.push(unknown); }
       }
-      for (let i=0;i<items.length;i+=100) await this.bridge(items.slice(i,i+100));
-      this.lastSync=now;
+      // Use one bounded snapshot where possible to reduce cross-object requests.
+      for (let i=0;i<items.length;i+=250) await this.bridge(items.slice(i,i+250));
+      this.lastSync=now; this.dirty=false; this.lastError='';
       const counts={};
       for (const item of items) counts[item.status]=(counts[item.status]||0)+1;
       const summary=JSON.stringify(counts)+' / '+this.links.size;
       if (summary!==this.summary) { console.log('Discord presence sync:',summary); this.summary=summary; }
     } catch(error) {
-      console.warn('NGP Discord sync failed:',error?.message || 'Error');
+      const message=String(error?.message||'');
+      this.lastError=/^Presence bridge HTTP \d{3}$/.test(message)?message:'sync-failed';
+      console.warn('NGP Discord sync failed:',this.lastError);
     } finally { this.syncing=false; }
   }
 }
@@ -263,4 +359,12 @@ export async function tickDiscord(env) {
   const stub=env.DISCORD_GATEWAY.get(env.DISCORD_GATEWAY.idFromName('shared'));
   const response=await stub.fetch(new Request('https://internal.invalid/tick',{method:'POST'}));
   if (!response.ok) throw Error('Gateway tick failed: '+response.status);
+}
+
+export async function discordGatewayHealth(env) {
+  if (!env.DISCORD_GATEWAY) return {version:'gateway-v2',enabled:false,phase:'binding-missing'};
+  const stub=env.DISCORD_GATEWAY.get(env.DISCORD_GATEWAY.idFromName('shared'));
+  const response=await stub.fetch(new Request('https://internal.invalid/health',{method:'POST'}));
+  if (!response.ok) return {version:'gateway-v2',enabled:false,phase:'health-unavailable'};
+  return response.json();
 }

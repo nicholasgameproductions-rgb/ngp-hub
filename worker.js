@@ -1,6 +1,6 @@
 import { profiles, validUsername } from './profiles.js';
 export { Profiles } from './profiles.js';
-import { tickDiscord } from './discord-gateway.js';
+import { tickDiscord, discordGatewayHealth } from './discord-gateway.js';
 export { DiscordGateway } from './discord-gateway.js';
 import { live } from './live.js';
 export { HubLive } from './live.js';
@@ -92,6 +92,9 @@ export default {
  scheduled(controller,env,ctx){ctx.waitUntil(tickDiscord(env));},
  async fetch(request,env,ctx){
  const url=new URL(request.url);
+ if(url.pathname==='/api/discord/health'&&request.method==='GET'){
+  try{return Response.json(await discordGatewayHealth(env),{headers});}catch{return Response.json({version:'gateway-v2',phase:'health-unavailable'},{status:503,headers});}
+ }
  if(!url.pathname.startsWith('/api/')){
    const asset=await env.ASSETS.fetch(request);
    if(asset.status!==404||!['GET','HEAD'].includes(request.method))return /^\/(?:profiles|admin)\/?(?:index\.html)?$/.test(url.pathname)&&asset.ok?secureProfilePage(asset):asset;
