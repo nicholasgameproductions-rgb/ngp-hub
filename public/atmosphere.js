@@ -35,7 +35,7 @@
     timer = setTimeout(() => {
       if (document.hidden || audio.paused || document.body.dataset.page !== 'home' ||
           document.querySelector('dialog[open]') || !$('enterScreen').hidden ||
-          document.activeElement?.matches('input, textarea, select, [contenteditable], button, a')) {
+          document.activeElement?.matches('input, textarea, select, [contenteditable]')) {
         wake();
         return;
       }
@@ -54,13 +54,13 @@
   $('reduceFx').addEventListener('change', () => { wake(); syncWeather(); });
 
   // A fresh random ID per document; never send local file names or history.
-  const id = crypto.randomUUID?.();
+  const id = globalThis.crypto?.randomUUID?.();
   let sending = false, pending = false, lastSent = null;
   function render(data) {
     const valid = Number.isInteger(data?.total) && data.total >= 0;
     const total = valid ? data.total : 0;
     const same = valid && Number.isInteger(data.same) ? data.same : 0;
-    const current = window.ngpSiteMusic?.listeningTrack();
+    const current = window.ngpSiteMusic?.listeningTrack?.();
     const label = valid ? total + ' listening' : 'listeners unavailable';
     $('homeListenerCount').textContent = label;
     $('musicListenerCount').textContent = valid && current && share.checked && same > 1
@@ -70,7 +70,7 @@
   async function heartbeat() {
     if (sending) { pending = true; return; }
     if (!id || location.protocol !== 'https:') { render(null); return; }
-    const track = share.checked ? window.ngpSiteMusic?.listeningTrack() || null : null;
+    const track = share.checked ? window.ngpSiteMusic?.listeningTrack?.() || null : null;
     const payload = track || lastSent ? { id, track } : { view: true };
     sending = true;
     try {
