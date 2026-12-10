@@ -150,3 +150,11 @@ body { -webkit-font-smoothing: antialiased; font-kerning: normal; }
 .editor-tabs button{font-weight:550}
 .editor .editor-save{padding-bottom:14px}
 @media(max-width:540px){.account-dialog{padding:19px}.account-welcome{padding:36px 18px}.editor-head h2{font-size:23px}}
+
+/* keyboard users exist too, my bad */
+.a11y-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+input[type=range]:focus-visible{outline:2px solid var(--accent,#e5a7bb)!important;outline-offset:4px!important}
+input[type=range][aria-disabled=true]{opacity:.6;cursor:not-allowed}
+
+.user-avatar,.profile-brand img{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.profile-player #seek,.profile-player #volume{min-height:24px}

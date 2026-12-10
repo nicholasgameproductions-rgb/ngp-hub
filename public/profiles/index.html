@@ -7,9 +7,9 @@
 <meta name="description" content="Create and share your own NGP profile.">
 <title>Profiles / NGP</title>
 <link rel="icon" href="/nicholasgp-avatar.png">
-<link rel="stylesheet" href="/weather.css?v=323">
+<link rel="stylesheet" href="/weather.css?v=324">
 <link rel="stylesheet" href="/profile-pages.css?v=20">
-<link rel="stylesheet" href="/profile-finish.css?v=5">
+<link rel="stylesheet" href="/profile-finish.css?v=6">
 </head>
 <body data-page="profiles">
 <header class="profile-top"><a class="profile-brand" href="/"><img src="/nicholasgp-avatar.png" alt="" width="26" height="26"><span>NGP.lol</span></a><span class="profile-crumb">/ <a href="/profiles/">Profiles</a></span><div class="account-nav"><a href="/profiles/" id="accountHome">Dashboard</a><a href="/profiles/" id="publicProfileLink" hidden>View profile</a><button id="accountOpen" type="button">Log in</button><button id="discoverOpen" type="button">Explore</button><button id="socialSettings" type="button" hidden>Account</button><button id="logout" type="button" hidden>Log out</button></div></header>
@@ -19,8 +19,8 @@
     <div class="preview-toolbar" id="previewTag" hidden><span>Live preview</span><a class="builder-edit-link" href="#editor">Edit</a><div role="group" aria-label="Preview size"><button type="button" id="desktopPreview" aria-pressed="true" title="Desktop preview">Desktop</button><button type="button" id="mobilePreview" aria-pressed="false" title="Mobile preview">Mobile</button></div></div>
     <div id="wallpaper" class="wallpaper"></div>
     <article id="card" class="user-card" data-layout="glass">
-      <img id="avatarPreview" class="user-avatar" alt="" hidden>
-      <div id="initial" class="user-avatar initial">?</div>
+      <img id="avatarPreview" class="user-avatar" alt="" draggable="false" hidden>
+      <div id="initial" class="user-avatar initial" aria-hidden="true">?</div>
       <h1 id="namePreview">your name</h1>
       <p id="handlePreview" class="muted">@username</p>
       <p id="bioPreview" class="bio"></p><div id="userBadges" class="user-badges" hidden></div><p id="userPresence" class="muted" hidden></p><section class="discord-presence-card" data-discord-presence="profile" hidden aria-label="Discord presence"><div class="discord-presence-heading"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 6 5 7c-2 3-3 6-3 9l5 2 1-2m8-10 3 1c2 3 3 6 3 9l-5 2-1-2M7 16c3 1 7 1 10 0M9 12h.01M15 12h.01" stroke-linecap="round"/></svg><strong>Discord</strong><span class="discord-live-state" data-discord-state></span></div><div class="discord-profile-identity"><img data-discord-avatar alt="" width="42" height="42" hidden><div class="discord-presence-body"><strong data-discord-name></strong><small data-discord-handle></small><span data-discord-activity></span><small data-discord-detail></small></div><a data-discord-profile href="#" target="_blank" rel="noopener noreferrer" hidden aria-label="Open Discord profile" title="Open Discord profile">↗</a></div></section>
@@ -28,7 +28,7 @@
       <section id="profileWidgets" class="profile-widgets" aria-label="Widgets" hidden></section>
       <section id="player" class="profile-player" aria-label="Profile music" hidden>
         <div class="track-row"><button type="button" id="playSong" class="play" aria-label="Play" title="Play" data-playing="false"><svg class="play-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><svg class="pause-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div class="track-info"><strong id="trackTitle"></strong><small id="trackIndex"></small></div><button type="button" id="previousSong" aria-label="Previous song" title="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-9 6 9 6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/></svg></button><button type="button" id="nextSong" aria-label="Next song" title="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l9 6-9 6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/></svg></button></div>
-        <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Song progress">
+        <input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Song position" aria-disabled="true" aria-valuetext="Loading track duration" aria-describedby="seekHelp"><span id="seekHelp" class="a11y-only">Use arrow keys to move five seconds, Home to restart, or End to move to the end.</span>
         <div class="track-row muted"><span id="time">0:00</span><span id="duration">0:00</span><label>Volume <input id="volume" type="range" min="0" max="100" value="25"></label><button id="muteProfile" type="button" aria-pressed="false" aria-label="Mute profile music" title="Mute">Mute</button></div>
         <details class="profile-queue"><summary>Playlist</summary><div id="playlist"></div><label class="visitor-preference"><input id="visitorAutoplay" type="checkbox" checked> Autoplay on this device</label></details>
       </section>
@@ -104,6 +104,6 @@
 <div class="ngp-weather" aria-hidden="true"></div>
 <script src="/music-catalog.js?v=261" defer></script>
 <script src="/profile-views.js?v=2" defer></script>
-<script src="/discord-presence-ui.js?v=7" defer></script><script src="/profile-community.js?v=1" defer></script><script src="/profile-social.js?v=6" defer></script><script src="/profile-pages.js?v=24" defer></script>
-<script src="/weather-interaction.js?v=325" defer></script>
+<script src="/discord-presence-ui.js?v=7" defer></script><script src="/profile-community.js?v=1" defer></script><script src="/profile-social.js?v=6" defer></script><script src="/profile-pages.js?v=25" defer></script>
+<script src="/weather-interaction.js?v=326" defer></script>
 </body></html>

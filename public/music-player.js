@@ -238,7 +238,7 @@ function drawNext(){const root=$('nextList');root.replaceChildren();$('queueCoun
  c.append(up,down,button('text-button','×','Remove from queue',()=>{upcoming.splice(j,1);drawNext()}));r.append(c);root.append(r)});showNextPreview();save()}
 function enqueue(i){if(!tracks[i]||upcoming.length>=100)return;upcoming.push(i);drawNext();notify('Added to queue.')}
 function progress(){const d=audio.duration, t=audio.currentTime, valid=Number.isFinite(d)&&d>0, v=valid?Math.round(Math.max(0,Math.min(1,t/d))*1000):0;
- for(const [seek,elapsed,duration] of [['musicSeek','elapsed','duration'],['homeSeek','homeElapsed','homeDuration']]){$(seek).disabled=!valid;$(seek).value=v;$(elapsed).textContent=fmt(t);$(duration).textContent=fmt(d)}
+ for(const [seek,elapsed,duration] of [['musicSeek','elapsed','duration'],['homeSeek','homeElapsed','homeDuration']]){const slider=$(seek);slider.setAttribute('aria-disabled',String(!valid));slider.value=v;slider.setAttribute('aria-valuetext',valid?fmt(t)+' of '+fmt(d):'Track duration unavailable');$(elapsed).textContent=fmt(t);$(duration).textContent=fmt(d)}
  $('dockProgress').style.width=v/10+'%';
 }
 function setSource(i,s=0){switching=true;loaded=i;source=s;failed=false;generation++;advancing=false;audio.pause();audio.src=tracks[i].urls[s];audio.load();audio.playbackRate=[.75,1,1.25,1.5].includes(Number($('musicRate').value))?Number($('musicRate').value):1;switching=false;progress()}
@@ -259,7 +259,7 @@ function next(auto=false){if(opening===0&&index===0){opening=1;choose(1,true,tru
 function previous(){if(audio.currentTime>3){audio.currentTime=0;return}choose(played.length?played.pop():Math.max(0,index-1),true,false)}
 function seek(value){if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=audio.duration*Number(value)/1000}
 audio.addEventListener('loadedmetadata',()=>{if(Number.isFinite(audio.duration)){durations[tracks[index].id]=audio.duration;if(!tracks[index].local)put('ngp-track-durations',durations);const r=$('musicQueue').querySelector('[data-track="'+index+'"] .track-time');if(r)r.textContent=fmt(audio.duration)}if(pendingPosition!==null&&Number.isFinite(audio.duration)){try{audio.currentTime=Math.min(pendingPosition,audio.duration)}catch{}pendingPosition=null}progress()});
-audio.addEventListener('timeupdate',progress);audio.addEventListener('durationchange',progress);audio.addEventListener('volumechange',()=>{ syncVolume();save() });
+audio.addEventListener('timeupdate',progress);audio.addEventListener('durationchange',progress);audio.addEventListener('emptied',progress);audio.addEventListener('seeked',progress);audio.addEventListener('volumechange',()=>{ syncVolume();save() });
 audio.addEventListener('error',()=>{if(!switching)failSource(generation)});
 audio.addEventListener('playing',()=>{if(!intent){audio.pause();return}failed=false;note('');const t=tracks[index];if(t&&!t.local){recent=[t.id,...recent.filter(x=>x!==t.id)].slice(0,50);put('ngp-recent-music',recent)}try{sessionStorage.setItem('ngp-sound-mode','sound')}catch{}dismiss();if(filter==='recent')drawLibrary();else updateControls()});
 audio.addEventListener('pause',()=>{if(!switching)updateControls()});
@@ -267,7 +267,19 @@ audio.addEventListener('ended',()=>{if(opening>=2&&repeat==='one'){audio.current
 for(const id of ['playMusic','homePlay','dockPlay'])$(id).onclick=()=>audio.paused&&!intent?play():pause();
 for(const id of ['prevMusic','dockPrev','homePrev'])$(id).onclick=previous;for(const id of ['nextMusic','homeNext','dockNext'])$(id).onclick=()=>next(false);
 $('replayMusic').onclick=()=>{if(loaded===index)audio.currentTime=0;play()};
-for(const id of ['musicSeek','homeSeek'])$(id).oninput=()=>seek($(id).value);
+// let keyboard users skip the boring part too
+for(const id of ['musicSeek','homeSeek']){
+ const slider=$(id);
+ slider.oninput=()=>{if(slider.getAttribute('aria-disabled')==='true'){progress();return;}seek(slider.value);progress();};
+ slider.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowDown','ArrowRight','ArrowUp','Home','End','PageUp','PageDown'].includes(e.key))return;
+  e.preventDefault();
+  const d=audio.duration;if(!Number.isFinite(d)||d<=0)return;
+  const delta=['ArrowLeft','ArrowDown'].includes(e.key)?-5:['ArrowRight','ArrowUp'].includes(e.key)?5:e.key==='PageUp'?d/10:-d/10;
+  audio.currentTime=e.key==='Home'?0:e.key==='End'?d:Math.max(0,Math.min(d,audio.currentTime+delta));
+  progress();
+ });
+}
 for(const id of ['musicVolume','dockVolume','homeVolume'])$(id).oninput=()=>{audio.volume=Number($(id).value)/100;audio.muted=false;updateControls()};
 $('musicRate').onchange=()=>{audio.playbackRate=Number($('musicRate').value);save()};
 $('muteMusic').onclick=$('homeMute').onclick=$('dockMute').onclick=()=>{audio.muted=!audio.muted;updateControls()};
@@ -298,7 +310,7 @@ const gate=$('enterScreen');let dismissed=false;
 const background=[document.querySelector('header'),document.querySelector('main'),document.querySelector('footer'),$('musicDock')].filter(Boolean);
 function reveal(){if(dismissed)return;gate.hidden=false;for(const n of background)n.inert=true;$('enterSound').focus({preventScroll:true})}
 function dismiss(){dismissed=true;for(const n of background)n.inert=false;gate.hidden=true}
-function enter(sound){if(dismissed)return;dismiss();if(sound&&read('ngp-autoplay',true)!==false){try{sessionStorage.setItem('ngp-sound-mode','sound')}catch{}play()}else pause();document.querySelector('main')?.focus({preventScroll:true})}
+function enter(sound){if(dismissed)return;dismiss();if(sound&&read('ngp-autoplay',true)!==false){try{sessionStorage.setItem('ngp-sound-mode','sound')}catch{}play()}else{pause();if(loaded!==index){audio.preload='metadata';setSource(index,0);}}document.querySelector('main')?.focus({preventScroll:true})}
 $('enterSound').onclick=()=>enter(true);$('enterQuiet').onclick=e=>{e.stopPropagation();enter(false)};
 gate.onclick=e=>{if(!e.target.closest('button'))enter(true)};
 document.addEventListener('keydown',e=>{if(gate.hidden)return;if(e.key==='Escape'){e.preventDefault();enter(false)}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('enterSound')?$('enterQuiet'):$('enterSound')).focus()}});

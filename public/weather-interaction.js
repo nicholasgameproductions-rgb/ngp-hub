@@ -156,7 +156,7 @@ const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const random=Math.random;
 
 function allowed() {
-  return !document.hidden && root.dataset.weather!=='off' &&
+  return !reducedMotion.matches && root.dataset.motion!=='off' && !document.hidden && root.dataset.weather!=='off' &&
     !(document.body.dataset.page==='play' && document.body.dataset.gameActive==='true');
 }
 
@@ -326,6 +326,7 @@ function sync() {
   if(!allowed()) {
     stop();
     layer.removeAttribute('data-canvas-weather');
+    ctx.clearRect(0,0,width,height);
     return;
   }
   resize();configure();
@@ -350,6 +351,9 @@ function resetPointer(){pointer=null;pointerY=null;previousX=null;previousY=null
 document.addEventListener('pointerout',e=>{if(!e.relatedTarget)resetPointer();},{passive:true});
 window.addEventListener('blur',resetPointer);
 window.addEventListener('ngp:weather-test',()=>{if(allowed()&&!reducedMotion.matches&&root.dataset.motion!=='off')testUntil=performance.now()+2600;});
+// if they asked for less motion, stop the actual snow too bro
+if(reducedMotion.addEventListener)reducedMotion.addEventListener('change',sync);
+else reducedMotion.addListener?.(sync);
 window.addEventListener('resize',sync,{passive:true});
 document.addEventListener('visibilitychange',sync);
 window.addEventListener('pageshow',sync);

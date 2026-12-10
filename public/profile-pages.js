@@ -50,7 +50,7 @@ function setTrack(i,play=false){
   const track=catalog.get(playlist[index]);
   audio.src=track.url||'/api/audio/'+encodeURIComponent(track.file);audio.load();
   $('trackTitle').textContent=track.title;$('trackIndex').textContent=(index+1)+' / '+playlist.length;
-  $('seek').value=0;$('time').textContent='0:00';$('duration').textContent='0:00';
+  $('seek').value=0;$('seek').setAttribute('aria-disabled','true');$('seek').setAttribute('aria-valuetext','Loading track duration');$('time').textContent='0:00';$('duration').textContent='0:00';
   for(const [i,button] of [...$('playlist').children].entries())button.setAttribute('aria-current',String(i===index));
   if(play){if(context||navigator.userActivation?.isActive)unlock();audio.play().then(()=>status('',false)).catch(()=>status('Press Play to retry.',false));}
 }
@@ -72,12 +72,26 @@ $('swapSongs').onclick=()=>{const v=$('song1').value;$('song1').value=$('song2')
 $('rotateSongs').onclick=()=>{const list=songFields.map(id=>$(id).value).filter(Boolean);if(list.length>1){list.push(list.shift());songFields.forEach((id,i)=>$(id).value=list[i]||'');preview();}};
 $('clearSongs').onclick=()=>{songFields.forEach(id=>$(id).value='');preview();};
 $('songSearch').oninput=()=>{const query=$('songSearch').value.trim().toLowerCase();for(const id of songFields)for(const option of $(id).options)option.hidden=Boolean(option.value&&option.value!==$(id).value&&!option.textContent.toLowerCase().includes(query));};
-audio.addEventListener('loadedmetadata',()=>{const t=audio.duration;$('duration').textContent=Number.isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';});
+function songTime(n){return Number.isFinite(n)&&n>=0?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'0:00';}
+function songProgress(){
+ const d=audio.duration,t=audio.currentTime||0,valid=Number.isFinite(d)&&d>0,slider=$('seek');
+ slider.value=valid?Math.round(Math.max(0,Math.min(1,t/d))*1000):0;
+ slider.setAttribute('aria-disabled',String(!valid));
+ slider.setAttribute('aria-valuetext',valid?songTime(t)+' of '+songTime(d):'Track duration unavailable');
+ $('time').textContent=songTime(t);$('duration').textContent=songTime(d);
+}
+for(const event of ['loadedmetadata','durationchange','emptied','seeked','timeupdate'])audio.addEventListener(event,songProgress);
 audio.addEventListener('ended',()=>setTrack(index+1,true));
 for(const event of ['play','pause','ended'])audio.addEventListener(event,()=>{const b=$('playSong');b.dataset.playing=String(!audio.paused);b.setAttribute('aria-label',audio.paused?'Play':'Pause');b.title=audio.paused?'Play':'Pause';});
-audio.addEventListener('timeupdate',()=>{const t=audio.currentTime||0;$('time').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');$('seek').value=Number.isFinite(audio.duration)?Math.round(t/audio.duration*1000):0;});
+
 audio.addEventListener('error',()=>{if(audio.getAttribute('src'))status('This track could not load. Try the other song.',false);});
-$('seek').oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=audio.duration*Number($('seek').value)/1000;};
+$('seek').oninput=()=>{if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=audio.duration*Number($('seek').value)/1000;songProgress();};
+$('seek').addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowDown','ArrowRight','ArrowUp','Home','End','PageUp','PageDown'].includes(e.key))return;
+ e.preventDefault();const d=audio.duration;if(!Number.isFinite(d)||d<=0)return;
+ const delta=['ArrowLeft','ArrowDown'].includes(e.key)?-5:['ArrowRight','ArrowUp'].includes(e.key)?5:e.key==='PageUp'?d/10:-d/10;
+ audio.currentTime=e.key==='Home'?0:e.key==='End'?d:Math.max(0,Math.min(d,audio.currentTime+delta));songProgress();
+});
 let visitorPrefs={autoplay:true,mute:false,volume:null};
 try{const p=JSON.parse(localStorage.getItem('ngp-profile-audio'));if(p&&typeof p==='object'){if(typeof p.autoplay==='boolean')visitorPrefs.autoplay=p.autoplay;if(typeof p.mute==='boolean')visitorPrefs.mute=p.mute;if(Number.isInteger(p.volume)&&p.volume>=0&&p.volume<=100)visitorPrefs.volume=p.volume;}}catch{}
 function saveVisitor(){try{localStorage.setItem('ngp-profile-audio',JSON.stringify(visitorPrefs));}catch{}}
