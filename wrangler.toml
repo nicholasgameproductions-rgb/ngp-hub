@@ -32,3 +32,11 @@ class_name = "Visits"
 [[migrations]]
 tag = "visits-v1"
 new_sqlite_classes = ["Visits"]
+
+[[durable_objects.bindings]]
+name = "HUB_LIVE"
+class_name = "HubLive"
+
+[[migrations]]
+tag = "hub-live-v1"
+new_sqlite_classes = ["HubLive"]
