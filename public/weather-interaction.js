@@ -53,6 +53,23 @@ function step(p, dt, w, h, wind, rain) {
   return vx;
 }
 
+// A cursor gust acts on the whole field, with extra momentum near the pointer.
+function snowBreeze(p, dt, px, py, direction, kickX, kickY) {
+  let local=0, dx=0, dy=0;
+  if(px!==null && py!==null) {
+    dx=p.x-px;dy=p.y-py;
+    const distance=Math.hypot(dx,dy);
+    local=Math.max(0,1-distance/300)**2;
+    if(distance>1){dx/=distance;dy/=distance;}else{dx=0;dy=0;}
+  }
+  const targetX=direction*105+kickX*245+local*(kickX*260+dx*85);
+  const targetY=kickY*125+local*(kickY*155+dy*55);
+  const blend=1-Math.exp(-dt/105);
+  p.mouseVX=(p.mouseVX||0)+(targetX-(p.mouseVX||0))*blend;
+  p.mouseVY=(p.mouseVY||0)+(targetY-(p.mouseVY||0))*blend;
+  return {x:p.mouseVX*dt/1000,y:p.mouseVY*dt/1000};
+}
+
 const RAIN_PLANES = [
   { speed: 510, variation: 230, length: 22, width: .55, alpha: .22 },
   { speed: 820, variation: 260, length: 40, width: .78, alpha: .36 },
@@ -202,16 +219,12 @@ function drawSnow(dt,light,fx) {
   }
   for(const p of particles) {
     const angle = Math.sin(p.phase + elapsed*.0012);
-    step(p,dt*fx.snowSpeed*clamp(1+pointerLift*.24,.7,1.3),width,height,mouseWind(wind,pointerKick) + angle*fx.snowWind,false);
-    if(pointer!==null && pointerY!==null) {
-      const dx=p.x-pointer,dy=p.y-pointerY,dist2=dx*dx+dy*dy;
-      if(dist2>4 && dist2<180*180) {
-        const dist=Math.sqrt(dist2), push=(1-dist/180)*210*dt/1000;
-        p.x=wrap(p.x+dx/dist*push,width);p.y+=dy/dist*push;
-      }
-    }
-    ctx.globalAlpha=Math.min(1,p.alpha*fx.brightness);
-    const size=p.size*1.6*fx.snowSize;
+    step(p,dt*fx.snowSpeed,width,height,angle*fx.snowWind,false);
+    const breeze=snowBreeze(p,dt,pointer,pointerY,wind,pointerKick,pointerLift);
+    p.x=wrap(p.x+breeze.x,width);
+    p.y=clamp(p.y+breeze.y,-70,height+36);
+    ctx.globalAlpha=Math.min(.94,p.alpha*.87*fx.brightness);
+    const size=p.size*1.6*(1+(fx.snowSize-1)*.45);
     ctx.drawImage(sprite,p.x-size/2,p.y-size/2,size,size);
   }
 }
@@ -295,9 +308,9 @@ function tick(now) {
     }
   }
   const reactive=!reducedMotion.matches && root.dataset.motion!=='off';
-  if(!reactive)resetPointer();
-  pointerKick*=Math.exp(-dt/280);
-  pointerLift*=Math.exp(-dt/240);
+  if(!reactive){resetPointer();wind=0;for(const p of particles){p.mouseVX=0;p.mouseVY=0;}}
+  pointerKick*=Math.exp(-dt/390);
+  pointerLift*=Math.exp(-dt/320);
   wind=easeWind(wind,pointer===null?0:windTarget(pointer,width),dt*3.4);
   const energy=reactive?(now<testUntil?Math.max(0,Math.sin((testUntil-now)*.012)**8):root.dataset.reactiveWeather==='true'?(window.ngpSiteMusic?.bass?.()||0):0):0;
   bass+=(clamp(energy,0,1)-bass)*(1-Math.exp(-dt/(energy>bass?7:115)));
@@ -328,11 +341,11 @@ window.addEventListener('pointermove',e=>{
   const now=performance.now();
   if(previousX!==null && now-lastPointer<150) {
     const dt=now-lastPointer;
-    pointerKick=pointerKick*.35+mouseImpulse(previousX,e.clientX,dt)*.65;
-    pointerLift=pointerLift*.35+mouseImpulse(previousY,e.clientY,dt)*.65;
+    pointerKick=pointerKick*.2+mouseImpulse(previousX,e.clientX,dt)*.8;
+    pointerLift=pointerLift*.2+mouseImpulse(previousY,e.clientY,dt)*.8;
   }
   pointer=e.clientX;pointerY=e.clientY;previousX=pointer;previousY=pointerY;lastPointer=now;
-},{passive:true});
+},{passive:true,capture:true});
 function resetPointer(){pointer=null;pointerY=null;previousX=null;previousY=null;pointerKick=0;pointerLift=0;lastPointer=0;}
 document.addEventListener('pointerout',e=>{if(!e.relatedTarget)resetPointer();},{passive:true});
 window.addEventListener('blur',resetPointer);

@@ -217,6 +217,7 @@ function tab(name){
  for(const el of document.querySelectorAll('[data-editor-panel]'))el.hidden=el.dataset.editorPanel!==name;
 }
 for(const b of document.querySelectorAll('[data-editor-tab]'))b.onclick=()=>tab(b.dataset.editorTab);
+for(const b of document.querySelectorAll('[data-editor-next]'))b.onclick=()=>{tab(b.dataset.editorNext);document.querySelector('[data-editor-tab="'+b.dataset.editorNext+'"]').focus({preventScroll:true});$('editor').scrollIntoView({block:'start',behavior:'instant'});};
 function applyAppearance(style){
  const a={...defaults,...style};
  for(const id of ['linkStyle','align','avatarShape','opacity','wallpaperDim'])$(id).value=a[id];
@@ -245,7 +246,8 @@ function edit(open){
   document.body.classList.toggle('profile-editing',open);if(!open)setPreviewSize('desktop');$('editor').hidden=!open;$('previewTag').hidden=!open;document.querySelector('.profile-workspace').classList.toggle('editing',open);
   $('shareProfile').hidden=open||!saved;$('editProfile').hidden=open||!saved||account?.username!==saved.slug;$('reportProfile').hidden=open||!saved;
   $('cancel').hidden=!saved;$('deleteProfile').hidden=!saved||account?.username!==saved.slug;
-  $('editorTitle').textContent=saved?'Edit profile':'Create profile';$('publish').textContent=saved?'Save changes':'Publish profile';
+  $('editorTitle').textContent=saved?'Edit profile':'Create your profile';$('publish').textContent=saved?'Save changes':account?'Publish profile':'Continue to publish';
+  $('editorIntro').textContent=saved?'Changes go live when you save.':account?'Make it yours, then publish when ready.':'Build your page first. Sign up when you publish.';
   $('slug').readOnly=Boolean(account);
   if(account&&!saved)$('slug').value=account.username;
   if(open&&saved){
@@ -282,7 +284,7 @@ $('profileForm').onsubmit=async e=>{
   if(!slugPattern.test(p.slug)){tab('identity');status('Use 3–24 lowercase letters, numbers, underscores or hyphens.');return;}
   if(new Set(p.songs).size!==p.songs.length){tab('music');status('Choose different songs for each playlist slot.');return;}
   if(p.links.some(l=>!l.label||!safeLink(l.url))||new Set(p.links.map(l=>safeLink(l.url))).size!==p.links.length){tab('links');status('Each link needs a title, a valid HTTPS address and no duplicates.');return;}
-  if(!account||account.username!==p.slug){if(google.pending&&!account){showGoogleClaim();return;}openAuth('register',p.slug);status('Sign up or log in to publish.');return;}
+  if(!account||account.username!==p.slug){if(google.pending&&!account){showGoogleClaim();return;}openAuth('register',p.slug);status('Your draft is ready. Create an account or sign in to publish.');return;}
   busy=true;$('publish').disabled=true;
   try{
     const result=await api(p.slug,saved?'PUT':'POST',p);
@@ -319,7 +321,7 @@ function accountNav(){
  $('socialSettings').hidden=!account;document.dispatchEvent(new CustomEvent('ngp-account',{detail:{username:account?.username||null}}));
  $('editorAccount').hidden=!account;$('editorHandle').textContent=account?'@'+account.username:'';$('editorCopy').disabled=!account?.hasProfile;
  $('accountOpen').textContent=account?'Settings':'Sign in';
- $('accountHome').textContent=account?'Dashboard':'Profiles';$('accountHome').hidden=!account&&!requested;
+ $('accountHome').textContent=account?'My profile':'Profiles';$('accountHome').hidden=!account&&!requested;
  $('accountHome').href='/profiles/';
  $('publicProfileLink').hidden=!account?.hasProfile;
  $('publicProfileLink').href=account?.hasProfile?shareURL(account.username):'/profiles/';
@@ -357,13 +359,19 @@ $('authUser').addEventListener('change',()=>{if(authMode==='register'){const key
 $('togglePassword').onclick=()=>{const show=$('authPassword').type==='password';$('authPassword').type=show?'text':'password';$('togglePassword').textContent=show?'Hide':'Show';$('togglePassword').setAttribute('aria-pressed',String(show));$('togglePassword').setAttribute('aria-label',show?'Hide password':'Show password');};
 $('findProfile').onsubmit=e=>{e.preventDefault();const slug=$('findUsername').value.trim().toLowerCase().replace(/^@/,'');if(!slugPattern.test(slug)){$('findStatus').textContent='Enter a valid username.';return;}location.assign(shareURL(slug));};
 $('editorCopy').onclick=async()=>{if(!account?.hasProfile)return;try{await copy(shareURL(account.username));status('Profile link copied.');}catch{status(shareURL(account.username));}};
-$('backToLogin').onclick=()=>openAuth('login');$('welcomeRegister').onclick=()=>openAuth('register');$('welcomeLogin').onclick=()=>openAuth('login');
+$('backToLogin').onclick=()=>openAuth('login');$('welcomeRegister').onclick=()=>beginProfile();$('welcomeLogin').onclick=()=>openAuth('login');
 function showWelcome(show){$('accountWelcome').hidden=!show;document.querySelector('.profile-workspace').hidden=show;}
+function beginProfile(focus=true){
+ if(requested||account)return;
+ showWelcome(false);edit(true);
+ if(!$('slug').value){$('weather').value='snow';preview();baseline=JSON.stringify(collect());dirty=false;preview();}
+ if(focus)$('slug').focus({preventScroll:true});
+}
 async function afterAuth(){
  $('accountDialog').close();$('recoveryOutput').value='';showWelcome(false);
  if(account.hasProfile){if(saved?.slug===account.username){if($('editor').hidden)edit(false);return;}dirty=false;location.href='/profiles/';return;}
  if(saved&&saved.slug!==account.username){dirty=false;location.href='/profiles/';return;}
- $('slug').value=account.username;$('slug').readOnly=true;await loadCustom(account.username,true);
+ $('slug').value=account.username;$('slug').readOnly=true;$('publish').textContent='Publish profile';$('editorIntro').textContent='Make it yours, then publish when ready.';await loadCustom(account.username,true);
  if($('editor').hidden)edit(true);else{preview();}
  status('Account ready. Publish your profile when you are done.');
 }
@@ -460,9 +468,14 @@ async function start(){
   if(!slugPattern.test(requested)){status('Invalid username.',false);return;}
   try{const loaded=await initialProfile;if(loaded.error)throw loaded.error;saved=loaded.value.profile;if(saved.songs.includes('custom-1'))await loadCustom(saved.slug,account?.username===saved.slug);document.title=saved.name+' / NGP';edit(false);document.body.classList.add('public-profile');document.dispatchEvent(new CustomEvent('ngp-profile-ready',{detail:{slug:saved.slug,countVisit:account?.username!==saved.slug}}));void autoplayProfile(saved);}catch(e){$('namePreview').textContent='Profile unavailable';$('bioPreview').textContent='';$('initial').hidden=true;status(e.message,false);}
  }else if(account?.hasProfile){showWelcome(false);try{saved=(await api(account.username)).profile;await loadCustom(account.username,true);edit(true);document.dispatchEvent(new CustomEvent('ngp-profile-ready',{detail:{slug:saved.slug,countVisit:false}}));}catch(e){$('namePreview').textContent='Could not load your profile';$('handlePreview').textContent='@'+account.username;status(e.message,false);}}
- else if(account){showWelcome(false);await loadCustom(account.username,true);edit(true);}else{showWelcome(true);}
+ else if(account){showWelcome(false);await loadCustom(account.username,true);edit(true);}else{
+  showWelcome(true);
+  const params=new URLSearchParams(location.search);
+  let returningDraft=false;try{returningDraft=Boolean(params.get('google')&&sessionStorage.getItem('ngp-google-draft'));}catch{}
+  if(params.get('create')==='1'||returningDraft)beginProfile(!returningDraft);
+ }
  const returned=new URLSearchParams(location.search).get('google');
  if(returned){history.replaceState(null,'','/profiles/');if(account)showWelcome(false);restoreDraft();if(google.pending)showGoogleClaim();else if(returned==='error'){openAuth(account?'password':'login');$('authStatus').textContent='Google sign-in did not complete. Try again.';}else if(returned==='linked'){status('Google account connected.');}}
 }
-start().catch(error=>{console.error('Profile startup:',error);if(requested){showWelcome(false);$('namePreview').textContent='Could not load profile';status('Reload the page to try again.',false);}else{showWelcome(true);$('startupStatus').textContent='Something went wrong. Reload or try signing in.';}});
+start().catch(error=>{console.error('Profile startup:',error);if(requested){showWelcome(false);$('namePreview').textContent='Could not load profile';status('Reload the page to try again.',false);}else{showWelcome(true);$('startupStatus').textContent='Something went wrong. Reload or try signing in.';}}).finally(()=>{$('welcomeRegister').disabled=false;});
 })();

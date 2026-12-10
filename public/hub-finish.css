@@ -227,3 +227,21 @@ body[data-page=home] .profile-card .discord-profile-identity a:hover { color: va
   body[data-page=home] .profile-card { padding-inline: 15px; }
   body[data-page=home] .profile-card .profile-foot { font-size: 10px; }
 }
+
+/* The homepage is a real profile, with the builder one click away. */
+body[data-page=home] .home-stage { width:min(100%,600px);max-width:600px; }
+body[data-page=home] .profile-card .profile-nav { margin:14px 0 10px;gap:5px 16px; }
+body[data-page=home] .profile-card .home-builder { display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:11px 0 14px;border-bottom:1px solid var(--ui-edge);text-align:left; }
+.home-builder-copy { min-width:0;display:grid;gap:2px; }
+.home-builder-copy strong { font-size:13px;font-weight:600;color:var(--text); }
+.home-builder-copy small { color:var(--muted);font-size:11px;line-height:1.45; }
+.home-builder .builder-link,.nav .builder-link { display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:var(--text);color:var(--bg);border:1px solid transparent;border-radius:7px;font-weight:650;white-space:nowrap; }
+.home-builder .builder-link { padding:9px 13px;font-size:12px;min-height:36px; }
+.home-builder .builder-link:hover,.nav .builder-link:hover { opacity:.85;background:var(--text);color:var(--bg); }
+body[data-page=home] .profile-card .discord-presence-card,
+body[data-page=home] .profile-card .home-listen { border-color:color-mix(in srgb,var(--text) 7%,transparent); }
+body[data-page=home] .profile-card .community-links { gap:3px 12px;margin:7px 0; }
+@media(max-width:400px) {
+  body[data-page=home] .profile-card .home-builder { align-items:flex-start;flex-direction:column;gap:9px; }
+  .home-builder .builder-link { width:100%; }
+}

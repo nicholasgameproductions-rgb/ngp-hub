@@ -9,14 +9,14 @@
 <link rel="icon" href="/nicholasgp-avatar.png">
 <link rel="stylesheet" href="/weather.css?v=323">
 <link rel="stylesheet" href="/profile-pages.css?v=20">
-<link rel="stylesheet" href="/profile-finish.css?v=3">
+<link rel="stylesheet" href="/profile-finish.css?v=4">
 </head>
 <body data-page="profiles">
 <header class="profile-top"><a class="profile-brand" href="/"><img src="/nicholasgp-avatar.png" alt="" width="26" height="26"><span>NGP.lol</span></a><span class="profile-crumb">/ <a href="/profiles/">Profiles</a></span><div class="account-nav"><a href="/profiles/" id="accountHome">Dashboard</a><a href="/profiles/" id="publicProfileLink" hidden>View profile</a><button id="accountOpen" type="button">Log in</button><button id="discoverOpen" type="button">Explore</button><button id="socialSettings" type="button" hidden>Account</button><button id="logout" type="button" hidden>Log out</button></div></header>
-<section id="accountWelcome" class="account-welcome" aria-labelledby="welcomeTitle"><div class="welcome-inner"><h1 id="welcomeTitle">profiles</h1><p>your own page on NGP.lol.</p><div class="welcome-actions"><button id="welcomeRegister" class="primary" type="button">Create account</button><button id="welcomeLogin" type="button">Sign in</button></div><form id="findProfile" class="find-profile"><label for="findUsername">Find profile</label><div><input id="findUsername" placeholder="username" minlength="3" maxlength="24" required autocapitalize="none" spellcheck="false"><button type="submit">Open</button></div><p id="findStatus" role="status"></p></form><p id="startupStatus" class="startup-status" role="status">Connecting…</p><noscript><p>Enable JavaScript to manage your profile.</p></noscript><button type="button" class="welcome-discover" id="discoverWelcome">Explore</button><a class="welcome-back" href="/">Back to NGP.lol</a></div></section>
+<section id="accountWelcome" class="account-welcome" aria-labelledby="welcomeTitle"><div class="welcome-inner"><h1 id="welcomeTitle">make your own profile.</h1><p class="welcome-intro">Your name, links, music and background. All on one page you can share.</p><div class="welcome-actions"><button id="welcomeRegister" class="primary" type="button" disabled>Create a profile</button><button id="welcomeLogin" type="button">Sign in</button></div><p class="welcome-note">Try the editor first. Create an account when you publish.</p><form id="findProfile" class="find-profile"><label for="findUsername">Find profile</label><div><input id="findUsername" placeholder="username" minlength="3" maxlength="24" required autocapitalize="none" spellcheck="false"><button type="submit">Open</button></div><p id="findStatus" role="status"></p></form><p id="startupStatus" class="startup-status" role="status">Connecting…</p><noscript><p>Enable JavaScript to manage your profile.</p></noscript><button type="button" class="welcome-discover" id="discoverWelcome">Explore</button><a class="welcome-back" href="/">Back to NGP.lol</a></div></section>
 <main class="profile-workspace" hidden>
-  <section class="preview" aria-label="Public profile">
-    <div class="preview-toolbar" id="previewTag" hidden><span>Preview</span><div role="group" aria-label="Preview size"><button type="button" id="desktopPreview" aria-pressed="true" title="Desktop preview">Desktop</button><button type="button" id="mobilePreview" aria-pressed="false" title="Mobile preview">Mobile</button></div></div>
+  <section class="preview" id="builderPreview" aria-label="Public profile">
+    <div class="preview-toolbar" id="previewTag" hidden><span>Live preview</span><a class="builder-edit-link" href="#editor">Edit</a><div role="group" aria-label="Preview size"><button type="button" id="desktopPreview" aria-pressed="true" title="Desktop preview">Desktop</button><button type="button" id="mobilePreview" aria-pressed="false" title="Mobile preview">Mobile</button></div></div>
     <div id="wallpaper" class="wallpaper"></div>
     <article id="card" class="user-card" data-layout="glass">
       <img id="avatarPreview" class="user-avatar" alt="" hidden>
@@ -38,15 +38,15 @@
   </section>
   <section id="editor" class="editor" hidden aria-labelledby="editorTitle"><div class="editor-head">
     <h2 id="editorTitle">Create profile</h2>
-    <p class="muted"></p><div class="editor-account" id="editorAccount" hidden><div><span id="editorHandle"></span><small id="editorViewCount">Views —</small></div><button type="button" id="editorCopy">Copy link</button></div><button type="button" id="editorDiscord" class="discord-editor-shortcut" hidden><span>Discord</span><small id="editorDiscordLabel">Connect your account</small><span aria-hidden="true">›</span></button>
-    </div><div class="editor-tabs" role="group" aria-label="Profile editor sections"><button type="button" data-editor-tab="identity" aria-pressed="true">Profile</button><button type="button" data-editor-tab="links" aria-pressed="false">Links</button><button type="button" data-editor-tab="appearance" aria-pressed="false">Style</button><button type="button" data-editor-tab="music" aria-pressed="false">Music</button></div>
+    <p class="editor-intro" id="editorIntro">Make it yours. Nothing is public until you publish.</p><a class="builder-preview-link" href="#builderPreview">See live preview ↓</a><div class="editor-account" id="editorAccount" hidden><div><span id="editorHandle"></span><small id="editorViewCount">Views —</small></div><button type="button" id="editorCopy">Copy link</button></div><button type="button" id="editorDiscord" class="discord-editor-shortcut" hidden><span>Discord</span><small id="editorDiscordLabel">Connect your account</small><span aria-hidden="true">›</span></button>
+    </div><div class="editor-tabs" role="group" aria-label="Profile editor sections"><button type="button" data-editor-tab="identity" aria-pressed="true">Basics</button><button type="button" data-editor-tab="links" aria-pressed="false">Links</button><button type="button" data-editor-tab="appearance" aria-pressed="false">Style</button><button type="button" data-editor-tab="music" aria-pressed="false">Music</button></div>
     <form id="profileForm" novalidate>
       <div data-editor-panel="identity">
       <label>Username <input id="slug" required minlength="3" maxlength="24" pattern="[a-z0-9][a-z0-9_\-]{2,23}" placeholder="username" autocapitalize="none" spellcheck="false"></label>
       <div class="profile-address"><p id="profileAddress" class="muted address"></p><button type="button" id="copyAddress">Copy URL</button></div>
       <label>Display name <input id="name" required maxlength="40" placeholder="your name"></label>
       <label>Bio <textarea id="bio" maxlength="400" rows="4" placeholder="a little about you"></textarea><span id="bioLength" class="muted">0 / 400</span></label>
-      <label class="profile-check"><input id="discoverEnabled" type="checkbox"> List my profile in Explore</label><label>Bio animation <select id="bioEffect"><option value="none">None</option><option value="type">Typing</option><option value="fade">Fade</option></select></label><label>Avatar image <input id="avatar" type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="clearAvatar">Remove avatar</button>
+      <label class="profile-check"><input id="discoverEnabled" type="checkbox"> List my profile in Explore</label><label>Bio animation <select id="bioEffect"><option value="none">None</option><option value="type">Typing</option><option value="fade">Fade</option></select></label><label>Avatar image <input id="avatar" type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="clearAvatar">Remove avatar</button><div class="editor-next"><button type="button" data-editor-next="links">Next: links →</button></div>
       </div>
       <div data-editor-panel="links" hidden>
       <h3>Links <small id="linkCount" class="muted">0 / 12</small></h3>
@@ -54,7 +54,7 @@
       <div class="quick-link"><input id="quickLink" placeholder="github.com/username" aria-label="Paste a link"><button type="button" id="quickAdd" class="primary">Add</button></div>
       <div class="link-presets" id="linkPresets"></div>
       <div id="linkFields"></div><button type="button" id="addLink">+ Custom link</button>
-      <label>Link appearance <select id="linkStyle"><option value="cards">Cards with icons</option><option value="icons">Social icons</option><option value="pills">Compact buttons</option></select></label>
+      <label>Link appearance <select id="linkStyle"><option value="cards">Cards with icons</option><option value="icons">Social icons</option><option value="pills">Compact buttons</option></select></label><div class="editor-next"><button type="button" data-editor-next="appearance">Next: style →</button></div>
       </div>
       <div data-editor-panel="appearance" hidden>
       <h3>Appearance</h3>
@@ -64,7 +64,7 @@
       <div class="two"><label>Alignment <select id="align"><option value="center">Centered</option><option value="left">Left</option></select></label><label>Avatar shape <select id="avatarShape"><option value="circle">Circle</option><option value="rounded">Rounded</option><option value="square">Square</option></select></label></div>
       <label>Card opacity <input type="range" id="opacity" min="35" max="100" value="75"><output id="opacityValue">75%</output></label>
       <label>Wallpaper dim <input type="range" id="wallpaperDim" min="0" max="85" value="25"><output id="wallpaperDimValue">25%</output></label>
-      <label>Cursor <select id="cursorMode"><option value="default">Default</option><option value="crosshair">Crosshair</option><option value="pointer">Pointer</option><option value="custom">Custom PNG</option></select></label><label>Cursor image <input id="cursorFile" type="file" accept="image/png"></label><div class="two"><label>Hotspot X <input id="hotX" type="number" min="0" max="31" value="0"></label><label>Hotspot Y <input id="hotY" type="number" min="0" max="31" value="0"></label></div><label>Wallpaper <input id="background" type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="clearBackground">Remove wallpaper</button>
+      <label>Cursor <select id="cursorMode"><option value="default">Default</option><option value="crosshair">Crosshair</option><option value="pointer">Pointer</option><option value="custom">Custom PNG</option></select></label><label>Cursor image <input id="cursorFile" type="file" accept="image/png"></label><div class="two"><label>Hotspot X <input id="hotX" type="number" min="0" max="31" value="0"></label><label>Hotspot Y <input id="hotY" type="number" min="0" max="31" value="0"></label></div><label>Wallpaper <input id="background" type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="clearBackground">Remove wallpaper</button><div class="editor-next"><button type="button" data-editor-next="music">Next: music →</button></div>
       </div>
       <div data-editor-panel="music" hidden>
       <h3>Playlist</h3><div class="custom-audio"><label>Custom song title <input id="customTitle" maxlength="100" placeholder="Song title"></label><label>Audio file <input id="customFile" type="file" accept=".mp3,.ogg,.wav,.m4a,audio/*"></label><button type="button" id="uploadAudio">Upload song</button><button type="button" id="removeAudio">Remove upload</button><p class="muted">One custom song, up to 4 MiB. Upload only audio you may share publicly.</p><p id="audioStatus" role="status"></p></div>
@@ -103,6 +103,6 @@
 <div class="ngp-weather" aria-hidden="true"></div>
 <script src="/music-catalog.js?v=261" defer></script>
 <script src="/profile-views.js?v=2" defer></script>
-<script src="/discord-presence-ui.js?v=7" defer></script><script src="/profile-community.js?v=1" defer></script><script src="/profile-social.js?v=6" defer></script><script src="/profile-pages.js?v=22" defer></script>
-<script src="/weather-interaction.js?v=323" defer></script>
+<script src="/discord-presence-ui.js?v=7" defer></script><script src="/profile-community.js?v=1" defer></script><script src="/profile-social.js?v=6" defer></script><script src="/profile-pages.js?v=23" defer></script>
+<script src="/weather-interaction.js?v=325" defer></script>
 </body></html>

@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="/weather.css?v=323" id="ngp-weather-style">
     <link rel="stylesheet" href="/community.css?v=1">
     <link rel="stylesheet" href="/atmosphere.css?v=7">
-    <link rel="stylesheet" href="/hub-finish.css?v=4">
+    <link rel="stylesheet" href="/hub-finish.css?v=5">
   </head>
   <body data-page="updates">
     <div class="hub-boot" id="hubBoot" role="status" aria-label="Loading NGP Hub" hidden>
@@ -42,7 +42,7 @@
         <nav class="navlinks" aria-label="Main navigation">
           <a href="/" data-nav="home">Home</a><a href="/play/" data-nav="play">Play</a><a href="/projects/" data-nav="projects">Projects</a><a href="/server/" data-nav="server">Server</a><a href="/music/" data-nav="music">Music</a><a href="/tools/" data-nav="tools">Tools</a><a href="/workspace/" data-nav="workspace">Workspace</a><a href="/updates/" data-nav="updates">Updates</a>
         </nav>
-        <a class="btn ghost" href="/profiles/">Profiles</a><button class="btn ghost" id="navVoice" type="button">voice</button><button class="btn ghost" id="quickSearch" aria-label="Quick navigation"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="search-word">Search</span></button><button class="btn iconbtn" id="theme" aria-label="Toggle theme" title="Light / dark"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button class="btn iconbtn" id="openPrefs" aria-label="Appearance and playback settings" title="Settings"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--bg)"/><circle cx="15" cy="12" r="2" fill="var(--bg)"/><circle cx="10" cy="18" r="2" fill="var(--bg)"/></svg></button>
+        <a class="btn builder-link" href="/profiles/?create=1">Create profile</a><button class="btn ghost" id="navVoice" type="button">voice</button><button class="btn ghost" id="quickSearch" aria-label="Quick navigation"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="search-word">Search</span></button><button class="btn iconbtn" id="theme" aria-label="Toggle theme" title="Light / dark"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button class="btn iconbtn" id="openPrefs" aria-label="Appearance and playback settings" title="Settings"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--bg)"/><circle cx="15" cy="12" r="2" fill="var(--bg)"/><circle cx="10" cy="18" r="2" fill="var(--bg)"/></svg></button>
       </div>
       <div class="status-strip">
         <div class="wrap status-strip-inner">
@@ -98,6 +98,7 @@
               <a href="/projects/">projects</a>
               <a href="/tools/">tools</a>
             </nav>
+            <div class="home-builder"><div class="home-builder-copy"><strong>Make a profile like this.</strong><small>Your links, music and style. Your own page.</small></div><a class="builder-link" href="/profiles/?create=1">create profile ↗</a></div>
             <section class="discord-presence-card" data-discord-presence="home" hidden aria-label="Discord presence"><div class="discord-presence-heading"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 6 5 7c-2 3-3 6-3 9l5 2 1-2m8-10 3 1c2 3 3 6 3 9l-5 2-1-2M7 16c3 1 7 1 10 0M9 12h.01M15 12h.01" stroke-linecap="round"/></svg><strong>Discord</strong><span class="discord-live-state" data-discord-state></span></div><div class="discord-profile-identity"><img data-discord-avatar alt="" width="36" height="36" hidden><div class="discord-presence-body"><strong data-discord-name></strong><small data-discord-handle></small><span data-discord-activity></span><small data-discord-detail></small></div><a data-discord-profile href="#" target="_blank" rel="noopener noreferrer" hidden aria-label="Open Discord profile">↗</a></div></section>
             <div class="home-listen">
       <div class="listen-heading">
@@ -951,7 +952,7 @@ nicholasgp</textarea></label>
     <script src="/utility-pack.js?v=261" defer></script>
     <script src="/typing-studio.js?v=302" defer></script>
     <script src="/hub-effects.js?v=305" defer></script>
-    <script src="/weather-interaction.js?v=324" defer></script>
+    <script src="/weather-interaction.js?v=325" defer></script>
     <script src="/community.js?v=1" defer></script>
     <script src="/atmosphere.js?v=5" defer></script>
     <script src="/visits.js?v=1" defer></script>

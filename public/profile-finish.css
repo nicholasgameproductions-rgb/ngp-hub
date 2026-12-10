@@ -98,3 +98,31 @@ body { -webkit-font-smoothing: antialiased; font-kerning: normal; }
   .editor input:not([type=range]):not([type=checkbox]):not([type=color]),
   .editor textarea, .editor select, .account-dialog input:not([type=checkbox]) { font-size: 16px; }
 }
+
+/* Profile builder — edit first, sign up when ready to publish. */
+.account-welcome .welcome-inner { width:min(100%,460px);max-width:460px; }
+.account-welcome .welcome-inner h1 { font-size:clamp(32px,6vw,48px);line-height:1.05;letter-spacing:-.055em;margin:0 0 12px; }
+.account-welcome .welcome-intro { font-size:15px;line-height:1.55;max-width:350px; }
+.account-welcome .welcome-actions { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:24px 0 7px; }
+.account-welcome .welcome-actions .primary { min-height:46px;font-size:14px; }
+.account-welcome .welcome-note { color:var(--editor-muted);font-size:12px; }
+.account-welcome .welcome-discover { background:transparent;border:0;padding-left:0;text-align:left;min-height:34px; }
+.editor-head .editor-intro { color:var(--editor-muted);line-height:1.55;font-size:12px;margin:6px 0 14px; }
+.editor-tabs { display:grid;grid-template-columns:repeat(4,minmax(0,1fr)); }
+.editor-tabs button { min-height:44px;padding-inline:4px; }
+.editor .editor-save .primary { min-height:44px; }
+.editor .editor-save { margin-top:18px; }
+.editor .editor-next { display:flex;justify-content:flex-end;gap:8px;padding-top:12px;border-top:1px solid var(--editor-line);margin-top:18px; }
+.editor .editor-next button { min-height:36px; }
+.profile-editing .ngp-weather { clip-path:inset(0 0 0 0); }
+.builder-preview-link,.builder-edit-link { display:none; }
+@media(max-width:900px) {
+  .profile-workspace.editing .editor { grid-row:1;min-height:0;border-top:0;border-bottom:1px solid var(--editor-line); }
+  .profile-workspace.editing .preview { grid-row:2;min-height:420px;scroll-margin-top:12px; }
+  .builder-preview-link,.builder-edit-link { display:inline-flex;align-items:center;font-size:12px;text-decoration:underline;text-underline-offset:3px; }
+  .builder-edit-link { pointer-events:auto;color:#eeeef0;background:#161618e8;padding:5px 9px;border-radius:6px; }
+}
+@media(max-width:480px) {
+  .account-welcome .welcome-actions { grid-template-columns:1fr; }
+  .account-welcome .welcome-actions button { min-height:44px; }
+}

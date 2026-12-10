@@ -237,3 +237,15 @@ test('Profile views are initialized before the editor and refreshed on publish',
 
 
 test('Five ordered songs round-trip and a sixth is rejected',()=>{const songs=['track-01','track-02','track-03','track-04','track-145'];assert.deepEqual(validateProfile({...sample,songs}).songs,songs);assert.equal(validateProfile({...sample,songs:[...songs,'track-05']}),null);});
+
+test('Profile creation is available before authentication',async()=>{
+ const html=await readFile(new URL('../public/profiles/index.html',import.meta.url),'utf8');
+ const js=await readFile(new URL('../public/profile-pages.js',import.meta.url),'utf8');
+ const home=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
+ assert.match(home,/href="\/profiles\/\?create=1"/);
+ assert.match(html,/id="welcomeRegister"[^>]*>Create a profile</);
+ assert.match(js,/welcomeRegister'\)\.onclick=\(\)=>beginProfile\(\)/);
+ assert.match(js,/function beginProfile\([\s\S]*?showWelcome\(false\);edit\(true\)/);
+ assert.match(js,/openAuth\('register',p.slug\)/);
+ assert.match(html,/id="builderPreview"/);
+});
