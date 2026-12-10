@@ -6,6 +6,11 @@
   const idle = $('idleMode');
   const reactive = $('reactiveWeather');
   const share = $('shareListening');
+  const publicName = $('listeningName');
+  const showName = $('publishListeningName');
+  try { publicName.value = localStorage.getItem('ngp-listening-name') || ''; showName.checked = localStorage.getItem('ngp-publish-name') === 'on'; } catch {}
+  const titles = new Map((window.NGP_HUB_TRACKS || []).map(t => [t.id, t.title]));
+  titles.set('intro-wiv', 'i love u. - slowed + reverb - wiv');
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const read = key => {
@@ -56,7 +61,37 @@
   // A fresh random ID per document; never send local file names or history.
   const id = globalThis.crypto?.randomUUID?.();
   let sending = false, pending = false, lastSent = null;
+  function renderSongs(data) {
+    const valid = Array.isArray(data?.songs);
+    for (const id of ['homeListeningRows', 'musicListeningRows']) {
+      const list = $(id);
+      list.replaceChildren();
+      if (!valid || !data.songs.length) {
+        const empty = document.createElement('p');
+        empty.className = 'fine';
+        empty.textContent = valid ? 'Nobody is listening right now.' : 'Live activity unavailable.';
+        list.append(empty);
+        continue;
+      }
+      for (const song of data.songs.slice(0, id === 'homeListeningRows' ? 5 : 40)) {
+        if (!titles.has(song.track) || !Number.isInteger(song.count) || song.count < 1) continue;
+        const row = document.createElement('div');
+        row.className = 'listening-row';
+        const title = document.createElement('a');
+        title.href = '/music/?track=' + encodeURIComponent(song.track);
+        title.textContent = titles.get(song.track);
+        const people = document.createElement('small');
+        const names = Array.isArray(song.names) ? song.names.filter(n => typeof n === 'string').slice(0, song.count) : [];
+        const anonymous = Math.max(0, song.count - names.length);
+        people.textContent = [...names, ...(anonymous ? [anonymous + ' anonymous'] : [])].join(', ') + ' · ' + song.count + ' listening';
+        row.append(title, people);
+        list.append(row);
+      }
+    }
+  }
+
   function render(data) {
+    renderSongs(data);
     const valid = Number.isInteger(data?.total) && data.total >= 0;
     const total = valid ? data.total : 0;
     const same = valid && Number.isInteger(data.same) ? data.same : 0;
@@ -71,7 +106,8 @@
     if (sending) { pending = true; return; }
     if (!id || location.protocol !== 'https:') { render(null); return; }
     const track = share.checked ? window.ngpSiteMusic?.listeningTrack?.() || null : null;
-    const payload = track || lastSent ? { id, track } : { view: true };
+    const name = track && showName.checked ? publicName.value.trim().slice(0, 24) : '';
+    const payload = track || lastSent ? { id, track, name } : { view: true };
     sending = true;
     try {
       const response = await fetch('/api/listening', {
@@ -112,7 +148,16 @@
       if (input === share) soon();
     });
   }
+  showName.addEventListener('change', () => { save('ngp-publish-name', showName.checked); soon(); });
+  publicName.addEventListener('change', () => {
+    try { localStorage.setItem('ngp-listening-name', publicName.value.trim()); } catch {}
+    soon();
+  });
   $('resetPrefs').addEventListener('click', () => {
+    showName.checked = false;
+    publicName.value = '';
+    save('ngp-publish-name', false);
+    try { localStorage.removeItem('ngp-listening-name'); } catch {}
     for (const [input, key] of prefs) { input.checked = true; save(key, true); }
     syncWeather();
     wake();
