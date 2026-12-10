@@ -8,20 +8,20 @@
 <title>Profiles / NGP</title>
 <link rel="icon" href="/nicholasgp-avatar.png">
 <link rel="stylesheet" href="/weather.css">
-<link rel="stylesheet" href="/profile-pages.css?v=5">
+<link rel="stylesheet" href="/profile-pages.css?v=6">
 </head>
 <body data-page="profiles">
 <header class="profile-top"><a href="/">NGP Hub</a><div class="account-nav"><a href="/profiles/" id="accountHome">Dashboard</a><a href="/profiles/" id="publicProfileLink" hidden>View profile</a><button id="accountOpen" type="button">Log in</button><button id="logout" type="button" hidden>Log out</button></div></header>
 <main class="profile-workspace">
   <section class="preview" aria-label="Public profile">
-    <span class="preview-tag" id="previewTag" hidden>LIVE PREVIEW</span>
+    <span class="preview-tag" id="previewTag" hidden>Preview</span>
     <div id="wallpaper" class="wallpaper"></div>
     <article id="card" class="user-card" data-layout="glass">
       <img id="avatarPreview" class="user-avatar" alt="" hidden>
       <div id="initial" class="user-avatar initial">?</div>
       <h1 id="namePreview">your name</h1>
       <p id="handlePreview" class="muted">@username</p>
-      <p id="bioPreview" class="bio">your space, your music.</p>
+      <p id="bioPreview" class="bio"></p>
       <div id="linksPreview" class="profile-links"></div>
       <section id="player" class="profile-player" aria-label="Profile music" hidden>
         <div class="track-row"><button type="button" id="playSong" class="play">Play</button><div class="track-info"><strong id="trackTitle"></strong><small id="trackIndex"></small></div><button type="button" id="previousSong" aria-label="Previous song">Back</button><button type="button" id="nextSong" aria-label="Next song">Next</button></div>
@@ -35,7 +35,7 @@
   </section>
   <section id="editor" class="editor" hidden>
     <h2 id="editorTitle">Create your profile</h2>
-    <p class="muted">Make it yours. Changes appear in the preview before you publish.</p>
+    <p class="muted">Edit your page and preview changes before saving.</p>
     <div class="editor-tabs" role="group" aria-label="Profile editor sections"><button type="button" data-editor-tab="identity" aria-pressed="true">Profile</button><button type="button" data-editor-tab="links" aria-pressed="false">Links</button><button type="button" data-editor-tab="appearance" aria-pressed="false">Style</button><button type="button" data-editor-tab="music" aria-pressed="false">Music</button></div>
     <form id="profileForm" novalidate>
       <div data-editor-panel="identity">
@@ -46,15 +46,15 @@
       <label>Avatar image <input id="avatar" type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="clearAvatar">Remove avatar</button>
       </div>
       <div data-editor-panel="links" hidden>
-      <h3>Socials & links <small id="linkCount" class="muted">0 / 12</small></h3>
-      <p class="muted">Paste a URL. The platform and label are suggested automatically. Reorder or feature your favorites.</p>
+      <h3>Links <small id="linkCount" class="muted">0 / 12</small></h3>
+      <p class="muted">Paste a link to add it automatically.</p>
       <div class="quick-link"><input id="quickLink" placeholder="github.com/username" aria-label="Paste a link"><button type="button" id="quickAdd" class="primary">Add</button></div>
       <div class="link-presets" id="linkPresets"></div>
       <div id="linkFields"></div><button type="button" id="addLink">+ Custom link</button>
       <label>Link appearance <select id="linkStyle"><option value="cards">Cards with icons</option><option value="icons">Social icons</option><option value="pills">Compact buttons</option></select></label>
       </div>
       <div data-editor-panel="appearance" hidden>
-      <h3>Make it your own</h3>
+      <h3>Appearance</h3>
       <div class="theme-presets" id="themePresets"></div>
       <div class="two"><label>Accent <input id="accent" type="color" value="#dcb6c9"></label><label>Background <input id="color" type="color" value="#190d14"></label></div>
       <div class="two"><label>Card style <select id="layout"><option value="glass">Glass</option><option value="solid">Solid</option><option value="minimal">Minimal</option></select></label><label>Weather <select id="weather"><option value="off">Off</option><option value="snow">Snow</option><option value="rain">Rain</option></select></label></div>
@@ -64,7 +64,7 @@
       <label>Wallpaper <input id="background" type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="clearBackground">Remove wallpaper</button>
       </div>
       <div data-editor-panel="music" hidden>
-      <h3>Your soundtrack</h3>
+      <h3>Playlist</h3>
       <label>Search songs <input id="songSearch" type="search" placeholder="Search the music library"></label>
       <label>First song <select id="song1"><option value="">No song</option></select></label>
       <label>Second song <select id="song2"><option value="">No song</option></select></label>
@@ -73,16 +73,17 @@
       <label class="profile-check"><input type="checkbox" id="entryEnabled" checked> Click-to-enter screen</label>
       <label class="profile-check"><input type="checkbox" id="reactiveEnabled" checked> Music-reactive weather</label>
       </div>
-      <p class="muted">Your profile is public. Your password and recovery key are private.</p>
+      <p class="muted">Profiles are public.</p>
       <div class="editor-save"><span id="saveState" class="muted" role="status">Not published</span><div class="actions"><button type="submit" id="publish" class="primary">Publish profile</button><button type="button" id="cancel" hidden>Cancel</button><button type="button" id="deleteProfile" hidden>Delete profile</button></div>
       <p id="formStatus" role="status" class="muted"></p></div>
     </form>
   </section>
 </main>
 <dialog id="accountDialog" class="account-dialog" aria-labelledby="authTitle">
+ <section id="googleOnboarding" hidden><h2>Choose your username</h2><p class="muted">This will be your public profile address.</p><form id="googleClaimForm"><label>Username<input id="googleUsername" required minlength="3" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"></label><p id="googleAddress" class="muted address"></p><button class="primary" type="submit" id="googleClaim">Continue</button><p id="googleClaimStatus" role="status" class="muted"></p></form><button type="button" id="googleCancel">Cancel</button></section>
  <form id="authForm">
   <div class="auth-heading"><h2 id="authTitle">Log in</h2><button type="button" id="authClose">Close</button></div>
-  <div class="auth-tabs"><button type="button" id="loginTab">Log in</button><button type="button" id="registerTab">Sign up</button><button type="button" id="recoverTab">Recover</button></div>
+  <div id="googleArea" hidden><button type="button" id="googleSignIn" class="google-button"><svg viewBox="0 0 48 48" width="19" height="19" aria-hidden="true"><path fill="#4285f4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.2h6.7c3.9-3.6 6-8.8 6-15.1z"/><path fill="#34a853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.7-5.2c-1.8 1.2-4.2 1.9-6.8 1.9-5.3 0-9.8-3.6-11.4-8.5H5.7v5.3A20 20 0 0 0 24 44z"/><path fill="#fbbc05" d="M12.6 27.4a12 12 0 0 1 0-6.8v-5.3H5.7a20 20 0 0 0 0 17.4z"/><path fill="#ea4335" d="M24 12c3 0 5.6 1 7.8 3l5.8-5.8A19.3 19.3 0 0 0 24 4 20 20 0 0 0 5.7 15.3l6.9 5.3C14.2 15.6 18.7 12 24 12z"/></svg><span id="googleButtonText">Continue with Google</span></button><p class="muted" id="googleInfo"></p></div><div id="passwordArea"><div class="auth-tabs"><button type="button" id="loginTab">Log in</button><button type="button" id="registerTab">Sign up</button><button type="button" id="recoverTab">Recover</button></div>
   <label>Username<input id="authUser" required maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
   <label id="currentLabel" hidden>Current password<input id="currentPassword" type="password" maxlength="128" autocomplete="current-password"></label>
   <label><span id="passwordLabel">Password</span><input id="authPassword" type="password" required maxlength="128" autocomplete="current-password"></label>
@@ -90,15 +91,15 @@
   <label id="claimLabel" hidden>Original edit key (only for an existing profile)<input id="claimKey" type="password" maxlength="64" autocomplete="off"></label>
   <label id="recoveryLabel" hidden>Recovery key<input id="recoveryInput" type="password" maxlength="64" autocomplete="off"></label>
   <p id="authURL" class="muted"></p>
-  <button id="authSubmit" class="primary" type="submit">Log in</button>
+  <button id="authSubmit" class="primary" type="submit">Log in</button></div>
   <p id="authStatus" role="status" class="muted"></p>
  </form>
  <section id="recoveryCard" hidden><h3>Save your recovery key</h3><p>Shown once. Keep it private. This lets you reset your password without email.</p><textarea id="recoveryOutput" readonly rows="3"></textarea><div class="actions"><button id="copyRecovery" type="button">Copy key</button><button id="finishAuth" type="button" class="primary">I've saved it</button></div><p id="recoveryStatus" role="status"></p></section>
 </dialog>
-<div id="profileEntry" class="profile-entry" hidden><div><button id="enterProfile" type="button">click to enter <span id="entryProfileName"></span></button><button id="enterQuietProfile" type="button">without music</button></div></div>
+<div id="profileEntry" class="profile-entry" hidden><div><button id="enterProfile" type="button">Enter <span id="entryProfileName"></span></button><button id="enterQuietProfile" type="button">Continue without music</button></div></div>
 <audio id="profileAudio" preload="none" playsinline></audio>
 <div class="ngp-weather" aria-hidden="true"></div>
 <script src="/music-catalog.js?v=261" defer></script>
-<script src="/profile-pages.js?v=9" defer></script>
+<script src="/profile-pages.js?v=10" defer></script>
 <script src="/weather-interaction.js?v=318" defer></script>
 </body></html>
