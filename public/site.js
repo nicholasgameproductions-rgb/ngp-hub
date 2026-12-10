@@ -72,3 +72,11 @@ window.addEventListener('popstate',()=>showRoute(routeFor(location.href)||'home'
 const oldHash=location.hash.slice(1);if(routeNames.includes(oldHash)&&oldHash!=='home'){window.history.replaceState({},'',pathFor(oldHash)+location.search);showRoute(oldHash,false,location.search)}else showRoute(routeFor(location.href)||document.body.dataset.page,false,location.search);
 
 $('backTop').onclick=()=>window.scrollTo({top:0,behavior:'auto'});
+
+// Optional links on the home and server pages.
+$('homeSearch')?.addEventListener('click', openCommand);
+$('homeCopyServer')?.addEventListener('click', () => copy($('serverAddress').textContent.trim()));
+for (const button of document.querySelectorAll('[data-command-copy]')) {
+  button.addEventListener('click', () => copy(button.dataset.commandCopy));
+}
+
