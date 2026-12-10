@@ -1,11 +1,9 @@
-import { Client, GatewayIntentBits, ActivityType } from 'discord.js';
+import { Client, GatewayIntentBits, ActivityType, Events } from 'discord.js';
 
-const {
-  DISCORD_BOT_TOKEN, DISCORD_GUILD_ID, DISCORD_BRIDGE_SECRET,
-  NGP_ORIGIN = 'https://ngp-hub.nicholasgameproductions.workers.dev'
-} = process.env;
+const { DISCORD_BOT_TOKEN, DISCORD_GUILD_ID, DISCORD_BRIDGE_SECRET,
+  NGP_ORIGIN = 'https://ngp-hub.nicholasgameproductions.workers.dev' } = process.env;
 if (!DISCORD_BOT_TOKEN || !/^\d{17,20}$/.test(DISCORD_GUILD_ID || '') || !DISCORD_BRIDGE_SECRET || DISCORD_BRIDGE_SECRET.length < 32) {
-  throw Error('Set the bot token, guild ID and bridge secret.');
+  throw Error('Missing bot token, guild ID or bridge secret.');
 }
 const url = new URL('/api/account/features/discord-bridge', NGP_ORIGIN);
 if (url.protocol !== 'https:') throw Error('HTTPS required.');
@@ -14,97 +12,139 @@ const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences]
 });
 const headers = { Authorization: 'Bearer ' + DISCORD_BRIDGE_SECRET };
-const statuses = new Set(['online', 'idle', 'dnd', 'offline']);
+const valid = new Set(['online', 'idle', 'dnd', 'offline']);
 let linked = new Set();
-let busy = false;
-let pending = false;
-let timer;
-const observed = new Map();
+const presences = new Map();
+const requested = new Map();
+let busy = false, pending = false, timer, lastLog = '', loggedAt = 0, fullFetchAt = 0;
+let rawCount = 0, chunkCount = 0, eventCount = 0;
+let lastSuccess = Date.now();
 
-function snapshot(member, presence) {
-  const status = statuses.has(presence?.status) ? presence.status : 'unavailable';
-  const activities = ['offline','unavailable'].includes(status) ? [] : presence?.activities || [];
-  const spotify = activities.find(a => a.type === ActivityType.Listening && a.name === 'Spotify' && a.details);
-  const game = activities.find(a => a.type === ActivityType.Playing);
-  return {
-    id: member.id, username: member.user.globalName || member.user.username, status,
-    activity: spotify ? { type:'listening', name:spotify.details, detail:spotify.state || '' }
-      : game ? { type:'playing', name:game.name, detail:'' } : null
-  };
+function statusOf(p) {
+  if (valid.has(p?.status)) return p.status;
+  const platforms = Object.values(p?.client_status || p?.clientStatus || {});
+  return ['dnd','online','idle','offline'].find(status => platforms.includes(status)) || 'unavailable';
 }
-
+function remember(id, p) {
+  if (!linked.has(id) || !p) return;
+  const status = statusOf(p);
+  if (status === 'unavailable') return;
+  const activities = status === 'offline' ? [] : p.activities || [];
+  const spotify = activities.find(a => a.type === ActivityType.Listening && a.name === 'Spotify' && a.details);
+  const game = activities.find(a => a.type === ActivityType.Playing && a.name);
+  presences.set(id, { status, activity: spotify
+    ? {type:'listening', name:spotify.details, detail:spotify.state || ''}
+    : game ? {type:'playing', name:game.name, detail:''} : null });
+}
+async function fetchLinked() {
+  const response = await fetch(url, {headers, redirect:'error', signal:AbortSignal.timeout(10000)});
+  if (!response.ok) throw Error('Bridge read failed: ' + response.status);
+  const data = await response.json();
+  if (!Array.isArray(data.ids)) throw Error('Invalid bridge response');
+  linked = new Set(data.ids.filter(id => typeof id === 'string' && /^\d{17,20}$/.test(id)));
+  for (const id of presences.keys()) if (!linked.has(id)) presences.delete(id);
+  for (const id of requested.keys()) if (!linked.has(id)) requested.delete(id);
+}
 async function publish(items) {
-  for (let i = 0; i < items.length; i += 100) {
+  for (let i=0; i<items.length; i+=100) {
     const response = await fetch(url, {
-      method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify(items.slice(i,i+100)), redirect:'error', signal:AbortSignal.timeout(10000)
+      method:'POST', headers:{...headers,'Content-Type':'application/json'},
+      body:JSON.stringify(items.slice(i,i+100)), redirect:'error', signal:AbortSignal.timeout(10000)
     });
     if (!response.ok) throw Error('Bridge write failed: ' + response.status);
   }
 }
-
-async function update(refreshMembers = false) {
-  if (!client.isReady()) return;
-  if (busy) { pending = true; return; }
-  busy = true;
-  try {
-    const guild = client.guilds.cache.get(DISCORD_GUILD_ID);
-    if (!guild?.available) throw Error('NGP guild unavailable');
-    const response = await fetch(url, { headers, redirect:'error', signal:AbortSignal.timeout(10000) });
-    if (!response.ok) throw Error('Bridge read failed: ' + response.status);
-    const { ids } = await response.json();
-    if (!Array.isArray(ids)) throw Error('Invalid bridge response');
-    const previous = linked;
-    linked = new Set(ids.filter(id => typeof id === 'string' && /^\d{17,20}$/.test(id)));
-    for (const id of observed.keys()) if (!linked.has(id)) observed.delete(id);
-    const missing = [...linked].filter(id => refreshMembers || !previous.has(id) || !guild.members.cache.has(id) || (!observed.has(id) && !guild.presences.cache.has(id)));
-    for (let i = 0; i < missing.length; i += 100) {
-      const batch = missing.slice(i,i+100);
-      try {
-        await guild.members.fetch({ user:batch, withPresences:true, time:12000 });
-      } catch (error) {
-        console.warn('Member presence request failed:', error.message);
-      }
-    }
-    const items = [];
-    let absent = 0;
-    for (const id of linked) {
-      const member = guild.members.cache.get(id);
-      if (!member) { absent++; continue; }
-      // A missing cache entry is not proof that a user is offline.
-      items.push(snapshot(member, observed.get(id) || guild.presences.cache.get(id) || member.presence));
-    }
-    await publish(items);
-    const counts = {};
-    for (const item of items) counts[item.status] = (counts[item.status] || 0) + 1;
-    console.log('Presence sync:', JSON.stringify(counts), '| linked:', linked.size, '| missing members:', absent);
-  } catch (error) {
-    console.error('Presence refresh failed:', error.message);
-  } finally {
-    busy = false;
-    if (pending) { pending = false; schedule(); }
-  }
-}
-
 function schedule() {
   clearTimeout(timer);
-  timer = setTimeout(() => void update(), 400);
+  timer=setTimeout(() => void sync(), 600);
 }
-client.on('presenceUpdate', (_old, presence) => {
-  if (presence.guild?.id !== DISCORD_GUILD_ID || !linked.has(presence.userId)) return;
-  observed.set(presence.userId, presence);
+function packet(type, data) {
+  if (!data) return;
+  if (type === 'GUILD_CREATE' && data.id === DISCORD_GUILD_ID) {
+    for (const p of data.presences || []) remember(p.user?.id,p);
+  } else if (type === 'GUILD_MEMBERS_CHUNK' && data.guild_id === DISCORD_GUILD_ID) {
+    chunkCount++;
+    for (const p of data.presences || []) {
+      if (linked.has(p.user?.id)) rawCount++;
+      remember(p.user?.id,p);
+    }
+  } else if (type === 'PRESENCE_UPDATE' && data.guild_id === DISCORD_GUILD_ID && linked.has(data.user?.id)) {
+    eventCount++;
+    remember(data.user.id,data);
+    schedule();
+  }
+}
+// Read the actual dispatch data even when discord.js does not populate its member cache.
+for (const type of ['GUILD_CREATE','GUILD_MEMBERS_CHUNK','PRESENCE_UPDATE']) {
+  client.ws.on(type, data => packet(type,data));
+}
+client.on(Events.PresenceUpdate, (_old,p) => {
+  if (p.guild?.id !== DISCORD_GUILD_ID || !linked.has(p.userId)) return;
+  remember(p.userId,p);
   schedule();
 });
-client.on('shardDisconnect', () => observed.clear());
-client.on('shardResume', () => { observed.clear(); void update(true); });
-client.on('guildMemberRemove', member => {
-  if (member.guild.id !== DISCORD_GUILD_ID) return;
-  observed.delete(member.id);
+client.on(Events.GuildMemberRemove, member => {
+  if (member.guild.id === DISCORD_GUILD_ID) { presences.delete(member.id); requested.delete(member.id); }
 });
-client.once('clientReady', () => {
-  console.log('NGP presence bot connected');
-  void update(true);
-  setInterval(() => void update(), 25000);
+client.on(Events.ShardDisconnect, () => { presences.clear(); requested.clear(); });
+client.on(Events.ShardResume, () => { requested.clear(); void sync(); });
+
+async function sync() {
+  if (!client.isReady()) return;
+  if (busy) { pending=true; return; }
+  busy=true;
+  try {
+    await fetchLinked();
+    const guild=client.guilds.cache.get(DISCORD_GUILD_ID);
+    if (!guild?.available) throw Error('Configured server unavailable');
+    const now=Date.now();
+    const needed=[...linked].filter(id => !requested.has(id) ||
+      now-requested.get(id)>(presences.has(id)?300000:60000));
+    for (let i=0;i<needed.length;i+=100) {
+      const batch=needed.slice(i,i+100);
+      for (const id of batch) requested.set(id,now);
+      try {
+        await guild.members.fetch({user:batch, withPresences:true, time:15000});
+      } catch(error) { console.warn('Member request:',error.message); }
+    }
+    // A small server can also supply a full presence snapshot when a
+    // targeted member request returns no presence objects.
+    if ([...linked].some(id=>!presences.has(id)&&!guild.presences.cache.has(id)) &&
+        guild.memberCount<=1000 && now-fullFetchAt>300000) {
+      fullFetchAt=now;
+      try { await guild.members.fetch({withPresences:true,time:20000}); }
+      catch(error) { console.warn('Full member request:',error.message); }
+    }
+    const items=[];
+    for (const id of linked) {
+      const member=guild.members.cache.get(id);
+      if (!member) continue;
+      if (!presences.has(id)) remember(id,guild.presences.cache.get(id)||member.presence);
+      items.push({id,username:member.user.globalName||member.user.username,
+        ...(presences.get(id)||{status:'unavailable',activity:null})});
+    }
+    await publish(items);
+    lastSuccess=Date.now();
+    const summary=JSON.stringify(items.map(x=>({name:x.username,status:x.status})));
+    if (summary!==lastLog || now-loggedAt>300000) {
+      console.log(new Date().toISOString(),'Presence:',summary,'| linked:',linked.size,
+        '| chunks:',chunkCount,'| linked raw presences:',rawCount,'| live events:',eventCount);
+      if (items.some(x=>x.status==='unavailable')) console.log('No confirmed presence for this account. Check the linked account, switch Discord status to Idle and back to Online, and check Presence Intent.');
+      lastLog=summary;loggedAt=now;
+    }
+  } catch(error) { console.error('Presence sync failed:',error.message); }
+  finally { busy=false; if(pending){pending=false;schedule();} }
+}
+client.once(Events.ClientReady,()=>{
+  console.log('NGP presence bot connected to Discord');
+  void sync();setInterval(()=>void sync(),25000);
 });
-client.on('error', error => console.error('Discord connection error:', error.message));
+client.on(Events.Error,error=>console.error('Discord connection:',error.message));
+setInterval(()=>{
+  if(Date.now()-lastSuccess>300000){
+    console.error('No successful bridge sync for five minutes; restarting.');
+    process.exit(1);
+  }
+},30000);
+await fetchLinked();
 await client.login(DISCORD_BOT_TOKEN);
