@@ -86,7 +86,11 @@ export default {async fetch(request,env,ctx){
    const slug=match[1].toLowerCase();
    if(url.pathname!=='/'+slug)return Response.redirect(url.origin+'/'+slug,308);
    const target=new URL('/profiles/',url.origin);
-   return env.ASSETS.fetch(new Request(target,request));
+   const check=await profiles(new Request(new URL('/api/profiles/'+slug,url.origin)),env);
+   if(check.status!==200&&check.status!==404)return new Response('Profile service unavailable',{status:503});
+   const page=await env.ASSETS.fetch(new Request(target,{method:request.method}));
+   if(check.status===404&&page.ok)return new Response(page.body,{status:404,headers:page.headers});
+   return page;
  }
  if(url.pathname.startsWith('/api/profiles/')||url.pathname.startsWith('/api/account/'))return profiles(request,env);
  if(url.pathname==='/api/presence'||url.pathname.startsWith('/api/voice/'))return live(request,env);
