@@ -17,6 +17,7 @@
     <link rel="icon" type="image/png" href="/nicholasgp-avatar.png">
     <link rel="stylesheet" href="/site.css?v=311">
     <link rel="stylesheet" href="/weather.css" id="ngp-weather-style">
+    <link rel="stylesheet" href="/community.css?v=1">
   </head>
   <body data-page="workspace">
     <a class="skip-link" href="#home">Skip to content</a>
@@ -52,7 +53,9 @@
           <div class="profile-card">
             <div class="profile-head">
               <div class="avatar-ring">
+                <button type="button" id="profileEgg" aria-label="Profile avatar">
                 <img class="avatar" src="/nicholasgp-avatar.png" alt="nicholasgp avatar" width="118" height="118" decoding="async">
+              </button>
               </div>
               <h1 class="home-name">nicholasgp</h1>
               <div class="profile-symbols">
@@ -104,6 +107,10 @@
             <nav class="profile-nav" aria-label="Hub navigation">
               <a href="/play/">play</a><a href="/server/">server</a><a href="/music/">music</a><a href="/tools/">tools</a><a href="/tools/?tool=typing">typing svg</a><a href="/projects/">projects</a><button class="text-button" id="profileMore" type="button" aria-expanded="false" aria-controls="profileDrawer">more</button>
             </nav>
+            <div class="community-links">
+              <button type="button" id="openGuestbook">guestbook</button>
+              <a id="communityDiscord" href="https://discord.gg/hNwd7EcJH" target="_blank" rel="noopener">discord <span class="discord-counts" id="discordCounts">join the server</span></a>
+            </div>
             <div class="profile-quick">
               <button type="button" id="homeCopyServer">copy server ip</button>
               <button type="button" id="homeSearch">find a tool <kbd>Ctrl K</kbd></button>
@@ -786,6 +793,45 @@ nicholasgp</textarea></label>
       <div id="commandResults">
       </div>
     </dialog>
+    <dialog id="guestbookDialog" aria-labelledby="guestbookTitle">
+      <div class="command-head">
+        <h3 id="guestbookTitle">guestbook</h3>
+        <button class="btn ghost" id="closeGuestbook" type="button">close</button>
+      </div>
+      <p class="fine">leave a message! posts are checked before they go public. don't include private info.</p>
+      <form id="guestbookForm">
+        <label>name
+          <input class="input" id="guestbookName" maxlength="24" placeholder="your name" required>
+        </label>
+        <label>message
+          <textarea class="input" id="guestbookMessage" maxlength="280" rows="3" placeholder="say hi..." required></textarea>
+        </label>
+        <div class="guestbook-trap" aria-hidden="true">
+          <label>website <input id="guestbookWebsite" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <div class="guestbook-actions">
+          <button class="btn primary" id="guestbookSend" type="submit">sign guestbook</button>
+          <small id="guestbookCount" class="fine">0/280</small>
+        </div>
+        <p class="fine" id="guestbookNote" role="status"></p>
+      </form>
+      <div class="guestbook-list-head">
+        <strong>messages</strong>
+        <button class="text-button" id="refreshGuestbook" type="button">refresh</button>
+      </div>
+      <div id="guestbookEntries" aria-live="polite"></div>
+      <details id="guestbookAdmin">
+        <summary>moderation</summary>
+        <form id="guestbookAdminForm">
+          <label>admin token
+            <input class="input" id="guestbookAdminToken" type="password" autocomplete="off" required>
+          </label>
+          <button class="btn ghost" type="submit">load messages</button>
+        </form>
+        <p class="fine" id="guestbookAdminNote" role="status"></p>
+        <div id="guestbookAdminEntries"></div>
+      </details>
+    </dialog>
     <dialog id="prefsDialog" aria-labelledby="prefsTitle">
       <div class="command-head">
         <h3 id="prefsTitle">Settings</h3>
@@ -848,6 +894,7 @@ nicholasgp</textarea></label>
     <script src="/typing-studio.js?v=302" defer></script>
     <script src="/hub-effects.js?v=305" defer></script>
     <script src="/weather-interaction.js?v=309" defer></script>
+    <script src="/community.js?v=1" defer></script>
     <div class="ngp-weather" aria-hidden="true">
       <div class="snowfield">
         <span class="snowfall" style="--x:2.00%;--y:17.98vh;--size:13px;--opacity:0.72;--duration:13s;--delay:-2.210s;--drift:-24px">❅</span>
