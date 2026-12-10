@@ -13,7 +13,7 @@ async function fetchServerStatus(){
  if(old?.server&&Number.isFinite(stamp)&&Date.now()-stamp<STATUS_INTERVAL&&Date.now()>=stamp)return old;
  const direct=await directStatus().catch(()=>null);
  if(direct)return direct;
- // use our worker for server status, not the visitor's browser
+ // let the worker check the server, don't make every visitor spam the api
  if(location.protocol!=='file:'&&Date.now()>=Number(read('ngp-status-worker-retry',0)||0)){
   try{
    const result=await getJSON('/api/status',15000);
@@ -23,7 +23,7 @@ async function fetchServerStatus(){
    if(result.success&&result.server){
     const data=normalizeBrowserStatus(result);
     if(!data.stale)return data;
-    // use whichever cached value is newer
+    // use the newer cached result (shocker)
     const remoteTime=new Date(data.timestamp??'').getTime();
     if(!old?.server||!Number.isFinite(stamp)||remoteTime>=stamp)return data;
    }
@@ -36,7 +36,7 @@ let statusBusy=false;async function loadStatus(){if(statusBusy||Date.now()<nextS
 let updateBusy=false;async function loadUpdates(){if(updateBusy)return;updateBusy=true;$('refreshUpdates').disabled=true;$('updateList').replaceChildren(el('p','notice','Loading public repositories…'));try{const data=await api('/api/repos','https://api.github.com/users/'+owner+'/repos?sort=pushed&direction=desc&per_page=30');if(!Array.isArray(data))throw Error('Invalid response');const allowed=new Set(['ngpclientfr','nicholasSMPstatus','ngp-typing-svg','Eagler1.12ngp','eaglerhtml','eaglerubg','ngp-hub']);const items=data.filter(r=>allowed.has(r.name)&&!r.private&&r.pushed_at).slice(0,6);$('updateList').replaceChildren();if(!items.length)$('updateList').append(el('p','notice','No matching public project activity.'));for(const r of items){const row=el('div','update'),l=el('div'),a=link(r.name,gh+encodeURIComponent(r.name),'link');l.append(a,el('small','',r.description||'Repository updated'));const t=el('time','',new Date(r.pushed_at).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}));row.append(l,t);$('updateList').append(row)}}catch{$('updateList').replaceChildren(el('p','notice','GitHub activity is unavailable right now. Try again or open the repositories directly.'))}finally{updateBusy=false;$('refreshUpdates').disabled=false}}$('refreshUpdates').onclick=loadUpdates;loadUpdates();
 for(const b of document.querySelectorAll('[data-tool]'))b.onclick=()=>{document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));document.querySelectorAll('[data-pane]').forEach(x=>x.hidden=x.dataset.pane!==b.dataset.tool)};function json(min,validate){try{const obj=JSON.parse($('jsonInput').value);$('jsonOutput').value=JSON.stringify(obj,null,min?0:2);$('jsonNote').textContent=validate?'Valid JSON.':'Done.'}catch(e){$('jsonOutput').value='';$('jsonNote').textContent='Invalid JSON: '+e.message}}$('formatJSON').onclick=()=>json(false,false);$('minifyJSON').onclick=()=>json(true,false);$('validateJSON').onclick=()=>json(false,true);$('convert').onclick=()=>{try{const s=$('encodeInput').value,encode=$('encodeMode').value==='encode';let out;if($('encodeType').value==='url')out=encode?encodeURIComponent(s):decodeURIComponent(s);else if(encode){let binary='';for(const b of new TextEncoder().encode(s))binary+=String.fromCharCode(b);out=btoa(binary)}else out=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));$('encodeOutput').value=out;$('encodeNote').textContent='Done.'}catch(e){$('encodeOutput').value='';$('encodeNote').textContent='Conversion failed: '+e.message}};$('hashBtn').onclick=async()=>{try{if(!globalThis.crypto?.subtle)throw Error('Requires HTTPS or localhost.');const f=$('hashFile').files[0];if(f&&f.size>50*1024*1024)throw Error('File exceeds 50 MB.');const buf=f?await f.arrayBuffer():new TextEncoder().encode($('hashInput').value);const h=await crypto.subtle.digest('SHA-256',buf);$('hashOutput').value=Array.from(new Uint8Array(h),b=>b.toString(16).padStart(2,'0')).join('');$('hashNote').textContent=f?'Hashed '+f.name:'Done.'}catch(e){$('hashOutput').value='';$('hashNote').textContent=e.message}};
 
-/* nav + local stuff */
+/* nav and other random stuff */
 let history=read('ngp-status-history',[]);if(!Array.isArray(history))history=[];
 function drawHistory(){window.dispatchEvent(new Event('ngp:status-history'));const root=$('statusHistory');root.replaceChildren();if(!history.length){root.append(el('p','fine','No recorded checks yet.'));return}for(const item of history.slice(0,6)){if(!item||!Number.isFinite(item.time))continue;const row=el('div','history-row');row.append(el('time','',new Date(item.time).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})),el('span',item.online?'online':'offline',item.online?'Online':'Offline'),el('span','',Number.isFinite(item.players)?item.players+' players':'—'));root.append(row)}}
 function recordStatus(s,date){const n=s.players?.online,max=s.players?.max;const bar=document.querySelector('.capacity');const valid=s.online&&Number.isFinite(n)&&Number.isFinite(max)&&max>0&&n>=0;bar.hidden=!valid;if(!valid)setStatusText('heroCount','');if(valid){const pct=Math.max(0,Math.min(100,Math.round(n/max*100)));$('capacityBar').style.width=pct+'%';bar.setAttribute('aria-valuenow',pct);bar.setAttribute('aria-valuetext',n+' of '+max+' players');setStatusText('heroCount',n+'/'+max)}if(Number.isFinite(date.getTime())&&!history.some(x=>x?.time===date.getTime())){history.unshift({time:date.getTime(),online:s.online,players:Number.isFinite(n)?n:null});history=history.slice(0,30);store('ngp-status-history',history);drawHistory()}}
@@ -73,7 +73,7 @@ const oldHash=location.hash.slice(1);if(routeNames.includes(oldHash)&&oldHash!==
 
 $('backTop').onclick=()=>window.scrollTo({top:0,behavior:'auto'});
 
-// these links aren't always there
+// not every page has these, don't explode if they're missing
 $('homeSearch')?.addEventListener('click', openCommand);
 $('homeCopyServer')?.addEventListener('click', () => copy($('serverAddress').textContent.trim()));
 for (const button of document.querySelectorAll('[data-command-copy]')) {

@@ -1,4 +1,4 @@
-/* client launcher, the actual game is in the client repo */
+/* game launcher, the actual client is over in the other repo */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);

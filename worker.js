@@ -50,8 +50,8 @@ export async function queryStatus(fetcher=fetch,now=Date.now()){
  }
  return {success:false,error:'Status provider unavailable',attempts:failures};
 }
-// don't send 50 requests for the same location
-// keep the last good response around if the refresh fails
+// no we do NOT need 50 requests for the same location
+// if the api dies at least we have something to show
 export function createStatusService({query=queryStatus,clock=Date.now}={}){
  let memory=null,inFlight=null;
  return async function status(cache,key){
@@ -78,7 +78,7 @@ export function createStatusService({query=queryStatus,clock=Date.now}={}){
  }
 }
 const getStatus=createStatusService();
-// people can put their own text and images here, keep the CSP tight
+// people can upload their own stuff. pls do not loosen the CSP
 function secureProfilePage(response){
  const headers=new Headers(response.headers);
  headers.set('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
@@ -165,7 +165,7 @@ export default {
    return Response.json({error:'Track unavailable'},{status:502,headers});
  }
  if(url.pathname==='/api/status'){
-   // adding ?whatever shouldn't skip the cache
+   // nice try but ?random=123 isn't getting around the cache
    const cache=globalThis.caches?.default, key=new Request(url.origin+'/api/status-cache-v3');
    const data=await getStatus(cache,key);
    return Response.json(data,{headers});

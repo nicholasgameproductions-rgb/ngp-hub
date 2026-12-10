@@ -3,8 +3,8 @@
 'use strict';
 const $=id=>document.getElementById(id), audio=$('musicAudio');
 
-// normal audio when the tab is focused, fade to the filtered audio
-// when you switch away
+// make it sound like normal music when you're on the tab
+// muffled when u tab out (sounds way better)
 function createFocusAudio(audio, doc, win) {
   const AudioContext = win.AudioContext || win.webkitAudioContext;
   if (!AudioContext) return { unlock() {}, sync() {} };
@@ -94,8 +94,8 @@ function createFocusAudio(audio, doc, win) {
   doc.addEventListener('pointerdown', unlock, true);
   doc.addEventListener('keydown', unlock, true);
   audio.addEventListener('playing', unlock);
-  // use the audio itself, not the progress bar
-  // quiet songs should still react but silence shouldn't
+  // read the actual music not how far the song is in
+  // silence is NOT a beat bro
   function bass() {
     if (!analyser || context.state !== 'running' || audio.paused || audio.muted || audio.volume === 0) {
       floor = previous = pulse = lastSample = previousRaw = averageRaw = 0;
@@ -110,9 +110,9 @@ function createFocusAudio(audio, doc, win) {
     if(floatFFT) analyser.getFloatFrequencyData(spectrum);
     else analyser.getByteFrequencyData(bins);
     const hz = (context.sampleRate || 48000) / analyser.fftSize;
-    // use float dB here, the byte spectrum clips on loud tracks
-    // split the bands or kicks can get buried under
-    // the constant bass in some songs
+    // float dB bc the other one was clipping like crazy
+    // split the frequencies so the kick doesn't just disappear
+    // in songs with bass that never stops
     const bands = [0,0,0], counts = [0,0,0];
     let kick = 0;
     for(let i=Math.max(1,Math.floor(25/hz));i<=Math.min(bins.length-1,Math.ceil(5500/hz));i++) {
@@ -144,8 +144,8 @@ function createFocusAudio(audio, doc, win) {
       averageRaw *= Math.exp(-dt/.6);
       return pulse < .01 ? 0 : pulse;
     }
-    // check for kicks before normalizing the peak
-    // otherwise loud songs barely react
+    // detect the kick BEFORE normalizing
+    // otherwise the louder songs somehow do absolutely nothing
     const rawRise = Math.max(0,raw-previousRaw);
     const relativeRise = rawRise/Math.max(.000025,averageRaw);
     const accent = Math.max(0,raw-averageRaw)/Math.max(.000025,averageRaw);
@@ -169,8 +169,8 @@ function createFocusAudio(audio, doc, win) {
   return { unlock, sync, bass, ready: () => Boolean(attached && analyser && context.state === 'running'), hasSignal: () => Boolean(lastSignal && context.currentTime-lastSignal<1.5) };
 }
 const focusAudio = createFocusAudio(audio, document, window);
-// let the weather loop ask for audio data directly
-// no separate timer or dataset switch getting in the way
+// weather asks for the audio data when it needs it
+// no more random timer nonsense eating the input
 function weatherBeat() {
   return focusAudio.bass?.() || 0;
 }
@@ -193,7 +193,7 @@ let upcoming=(Array.isArray(saved.queue)?saved.queue:[]).map(id=>tracks.findInde
 const requested=new URL(location.href).searchParams.get('track');
 const explicit=tracks.findIndex(t=>t.id===requested);
 if(explicit>=0)index=explicit;
-// nightcrawler first, then i love u. unless someone picks a song
+// NIGHTCRAWLER THEN I LOVE U. unless u pick something else
 let opening=explicit>=0?2:0;
 audio.volume=Number.isFinite(saved.volume)?Math.min(1,Math.max(0,saved.volume)):.25;
 audio.muted=saved.muted===true;
@@ -304,6 +304,6 @@ gate.onclick=e=>{if(!e.target.closest('button'))enter(true)};
 document.addEventListener('keydown',e=>{if(gate.hidden)return;if(e.key==='Escape'){e.preventDefault();enter(false)}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('enterSound')?$('enterQuiet'):$('enterSound')).focus()}});
 window.ngpSiteMusic={bass:weatherBeat, reactiveReady:()=>focusAudio.ready?.()||false, reactiveSignal:()=>focusAudio.hasSignal?.()||false, resumeAnalyser:()=>focusAudio.unlock(), listeningTrack:()=>!audio.paused&&!audio.ended&&!audio.muted&&audio.volume>0&&audio.readyState>=2&&!tracks[index]?.local?tracks[index]?.id||null:null,suspendForGame(){pause(false);note('Site music paused while the game is open.');},gameClosed(){note('');}};
 $('musicRate').value=String(audio.playbackRate);if(shuffle)shuffled();drawLibrary();drawNext();progress();
-// only show click to enter on a fresh page load
+// if click to enter shows up every time i switch tabs im gonna lose it
 reveal();
 })();

@@ -38,7 +38,7 @@ export function validateProfile(p){
     }catch{return null;}
   }
   const output={slug:p.slug,name,bio,avatar:p.avatar,background:p.background,accent:p.accent,color:p.color,weather:p.weather,layout:p.layout,songs:p.songs,links};
-  // old profiles don't have these fields, don't make them required
+  // old profiles are still alive somehow, don't break em
   if(p.appearance!==undefined){
     const a=p.appearance;
     if(!a||!['cards','icons','pills'].includes(a.linkStyle)||!['center','left'].includes(a.align)||!['circle','rounded','square'].includes(a.avatarShape)||
@@ -230,7 +230,7 @@ export class Profiles{
       if(!row)return json({error:'Sign in with Google again'},401);
       if(this.account(id)||this.row(id)||this.googleOwner(row.subject))return json({error:'Username or Google account already in use. Existing users must sign in first and link Google.'},409);
       if(this.sql.exec('SELECT COUNT(*) AS n FROM accounts').one().n>=1000)return json({error:'Account capacity reached'},503);
-      // google accounts don't have a password or recovery key
+      // google login, there's literally no password to check
       this.sql.exec('INSERT INTO accounts VALUES (?,?,?,?)',id,randomKey(),'google-only:'+randomKey(),'google-only');
       this.sql.exec('INSERT INTO google_identities VALUES (?,?)',row.subject,id);
       this.sql.exec('DELETE FROM google_pending WHERE token=?',hash);
@@ -318,7 +318,7 @@ export class Profiles{
       if(!row)return json({error:'Sign in with Discord again'},401);
       if(this.account(id)||this.row(id)||this.discordLoginOwner(row.subject))return json({error:'Username or Discord account already in use. Existing users must sign in first and link Discord.'},409);
       if(this.sql.exec('SELECT COUNT(*) AS n FROM accounts').one().n>=1000)return json({error:'Account capacity reached'},503);
-      // same deal as google, there's no local password
+      // same thing for discord, no password lol
       this.storage.transactionSync(()=>{
        this.sql.exec('INSERT INTO accounts VALUES (?,?,?,?)',id,randomKey(),'discord-only:'+randomKey(),'discord-only');
        this.sql.exec('INSERT INTO discord_login_identities VALUES (?,?)',row.subject,id);
@@ -358,7 +358,7 @@ export class Profiles{
       if(old&&(!keyPattern.test(p.editKey||'')||!equal(await digest(p.editKey),old.secret)))return json({error:'This profile already exists. Enter its original edit key to claim it.'},409);
       const salt=randomKey(),recovery=randomKey();
       const password=await passwordHash(p.password,salt),recoveryHash=await digest(recovery);
-      // check the name again, someone could've taken it while we were hashing
+      // check again bc someone could've snatched the username while this was hashing
       if(this.account(id))return json({error:'Username is already taken'},409);
       const latest=this.row(id);
       if((latest?.secret||null)!==(old?.secret||null))return json({error:'Profile changed. Try again.'},409);
@@ -391,7 +391,7 @@ export class Profiles{
   async fetch(req){
     const u=new URL(req.url);
     if(u.pathname.startsWith('/api/account/'))return this.auth(req,u.pathname.slice('/api/account/'.length));
-    // profile routes (/report is optional)
+    // profile routes (yes /report goes here too)
     const parts=u.pathname.split('/').filter(Boolean),id=parts[2]||'',op=parts[3]||'';
     const token=(req.headers.get('Authorization')||'').replace(/^Bearer /,'');
     const admin=this.env.GUESTBOOK_ADMIN_TOKEN;

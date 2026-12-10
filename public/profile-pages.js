@@ -298,8 +298,8 @@ $('editProfile').onclick=()=>{if(account?.username===saved?.slug)edit(true);};$(
 $('deleteProfile').onclick=async()=>{if(!saved||!confirm('Permanently delete this profile?'))return;try{await api(saved.slug,'DELETE');try{localStorage.removeItem('ngp-profile-key:'+saved.slug);}catch{}dirty=false;location.href='/profiles/';}catch(e){status(e.message);}};
 $('reportProfile').onclick=async()=>{if(!saved||!confirm('Report this profile for review?'))return;try{await api(saved.slug,'POST',null,null,'/report');status('Report sent.',false);$('reportProfile').disabled=true;}catch(e){status(e.message,false);}};
 $('enterProfile').onclick=()=>{ $('profileEntry').hidden=true;unlock();audio.play().then(()=>status('',false)).catch(()=>status('Press Play to retry.',false));$('playSong').focus({preventScroll:true}); };
-// try playing normally first. don't hook up the analyser until
-// the browser allows it or the song can end up playing silently
+// let the song play before messing with the analyser
+// otherwise congrats we have music that makes zero sound
 async function autoplayProfile(profile){
  if(!playlist.length||!visitorPrefs.autoplay)return;
  try{await audio.play();status('',false);}

@@ -1,4 +1,4 @@
-// one bot connection for the whole site. no user tokens needed
+// one bot for the whole site bc who tf wants 500 bots
 import { validateSnapshot } from './discord-presence.js';
 
 const origin = 'https://ngp-hub.nicholasgameproductions.workers.dev';
@@ -135,7 +135,7 @@ export class DiscordGateway {
 
   changed() {
     this.dirty=true;
-    // if the alarm fails, cron can pick it back up
+    // if the alarm dies cron has to come save it
     this.state.waitUntil(this.wake(3000).catch(()=>{this.lastError='alarm-schedule';}));
   }
 
@@ -343,7 +343,7 @@ export class DiscordGateway {
         if (p) items.push(p);
         else if (name) { const unknown=gatewaySnapshot(id,name,null); if (unknown) items.push(unknown); }
       }
-      // grab a snapshot instead of making a bunch of DO requests
+      // get it all at once instead of spamming the poor DO
       for (let i=0;i<items.length;i+=250) await this.bridge(items.slice(i,i+250));
       this.lastSync=now; this.dirty=false; this.lastError='';
       const counts={};
@@ -371,8 +371,8 @@ export async function discordGatewayHealth(env) {
   if (!env.DISCORD_GATEWAY) return {version,enabled:false,phase:'binding-missing',config};
   try {
     const stub=env.DISCORD_GATEWAY.get(env.DISCORD_GATEWAY.idFromName('shared'));
-    // use /tick here since even the old object knows about it
-    // cloudflare can still be running old code during a deploy
+    // even the ancient version of this thing knows what /tick is
+    // cloudflare pls stop running old code when i deploy
     const response=await stub.fetch(new Request(origin+'/tick',{method:'POST'}));
     if (!response.ok) {
       console.warn('Discord object returned HTTP',response.status);

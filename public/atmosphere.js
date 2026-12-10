@@ -56,11 +56,11 @@
 
   function syncWeather() {
     root.dataset.glass = glass.checked ? 'on' : 'off';
-    // music weather is a separate setting from reduced effects
+    // music weather is its own thing don't combine these again
     root.dataset.reactiveWeather = String(reactive.checked && !reduced.matches);
   }
 
-  // don't idle while someone's typing or playing
+  // don't go idle while bro is literally typing
   let timer;
   function wake() {
     delete document.body.dataset.idle;
@@ -88,7 +88,7 @@
   reduced.addEventListener?.('change', () => { wake(); syncWeather(); });
   $('reduceFx').addEventListener('change', () => { wake(); syncWeather(); });
 
-  // random id for this page load, no local filenames or listening history
+  // random page id. nobody needs your local filenames or listening history
   const id = globalThis.crypto?.randomUUID?.();
   let sending = false, pending = false, lastSent = null;
   function renderSongs(data) {

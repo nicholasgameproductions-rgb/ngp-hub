@@ -74,7 +74,7 @@ function packet(type, data) {
     schedule();
   }
 }
-// discord.js doesn't always fill the member cache, read the packet itself
+// discord.js forgot about the member cache again, just read the actual packet
 for (const type of ['GUILD_CREATE','GUILD_MEMBERS_CHUNK','PRESENCE_UPDATE']) {
   client.ws.on(type, data => packet(type,data));
 }
@@ -107,8 +107,8 @@ async function sync() {
         await guild.members.fetch({user:batch, withPresences:true, time:15000});
       } catch(error) { console.warn('Member request:',error.message); }
     }
-    // on a small server just ask for all presences if the
-    // member request didn't give us anything
+    // if the server is small enough just grab all the presences
+    // when the member request comes back with absolutely nothing
     if ([...linked].some(id=>!presences.has(id)&&!guild.presences.cache.has(id)) &&
         guild.memberCount<=1000 && now-fullFetchAt>300000) {
       fullFetchAt=now;
