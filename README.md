@@ -81,3 +81,7 @@ Daily visit tracking begins on deployment; no historical daily figures are backf
 Every account can customize profile fonts, name effects, card radius/width/blur and link hover motion. Theme JSON exports contain appearance settings only, not account details, profile text, links or uploads. Import applies recognized settings to the draft; publish to save. Profile discovery is opt-in; existing profiles remain unlisted unless enabled. Discovery returns at most 30 recently updated matches. Visitor autoplay, mute and volume preferences are stored locally in the browser; browser autoplay restrictions still apply.
 
 Profiles support ordered playlists of up to five tracks, including the existing single custom upload. Older profiles remain compatible.
+
+## Discord presence (3.2)
+
+Homepage: sign into /admin/ with the existing admin token, then use Homepage Discord presence. Public profiles: Account > Discord. Join [Lanyard](https://discord.com/servers/819285379982557265), copy your own Discord user ID and follow the one-time /set verification command. No Discord bot, OAuth app, API key or new Worker binding is required. Only linked accounts are displayed. Unlink at any time. The server returns only Discord username, status, game name and Spotify song/artist; it does not return raw presence objects, arbitrary KV entries or custom status text. Lanyard publishes presence via its own public API; see its documentation before joining. Presence refreshes approximately every 30 seconds and reports unavailable rather than guessing when the service is down.

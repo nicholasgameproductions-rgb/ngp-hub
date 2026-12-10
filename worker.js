@@ -134,7 +134,7 @@ export default {async fetch(request,env,ctx){
  if(url.pathname==='/api/guestbook'||url.pathname==='/api/guestbook/admin')return guestbook(request,env);
  if(url.pathname==='/api/discord'&&request.method==='GET')return discordStatus(request,env);
  if(request.method!=='GET'&&!(request.method==='HEAD'&&(url.pathname==='/api/intro-audio'||url.pathname.startsWith('/api/audio/'))))return new Response('Method not allowed',{status:405,headers:{Allow:'GET'}});
- if(url.pathname==='/api/health')return Response.json({ok:true,service:'ngp-hub',version:'3.1.0'}, {headers});
+ if(url.pathname==='/api/health')return Response.json({ok:true,service:'ngp-hub',version:'3.2.0'}, {headers});
  if(url.pathname==='/api/intro-audio'||url.pathname.startsWith('/api/audio/')){
    const file=url.pathname==='/api/intro-audio'?'track-145.ogg':url.pathname.slice('/api/audio/'.length);
    if(!/^track-(?:0[1-9]|[1-9][0-9]|1[0-3][0-9]|14[0-5])\.(?:ogg|m4a)$/.test(file))return Response.json({error:'Track not found'},{status:404,headers});

@@ -1,3 +1,4 @@
+import { setupDiscord, publicDiscord, manageDiscord } from './discord-presence.js';
 const json=(x,status=200)=>Response.json(x,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const slugRE=/^[a-z0-9][a-z0-9_-]{2,23}$/;
 const badges=['Owner','Developer','Verified','Early supporter','Contributor'];
@@ -16,6 +17,7 @@ export function validExtras(x){
  return result;
 }
 export function setupFeatures(db){
+ setupDiscord(db);
  for(const q of [
  'CREATE TABLE IF NOT EXISTS user_settings (slug TEXT PRIMARY KEY, presence INTEGER NOT NULL DEFAULT 0, requests INTEGER NOT NULL DEFAULT 1)',
  'CREATE TABLE IF NOT EXISTS user_badges (slug TEXT NOT NULL, badge TEXT NOT NULL, PRIMARY KEY(slug,badge))',
@@ -93,6 +95,12 @@ export async function profileFeature(ctx,req,id,op){
 export async function accountFeature(ctx,req,op){
  const db=ctx.sql,session=await ctx.session(req),id=session?.slug,method=req.method;
  const origin=new URL(req.url).origin;
+ if(op==='discord-public'&&method==='GET'){
+  const target=new URL(req.url).searchParams.get('profile')||'';
+  if(target==='home')return publicDiscord(ctx,'@home');
+  if(!slugRE.test(target)||!ctx.row(target))return json({linked:false});
+  return publicDiscord(ctx,target);
+ }
  if(op==='discover'&&method==='GET'){
   const q=(new URL(req.url).searchParams.get('q')||'').trim().toLowerCase().slice(0,40);
   const matches=rows(db,`SELECT slug, json_extract(data,'$.name') AS name, json_extract(data,'$.bio') AS bio,
@@ -106,6 +114,7 @@ export async function accountFeature(ctx,req,op){
   if(!ctx.permit(req,'admin-feature',120))return json({error:'Try again later'},429);
   const secret=ctx.env.GUESTBOOK_ADMIN_TOKEN,provided=(req.headers.get('Authorization')||'').replace(/^Bearer /,'');
   if(typeof secret!=='string'||secret.length<24||provided.length!==secret.length||!crypto.subtle||!(await sameSecret(secret,provided)))return json({error:'Not authorized'},403);
+  if(op.startsWith('admin/discord/'))return manageDiscord(ctx,req,'@home',op.slice('admin/discord/'.length));
   if(op==='admin/list'&&method==='GET')return json({accounts:rows(db,'SELECT a.slug, p.updated, COALESCE(r.count,0) AS reports FROM accounts a LEFT JOIN profiles p ON p.slug=a.slug LEFT JOIN reports r ON r.slug=a.slug ORDER BY a.slug LIMIT 1000'),badges:rows(db,'SELECT slug,badge FROM user_badges ORDER BY slug'),reports:rows(db,'SELECT slug,count FROM reports ORDER BY count DESC LIMIT 100')});
   if(op==='admin/badge'&&method==='POST'){try{const x=await payload(req);if(!slugRE.test(x.slug)||!ctx.account(x.slug)||!badges.includes(x.badge)||typeof x.enabled!=='boolean')return json({error:'Invalid badge'},400);
    if(x.enabled)db.exec('INSERT OR IGNORE INTO user_badges VALUES (?,?)',x.slug,x.badge);else db.exec('DELETE FROM user_badges WHERE slug=? AND badge=?',x.slug,x.badge);return json({ok:true});
@@ -113,6 +122,7 @@ export async function accountFeature(ctx,req,op){
   return json({error:'Not found'},404);
  }
  if(!id)return json({error:'Sign in first'},401);
+ if(op.startsWith('discord/'))return manageDiscord(ctx,req,id,op.slice(8),session);
  if(op==='settings'&&method==='GET'){const cfg=settings(db,id);return json({presence:Boolean(cfg.presence),requests:Boolean(cfg.requests),audio:audioMeta(db,id)});}
  if(op==='security'&&method==='GET')return json({sessions:rows(db,'SELECT token,expires FROM sessions WHERE slug=? AND expires>? ORDER BY expires DESC',id,Date.now()).map(x=>({current:x.token===session.token,expires:x.expires}))});
  if(op==='analytics'&&method==='GET')return json({clicks:rows(db,'SELECT url, SUM(count) AS count FROM link_clicks WHERE slug=? GROUP BY url ORDER BY count DESC LIMIT 100',id),daily:rows(db,'SELECT day,SUM(count) AS count FROM link_clicks WHERE slug=? GROUP BY day ORDER BY day DESC LIMIT 30',id)});
