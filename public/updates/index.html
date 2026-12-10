@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="/site.css?v=311">
     <link rel="stylesheet" href="/weather.css" id="ngp-weather-style">
     <link rel="stylesheet" href="/community.css?v=1">
+    <link rel="stylesheet" href="/atmosphere.css?v=1">
   </head>
   <body data-page="updates">
     <a class="skip-link" href="#home">Skip to content</a>
@@ -72,7 +73,7 @@
             </div>
             <div class="home-listen">
       <div class="listen-heading">
-                <span class="listen-label"><span class="home-status-dot" aria-hidden="true"></span><span id="homeListening">music</span></span><span id="openingSequence" class="opening-sequence">opening track 1 / 2</span><a href="/music/">playlist</a>
+                <span class="listen-label"><span class="home-status-dot" aria-hidden="true"></span><span id="homeListening">music</span></span><span class="listener-count" id="homeListenerCount">checking listeners…</span><span id="openingSequence" class="opening-sequence">opening track 1 / 2</span><a href="/music/">playlist</a>
               </div>
       <div class="home-now">
         <div class="home-now-art" aria-hidden="true">
@@ -237,7 +238,7 @@
           <aside class="library-side">
             <div class="now-playing">
               <div class="now-label">
-                <span class="playing-dot" id="playDot"></span><span id="playerState">Paused</span>
+                <span class="playing-dot" id="playDot"></span><span id="playerState">Paused</span><span class="listener-count" id="musicListenerCount">checking listeners…</span>
               </div>
               <div class="now-meta">
                 <h3 id="trackTitle">Nightcrawler - Instrumental Slowed</h3>
@@ -777,6 +778,7 @@ nicholasgp</textarea></label>
         </div>
       </section>
     </main>
+    <button class="idle-exit" id="idleExit" type="button">move or tap to return</button>
     <audio id="musicAudio" preload="auto" playsinline></audio>
     <footer class="wrap footer">
       <span>nicholas game productions / 2026</span>
@@ -843,11 +845,14 @@ nicholasgp</textarea></label>
       </div>
       <div class="prefs-group">
         <h4>Background effects</h4>
+        <label class="prefs-check"><input type="checkbox" id="idleMode" checked> Hide profile after 60 seconds of inactivity</label>
+        <label class="prefs-check"><input type="checkbox" id="reactiveWeather" checked> Weather reacts to music</label>
         <p class="fine">Move your mouse to change the wind.</p>
         <label class="field"><span>Weather</span><select id="profileSnow"><option value="snow">Snow</option><option value="rain">Rain</option><option value="off">Off</option></select></label><label class="field"><span>Density</span><select id="profileSnowDensity"><option value="low">Normal</option><option value="high">Heavy</option></select></label><label class="prefs-check"><input type="checkbox" id="profileShowPlace" checked> Show profile label</label><label class="prefs-check"><input type="checkbox" id="profileAnimate" checked> Animated text</label>
       </div>
       <div class="prefs-group">
         <h4>Playback &amp; accessibility</h4>
+        <label class="prefs-check"><input type="checkbox" id="shareListening" checked> Include my playback in anonymous live counts</label>
         <label class="prefs-check"><input type="checkbox" id="reduceFx"> Reduce other animations</label><label class="prefs-check"><input type="checkbox" id="startMusic" checked> Play music on entry</label><label class="prefs-check"><input type="checkbox" id="showClock" checked> Show local clock on home</label>
       </div>
       <p class="fine">Settings are saved in this browser.</p>
@@ -885,7 +890,7 @@ nicholasgp</textarea></label>
     </div>
     <script src="/site.js?v=311" defer></script>
     <script src="/music-catalog.js?v=261" defer></script>
-    <script src="/music-player.js?v=312" defer></script>
+    <script src="/music-player.js?v=313" defer></script>
     <script src="/extras.js?v=308" defer></script>
     <script src="/studio.js?v=303" defer></script>
     <script src="/game.js?v=261" defer></script>
@@ -893,8 +898,9 @@ nicholasgp</textarea></label>
     <script src="/utility-pack.js?v=261" defer></script>
     <script src="/typing-studio.js?v=302" defer></script>
     <script src="/hub-effects.js?v=305" defer></script>
-    <script src="/weather-interaction.js?v=309" defer></script>
+    <script src="/weather-interaction.js?v=310" defer></script>
     <script src="/community.js?v=1" defer></script>
+    <script src="/atmosphere.js?v=1" defer></script>
     <div class="ngp-weather" aria-hidden="true">
       <div class="snowfield">
         <span class="snowfall" style="--x:2.00%;--y:17.98vh;--size:13px;--opacity:0.72;--duration:13s;--delay:-2.210s;--drift:-24px">❅</span>
