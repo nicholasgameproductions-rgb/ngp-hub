@@ -39,3 +39,27 @@ body[data-page=home][data-idle=true] .idle-exit {
   .idle-exit, body[data-page=home] .home-stage,
   body[data-page=home] .profile-corner { transition: none; }
 }
+
+
+.visit-total {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+}
+.visit-total svg {
+  width: 15px;
+  height: 15px;
+  color: var(--accent);
+  flex: none;
+}
+.visit-total strong {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.profile-foot .visit-total {
+  padding: 4px 0;
+}
