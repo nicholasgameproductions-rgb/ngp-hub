@@ -129,3 +129,14 @@ html[data-accent=green][data-theme=light]{--accent:#356c46}
 @media(max-width:650px){.landing{min-height:0;padding:35px 0 28px}.home-stage{width:min(100%,550px)}.profile-head{gap:0}.avatar-ring{width:76px;height:76px;margin-bottom:12px}.home-name{font-size:clamp(39px,10vw,54px)}.home-links{margin:10px 0 0}.home-listen{margin:23px 0;padding:12px}.home-now{gap:6px}.home-now .btn{min-width:26px}.home-now-art{width:19px}.row-actions{gap:9px}.personal-row{padding:11px 0}.home-bottom{margin-top:15px}}
 @media(max-height:760px) and (min-width:651px){.landing{min-height:0;padding:24px 0}.avatar-ring{width:70px;height:70px;margin-bottom:10px}.home-name{font-size:48px}.home-links{margin:8px 0 0}.home-listen{margin:19px 0}.personal-row{padding:9px 0}}
 @media(max-width:360px){.home-name{font-size:39px}.home-now-art{display:none}.home-now .btn{min-width:24px}.home-bottom nav{gap:11px}.personal-row small{font-size:11px}}
+
+/* 2.6 personal profile */
+body[data-page=home] .landing{padding:35px 0 33px;min-height:calc(100svh - 85px)}
+.home-stage{width:min(100%,545px)}.profile-head .avatar-ring{width:88px;height:88px;margin-bottom:17px}
+.home-name{font-size:clamp(40px,8vw,65px);font-weight:740;letter-spacing:-.075em}.home-bio{font:12px/1.6 ui-monospace,Consolas,monospace;letter-spacing:.015em;margin-top:10px}
+.maya-line{margin-top:9px}.home-links{gap:18px;margin-top:10px}.home-listen{padding:13px 15px 10px;margin:25px 0;border-radius:5px;background:transparent}
+.home-now #homePlay{color:var(--bg);background:var(--text)}.home-music-actions{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.home-next-note{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3px 0 0}.home-next-note:empty{display:none}
+.library-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 11px}.library-actions .btn{font-size:11px;padding:5px 8px;min-height:28px}.library-tabs{gap:12px}
+@media(max-width:650px){body[data-page=home] .landing{min-height:0;padding:31px 0 28px}.home-name{font-size:clamp(39px,10vw,55px)}.profile-head .avatar-ring{width:74px;height:74px;margin-bottom:12px}.home-listen{margin:22px 0;padding:11px}.home-music-actions{gap:7px}.home-listen-bottom input{width:64px}.library-tabs{gap:9px}.library-tab{font-size:11px}}
+@media(max-height:760px) and (min-width:651px){body[data-page=home] .landing{min-height:0;padding:19px 0}.profile-head .avatar-ring{width:67px;height:67px;margin-bottom:10px}.home-name{font-size:49px}.home-listen{margin:17px 0}.personal-row{padding:9px 0}}

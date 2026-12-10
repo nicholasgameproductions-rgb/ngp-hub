@@ -85,3 +85,7 @@ Personal homepage with original client theme artwork and live server information
 ## v2.5
 
 Removed the homepage Minecraft screenshot and replaced the split showcase with a centered personal profile, integrated music player and concise project list. Server status, copy IP and voting are available in the project list. Existing optional wallpaper preferences and all eight pages remain unchanged.
+
+## v2.6
+
+Intro-first automatic shuffle, saved shuffle mode, next-track preview, home shuffle and mute, play/queue search results, random song, find playing, local audio filter, clear history and shuffle manual queue. Refined homepage with no showcase image.
