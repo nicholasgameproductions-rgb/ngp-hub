@@ -1,3 +1,7 @@
+import { guestbook } from './guestbook.js';
+import { discordStatus } from './discord.js';
+export { Guestbook } from './guestbook.js';
+
 const BASE='https://topeaglerservers.com/api/status/';
 const identifiers=['nicholasgp.englishisfun.site','nicholasgp','nicholasgp.eagler.host'];
 const repos='https://api.github.com/users/nicholasgameproductions-rgb/repos?sort=pushed&direction=desc&per_page=30';
@@ -67,6 +71,8 @@ const getStatus=createStatusService();
 export default {async fetch(request,env,ctx){
  const url=new URL(request.url);
  if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
+ if(url.pathname==='/api/guestbook'||url.pathname==='/api/guestbook/admin')return guestbook(request,env);
+ if(url.pathname==='/api/discord'&&request.method==='GET')return discordStatus(request,env);
  if(request.method!=='GET'&&!(request.method==='HEAD'&&url.pathname==='/api/intro-audio'))return new Response('Method not allowed',{status:405,headers:{Allow:'GET'}});
  if(url.pathname==='/api/health')return Response.json({ok:true,service:'ngp-hub',version:'3.0.8'}, {headers});
  if(url.pathname==='/api/intro-audio'){
