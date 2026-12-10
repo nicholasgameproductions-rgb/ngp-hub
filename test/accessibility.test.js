@@ -18,3 +18,11 @@ test('All music seek controls have labels and keyboard instructions',async()=>{
  }
  for(const path of ['music-player.js','profile-pages.js']){const js=await read(path);assert.match(js,/\['ArrowLeft','ArrowDown','ArrowRight','ArrowUp','Home','End','PageUp','PageDown'\]/);assert.match(js,/aria-valuetext/);}
 });
+
+test('The decorative home avatar is not a keyboard tab stop',async()=>{
+ const html=await read('index.html');
+ const tag=html.match(/<[^>]*id="profileEgg"[^>]*>/)[0];
+ assert.match(tag,/^<img\b/);
+ assert.doesNotMatch(tag,/\b(?:tabindex|role)=/i);
+ assert.match(tag,/draggable="false"/);
+});

@@ -179,6 +179,7 @@
     toast(text);
   }
 
+  // pfp is just a picture, the hamster is a bonus
   $('profileEgg').addEventListener('click', () => {
     const now = Date.now();
     clicks = now - lastClick > 1800 ? 1 : clicks + 1;
