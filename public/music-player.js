@@ -139,6 +139,17 @@ function createFocusAudio(audio, doc, win) {
   return { unlock, sync, bass };
 }
 const focusAudio = createFocusAudio(audio, document, window);
+let weatherBeat = 0;
+setInterval(() => {
+  const active = !document.hidden && document.documentElement.dataset.weather !== 'off' &&
+    document.documentElement.dataset.reactiveWeather === 'true';
+  weatherBeat = active ? (focusAudio.bass?.() || 0) : 0;
+}, 25);
+for(const event of ['pause','emptied','ended','volumechange']) {
+  audio.addEventListener(event, () => {
+    if(audio.paused || audio.muted || audio.volume === 0) weatherBeat = 0;
+  });
+}
 
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -267,7 +278,7 @@ function enter(sound){dismiss();if(sound){try{sessionStorage.setItem('ngp-sound-
 $('enterSound').onclick=()=>enter(true);$('enterQuiet').onclick=e=>{e.stopPropagation();enter(false)};
 gate.onclick=e=>{if(!e.target.closest('button'))enter(true)};
 document.addEventListener('keydown',e=>{if(gate.hidden)return;if(e.key==='Escape'){e.preventDefault();enter(false)}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('enterSound')?$('enterQuiet'):$('enterSound')).focus()}});
-window.ngpSiteMusic={bass:()=>focusAudio.bass?.()||0, listeningTrack:()=>!audio.paused&&!audio.ended&&!audio.muted&&audio.volume>0&&audio.readyState>=2&&!tracks[index]?.local?tracks[index]?.id||null:null,suspendForGame(){pause(false);dismiss();note('Site music paused while the game is open.');},gameClosed(){note('');}};
+window.ngpSiteMusic={bass:()=>weatherBeat, listeningTrack:()=>!audio.paused&&!audio.ended&&!audio.muted&&audio.volume>0&&audio.readyState>=2&&!tracks[index]?.local?tracks[index]?.id||null:null,suspendForGame(){pause(false);dismiss();note('Site music paused while the game is open.');},gameClosed(){note('');}};
 $('musicRate').value=String(audio.playbackRate);if(shuffle)shuffled();drawLibrary();drawNext();progress();
 if(mode!=='quiet'&&read('ngp-autoplay',true)!==false){setSource(index,0);play();setTimeout(()=>{if(!dismissed&&audio.paused&&document.body.dataset.page==='home')reveal()},1200)}
 })();
