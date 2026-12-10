@@ -22,7 +22,7 @@ function config(ctx,req){
 export function authorizationURL(c,state){const url=new URL('https://discord.com/oauth2/authorize');url.search=new URLSearchParams({client_id:c.id,response_type:'code',redirect_uri:c.redirect,scope:'identify',state,prompt:'consent'}).toString();return url.href;}
 export function setupDiscord(db){
  db.exec('CREATE TABLE IF NOT EXISTS discord_links (slug TEXT PRIMARY KEY, discord_id TEXT NOT NULL UNIQUE)');
- // Keep the original unique account links intact. Owner-only aliases live separately.
+ // owner aliases get their own table so normal links can stay unique
  db.exec('CREATE TABLE IF NOT EXISTS discord_owner_links (slug TEXT PRIMARY KEY, discord_id TEXT NOT NULL)');
  db.exec('CREATE INDEX IF NOT EXISTS discord_owner_links_id ON discord_owner_links(discord_id)');
  db.exec('CREATE VIEW IF NOT EXISTS discord_all_links AS SELECT slug, discord_id FROM discord_links UNION ALL SELECT slug, discord_id FROM discord_owner_links');
@@ -56,8 +56,8 @@ function resultPage(reason){
  const message=callbackMessages[reason]||callbackMessages.unavailable;
  return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Discord / NGP.lol</title><body style="background:#141416;color:#e7e7e9;font:14px system-ui;padding:48px 24px;max-width:420px;margin:auto"><div style="font-size:12px;color:#a4a4aa;margin-bottom:24px">NGP.lol / Discord</div><h1 style="font-size:23px;font-weight:600;margin:0 0 12px">'+(ok?'Discord connected':'Couldn\'t connect')+'</h1><p>'+message+'</p><p style="font-size:11px;color:#888">Code: '+(callbackMessages[reason]?reason:'unavailable')+'</p></body></html>',{status:ok?200:400,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"}});
 }
-// Only an admin-authorized homepage link can establish the owner's Discord ID.
-// A normal OAuth flow still has to prove ownership of that same Discord account.
+// don't let a normal user decide who the owner is
+// still need discord to confirm it's actually the same account
 export function canLinkDiscord(slug,id,linkedSlugs,homeId){
  return linkedSlugs.length===0 || linkedSlugs.every(x=>x===slug) ||
    linkedSlugs.includes(slug) || slug==='@home' || id===homeId;
@@ -100,7 +100,7 @@ export async function discordCallback(ctx,req){
    const used=rows(ctx.sql,'SELECT slug FROM discord_all_links WHERE discord_id=?',data.id).map(x=>x.slug);
    const home=get(ctx.sql,"SELECT discord_id FROM discord_all_links WHERE slug='@home'")?.discord_id;
    if(!canLinkDiscord(flow.slug,data.id,used,home))return false;
-   // One row per slug, and regular Discord IDs keep the original uniqueness constraint.
+   // one link per profile. regular accounts still can't share a discord id
    const primary=get(ctx.sql,'SELECT slug FROM discord_links WHERE discord_id=?',data.id);
    const table=primary&&primary.slug!==flow.slug?'discord_owner_links':'discord_links';
    ctx.sql.exec('DELETE FROM discord_links WHERE slug=?',flow.slug);

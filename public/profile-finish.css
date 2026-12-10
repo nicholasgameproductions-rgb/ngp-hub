@@ -1,4 +1,4 @@
-/* NGP.lol — account and profile editor */
+/* account and editor styles */
 :root { --editor-bg: #111113; --editor-panel: #151517; --editor-line: #2c2c30; --editor-text: #ededee; --editor-muted: #a2a2ac; }
 body { -webkit-font-smoothing: antialiased; font-kerning: normal; }
 .profile-top { max-width: none; min-height: 60px; padding: 12px 24px; border-bottom: 1px solid var(--editor-line); background: var(--editor-bg); }
@@ -83,7 +83,7 @@ body { -webkit-font-smoothing: antialiased; font-kerning: normal; }
   .editor .two > label { min-width: 0; }
 }
 
-/* Keep public profiles customizable; only refine shared controls. */
+/* don't override people's profile themes here */
 .user-card .discord-profile-identity > a { padding: 5px; }
 .user-card .discord-profile-identity .discord-presence-body { min-width: 0; }
 .user-card .profile-player { background: #00000012; }
@@ -99,7 +99,7 @@ body { -webkit-font-smoothing: antialiased; font-kerning: normal; }
   .editor textarea, .editor select, .account-dialog input:not([type=checkbox]) { font-size: 16px; }
 }
 
-/* Profile builder — edit first, sign up when ready to publish. */
+/* let people try the editor before making them sign up */
 .account-welcome .welcome-inner { width:min(100%,460px);max-width:460px; }
 .account-welcome .welcome-inner h1 { font-size:clamp(32px,6vw,48px);line-height:1.05;letter-spacing:-.055em;margin:0 0 12px; }
 .account-welcome .welcome-intro { font-size:15px;line-height:1.55;max-width:350px; }
@@ -127,7 +127,7 @@ body { -webkit-font-smoothing: antialiased; font-kerning: normal; }
   .account-welcome .welcome-actions button { min-height:44px; }
 }
 
-/* Creator accounts */
+/* login stuff */
 .discord-signin{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;padding:10px 14px;background:#5865f2;color:#fff;border:1px solid #5865f2;border-radius:7px;font-size:13px;font-weight:650}
 .discord-signin svg{flex:none}
 .discord-signin:hover:not(:disabled){background:#4752c4;border-color:#4752c4}

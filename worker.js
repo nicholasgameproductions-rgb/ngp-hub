@@ -50,8 +50,8 @@ export async function queryStatus(fetcher=fetch,now=Date.now()){
  }
  return {success:false,error:'Status provider unavailable',attempts:failures};
 }
-// Per-isolate single flight, plus a shared per-location cache with a long-lived
-// envelope. The envelope carries its own refresh deadline and last good value.
+// don't send 50 requests for the same location
+// keep the last good response around if the refresh fails
 export function createStatusService({query=queryStatus,clock=Date.now}={}){
  let memory=null,inFlight=null;
  return async function status(cache,key){
@@ -78,7 +78,7 @@ export function createStatusService({query=queryStatus,clock=Date.now}={}){
  }
 }
 const getStatus=createStatusService();
-// Public profile documents contain user-supplied text and raster images.
+// people can put their own text and images here, keep the CSP tight
 function secureProfilePage(response){
  const headers=new Headers(response.headers);
  headers.set('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
@@ -165,7 +165,7 @@ export default {
    return Response.json({error:'Track unavailable'},{status:502,headers});
  }
  if(url.pathname==='/api/status'){
-   // Query parameters cannot bypass the cache.
+   // adding ?whatever shouldn't skip the cache
    const cache=globalThis.caches?.default, key=new Request(url.origin+'/api/status-cache-v3');
    const data=await getStatus(cache,key);
    return Response.json(data,{headers});

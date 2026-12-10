@@ -1,4 +1,4 @@
-// One Gateway connection for the entire Hub. No user tokens or desktop client.
+// one bot connection for the whole site. no user tokens needed
 import { validateSnapshot } from './discord-presence.js';
 
 const origin = 'https://ngp-hub.nicholasgameproductions.workers.dev';
@@ -135,7 +135,7 @@ export class DiscordGateway {
 
   changed() {
     this.dirty=true;
-    // Alarm scheduling is best-effort; cron still recovers the connection.
+    // if the alarm fails, cron can pick it back up
     this.state.waitUntil(this.wake(3000).catch(()=>{this.lastError='alarm-schedule';}));
   }
 
@@ -343,7 +343,7 @@ export class DiscordGateway {
         if (p) items.push(p);
         else if (name) { const unknown=gatewaySnapshot(id,name,null); if (unknown) items.push(unknown); }
       }
-      // Use one bounded snapshot where possible to reduce cross-object requests.
+      // grab a snapshot instead of making a bunch of DO requests
       for (let i=0;i<items.length;i+=250) await this.bridge(items.slice(i,i+250));
       this.lastSync=now; this.dirty=false; this.lastError='';
       const counts={};
@@ -371,8 +371,8 @@ export async function discordGatewayHealth(env) {
   if (!env.DISCORD_GATEWAY) return {version,enabled:false,phase:'binding-missing',config};
   try {
     const stub=env.DISCORD_GATEWAY.get(env.DISCORD_GATEWAY.idFromName('shared'));
-    // /tick exists in every version of the object, including the original
-    // deployment. Cloudflare can temporarily run older object code.
+    // use /tick here since even the old object knows about it
+    // cloudflare can still be running old code during a deploy
     const response=await stub.fetch(new Request(origin+'/tick',{method:'POST'}));
     if (!response.ok) {
       console.warn('Discord object returned HTTP',response.status);

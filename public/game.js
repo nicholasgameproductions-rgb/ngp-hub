@@ -1,4 +1,4 @@
-/* Embedded client launcher. The game is hosted by the original NGP Client repository. */
+/* client launcher, the actual game is in the client repo */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);

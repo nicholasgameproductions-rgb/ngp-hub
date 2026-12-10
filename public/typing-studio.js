@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-// NGP Typing SVG — independent SVG animation renderer.
+// typing svg renderer
 const clamp = (x, min, max, fallback) => {
   if (x == null || String(x).trim() === '') return fallback;
   const n = Number(x); return Number.isFinite(n) ? Math.max(min, Math.min(max, Math.round(n))) : fallback;

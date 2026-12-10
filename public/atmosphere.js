@@ -56,11 +56,11 @@
 
   function syncWeather() {
     root.dataset.glass = glass.checked ? 'on' : 'off';
-    // This setting is independent from "Reduce other animations".
+    // music weather is a separate setting from reduced effects
     root.dataset.reactiveWeather = String(reactive.checked && !reduced.matches);
   }
 
-  // Idle only on the profile, never in a form, game or dialog.
+  // don't idle while someone's typing or playing
   let timer;
   function wake() {
     delete document.body.dataset.idle;
@@ -88,7 +88,7 @@
   reduced.addEventListener?.('change', () => { wake(); syncWeather(); });
   $('reduceFx').addEventListener('change', () => { wake(); syncWeather(); });
 
-  // A fresh random ID per document; never send local file names or history.
+  // random id for this page load, no local filenames or listening history
   const id = globalThis.crypto?.randomUUID?.();
   let sending = false, pending = false, lastSent = null;
   function renderSongs(data) {

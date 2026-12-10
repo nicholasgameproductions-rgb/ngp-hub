@@ -1,4 +1,4 @@
-/* NGP.lol — shared layout */
+/* shared styles */
 :root {
   --ui-radius: 7px;
   --ui-edge: color-mix(in srgb, var(--line) 82%, transparent);
@@ -190,7 +190,7 @@ body[data-page=home] .profile-drawer > summary { font-size: 11px; }
   .btn, .text-button { transition: none; }
 }
 
-/* Keep a solid fallback for older browsers, and reduce GPU work when requested. */
+/* solid background if blur doesn't work or effects are off */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   body[data-page=home] .profile-card { background: var(--panel); }
 }
@@ -200,7 +200,7 @@ html[data-motion=off] body[data-page=home] .profile-card {
   background: var(--panel);
 }
 
-/* Keep secondary pages readable without covering the entire window in cards. */
+/* less weather on the other pages so you can actually read stuff */
 body:not([data-page=home]) .ngp-weather { z-index: 0; opacity: .45; }
 body:not([data-page=home]) main.wrap { position: relative; z-index: 1; }
 body:not([data-page=home]) .panel { border-color: var(--ui-edge); }
@@ -228,7 +228,7 @@ body[data-page=home] .profile-card .discord-profile-identity a:hover { color: va
   body[data-page=home] .profile-card .profile-foot { font-size: 10px; }
 }
 
-/* The homepage is a real profile, with the builder one click away. */
+/* profile + create button */
 body[data-page=home] .home-stage { width:min(100%,600px);max-width:600px; }
 body[data-page=home] .profile-card .profile-nav { margin:14px 0 10px;gap:5px 16px; }
 body[data-page=home] .profile-card .home-builder { display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:11px 0 14px;border-bottom:1px solid var(--ui-edge);text-align:left; }

@@ -14,7 +14,7 @@ function easeWind(current, target, dt) {
   return current + (target - current) * (1 - Math.exp(-dt / 310));
 }
 
-// Pointer position sets the wind; actual movement adds a brief, damped gust.
+// mouse position sets the wind, moving it adds a little extra push
 function mouseImpulse(previous, next, dt) {
   return clamp((next - previous) / Math.max(8, dt) * .48, -1.15, 1.15);
 }
@@ -53,7 +53,7 @@ function step(p, dt, w, h, wind, rain) {
   return vx;
 }
 
-// A cursor gust acts on the whole field, with extra momentum near the pointer.
+// push the whole snow field, but more near the mouse
 function snowBreeze(p, dt, px, py, direction, kickX, kickY) {
   let local=0, dx=0, dy=0;
   if(px!==null && py!==null) {
@@ -115,7 +115,7 @@ function advanceRain(drop, dt, w, h, wind, gust, beat, random = Math.random) {
 
 function weatherPulse(energy, strength = 1) {
   const p = clamp(energy * strength, 0, 1);
-  // Keep the quiet baseline restrained, then open up on actual hits.
+  // don't make everything freak out over quiet parts of a song
   const hit = p * p;
   return {
     hit,
@@ -249,8 +249,8 @@ function drawRain(dt,light,fx) {
   }
   ctx.strokeStyle=light?'#607c9b':'#c7d9ee';
   ctx.lineCap='butt';
-  // Faint tails and bright, narrow heads create rain streaks, not floating dots.
-  // Batch both segments by depth; no per-particle gradients or shadows.
+  // rain needs to look like rain, not snow with a different color
+  // draw them in batches so we're not killing the fps for some rain
   for(let i=0;i<RAIN_PLANES.length;i++) {
     const plane=RAIN_PLANES[i];
     for(let segment=0;segment<2;segment++) {
@@ -268,7 +268,7 @@ function drawRain(dt,light,fx) {
       ctx.stroke();
     }
   }
-  // Quantize fading into two batches to avoid per-splash draw calls.
+  // two fade levels are enough here, no need to draw each splash separately
   ctx.lineWidth=.65;
   for(let phase=0;phase<2;phase++) {
     ctx.globalAlpha=phase===0?.30:.12;

@@ -12,7 +12,7 @@ function applyAppearance(value){const p=palettes.includes(value)?value:'graphite
 applyAppearance(read('ngp-palette',html.dataset.theme==='light'?'light':'graphite'));
 $('theme').onclick=()=>{applyAppearance(html.dataset.theme==='light'?(read('ngp-last-dark','graphite')):'light');updateTyping()};
 appearance.onchange=()=>{if(appearance.value!=='light')store('ngp-last-dark',appearance.value);applyAppearance(appearance.value);updateTyping()};
-// Reset the previous broken effect once; preserve future visitor choices.
+// reset the broken old setting once, don't keep resetting it
 const initialWeather=read('ngp-weather-v5','snow');$('profileSnow').value=['snow','rain','off'].includes(initialWeather)?initialWeather:'snow';
 $('profileSnowDensity').value=read('ngp-profile-snow-density','low')==='high'?'high':'low';
 $('profileShowPlace').checked=read('ngp-profile-place',true)!==false;
