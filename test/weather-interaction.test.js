@@ -5,3 +5,15 @@ const code=await readFile(new URL('../public/weather-interaction.js',import.meta
 const {windTarget,easeWind,wrap,step}=new Function(code.slice(code.indexOf('function clamp'),code.indexOf('const canvas='))+';return {windTarget,easeWind,wrap,step}')();
 test('Wind responds smoothly and stays bounded',()=>{assert.equal(windTarget(0,1000),-1);assert.equal(windTarget(500,1000),0);assert.equal(windTarget(1000,1000),1);assert.ok(easeWind(1,-1,16)>0);assert.ok(Math.abs(easeWind(1,0,2000))<.002);assert.equal(wrap(1090,1000),-80)});
 test('Fall and wind are frame-rate independent',()=>{const make=()=>({x:500,y:200,phase:0,speed:50,length:20,splash:0});const a=make(),b=make();for(let i=0;i<60;i++)step(a,1000/60,1000,850,.6,false);for(let i=0;i<120;i++)step(b,1000/120,1000,850,.6,false);assert.ok(Math.abs(a.x-b.x)<.5);assert.ok(Math.abs(a.y-b.y)<.001)});
+
+
+test('Rain splashes stay where the drop lands', () => {
+  const drop = { x: 500, y: 849, speed: 600, length: 20, phase: 0, splash: 0 };
+  step(drop, 16, 1000, 850, 0, true);
+  assert.equal(drop.splashX, 500);
+  assert.equal(drop.splash, 0.23);
+  assert.ok(drop.y < 0);
+  step(drop, 16, 1000, 850, 0.5, true);
+  assert.equal(drop.splashX, 500);
+  assert.ok(drop.splash < 0.23);
+});
