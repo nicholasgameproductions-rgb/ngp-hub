@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-weather="off" data-reactive-weather="true" data-glass="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Create and share your own NGP profile.">
+<title>Profiles / NGP</title>
+<link rel="icon" href="/nicholasgp-avatar.png">
+<link rel="stylesheet" href="/weather.css">
+<link rel="stylesheet" href="/profile-pages.css?v=1">
+</head>
+<body data-page="profiles">
+<header class="profile-top"><a href="/">NGP Hub</a><a href="/profiles/">Create profile</a></header>
+<main class="profile-workspace">
+  <section class="preview" aria-label="Public profile">
+    <div id="wallpaper" class="wallpaper"></div>
+    <article id="card" class="user-card" data-layout="glass">
+      <img id="avatarPreview" class="user-avatar" alt="" hidden>
+      <div id="initial" class="user-avatar initial">?</div>
+      <h1 id="namePreview">your name</h1>
+      <p id="handlePreview" class="muted">@username</p>
+      <p id="bioPreview" class="bio">your space, your music.</p>
+      <div id="linksPreview" class="profile-links"></div>
+      <section id="player" class="profile-player" aria-label="Profile music" hidden>
+        <div class="track-row"><button type="button" id="playSong" class="play">Play</button><div class="track-info"><strong id="trackTitle"></strong><small id="trackIndex"></small></div><button type="button" id="nextSong" aria-label="Next song">Next</button></div>
+        <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Song progress">
+        <div class="track-row muted"><span id="time">0:00</span><label>Volume <input id="volume" type="range" min="0" max="100" value="25"></label></div>
+        <div id="playlist"></div>
+      </section>
+      <div class="profile-footer"><button id="shareProfile" type="button" hidden>Copy profile link</button><button id="editProfile" type="button" hidden>Edit</button><button id="reportProfile" type="button" hidden>Report</button></div>
+      <p id="publicStatus" class="muted" role="status"></p>
+    </article>
+  </section>
+  <section id="editor" class="editor" hidden>
+    <h2 id="editorTitle">Create your profile</h2>
+    <p class="muted">Pick a name, add your links and choose up to two songs. Your profile will be public.</p>
+    <form id="profileForm">
+      <label>Username <input id="slug" required minlength="3" maxlength="24" pattern="[a-z0-9][a-z0-9_-]{2,23}" placeholder="username" autocapitalize="none" spellcheck="false"></label>
+      <label>Display name <input id="name" required maxlength="40" placeholder="your name"></label>
+      <label>Bio <textarea id="bio" maxlength="400" rows="3" placeholder="a little about you"></textarea></label>
+      <div class="two"><label>Accent <input id="accent" type="color" value="#dcb6c9"></label><label>Background <input id="color" type="color" value="#190d14"></label></div>
+      <div class="two"><label>Card style <select id="layout"><option value="glass">Glass</option><option value="solid">Solid</option><option value="minimal">Minimal</option></select></label><label>Weather <select id="weather"><option value="off">Off</option><option value="snow">Snow</option><option value="rain">Rain</option></select></label></div>
+      <label>Avatar image <input id="avatar" type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="clearAvatar">Remove avatar</button>
+      <label>Wallpaper <input id="background" type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="clearBackground">Remove wallpaper</button>
+      <label>First song <select id="song1"><option value="">No song</option></select></label>
+      <label>Second song <select id="song2"><option value="">No song</option></select></label>
+      <fieldset><legend>Links (up to 6)</legend><div id="linkFields"></div><button type="button" id="addLink">Add link</button></fieldset>
+      <label id="keyLabel" hidden>Edit key <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="64-character edit key"></label>
+      <p class="muted">Your edit key is saved in this browser. Save a private copy to recover access on another device. Never share it.</p>
+      <div class="actions"><button type="submit" id="publish" class="primary">Publish profile</button><button type="button" id="copyKey" hidden>Copy edit key</button><button type="button" id="cancel" hidden>Cancel</button><button type="button" id="deleteProfile" hidden>Delete profile</button></div>
+      <p id="formStatus" role="status" class="muted"></p>
+    </form>
+  </section>
+</main>
+<audio id="profileAudio" preload="none" playsinline></audio>
+<div class="ngp-weather" aria-hidden="true"></div>
+<script src="/music-catalog.js?v=261" defer></script>
+<script src="/profile-pages.js?v=1" defer></script>
+<script src="/weather-interaction.js?v=318" defer></script>
+</body></html>
