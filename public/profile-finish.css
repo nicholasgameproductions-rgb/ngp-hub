@@ -158,3 +158,11 @@ input[type=range][aria-disabled=true]{opacity:.6;cursor:not-allowed}
 
 .user-avatar,.profile-brand img{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 .profile-player #seek,.profile-player #volume{min-height:24px}
+
+/* discord should actually look like a sign in option */
+.account-dialog .discord-signin{background:#5865f2;color:#fff;border:1px solid #5865f2;min-height:44px;font-weight:650}
+.account-dialog .discord-signin:hover:not(:disabled){background:#4752c4;border-color:#4752c4}
+.auth-method-divider{display:flex;align-items:center;gap:12px;margin:17px 0 13px;font-size:11px;color:var(--editor-muted,#a4a4aa)}
+.auth-method-divider[hidden]{display:none!important}
+.auth-method-divider::before,.auth-method-divider::after{content:"";height:1px;background:var(--editor-line,#303036);flex:1}
+.auth-method-divider+.auth-tabs,.auth-method-divider+#passwordArea .auth-tabs{margin-top:0}

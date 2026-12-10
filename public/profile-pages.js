@@ -413,10 +413,13 @@ $('logout').onclick=async()=>{if(dirty&&!confirm('Log out and discard unsaved ch
 
 function googleControls(){
  const providerOnly=Boolean(account?.googleOnly||account?.discordOnly);
- $('discordLoginArea').hidden=authMode==='recover'||!discordLogin.enabled;
- $('welcomeDiscord').hidden=!discordLogin.enabled;
- $('discordLoginButton').disabled=authBusy||!discordLogin.enabled||Boolean(account&&discordLogin.linked);
- $('discordLoginText').textContent=account?(discordLogin.linked?'Discord sign-in connected':'Connect Discord sign-in'):'Continue with Discord';
+ // don't make the button vanish just bc the status request failed
+ $('discordLoginArea').hidden=authMode==='recover';
+ $('welcomeDiscord').hidden=false;
+ $('welcomeDiscord').disabled=authBusy;
+ $('discordLoginButton').disabled=authBusy||Boolean(account&&discordLogin.linked);
+ $('discordLoginText').textContent=account?(discordLogin.linked?'Discord sign-in connected':'Connect Discord sign-in'):authMode==='register'?'Continue with Discord':'Sign in with Discord';
+ $('authMethodDivider').hidden=Boolean(account)||authMode==='recover';
  $('discordLoginInfo').textContent=account?(discordLogin.linked?'You can use Discord to sign in.':providerOnly?'Add another sign-in method.':'Enter your current password below to connect.'):'';
 
  $('googleArea').hidden=!google.enabled&&!account?.googleOnly;
@@ -457,6 +460,7 @@ async function startDiscordLogin(){
  if(authBusy)return;authBusy=true;googleControls();$('authStatus').textContent='';
  try{
   const result=await accountAPI('discord/start',account?{current:$('currentPassword').value}:{});
+  discordLogin.enabled=true;
   const url=new URL(result.url);
   if(url.origin!=='https://discord.com'||url.pathname!=='/oauth2/authorize')throw Error('Invalid sign-in destination');
   saveDraft();dirty=false;location.assign(url.href);

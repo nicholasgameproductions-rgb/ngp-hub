@@ -25,7 +25,7 @@ Profile comments publish immediately when enabled. Authors and profile owners ca
 
 Use **Continue with Discord** to create an account or sign in. Existing NGP users should first sign in normally, open Settings and choose **Connect Discord sign-in**. Password accounts require their current password to link a sign-in method. New users choose an available NGP username.
 
-The existing Discord OAuth application, redirect and identify scope are reused. Login identities are separate from public presence links and owner aliases. One Discord identity authenticates one NGP account. Access tokens are not stored.
+The existing Discord OAuth application, redirect and identify scope are reused. Sign-in on `https://nicholasgp.lol` uses the already registered ngp-lol Worker callback and returns to the custom domain to validate the original browser cookie and finish the login. Both hosts must run the updated Worker; the custom domain must have the same OAuth client credentials. No custom-domain callback needs to be registered for sign-in. Login identities are separate from public presence links and owner aliases. One Discord identity authenticates one NGP account. Access tokens are not stored.
 
 ### Connect Discord
 

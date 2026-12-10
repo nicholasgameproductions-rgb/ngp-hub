@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {discordLoginURL,Profiles} from '../profiles.js';
+import {discordLoginURL,discordLoginConfig,discordLoginRelay,Profiles} from '../profiles.js';
 import {readFile} from 'node:fs/promises';
 test('Discord sign-in uses the existing OAuth callback and identify scope',()=>{
  const redirect='https://ngp-lol.nicholasgameproductions.workers.dev/api/account/features/discord-callback';
@@ -13,4 +13,27 @@ test('Discord sign-in is separate from public presence and exposes a UI',async()
  assert.match(js,/discord_login_identities \(subject TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE\)/);
  assert.match(js,/equal\(state,browser\)/);
  assert.match(html,/id="discordLoginButton"/);
+});
+
+test('Custom domain uses the registered callback and a fixed return destination',()=>{
+ const env={DISCORD_CLIENT_ID:'123456789012345678',DISCORD_CLIENT_SECRET:'test-secret'};
+ const c=discordLoginConfig(env,new Request('https://nicholasgp.lol/api/account/discord/status'));
+ assert.equal(c.origin,'https://nicholasgp.lol');
+ assert.equal(c.redirect,'https://ngp-lol.nicholasgameproductions.workers.dev/api/account/features/discord-callback');
+ const state='a'.repeat(64);
+ const authorization=new URL(discordLoginURL(c,state));
+ assert.equal(authorization.searchParams.get('state'),'login-site-'+state);
+ const callback=new URL(c.redirect);callback.searchParams.set('state','login-site-'+state);callback.searchParams.set('code','abc');callback.searchParams.set('return','https://evil.example/');
+ const target=new URL(discordLoginRelay(callback));
+ assert.equal(target.origin,c.origin);assert.equal(target.searchParams.get('code'),'abc');assert.equal(target.searchParams.has('return'),false);
+ assert.equal(discordLoginRelay(target),null);
+ callback.searchParams.set('state','login-site-evil');assert.equal(discordLoginRelay(callback),null);
+ assert.equal(discordLoginConfig(env,new Request('https://evil.example/')),null);
+});
+test('Discord login button stays visible even before the status API responds',async()=>{
+ const html=await readFile(new URL('../public/profiles/index.html',import.meta.url),'utf8');
+ const js=await readFile(new URL('../public/profile-pages.js',import.meta.url),'utf8');
+ assert.doesNotMatch(html.match(/<div id="discordLoginArea"[^>]*>/)[0],/\bhidden\b/);
+ assert.match(js,/\$\('discordLoginArea'\)\.hidden=authMode==='recover';/);
+ assert.match(js,/accountAPI\('discord\/start'/);
 });

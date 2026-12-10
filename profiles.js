@@ -87,12 +87,28 @@ async function googleIdentity(config,code,verifier){
  return sub;
 }
 
-function discordLoginConfig(env,req){
- const origin=discordOrigin(new URL(req.url).origin,env.DISCORD_ORIGIN);
+const DISCORD_LOGIN_SITE='https://nicholasgp.lol';
+const DISCORD_LOGIN_CALLBACK_ORIGIN='https://ngp-lol.nicholasgameproductions.workers.dev';
+const DISCORD_LOGIN_CALLBACK='/api/account/features/discord-callback';
+export function discordLoginConfig(env,req){
+ const requested=new URL(req.url).origin;
+ const origin=requested===DISCORD_LOGIN_SITE?requested:discordOrigin(requested,env.DISCORD_ORIGIN);
  if(!origin||!validDiscordId(env.DISCORD_CLIENT_ID)||!env.DISCORD_CLIENT_SECRET)return null;
- return {origin,id:env.DISCORD_CLIENT_ID,secret:env.DISCORD_CLIENT_SECRET,redirect:origin+'/api/account/features/discord-callback'};
+ const custom=origin===DISCORD_LOGIN_SITE;
+ // reuse the callback that's already in discord, no new app needed
+ return {origin,custom,id:env.DISCORD_CLIENT_ID,secret:env.DISCORD_CLIENT_SECRET,redirect:(custom?DISCORD_LOGIN_CALLBACK_ORIGIN:origin)+DISCORD_LOGIN_CALLBACK};
 }
-export function discordLoginURL(config,state){return authorizationURL(config,'login-'+state);}
+export function discordLoginURL(config,state){return authorizationURL(config,(config.custom?'login-site-':'login-')+state);}
+export function discordLoginRelay(u){
+ if(u.origin!==DISCORD_LOGIN_CALLBACK_ORIGIN||u.pathname!==DISCORD_LOGIN_CALLBACK||!/^login-site-[a-f0-9]{64}$/.test(u.searchParams.get('state')||''))return null;
+ // only send the code back to our own domain, never a URL supplied by the visitor
+ const dest=new URL(DISCORD_LOGIN_CALLBACK,DISCORD_LOGIN_SITE);
+ const code=u.searchParams.get('code');
+ dest.searchParams.set('state',u.searchParams.get('state'));
+ if(code&&code.length<=512&&!u.searchParams.has('error'))dest.searchParams.set('code',code);
+ else dest.searchParams.set('error','authorization_failed');
+ return dest.href;
+}
 async function discordLoginIdentity(config,code){
  const response=await fetch('https://discord.com/api/v10/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded',Authorization:'Basic '+btoa(config.id+':'+config.secret)},body:new URLSearchParams({grant_type:'authorization_code',code,redirect_uri:config.redirect}),redirect:'error',signal:AbortSignal.timeout(12000)});
  if(!response.ok)throw Error('Discord authorization failed');
@@ -244,16 +260,20 @@ export class Profiles{
   discordLoginLinked(slug){return Boolean(this.sql.exec('SELECT subject FROM discord_login_identities WHERE slug=?',slug).toArray()[0]);}
   async discordLogin(req,op){
     const config=discordLoginConfig(this.env,req),u=new URL(req.url);
+    if(op==='callback'&&req.method==='GET'){
+      const relay=discordLoginRelay(u);
+      if(relay)return googleRedirect(relay);
+    }
     if(op==='status'&&req.method==='GET'){
       const s=await this.session(req);
       const pending=cookieValue(req,'discord_login_pending');
       const row=keyPattern.test(pending)?this.sql.exec('SELECT subject FROM discord_login_pending WHERE token=? AND expires>?',await digest(pending),Date.now()).toArray()[0]:null;
       return json({enabled:Boolean(config),linked:Boolean(s&&this.discordLoginLinked(s.slug)),pending:Boolean(config&&row&&!s)});
     }
-    if(!config)return json({error:'Discord sign-in is not configured yet'},503);
+    if(!config)return json({error:'Discord sign-in is unavailable on this site right now. Please try again later or use your NGP password.'},503);
     const home=config.origin+'/profiles/';
     if(op==='callback'&&req.method==='GET'){
-      const raw=u.searchParams.get('state')||'',state=raw.startsWith('login-')?raw.slice(6):'',browser=cookieValue(req,'discord_login_state');
+      const raw=u.searchParams.get('state')||'',prefix=config.custom?'login-site-':'login-',state=raw.startsWith(prefix)?raw.slice(prefix.length):'',browser=cookieValue(req,'discord_login_state');
       const clear=googleCookie('discord_login_state','',0);
       const fail=()=>googleRedirect(home+'?discord=error',[clear]);
       if(!keyPattern.test(state||'')||!equal(state,browser))return fail();
@@ -262,6 +282,7 @@ export class Profiles{
       this.sql.exec('DELETE FROM discord_login_flows WHERE token=?',key);
       const code=u.searchParams.get('code');
       if(!flow||!code||code.length>512||u.searchParams.has('error'))return fail();
+      if(flow.verifier!==config.origin&&(config.custom||flow.verifier!==''))return fail();
       let sub;try{sub=await discordLoginIdentity(config,code);}catch{return fail();}
       const current=await this.session(req),linked=this.discordLoginOwner(sub);
       if(flow.owner){
@@ -300,7 +321,7 @@ export class Profiles{
         if(!account||(!passwordless(account)&&(typeof input?.current!=='string'||input.current.length>128||!equal(await passwordHash(input.current,account.salt),account.password)))||this.account(s.slug)?.password!==account.password)return json({error:'Enter your current password to connect Discord'},403);
         if((await this.session(req))?.token!==s.token)return json({error:'Session expired'},401);
       }
-      const state=randomKey(),verifier='',token=await digest(state);
+      const state=randomKey(),verifier=config.origin,token=await digest(state);
       this.sql.exec('DELETE FROM discord_login_flows WHERE expires<=?',Date.now());
       if(this.sql.exec('SELECT COUNT(*) AS n FROM discord_login_flows').one().n>=2000)return json({error:'Try again later'},429);
       this.sql.exec('INSERT INTO discord_login_flows VALUES (?,?,?,?)',token,verifier,s?s.slug+':'+s.token:'',Date.now()+600000);
