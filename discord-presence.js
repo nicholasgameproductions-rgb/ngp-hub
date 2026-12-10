@@ -118,12 +118,15 @@ export async function discordBridge(ctx,req){
  if(typeof secret!=='string'||secret.length<32||provided.length!==secret.length||await digest(provided)!==await digest(secret))return json({error:'Not authorized'},403);
  if(!ctx.permit(req,'discord-bridge',2400))return json({error:'Rate limited'},429);
  const db=ctx.sql;
- if(req.method==='GET')return json({ids:rows(db,'SELECT DISTINCT discord_id FROM discord_links ORDER BY discord_id LIMIT 1001').map(x=>x.discord_id)});
+ if(req.method==='GET'){
+  const users=rows(db,'SELECT DISTINCT l.discord_id AS id, COALESCE(i.username,\'\') AS username FROM discord_links l LEFT JOIN discord_identity i ON i.discord_id=l.discord_id ORDER BY l.discord_id LIMIT 1001');
+  return json({ids:users.map(x=>x.id),users});
+ }
  if(req.method!=='POST'||!req.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'Invalid request'},400);
  try{const reader=req.body?.getReader();if(!reader)throw Error();let raw='',size=0;const decoder=new TextDecoder();try{while(true){const chunk=await reader.read();if(chunk.done)break;size+=chunk.value.byteLength;if(size>180000){await reader.cancel();throw Error();}raw+=decoder.decode(chunk.value,{stream:true});}raw+=decoder.decode();}finally{reader.releaseLock();}
  const data=JSON.parse(raw);if(!Array.isArray(data)||data.length>1001)return json({error:'Invalid snapshot'},400);
  const now=Date.now();db.exec('DELETE FROM discord_live WHERE expires<=?',now);
- for(const value of data){const p=validateSnapshot(value);if(!p||!get(db,'SELECT slug FROM discord_links WHERE discord_id=?',p.id))continue;db.exec('INSERT INTO discord_live VALUES (?,?,?,?,?) ON CONFLICT(discord_id) DO UPDATE SET username=excluded.username,status=excluded.status,activity=excluded.activity,expires=excluded.expires',p.id,p.username,p.status,JSON.stringify(p.activity),now+75000);}
+ for(const value of data){const p=validateSnapshot(value);if(!p||!get(db,'SELECT slug FROM discord_links WHERE discord_id=?',p.id))continue;db.exec('INSERT INTO discord_live VALUES (?,?,?,?,?) ON CONFLICT(discord_id) DO UPDATE SET username=excluded.username,status=excluded.status,activity=excluded.activity,expires=excluded.expires',p.id,p.username,p.status,JSON.stringify(p.activity),now+150000);}
  return json({ok:true});
  }catch{return json({error:'Invalid snapshot'},400);}
 }

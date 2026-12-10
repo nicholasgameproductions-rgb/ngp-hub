@@ -1,5 +1,7 @@
 import { profiles, validUsername } from './profiles.js';
 export { Profiles } from './profiles.js';
+import { tickDiscord } from './discord-gateway.js';
+export { DiscordGateway } from './discord-gateway.js';
 import { live } from './live.js';
 export { HubLive } from './live.js';
 import { visits } from './visits.js';
@@ -86,7 +88,9 @@ function secureProfilePage(response){
  headers.set('Cache-Control','no-cache');
  return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }
-export default {async fetch(request,env,ctx){
+export default {
+ scheduled(controller,env,ctx){ctx.waitUntil(tickDiscord(env));},
+ async fetch(request,env,ctx){
  const url=new URL(request.url);
  if(!url.pathname.startsWith('/api/')){
    const asset=await env.ASSETS.fetch(request);

@@ -8,6 +8,7 @@ run_worker_first = true
 
 [vars]
 DISCORD_INVITE_CODE = "hNwd7EcJH"
+DISCORD_GUILD_ID = "1560592857054580738"
 
 [[durable_objects.bindings]]
 name = "GUESTBOOK"
@@ -48,3 +49,14 @@ class_name = "Profiles"
 [[migrations]]
 tag = "profiles-v1"
 new_sqlite_classes = ["Profiles"]
+
+[[durable_objects.bindings]]
+name = "DISCORD_GATEWAY"
+class_name = "DiscordGateway"
+
+[[migrations]]
+tag = "discord-gateway-v1"
+new_sqlite_classes = ["DiscordGateway"]
+
+[triggers]
+crons = ["* * * * *"]
