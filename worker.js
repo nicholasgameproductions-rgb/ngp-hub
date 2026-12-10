@@ -76,11 +76,21 @@ export function createStatusService({query=queryStatus,clock=Date.now}={}){
  }
 }
 const getStatus=createStatusService();
+// Public profile documents contain user-supplied text and raster images.
+function secureProfilePage(response){
+ const headers=new Headers(response.headers);
+ headers.set('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
+ headers.set('Referrer-Policy','no-referrer');
+ headers.set('X-Content-Type-Options','nosniff');
+ headers.set('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+ headers.set('Cache-Control','no-cache');
+ return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
+}
 export default {async fetch(request,env,ctx){
  const url=new URL(request.url);
  if(!url.pathname.startsWith('/api/')){
    const asset=await env.ASSETS.fetch(request);
-   if(asset.status!==404||!['GET','HEAD'].includes(request.method))return asset;
+   if(asset.status!==404||!['GET','HEAD'].includes(request.method))return /^\/profiles\/?(?:index\.html)?$/.test(url.pathname)&&asset.ok?secureProfilePage(asset):asset;
    const match=/^\/([a-zA-Z0-9][a-zA-Z0-9_-]{2,23})\/?$/.exec(url.pathname);
    if(!match||!validUsername(match[1].toLowerCase()))return asset;
    const slug=match[1].toLowerCase();
@@ -89,8 +99,8 @@ export default {async fetch(request,env,ctx){
    const check=await profiles(new Request(new URL('/api/profiles/'+slug,url.origin)),env);
    if(check.status!==200&&check.status!==404)return new Response('Profile service unavailable',{status:503});
    const page=await env.ASSETS.fetch(new Request(target,{method:request.method}));
-   if(check.status===404&&page.ok)return new Response(page.body,{status:404,headers:page.headers});
-   return page;
+   if(check.status===404&&page.ok)return secureProfilePage(new Response(page.body,{status:404,headers:page.headers}));
+   return page.ok?secureProfilePage(page):page;
  }
  if(url.pathname.startsWith('/api/profiles/')||url.pathname.startsWith('/api/account/'))return profiles(request,env);
  if(url.pathname==='/api/presence'||url.pathname.startsWith('/api/voice/'))return live(request,env);
