@@ -16,7 +16,7 @@ function urlFor(mode,embedded,session=''){
  return u.href;
 }
 function state(text,kind='idle'){status.textContent=text;status.dataset.state=kind}
-function showLinks(){const mode=selected();$('gameFallback').href=urlFor(mode,false);$('gameLaunch').textContent='Launch '+(mode==='wasm'?'WASM':'JavaScript')+' here'}
+function showLinks(){const mode=selected();$('gameFallback').href=urlFor(mode,false);$('gameLaunch').textContent='Launch '+(mode==='wasm'?'WASM':'JavaScript')}
 function clearSlow(){clearTimeout(slowTimer);slowTimer=0}
 function slow(){clearSlow();slowTimer=setTimeout(()=>{if(active)state(received?'The client is still loading. If it stalls, open the standalone version.':'Waiting for the client. If the frame stays blank, use New tab.','loading')},35000)}
 function launch(){
@@ -35,7 +35,7 @@ function close(){
  if(document.fullscreenElement===viewport)document.exitFullscreen?.().catch(()=>{});
  active=false;received=false;token='';clearSlow();frame.src='about:blank';document.body.dataset.gameActive='false';
  viewport.hidden=true;$('gameTools').hidden=true;$('gameReturn').hidden=true;$('gameStart').hidden=false;
- $('gameTitle').textContent='Play in browser';state('Game closed.');window.ngpSiteMusic?.gameClosed();$('gameLaunch').focus();
+ $('gameTitle').textContent='Play in browser';state('');window.ngpSiteMusic?.gameClosed();$('gameLaunch').focus();
 }
 function message(event){
  if(!active||event.origin!==origin||event.source!==frame.contentWindow)return;

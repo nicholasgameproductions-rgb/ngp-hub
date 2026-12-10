@@ -73,3 +73,7 @@ Embedded WASM and JavaScript clients use the original GitHub Pages build. Start 
 ## v2.2
 
 Replaced the accumulated stylesheet with a single compact design system. Plain typography, simple personal homepage, no decorative artwork, understated nav and functional game/music layouts. Existing settings, routes, playback and embedded client remain available.
+
+## v2.3
+
+Personal homepage with a compact profile, actual project list and one shared music player. Added homepage previous-track and volume controls. Simplified navigation icons and copy; no new dependencies or game changes.
