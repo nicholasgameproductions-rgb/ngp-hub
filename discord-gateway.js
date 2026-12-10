@@ -106,7 +106,7 @@ export class DiscordGateway {
     this.ack = true;
     clearTimeout(this.heartbeatStart);
     clearInterval(this.heartbeatTimer);
-    if (socket) try { socket.close(1000,'Reconnect'); } catch {}
+    if (socket) try { socket.close(4000,'Reconnect'); } catch {}
     const fatal = [4004,4010,4011,4012,4013,4014].includes(code);
     if ([4003,4004,4005,4007,4009,4010,4011,4012,4013,4014].includes(code)) {
       this.session = null; this.seq = null; this.endpoint = gateway;
@@ -121,9 +121,14 @@ export class DiscordGateway {
     if (this.connecting || this.socket || Date.now() < this.retryAt || !this.links.size) return;
     this.connecting = true;
     try {
-      const response = await fetch(this.session ? this.endpoint : gateway, {
-        headers:{Upgrade:'websocket'}, redirect:'manual', signal:AbortSignal.timeout(15000)
-      });
+      const controller = new AbortController();
+      const timeout = setTimeout(()=>controller.abort(),15000);
+      let response;
+      try {
+        response = await fetch(this.session ? this.endpoint : gateway, {
+          headers:{Upgrade:'websocket'}, redirect:'manual', signal:controller.signal
+        });
+      } finally { clearTimeout(timeout); }
       const socket = response.webSocket;
       if (response.status !== 101 || !socket) throw Error('Gateway upgrade HTTP ' + response.status);
       this.socket = socket;
