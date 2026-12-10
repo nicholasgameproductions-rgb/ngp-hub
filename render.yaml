@@ -1,0 +1,18 @@
+services:
+  - type: worker
+    name: ngp-discord-presence
+    runtime: docker
+    plan: 0.5c-512mb
+    rootDir: presence-bot
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    branch: main
+    envVars:
+      - key: DISCORD_BOT_TOKEN
+        sync: false
+      - key: DISCORD_BRIDGE_SECRET
+        sync: false
+      - key: DISCORD_GUILD_ID
+        value: "1560592857054580738"
+      - key: NGP_ORIGIN
+        value: https://ngp-hub.nicholasgameproductions.workers.dev
