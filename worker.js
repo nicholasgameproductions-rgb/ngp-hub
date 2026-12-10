@@ -1,3 +1,5 @@
+import { profiles } from './profiles.js';
+export { Profiles } from './profiles.js';
 import { live } from './live.js';
 export { HubLive } from './live.js';
 import { visits } from './visits.js';
@@ -77,6 +79,7 @@ const getStatus=createStatusService();
 export default {async fetch(request,env,ctx){
  const url=new URL(request.url);
  if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
+ if(url.pathname.startsWith('/api/profiles/'))return profiles(request,env);
  if(url.pathname==='/api/presence'||url.pathname.startsWith('/api/voice/'))return live(request,env);
  if(url.pathname==='/api/visits')return visits(request,env);
  if(url.pathname==='/api/listening')return listening(request,env);
