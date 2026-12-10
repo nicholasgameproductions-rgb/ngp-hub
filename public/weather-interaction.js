@@ -42,13 +42,13 @@ function step(p, dt, w, h, wind, rain) {
 }
 
 const RAIN_PLANES = [
-  { speed: 420, variation: 230, length: 17, width: .55, alpha: .20 },
-  { speed: 730, variation: 300, length: 30, width: .78, alpha: .35 },
-  { speed: 1050, variation: 420, length: 53, width: 1.05, alpha: .48 }
+  { speed: 390, variation: 180, length: 14, width: .48, alpha: .16 },
+  { speed: 640, variation: 230, length: 24, width: .64, alpha: .27 },
+  { speed: 900, variation: 300, length: 40, width: .88, alpha: .36 }
 ];
 
 function rainCount(w, h, heavy) {
-  return Math.round(clamp(w * h / 13500, 40, 112) * (heavy ? 1.4 : 1));
+  return Math.round(clamp(w * h / 17000, 24, 72) * (heavy ? 1.35 : 1));
 }
 
 function rainDrop(i, n, w, h, random = Math.random) {
@@ -94,8 +94,9 @@ function weatherPulse(energy, strength = 1) {
     snowSize: 1 + hit * 1.25,
     snowWind: hit * 1.5,
     rainSpeed: hit,
-    rainLength: 1 + hit * 1.45,
-    rainWidth: 1 + hit * .3,
+    rainLength: 1 + hit * .85,
+    rainWidth: 1 + hit * .14,
+    rainBrightness: 1 + hit * .75,
     brightness: 1 + hit * 1.65
   };
 }
@@ -259,12 +260,12 @@ function makeRainTexture(light) {
   const pen=tile.getContext('2d');
   let seed=27411;
   const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-  for(let i=0;i<124;i++) {
+  for(let i=0;i<56;i++) {
     const x=rand()*480,y=rand()*640,len=8+rand()*26,w=.5+rand()*.45;
     const gradient=pen.createLinearGradient(0,y-len,0,y);
     gradient.addColorStop(0,'transparent');
-    gradient.addColorStop(.65,light?'rgba(75,103,128,.12)':'rgba(185,208,230,.13)');
-    gradient.addColorStop(1,light?'rgba(63,87,111,.38)':'rgba(214,231,246,.38)');
+    gradient.addColorStop(.65,light?'rgba(75,103,128,.07)':'rgba(185,208,230,.08)');
+    gradient.addColorStop(1,light?'rgba(63,87,111,.21)':'rgba(214,231,246,.21)');
     pen.strokeStyle=gradient;pen.lineWidth=w;pen.beginPath();pen.moveTo(x,y-len);pen.lineTo(x,y);pen.stroke();
     if(y<len) {
       pen.save();pen.translate(0,640);
@@ -283,7 +284,7 @@ function drawRain(dt,light,fx) {
     ctx.transform(1,0,slope,1,0,0);
     ctx.translate(0,rainOffset);
     ctx.fillStyle=rainTexture;
-    ctx.globalAlpha=Math.min(1,.58+fx.hit*.42);
+    ctx.globalAlpha=Math.min(.42,.22+fx.hit*.20);
     const margin=Math.abs(slope)*height+100;
     ctx.fillRect(-margin,-rainOffset,width+margin*2,height);
     ctx.restore();
@@ -300,7 +301,7 @@ function drawRain(dt,light,fx) {
     // Thin, faint tails leading into a brighter falling tip.
     for(let pass=0;pass<2;pass++) {
       ctx.lineWidth=plane.width*fx.rainWidth*(pass===0?.65:1);
-      ctx.globalAlpha=Math.min(.78,plane.alpha*fx.brightness*(pass===0?.34:.88));
+      ctx.globalAlpha=Math.min(.78,plane.alpha*fx.rainBrightness*(pass===0?.34:.88));
       ctx.beginPath();
       for(const drop of drops) {
         if(drop.layer!==i || drop.y < -100 || drop.x < -100 || drop.x > width+100)continue;
@@ -376,8 +377,8 @@ function drawGlass(dt,light,fx) {
     }
     return;
   }
-  const n=width<650?9:16;
-  const micro=width<650?28:58;
+  const n=width<650?5:10;
+  const micro=width<650?14:32;
   while(glass.length<n)glass.push(newGlass(glass.length));
   while(beads.length<micro)beads.push(newGlass(beads.length,true));
   if(!glassSprites.length||glassLight!==light) {
@@ -466,7 +467,7 @@ function tick(now) {
   musicWind+=(Math.sin(elapsed*.004)*bass*1.15-musicWind)*(1-Math.exp(-dt/85));
   if(now-lastVisual>=48) {
     lastVisual=now;
-    mist.style.opacity=String(.08+bass*.24);
+    mist.style.opacity=String(.035+bass*.12);
   }
   draw(dt);
   frame=requestAnimationFrame(tick);
