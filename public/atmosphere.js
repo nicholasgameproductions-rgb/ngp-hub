@@ -38,16 +38,26 @@
     const signal = enabled && playing && ready && root.dataset.weather !== 'off'
       ? window.ngpSiteMusic.bass() : 0;
     meter.value = Math.max(0,Math.min(1,signal));
-    signalLabel.textContent = !reactive.checked ? 'Off' : !enabled ? 'Reduced motion is on' :
+    signalLabel.textContent = !reactive.checked ? 'Off' : !enabled ? 'System reduced motion is on' :
       root.dataset.weather === 'off' ? 'Choose snow or rain' : !playing ? 'Play music to test' :
-      !ready ? 'Audio analyser not ready' : 'Live audio signal';
+      !ready ? 'Click reconnect audio' : !window.ngpSiteMusic?.reactiveSignal?.() ? 'No audio signal detected' : 'Receiving live audio';
   }
   setInterval(showSignal, 100);
   $('prefsDialog').addEventListener('toggle', showSignal);
+  $('weatherReconnect').addEventListener('click', () => window.ngpSiteMusic?.resumeAnalyser?.());
+  $('weatherTest').addEventListener('click', () => {
+    if(root.dataset.weather==='off') {
+      $('profileSnow').value='rain';
+      $('profileSnow').dispatchEvent(new Event('change'));
+    }
+    $('prefsDialog').close();
+    window.dispatchEvent(new Event('ngp:weather-test'));
+  });
 
   function syncWeather() {
     root.dataset.glass = glass.checked ? 'on' : 'off';
-    root.dataset.reactiveWeather = String(reactive.checked && !reduced.matches && !$('reduceFx').checked);
+    // This setting is independent from "Reduce other animations".
+    root.dataset.reactiveWeather = String(reactive.checked && !reduced.matches);
   }
 
   // Idle only on the profile, never in a form, game or dialog.
