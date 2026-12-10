@@ -38,7 +38,7 @@ const editKey=slug=>{try{return localStorage.getItem('ngp-profile-key:'+slug)||'
 function shareURL(slug){return location.origin+'/'+encodeURIComponent(slug);}
 async function api(slug,method='GET',data,key,op=''){
   const headers={};if(data)headers['Content-Type']='application/json';if(key)headers.Authorization='Bearer '+key;
-  const response=await fetch('/api/profiles/'+encodeURIComponent(slug)+op,{method,headers,body:data?JSON.stringify(data):undefined,cache:'no-store'});
+  const response=await fetch('/api/profiles/'+encodeURIComponent(slug)+op,{method,credentials:'same-origin',headers,body:data?JSON.stringify(data):undefined,cache:'no-store'});
   let result;try{result=await response.json();}catch{throw Error('Profile service unavailable.');}
   if(!response.ok)throw Error(result.error||'Request failed.');return result;
 }
@@ -184,7 +184,7 @@ $('authUser').addEventListener('input',authPreview);
 $('authUser').addEventListener('change',()=>{if(authMode==='register'&&!$('claimKey').value)$('claimKey').value=editKey($('authUser').value.trim().toLowerCase());});
 function afterAuth(){
  $('accountDialog').close();$('recoveryOutput').value='';
- if(account.hasProfile){if(saved?.slug===account.username){edit(false);return;}location.href=shareURL(account.username);return;}
+ if(account.hasProfile){if(saved?.slug===account.username){edit(false);return;}location.href='/profiles/';return;}
  if(saved&&saved.slug!==account.username){location.href='/profiles/';return;}
  $('slug').value=account.username;$('slug').readOnly=true;
  if($('editor').hidden)edit(true);else preview();
