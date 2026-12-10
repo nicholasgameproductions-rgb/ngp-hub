@@ -108,9 +108,9 @@ export async function manageDiscord(ctx,req,slug,action,session=null){
  const res=json({url:authorizationURL(c,state)});res.headers.set('Set-Cookie','__Host-ngp_discord_flow='+browser+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600');return res;
 }
 export function validateSnapshot(p){
- if(!p||!validDiscordId(p.id)||!['online','idle','dnd','offline'].includes(p.status))return null;
+ if(!p||!validDiscordId(p.id)||!['online','idle','dnd','offline','unavailable'].includes(p.status))return null;
  const username=clean(p.username,80);if(!username)return null;
- let activity=null;if(p.status!=='offline'&&p.activity&&['playing','listening'].includes(p.activity.type)&&clean(p.activity.name)){activity={type:p.activity.type,name:clean(p.activity.name),detail:p.activity.type==='listening'?clean(p.activity.detail):''};}
+ let activity=null;if(!['offline','unavailable'].includes(p.status)&&p.activity&&['playing','listening'].includes(p.activity.type)&&clean(p.activity.name)){activity={type:p.activity.type,name:clean(p.activity.name),detail:p.activity.type==='listening'?clean(p.activity.detail):''};}
  return {id:p.id,username,status:p.status,activity};
 }
 export async function discordBridge(ctx,req){
