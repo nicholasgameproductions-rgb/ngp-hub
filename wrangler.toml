@@ -16,3 +16,11 @@ class_name = "Guestbook"
 [[migrations]]
 tag = "guestbook-v1"
 new_sqlite_classes = ["Guestbook"]
+
+[[durable_objects.bindings]]
+name = "LISTENING"
+class_name = "ListeningRoom"
+
+[[migrations]]
+tag = "listening-v1"
+new_sqlite_classes = ["ListeningRoom"]
