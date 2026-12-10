@@ -288,7 +288,7 @@ export class Profiles{
       if(!await isAdmin())return json({error:'Not authorized'},403);
       return json({reports:this.sql.exec('SELECT slug,count FROM reports ORDER BY count DESC LIMIT 100').toArray()});
     }
-    if(slugPattern.test(id)&&parts.length===4&&['social','avatar','click','audio'].includes(op))return profileFeature(this,req,id,op);
+    if(slugPattern.test(id)&&parts.length===4&&['social','avatar','click','audio','widgets','comments'].includes(op))return profileFeature(this,req,id,op);
     if(!slugPattern.test(id)||parts.length>4)return json({error:'Profile not found'},404);
     if(req.method==='GET'&&!op){const row=this.row(id);return row?json({profile:JSON.parse(row.data)}):json({error:'Profile not found'},404);}
     if(req.headers.get('Origin')!==u.origin)return json({error:'Origin not allowed'},403);
@@ -306,6 +306,9 @@ export class Profiles{
       const adminAllowed=await isAdmin();
       if(!row||(!adminAllowed&&!(account?owner&& (await this.session(req))?.slug===id:keyPattern.test(token)&&equal(await digest(token),row.secret))))return json({error:'Not authorized'},403);
       if(!adminAllowed&&Boolean(this.account(id))!==Boolean(account))return json({error:'Account changed'},409);
+      this.sql.exec('DELETE FROM comment_reports WHERE comment_id IN (SELECT id FROM profile_comments WHERE profile=?)',id);
+      this.sql.exec('DELETE FROM profile_comments WHERE profile=?',id);
+      this.sql.exec('DELETE FROM profile_widgets WHERE slug=?',id);
       this.sql.exec('DELETE FROM profiles WHERE slug=?',id);this.sql.exec('DELETE FROM reports WHERE slug=?',id);
       return json({ok:true});
     }

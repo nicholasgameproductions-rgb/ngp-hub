@@ -1,3 +1,4 @@
+import { setupCommunity, communityProfile, communityAccount, communityAdmin, blocked } from './profile-community.js';
 import { setupDiscord, publicDiscord, manageDiscord, discordCallback, discordBridge } from './discord-presence.js';
 const json=(x,status=200)=>Response.json(x,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const slugRE=/^[a-z0-9][a-z0-9_-]{2,23}$/;
@@ -18,6 +19,7 @@ export function validExtras(x){
 }
 export function setupFeatures(db){
  setupDiscord(db);
+ setupCommunity(db);
  for(const q of [
  'CREATE TABLE IF NOT EXISTS user_settings (slug TEXT PRIMARY KEY, presence INTEGER NOT NULL DEFAULT 0, requests INTEGER NOT NULL DEFAULT 1)',
  'CREATE TABLE IF NOT EXISTS user_badges (slug TEXT NOT NULL, badge TEXT NOT NULL, PRIMARY KEY(slug,badge))',
@@ -62,11 +64,12 @@ function binary(data,type,req,updated){
 }
 export async function profileFeature(ctx,req,id,op){
  const db=ctx.sql,p=profileData(ctx,id),session=await ctx.session(req);
+ if(['widgets','comments'].includes(op))return communityProfile(ctx,req,id,op,session,payload);
  if(op==='social'&&req.method==='GET'){
   if(!p)return json({error:'Profile not found'},404);
   const cfg=settings(db,id),presence=cfg.presence?one(db,'SELECT track,expires FROM user_presence WHERE slug=? AND expires>?',id,Date.now()):null;
   const relation=session&&session.slug!==id?one(db,'SELECT state,sender FROM friendships WHERE a=? AND b=?',...pair(session.slug,id)):null;
-  return json({badges:rows(db,'SELECT badge FROM user_badges WHERE slug=? ORDER BY badge',id).map(x=>x.badge),online:Boolean(presence),track:presence?.track||'',relationship:relation||null,canRequest:Boolean(session&&session.slug!==id&&cfg.requests),custom:p.songs.includes('custom-1')?audioMeta(db,id):null});
+  return json({badges:rows(db,'SELECT badge FROM user_badges WHERE slug=? ORDER BY badge',id).map(x=>x.badge),online:Boolean(presence),track:presence?.track||'',relationship:relation||null,canRequest:Boolean(session&&session.slug!==id&&cfg.requests&&!blocked(db,session.slug,id)),custom:p.songs.includes('custom-1')?audioMeta(db,id):null});
  }
  if(op==='avatar'&&['GET','HEAD'].includes(req.method)){
   if(!p?.avatar)return json({error:'Image unavailable'},404);
@@ -116,6 +119,7 @@ export async function accountFeature(ctx,req,op){
   if(!ctx.permit(req,'admin-feature',120))return json({error:'Try again later'},429);
   const secret=ctx.env.GUESTBOOK_ADMIN_TOKEN,provided=(req.headers.get('Authorization')||'').replace(/^Bearer /,'');
   if(typeof secret!=='string'||secret.length<24||provided.length!==secret.length||!crypto.subtle||!(await sameSecret(secret,provided)))return json({error:'Not authorized'},403);
+  if(op==='admin/comment-reports')return communityAdmin(ctx,req,'comment-reports',payload);
   if(op.startsWith('admin/discord/'))return manageDiscord(ctx,req,'@home',op.slice('admin/discord/'.length));
   if(op==='admin/list'&&method==='GET')return json({accounts:rows(db,'SELECT a.slug, p.updated, COALESCE(r.count,0) AS reports FROM accounts a LEFT JOIN profiles p ON p.slug=a.slug LEFT JOIN reports r ON r.slug=a.slug ORDER BY a.slug LIMIT 1000'),badges:rows(db,'SELECT slug,badge FROM user_badges ORDER BY slug'),reports:rows(db,'SELECT slug,count FROM reports ORDER BY count DESC LIMIT 100')});
   if(op==='admin/badge'&&method==='POST'){try{const x=await payload(req);if(!slugRE.test(x.slug)||!ctx.account(x.slug)||!badges.includes(x.badge)||typeof x.enabled!=='boolean')return json({error:'Invalid badge'},400);
@@ -124,6 +128,7 @@ export async function accountFeature(ctx,req,op){
   return json({error:'Not found'},404);
  }
  if(!id)return json({error:'Sign in first'},401);
+ if(['widgets','comment-settings','blocks','inbox','messages'].includes(op))return communityAccount(ctx,req,session,op,payload);
  if(op.startsWith('discord/'))return manageDiscord(ctx,req,id,op.slice(8),session);
  if(op==='settings'&&method==='GET'){const cfg=settings(db,id);return json({presence:Boolean(cfg.presence),requests:Boolean(cfg.requests),audio:audioMeta(db,id)});}
  if(op==='security'&&method==='GET')return json({sessions:rows(db,'SELECT token,expires FROM sessions WHERE slug=? AND expires>? ORDER BY expires DESC',id,Date.now()).map(x=>({current:x.token===session.token,expires:x.expires}))});
@@ -158,7 +163,7 @@ export async function accountFeature(ctx,req,op){
    const [a,b]=pair(id,other),old=one(db,'SELECT state,sender FROM friendships WHERE a=? AND b=?',a,b);
    if(x.action==='remove'){db.exec('DELETE FROM friendships WHERE a=? AND b=?',a,b);return json({ok:true});}
    if(x.action==='accept'&&old?.state==='pending'&&old.sender!==id){db.exec("UPDATE friendships SET state='accepted' WHERE a=? AND b=?",a,b);return json({ok:true});}
-   if(x.action==='request'&&!old&&settings(db,other).requests){if(rows(db,'SELECT a FROM friendships WHERE a=? OR b=? LIMIT 100',id,id).length>=100||rows(db,'SELECT a FROM friendships WHERE a=? OR b=? LIMIT 100',other,other).length>=100)return json({error:'Friend limit reached'},409);db.exec("INSERT INTO friendships VALUES (?,?,'pending',?)",a,b,id);return json({ok:true});}
+   if(x.action==='request'&&!old&&!blocked(db,id,other)&&settings(db,other).requests){if(rows(db,'SELECT a FROM friendships WHERE a=? OR b=? LIMIT 100',id,id).length>=100||rows(db,'SELECT a FROM friendships WHERE a=? OR b=? LIMIT 100',other,other).length>=100)return json({error:'Friend limit reached'},409);db.exec("INSERT INTO friendships VALUES (?,?,'pending',?)",a,b,id);return json({ok:true});}
    return json({error:'Request not available'},409);
   }
   if(op==='audio/remove'){if(profileData(ctx,id)?.songs.includes('custom-1'))return json({error:'Remove the song from your published playlist first'},409);ctx.storage.transactionSync(()=>{db.exec('DELETE FROM audio_chunks WHERE slug=?',id);db.exec('DELETE FROM custom_audio WHERE slug=?',id);});return json({ok:true});}
