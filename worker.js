@@ -1,3 +1,5 @@
+import { listening } from './listening.js';
+export { ListeningRoom } from './listening.js';
 import { guestbook } from './guestbook.js';
 import { discordStatus } from './discord.js';
 export { Guestbook } from './guestbook.js';
@@ -71,6 +73,7 @@ const getStatus=createStatusService();
 export default {async fetch(request,env,ctx){
  const url=new URL(request.url);
  if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
+ if(url.pathname==='/api/listening')return listening(request,env);
  if(url.pathname==='/api/guestbook'||url.pathname==='/api/guestbook/admin')return guestbook(request,env);
  if(url.pathname==='/api/discord'&&request.method==='GET')return discordStatus(request,env);
  if(request.method!=='GET'&&!(request.method==='HEAD'&&(url.pathname==='/api/intro-audio'||url.pathname.startsWith('/api/audio/'))))return new Response('Method not allowed',{status:405,headers:{Allow:'GET'}});
