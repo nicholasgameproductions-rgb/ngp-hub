@@ -52,7 +52,7 @@ export async function manageDiscord(ctx,req,slug,action,session=null){
  }
  if(action==='begin'){
   if(!req.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'JSON required'},415);
-  let x;try{const raw=await req.text();if(raw.length>512)throw Error();x=JSON.parse(raw);}catch{return json({error:'Invalid input'},400);}
+  let x;try{const reader=req.body?.getReader();if(!reader)throw Error();let size=0,raw='';const decoder=new TextDecoder();try{while(true){const chunk=await reader.read();if(chunk.done)break;size+=chunk.value.byteLength;if(size>512){await reader.cancel();throw Error();}raw+=decoder.decode(chunk.value,{stream:true});}raw+=decoder.decode();}finally{reader.releaseLock();}x=JSON.parse(raw);}catch{return json({error:'Invalid input'},400);}
   if(!validDiscordId(x?.id))return json({error:'Enter your Discord user ID'},400);
   if(session&&(await ctx.session(req))?.token!==session.token)return json({error:'Session expired'},401);
   const used=get(db,'SELECT slug FROM discord_links WHERE discord_id=?',x.id);if(used&&used.slug!==slug)return json({error:'Discord account already linked'},409);
