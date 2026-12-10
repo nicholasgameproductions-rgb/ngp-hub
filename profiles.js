@@ -53,6 +53,37 @@ async function body(req,max=310000){
   while(true){const chunk=await reader.read();if(chunk.done)break;size+=chunk.value.byteLength;if(size>max){await reader.cancel();throw Error('Too large');}value+=decoder.decode(chunk.value,{stream:true});}
   return JSON.parse(value+decoder.decode());
 }
+
+const GOOGLE_ORIGIN='https://ngp-hub.nicholasgameproductions.workers.dev';
+const googleCookie=(name,value,age=600)=>'__Host-ngp_'+name+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+age;
+function cookieValue(req,name){return (req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('__Host-ngp_'+name+'='))?.slice(('__Host-ngp_'+name+'=').length)||'';}
+function googleRedirect(target,cookies=[]){
+ const headers=new Headers({Location:target,'Cache-Control':'no-store','Referrer-Policy':'no-referrer'});
+ for(const cookie of cookies)headers.append('Set-Cookie',cookie);
+ return new Response(null,{status:303,headers});
+}
+function googleConfig(env,req){
+ const origin=env.GOOGLE_ORIGIN||GOOGLE_ORIGIN;
+ if(new URL(req.url).origin!==origin||!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET)return null;
+ return {origin,id:env.GOOGLE_CLIENT_ID,secret:env.GOOGLE_CLIENT_SECRET,redirect:origin+'/api/account/google/callback'};
+}
+export function googleAuthURL(config,state,challenge){
+ const url=new URL('https://accounts.google.com/o/oauth2/v2/auth');
+ for(const [k,v] of Object.entries({client_id:config.id,redirect_uri:config.redirect,response_type:'code',scope:'openid',state,code_challenge:challenge,code_challenge_method:'S256',prompt:'select_account'}))url.searchParams.set(k,v);
+ return url.href;
+}
+async function googleIdentity(config,code,verifier){
+ const response=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:config.id,client_secret:config.secret,code,code_verifier:verifier,redirect_uri:config.redirect,grant_type:'authorization_code'}),redirect:'error',signal:AbortSignal.timeout(10000)});
+ if(!response.ok)throw Error('Google sign-in failed');
+ const data=await response.json();
+ if(typeof data.access_token!=='string'||data.token_type?.toLowerCase()!=='bearer')throw Error('Google token unavailable');
+ const info=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+data.access_token},redirect:'error',signal:AbortSignal.timeout(10000)});
+ if(!info.ok)throw Error('Google identity unavailable');
+ const {sub}=await info.json();
+ if(typeof sub!=='string'||!/^\d{1,255}$/.test(sub))throw Error('Invalid Google identity');
+ return sub;
+}
+
 export class Profiles{
   constructor(state,env){
     this.sql=state.storage.sql;this.env=env;this.limits=new Map();
@@ -62,6 +93,9 @@ export class Profiles{
     this.sql.exec('CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, slug TEXT NOT NULL, expires INTEGER NOT NULL)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS sessions_slug ON sessions(slug)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS auth_limits (bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS google_identities (subject TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS google_flows (token TEXT PRIMARY KEY, verifier TEXT NOT NULL, owner TEXT NOT NULL, expires INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS google_pending (token TEXT PRIMARY KEY, subject TEXT NOT NULL, expires INTEGER NOT NULL)');
   }
   row(slug){return this.sql.exec('SELECT * FROM profiles WHERE slug=?',slug).toArray()[0];}
   permit(req,kind,max){
@@ -93,12 +127,89 @@ export class Profiles{
     this.sql.exec('DELETE FROM sessions WHERE expires<=?',now);
     this.sql.exec('DELETE FROM sessions WHERE slug=? AND token NOT IN (SELECT token FROM sessions WHERE slug=? ORDER BY expires DESC LIMIT 9)',id,id);
     this.sql.exec('INSERT INTO sessions VALUES (?,?,?)',secret,id,now+30*DAY);
-    return json({username:id,hasProfile:Boolean(this.row(id)),...(recovery?{recovery}:{})},200,sessionCookie(token));
+    return json({username:id,hasProfile:Boolean(this.row(id)),googleOnly:this.account(id).password.startsWith('google-only:'),...(recovery?{recovery}:{})},200,sessionCookie(token));
+  }
+  googleOwner(sub){return this.sql.exec('SELECT slug FROM google_identities WHERE subject=?',sub).toArray()[0]?.slug;}
+  googleLinked(slug){return Boolean(this.sql.exec('SELECT subject FROM google_identities WHERE slug=?',slug).toArray()[0]);}
+  async google(req,op){
+    const config=googleConfig(this.env,req),u=new URL(req.url);
+    if(op==='status'&&req.method==='GET'){
+      const s=await this.session(req);
+      const pending=cookieValue(req,'google_pending');
+      const row=keyPattern.test(pending)?this.sql.exec('SELECT subject FROM google_pending WHERE token=? AND expires>?',await digest(pending),Date.now()).toArray()[0]:null;
+      return json({enabled:Boolean(config),linked:Boolean(s&&this.googleLinked(s.slug)),pending:Boolean(config&&row&&!s)});
+    }
+    if(!config)return json({error:'Google sign-in is not configured yet'},503);
+    const home=config.origin+'/profiles/';
+    if(op==='callback'&&req.method==='GET'){
+      const state=u.searchParams.get('state'),browser=cookieValue(req,'google_state');
+      const clear=googleCookie('google_state','',0);
+      const fail=()=>googleRedirect(home+'?google=error',[clear]);
+      if(!keyPattern.test(state||'')||!equal(state,browser))return fail();
+      const key=await digest(state);
+      const flow=this.sql.exec('SELECT * FROM google_flows WHERE token=? AND expires>?',key,Date.now()).toArray()[0];
+      this.sql.exec('DELETE FROM google_flows WHERE token=?',key);
+      const code=u.searchParams.get('code');
+      if(!flow||!code||code.length>2048||u.searchParams.has('error'))return fail();
+      let sub;try{sub=await googleIdentity(config,code,flow.verifier);}catch{return fail();}
+      const current=await this.session(req),linked=this.googleOwner(sub);
+      if(flow.owner){
+        if(current?.slug!==flow.owner||!this.account(flow.owner)||(linked&&linked!==flow.owner)||(this.googleLinked(flow.owner)&&linked!==flow.owner))return fail();
+        if(!linked)this.sql.exec('INSERT INTO google_identities VALUES (?,?)',sub,flow.owner);
+        return googleRedirect(home+'?google=linked',[clear]);
+      }
+      if(current)return fail();
+      if(linked){
+        const account=this.account(linked);if(!account)return fail();
+        const result=await this.newSession(linked,undefined,account.password);
+        if(!result.ok)return fail();
+        return googleRedirect(home+'?google=success',[clear,result.headers.get('Set-Cookie')]);
+      }
+      const pending=randomKey(),hash=await digest(pending);
+      this.sql.exec('DELETE FROM google_pending WHERE expires<=?',Date.now());
+      if(this.sql.exec('SELECT COUNT(*) AS n FROM google_pending').one().n>=2000)return fail();
+      this.sql.exec('INSERT INTO google_pending VALUES (?,?,?)',hash,sub,Date.now()+600000);
+      return googleRedirect(home+'?google=choose',[clear,googleCookie('google_pending',pending)]);
+    }
+    if(req.method!=='POST'||req.headers.get('Origin')!==u.origin)return json({error:'Invalid request'},403);
+    if(!req.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'JSON required'},415);
+    if(!this.permit(req,'google:'+op,20))return json({error:'Try again later'},429);
+    if(op==='start'){
+      const s=await this.session(req);
+      const state=randomKey(),verifier=randomKey(),token=await digest(state);
+      const challenge=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+      this.sql.exec('DELETE FROM google_flows WHERE expires<=?',Date.now());
+      if(this.sql.exec('SELECT COUNT(*) AS n FROM google_flows').one().n>=2000)return json({error:'Try again later'},429);
+      this.sql.exec('INSERT INTO google_flows VALUES (?,?,?,?)',token,verifier,s?.slug||'',Date.now()+600000);
+      return json({url:googleAuthURL(config,state,challenge)},200,googleCookie('google_state',state));
+    }
+    if(op==='claim'){
+      if(await this.session(req))return json({error:'Log out before creating another account'},409);
+      let p;try{p=await body(req,4096);}catch{return json({error:'Invalid request'},400);}
+      const id=typeof p?.username==='string'?p.username.trim().toLowerCase():'';
+      if(!validUsername(id))return json({error:'Choose a valid username (3–24 characters)'},400);
+      const pending=cookieValue(req,'google_pending');
+      if(!keyPattern.test(pending))return json({error:'Sign in with Google again'},401);
+      const hash=await digest(pending);
+      const row=this.sql.exec('SELECT subject FROM google_pending WHERE token=? AND expires>?',hash,Date.now()).toArray()[0];
+      if(!row)return json({error:'Sign in with Google again'},401);
+      if(this.account(id)||this.row(id)||this.googleOwner(row.subject))return json({error:'Username or Google account already in use. Existing users must sign in first and link Google.'},409);
+      if(this.sql.exec('SELECT COUNT(*) AS n FROM accounts').one().n>=1000)return json({error:'Account capacity reached'},503);
+      // A Google-only account has no password or recovery key to guess.
+      this.sql.exec('INSERT INTO accounts VALUES (?,?,?,?)',id,randomKey(),'google-only:'+randomKey(),'google-only');
+      this.sql.exec('INSERT INTO google_identities VALUES (?,?)',row.subject,id);
+      this.sql.exec('DELETE FROM google_pending WHERE token=?',hash);
+      const result=await this.newSession(id,undefined,this.account(id).password);
+      const headers=new Headers(result.headers);headers.append('Set-Cookie',googleCookie('google_pending','',0));
+      return new Response(result.body,{status:result.status,headers});
+    }
+    return json({error:'Not found'},404);
   }
   async auth(req,op){
+    if(op.startsWith('google/'))return this.google(req,op.slice(7));
     if(op==='me'&&req.method==='GET'){
       const s=await this.session(req);
-      return json({username:s?.slug||null,hasProfile:Boolean(s&&this.row(s.slug))});
+      return json({username:s?.slug||null,hasProfile:Boolean(s&&this.row(s.slug)),googleOnly:Boolean(s&&this.account(s.slug)?.password.startsWith('google-only:'))});
     }
     if(req.method!=='POST')return json({error:'Method not allowed'},405);
     if(req.headers.get('Origin')!==new URL(req.url).origin)return json({error:'Origin not allowed'},403);
