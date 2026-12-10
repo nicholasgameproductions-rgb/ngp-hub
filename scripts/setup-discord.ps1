@@ -51,39 +51,45 @@ try {
     throw 'Bot token verification failed. Check the application ID and bot token.'
 }
 
+# Discover installed guilds from the bot itself, not the public invite.
+$guild = ''
+$servers = @()
 try {
-    $invite = Invoke-RestMethod -Uri 'https://discord.com/api/v10/invites/hNwd7EcJH'
-    $guild = [string]$invite.guild.id
-} catch { $guild = '' }
-if ($guild -notmatch '^\d{17,20}$') {
-    $guild = (Read-Host 'NGP Discord server ID').Trim()
-    if ($guild -notmatch '^\d{17,20}$') { throw 'Invalid Discord server ID.' }
+    $servers = @(Invoke-RestMethod -Uri 'https://discord.com/api/v10/users/@me/guilds?limit=200' -Headers @{ Authorization = "Bot $botToken" } -UseBasicParsing)
+    $servers = @($servers | Where-Object { $_.id -and $_.name })
+} catch {
+    $status = $_.Exception.Response.StatusCode
+    Write-Host "Discord guild lookup failed ($status)." -ForegroundColor Yellow
 }
-# Allow the server picker, in case the public invite points to an old guild.
-$install = "https://discord.com/oauth2/authorize?client_id=$id&scope=bot&permissions=0&integration_type=0&guild_id=$guild"
-$server = $null
-while (-not $server) {
+if ($servers.Count -eq 1) {
+    $guild = [string]$servers[0].id
+    Write-Host "Bot is installed in $($servers[0].name) ($guild)." -ForegroundColor Green
+} elseif ($servers.Count -gt 1) {
+    Write-Host 'The bot belongs to these servers:'
+    for ($i = 0; $i -lt $servers.Count; $i++) {
+        Write-Host "$($i+1). $($servers[$i].name) ($($servers[$i].id))"
+    }
+    $selection = Read-Host 'Enter the number of your NGP server'
+    if ($selection -notmatch '^\d{1,3}$' -or [int]$selection -lt 1 -or [int]$selection -gt $servers.Count) {
+        throw 'Invalid server selection.'
+    }
+    $guild = [string]$servers[([int]$selection)-1].id
+}
+if (-not $guild) {
+    Write-Host 'If Discord already showed Success, do not invite the bot again.'
+    Write-Host 'In Discord, enable Developer Mode, right-click NGP Mc, and Copy Server ID.'
+    $guild = (Read-Host 'Paste the actual NGP Mc server ID (or Q to quit)').Trim()
+    if ($guild -notmatch '^\d{17,20}$') { throw 'Cancelled or invalid server ID.' }
     try {
-        $server = Invoke-RestMethod -Uri "https://discord.com/api/v10/guilds/$guild" -Headers @{ Authorization = "Bot $botToken" }
-        break
+        $server = Invoke-RestMethod -Uri "https://discord.com/api/v10/guilds/$guild" -Headers @{ Authorization = "Bot $botToken" } -UseBasicParsing
+        Write-Host "Verified $($server.name)." -ForegroundColor Green
     } catch {
-        Write-Host "Bot is not yet accessible in server $guild." -ForegroundColor Yellow
-    }
-    Write-Host 'In Discord Developer Portal > Installation, enable Guild Install.'
-    Write-Host 'Under Bot, leave Requires OAuth2 Code Grant disabled.'
-    Write-Host 'Select your server and finish Authorize in the browser.'
-    Write-Host $install
-    Start-Process $install
-    $choice = Read-Host 'Press Enter after authorizing, type a different server ID, or type Q to quit'
-    if ($choice -eq 'Q') { throw 'Setup cancelled before changing Worker secrets.' }
-    if ($choice -match '^\d{17,20}$') {
-        $guild = $choice
-        $install = "https://discord.com/oauth2/authorize?client_id=$id&scope=bot&permissions=0&integration_type=0&guild_id=$guild"
-    } elseif ($choice) {
-        Write-Host 'Enter a valid numeric Discord server ID.' -ForegroundColor Yellow
+        $status = $_.Exception.Response.StatusCode
+        Write-Host "REST verification failed ($status). The bot will verify membership on the Gateway when it starts." -ForegroundColor Yellow
+        $choice = Read-Host 'If the bot is visible in that server, type CONTINUE; otherwise press Enter to cancel'
+        if ($choice -cne 'CONTINUE') { throw 'Cancelled before changing Worker secrets.' }
     }
 }
-Write-Host "Bot installed in $($server.name)." -ForegroundColor Green
 
 Write-Host 'Checking Cloudflare login...'
 & npx.cmd --yes wrangler whoami
