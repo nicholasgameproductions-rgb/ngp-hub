@@ -4,7 +4,7 @@ compatibility_date = "2026-01-01"
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*"]
+run_worker_first = true
 
 [vars]
 DISCORD_INVITE_CODE = "hNwd7EcJH"
