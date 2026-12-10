@@ -28,7 +28,11 @@ const callbackMessages = {
  token: 'Discord could not exchange the authorization code.',
  identity: 'Discord did not return a valid account identity.',
  duplicate: 'This Discord account is already linked to another NGP profile. Disconnect it there before linking here.',
- unavailable: 'The connection service could not complete the request. Try again.'
+ unavailable: 'The connection service could not complete the request. Try again.',
+ 'token-network': 'The server could not reach the Discord token endpoint.',
+ 'identity-network': 'The server could not reach the Discord identity endpoint.',
+ 'save-link': 'The account was authorized, but the connection could not be saved.',
+ 'state-check': 'The server could not validate the connection request.'
 };
 function resultPage(reason){
  const ok=reason==='success';
@@ -37,6 +41,7 @@ function resultPage(reason){
 }
 export async function discordCallback(ctx,req){
  if(req.method!=='GET')return json({error:'Method not allowed'},405);
+ let stage='state-check';
  try {
   const c=config(ctx,req),u=new URL(req.url),state=u.searchParams.get('state')||'',code=u.searchParams.get('code')||'';
   if(!c)return resultPage('config');
@@ -49,10 +54,11 @@ export async function discordCallback(ctx,req){
   async function authorized(){return flow.slug==='@home'?typeof ctx.env.GUESTBOOK_ADMIN_TOKEN==='string'&&await digest(ctx.env.GUESTBOOK_ADMIN_TOKEN)===flow.binding:(await ctx.session(req))?.token===flow.binding;}
   if(!await authorized())return resultPage('session');
   if(!ctx.sql.exec('DELETE FROM discord_oauth WHERE state=? RETURNING state',state).toArray().length)return resultPage('expired');
+  stage='token-network';
   const response=await fetch('https://discord.com/api/v10/oauth2/token',{
    method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded',Authorization:'Basic '+btoa(c.id+':'+c.secret)},
-   body:new URLSearchParams({grant_type:'authorization_code',code,redirect_uri:c.redirect}),
-   redirect:'error',signal:AbortSignal.timeout(12000)
+   body:new URLSearchParams({grant_type:'authorization_code',code,redirect_uri:c.redirect}).toString(),
+   redirect:'manual',signal:AbortSignal.timeout(12000)
   });
   if(!response.ok){
    const error=await response.json().catch(()=>({}));
@@ -60,11 +66,13 @@ export async function discordCallback(ctx,req){
   }
   const t=await response.json();
   if(typeof t.access_token!=='string'||t.token_type?.toLowerCase()!=='bearer')return resultPage('token');
-  const user=await fetch('https://discord.com/api/v10/users/@me',{headers:{Authorization:'Bearer '+t.access_token},redirect:'error',signal:AbortSignal.timeout(12000)});
+  stage='identity-network';
+  const user=await fetch('https://discord.com/api/v10/users/@me',{headers:{Authorization:'Bearer '+t.access_token},redirect:'manual',signal:AbortSignal.timeout(12000)});
   if(!user.ok)return resultPage('identity');
   const data=await user.json();
   if(!validDiscordId(data.id))return resultPage('identity');
   if(!await authorized())return resultPage('session');
+  stage='save-link';
   const used=get(ctx.sql,'SELECT slug FROM discord_links WHERE discord_id=?',data.id);
   if(used&&used.slug!==flow.slug)return resultPage('duplicate');
   ctx.storage.transactionSync(()=>{
@@ -73,7 +81,10 @@ export async function discordCallback(ctx,req){
    if(name)ctx.sql.exec('INSERT INTO discord_identity VALUES (?,?) ON CONFLICT(discord_id) DO UPDATE SET username=excluded.username',data.id,name);
   });
   return resultPage('success');
- }catch{return resultPage('unavailable');}
+ }catch(error){
+  console.warn('Discord OAuth failed',stage,error?.name||'Error');
+  return resultPage(stage);
+ }
 }
 export async function publicDiscord(ctx,slug){
  const link=get(ctx.sql,'SELECT discord_id FROM discord_links WHERE slug=?',slug);if(!link)return json({linked:false});
