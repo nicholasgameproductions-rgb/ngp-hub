@@ -2,11 +2,90 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id), audio=$('musicAudio');
+
+// Keep the dry signal intact in the foreground. Blend into a softer,
+// low-pass signal when the window loses focus.
+function createFocusAudio(audio, doc, win) {
+  const AudioContext = win.AudioContext || win.webkitAudioContext;
+  if (!AudioContext) return { unlock() {}, sync() {} };
+
+  audio.crossOrigin = 'anonymous';
+  let context, dry, wet, attached = false, lastAway;
+  let focused = doc.hasFocus();
+
+  function away() {
+    return doc.hidden || !focused;
+  }
+
+  function fade(param, value) {
+    const now = context.currentTime;
+    if (typeof param.cancelAndHoldAtTime === 'function') {
+      param.cancelAndHoldAtTime(now);
+    } else {
+      param.cancelScheduledValues(now);
+    }
+    param.setTargetAtTime(value, now, 0.18);
+  }
+
+  function sync() {
+    if (!attached) return;
+    const next = away();
+    if (next === lastAway) return;
+    lastAway = next;
+    fade(dry.gain, next ? 0 : 1);
+    fade(wet.gain, next ? 0.72 : 0);
+  }
+
+  function connect() {
+    if (attached || context.state !== 'running') return;
+    dry = context.createGain();
+    wet = context.createGain();
+    const filter = context.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 780;
+    filter.Q.value = 0.707;
+    lastAway = away();
+    dry.gain.value = lastAway ? 0 : 1;
+    wet.gain.value = lastAway ? 0.72 : 0;
+    const source = context.createMediaElementSource(audio);
+    source.connect(dry);
+    source.connect(filter);
+    filter.connect(wet);
+    dry.connect(context.destination);
+    wet.connect(context.destination);
+    attached = true;
+  }
+
+  function unlock() {
+    try {
+      if (!context) context = new AudioContext();
+      if (context.state === 'running') connect();
+      else context.resume().then(connect).catch(() => {});
+    } catch {}
+  }
+
+  doc.addEventListener('visibilitychange', () => {
+    focused = doc.hasFocus();
+    sync();
+  });
+  win.addEventListener('blur', () => { focused = false; sync(); });
+  win.addEventListener('focus', () => {
+    focused = true;
+    sync();
+    if (context && context.state !== 'running') unlock();
+  });
+  doc.addEventListener('pointerdown', unlock, true);
+  doc.addEventListener('keydown', unlock, true);
+  audio.addEventListener('playing', unlock);
+  return { unlock, sync };
+}
+const focusAudio = createFocusAudio(audio, document, window);
+
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const notify=t=>{try{toast(t)}catch{}};
 const owner='nicholasgameproductions-rgb', repo=owner+'/ngpclientfr';
-const urls=file=>['https://cdn.jsdelivr.net/gh/'+repo+'@main/music/'+encodeURIComponent(file),'https://'+owner+'.github.io/ngpclientfr/music/'+encodeURIComponent(file),'https://raw.githubusercontent.com/'+repo+'/main/music/'+encodeURIComponent(file)];
+const urls=file=>['https://cdn.jsdelivr.net/gh/'+repo+'@main/music/'+encodeURIComponent(file),'https://'+owner+'.github.io/ngpclientfr/music/'+encodeURIComponent(file),'https://raw.githubusercontent.com/'+repo+'/main/music/'+encodeURIComponent(file),'/api/audio/'+encodeURIComponent(file)];
 const catalog=Array.isArray(window.NGP_HUB_TRACKS)?window.NGP_HUB_TRACKS:[];
 const night=catalog.find(t=>t.id==='track-124')||{id:'track-124',title:'Nightcrawler - Instrumental Slowed - fam0uz',file:'track-124.m4a'};
 const tracks=[{...night,intro:true,urls:urls(night.file)},{id:'intro-wiv',title:'i love u. - slowed + reverb - wiv',intro:true,urls:['/api/intro-audio?v=26',...urls('track-145.ogg')]},...catalog.filter(t=>!['track-124','track-145'].includes(t.id)&&!['track-124.m4a','track-145.ogg'].includes(t.file)).map(t=>({...t,urls:urls(t.file)}))];
