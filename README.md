@@ -89,3 +89,7 @@ Removed the homepage Minecraft screenshot and replaced the split showcase with a
 ## v2.6
 
 Intro-first automatic shuffle, saved shuffle mode, next-track preview, home shuffle and mute, play/queue search results, random song, find playing, local audio filter, clear history and shuffle manual queue. Refined homepage with no showcase image.
+
+## v2.6.1
+
+Nine more utilities: item stacks, coordinate distance, file size conversion, HEX/RGB/HSL, URL inspection, duration arithmetic, JSON comparison, random draw and file checksum. Searchable tools, snippet library with copy/edit/search/import/export, stopwatch with lap timing. No new external dependencies.
