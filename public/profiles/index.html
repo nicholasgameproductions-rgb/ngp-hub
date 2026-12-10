@@ -8,10 +8,10 @@
 <title>Profiles / NGP</title>
 <link rel="icon" href="/nicholasgp-avatar.png">
 <link rel="stylesheet" href="/weather.css">
-<link rel="stylesheet" href="/profile-pages.css?v=2">
+<link rel="stylesheet" href="/profile-pages.css?v=3">
 </head>
 <body data-page="profiles">
-<header class="profile-top"><a href="/">NGP Hub</a><a href="/profiles/">Create profile</a></header>
+<header class="profile-top"><a href="/">NGP Hub</a><div class="account-nav"><a href="/profiles/" id="accountHome">My profile</a><button id="accountOpen" type="button">Log in</button><button id="logout" type="button" hidden>Log out</button></div></header>
 <main class="profile-workspace">
   <section class="preview" aria-label="Public profile">
     <div id="wallpaper" class="wallpaper"></div>
@@ -46,17 +46,30 @@
       <label>First song <select id="song1"><option value="">No song</option></select></label>
       <label>Second song <select id="song2"><option value="">No song</option></select></label>
       <fieldset><legend>Links (up to 6)</legend><div id="linkFields"></div><button type="button" id="addLink">Add link</button></fieldset>
-      <label id="keyLabel" hidden>Edit key <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="64-character edit key"></label>
-      <p class="muted">Your edit key is saved in this browser. Save a private copy to recover access on another device. Never share it.</p>
-      <div class="actions"><button type="submit" id="publish" class="primary">Publish profile</button><button type="button" id="copyKey" hidden>Copy edit key</button><button type="button" id="cancel" hidden>Cancel</button><button type="button" id="deleteProfile" hidden>Delete profile</button></div>
+      <p class="muted">Your profile is public. Your password and recovery key are private.</p>
+      <div class="actions"><button type="submit" id="publish" class="primary">Publish profile</button><button type="button" id="cancel" hidden>Cancel</button><button type="button" id="deleteProfile" hidden>Delete profile</button></div>
       <p id="formStatus" role="status" class="muted"></p>
     </form>
   </section>
 </main>
+<dialog id="accountDialog" class="account-dialog" aria-labelledby="authTitle">
+ <form id="authForm">
+  <div class="auth-heading"><h2 id="authTitle">Log in</h2><button type="button" id="authClose">Close</button></div>
+  <div class="auth-tabs"><button type="button" id="loginTab">Log in</button><button type="button" id="registerTab">Sign up</button><button type="button" id="recoverTab">Recover</button></div>
+  <label>Username<input id="authUser" required maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+  <label id="currentLabel" hidden>Current password<input id="currentPassword" type="password" maxlength="128" autocomplete="current-password"></label>
+  <label><span id="passwordLabel">Password</span><input id="authPassword" type="password" required maxlength="128" autocomplete="current-password"></label>
+  <label id="claimLabel" hidden>Original edit key (only for an existing profile)<input id="claimKey" type="password" maxlength="64" autocomplete="off"></label>
+  <label id="recoveryLabel" hidden>Recovery key<input id="recoveryInput" type="password" maxlength="64" autocomplete="off"></label>
+  <button id="authSubmit" class="primary" type="submit">Log in</button>
+  <p id="authStatus" role="status" class="muted"></p>
+ </form>
+ <section id="recoveryCard" hidden><h3>Save your recovery key</h3><p>Shown once. Keep it private. This lets you reset your password without email.</p><textarea id="recoveryOutput" readonly rows="3"></textarea><div class="actions"><button id="copyRecovery" type="button">Copy key</button><button id="finishAuth" type="button" class="primary">I've saved it</button></div><p id="recoveryStatus" role="status"></p></section>
+</dialog>
 <div id="profileEntry" class="profile-entry" hidden><div><button id="enterProfile" type="button">click to enter <span id="entryProfileName"></span></button><button id="enterQuietProfile" type="button">without music</button></div></div>
 <audio id="profileAudio" preload="none" playsinline></audio>
 <div class="ngp-weather" aria-hidden="true"></div>
 <script src="/music-catalog.js?v=261" defer></script>
-<script src="/profile-pages.js?v=2" defer></script>
+<script src="/profile-pages.js?v=3" defer></script>
 <script src="/weather-interaction.js?v=318" defer></script>
 </body></html>
