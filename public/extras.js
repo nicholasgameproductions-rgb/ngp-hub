@@ -13,7 +13,7 @@ applyAppearance(read('ngp-palette',html.dataset.theme==='light'?'light':'graphit
 $('theme').onclick=()=>{applyAppearance(html.dataset.theme==='light'?(read('ngp-last-dark','graphite')):'light');updateTyping()};
 appearance.onchange=()=>{if(appearance.value!=='light')store('ngp-last-dark',appearance.value);applyAppearance(appearance.value);updateTyping()};
 // Reset the previous broken effect once; preserve future visitor choices.
-const initialWeather=read('ngp-weather-v4',read('ngp-weather','snow')==='rain'?'rain':'snow');$('profileSnow').value=['snow','rain','off'].includes(initialWeather)?initialWeather:'snow';
+const initialWeather=read('ngp-weather-v4',read('ngp-weather',null)==='rain'?'rain':matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'snow');$('profileSnow').value=['snow','rain','off'].includes(initialWeather)?initialWeather:'snow';
 $('profileSnowDensity').value=read('ngp-profile-snow-density','low')==='high'?'high':'low';
 $('profileShowPlace').checked=read('ngp-profile-place',true)!==false;
 $('profileAnimate').checked=read('ngp-profile-animate',true)!==false;
@@ -22,7 +22,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let typingReady=false;
 function updateTyping(){const enabled=$('profileAnimate').checked&&!$('reduceFx').checked&&!reduced.matches&&document.body.dataset.page==='home';if(enabled){const light=html.dataset.theme==='light';const url='https://ngp-typing-svg.nicholasgameproductions.workers.dev/api?lines=dev+%26+gamer%3Bcreating+NGP+Client%3Brunning+NicholasSMP&width=460&height=30&size=19&font=monospace&color='+(light?'79546A':'DCB6C9')+'&center=true&vCenter=true&duration=3200&pause=900&repeat=true';if(typingImage.getAttribute('src')!==url){typingReady=false;typingImage.src=url}}else{typingReady=false;typingImage.removeAttribute('src')}typingImage.hidden=!enabled||!typingReady;typingFallback.hidden=enabled&&typingReady}
 typingImage.onload=()=>{typingReady=true;updateTyping()};typingImage.onerror=()=>{typingReady=false;typingImage.hidden=true;typingFallback.hidden=false};
-function profilePrefs(){html.dataset.weather=['snow','rain','off'].includes($('profileSnow').value)?$('profileSnow').value:'snow';html.dataset.snowDensity=$('profileSnowDensity').value==='high'?'high':'low';document.querySelector('.profile-location').hidden=!$('profileShowPlace').checked;store('ngp-weather-v4',html.dataset.weather);store('ngp-profile-snow-density',html.dataset.snowDensity);store('ngp-profile-place',$('profileShowPlace').checked);store('ngp-profile-animate',$('profileAnimate').checked);updateTyping()}
+function profilePrefs(){html.dataset.weather=['snow','rain','off'].includes($('profileSnow').value)?$('profileSnow').value:'snow';html.dataset.snowDensity=$('profileSnowDensity').value==='high'?'high':'low';document.querySelector('.profile-location').hidden=!$('profileShowPlace').checked;html.dataset.weatherReady='true';store('ngp-weather-v4',html.dataset.weather);store('ngp-profile-snow-density',html.dataset.snowDensity);store('ngp-profile-place',$('profileShowPlace').checked);store('ngp-profile-animate',$('profileAnimate').checked);updateTyping()}
 for(const id of ['profileSnow','profileSnowDensity','profileShowPlace','profileAnimate'])$(id).onchange=profilePrefs;
 $('profilePrefs').onclick=()=>dialog.showModal();
 $('profileAvatarCopy').onclick=()=>copy(location.origin+'/nicholasgp-avatar.png');
@@ -43,7 +43,7 @@ function clock(){const d=new Date();$('localClock').textContent=$('showClock').c
 motion();profilePrefs();clock();setInterval(clock,15000);
 $('reduceFx').onchange=motion;$('showClock').onchange=()=>{store('ngp-show-clock',$('showClock').checked);clock()};
 $('startMusic').onchange=()=>{store('ngp-autoplay',$('startMusic').checked);try{sessionStorage.removeItem('ngp-sound-mode')}catch{}};
-$('resetPrefs').onclick=()=>{applyAppearance('graphite');$('profileSnow').value='snow';$('profileSnowDensity').value='low';$('profileShowPlace').checked=true;$('profileAnimate').checked=true;profilePrefs();$('reduceFx').checked=false;$('showClock').checked=true;$('startMusic').checked=true;motion();clock();store('ngp-show-clock',true);store('ngp-autoplay',true);try{sessionStorage.removeItem('ngp-sound-mode')}catch{}};
+$('resetPrefs').onclick=()=>{applyAppearance('graphite');$('profileSnow').value=reduced.matches?'off':'snow';$('profileSnowDensity').value='low';$('profileShowPlace').checked=true;$('profileAnimate').checked=true;profilePrefs();$('reduceFx').checked=false;$('showClock').checked=true;$('startMusic').checked=true;motion();clock();store('ngp-show-clock',true);store('ngp-autoplay',true);try{sessionStorage.removeItem('ngp-sound-mode')}catch{}};
 $('openPrefs').onclick=()=>dialog.showModal();$('closePrefs').onclick=()=>dialog.close();
 $('shareHome').onclick=async()=>{const url=location.origin+'/';try{if(navigator.share){await navigator.share({title:'nicholasgp / NGP',url});return}}catch(e){if(e?.name==='AbortError')return}copy(url)};
 const lab=$('labText');function stats(){const s=lab.value;$('labStats').textContent=Array.from(s).length+' characters · '+(s.trim()?s.trim().split(/\s+/u).length:0)+' words · '+(s?s.split(/\r?\n/).length:0)+' lines'}

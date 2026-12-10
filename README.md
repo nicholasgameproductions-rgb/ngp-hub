@@ -129,3 +129,7 @@ Default visible snowfall with 48 pre-phased particles (28 on small screens), sno
 ## v3.0.4
 
 Recreated the saved profile's 12 ❅ snowflakes in #e8d5de, with original independent drifting animation and 24-flake heavy mode. Separate rain streaks and synchronized impact ripples; 80 rain drops on desktop, 48 on mobile by default. Inline weather layer renders over the entry and page backgrounds, without intercepting clicks or reloading music. Reduced-motion uses static particles. Weather is hidden during gameplay. Legacy broken weather preference is migrated once; future off/rain settings persist.
+
+## v3.0.5
+
+Weather selection is independent of general reduced-motion effects. Snow and rain animate when selected; Off disables the layer. First-time visitors with system reduced-motion enabled default to Off, while saved weather selections remain intact. Background-tab pause and resume retained. Tested both animations, pause/resume, and Off in a Chromium weather fixture under simultaneous site and system reduced-motion settings.

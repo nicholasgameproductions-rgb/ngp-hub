@@ -16,5 +16,5 @@ $('homeVolumeShortcut').onclick=()=>{const entry=shells[0];open(entry);entry.sli
 document.addEventListener('pointerdown',e=>{for(const entry of shells)if(!entry.shell.contains(e.target))setOpen(entry,false)});
 window.addEventListener('ngp:route',()=>{for(const entry of shells)setOpen(entry,false)});
 function visibility(){document.documentElement.dataset.weatherPaused=String(document.hidden)}
-document.addEventListener('visibilitychange',visibility);visibility();
+document.addEventListener('visibilitychange',visibility);window.addEventListener('pageshow',visibility);window.addEventListener('focus',visibility);visibility();
 })();
