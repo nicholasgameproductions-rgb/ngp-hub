@@ -7,6 +7,7 @@ https://ngp-hub.nicholasgameproductions.workers.dev/
 - NGP Client (JS and WASM)
 - NicholasSMP status and connection info
 - Music player
+- Guestbook and Discord
 - Typing SVG editor
 - Minecraft and web utilities
 
@@ -33,5 +34,21 @@ Edit `public/index.html`, then run `npm run sync` to update the other pages. The
 Server status comes from TopEaglerServers. GitHub activity and the music catalog use the existing public NGP repositories. Settings, playlists and workspace notes are saved in the browser.
 
 Music playback continues when navigating within the site. A full page reload restarts the player.
+
+## Guestbook
+
+The guestbook uses a SQLite-backed Cloudflare Durable Object. The namespace is created on deployment. Set the Worker secret once before accepting posts:
+
+```sh
+npx wrangler secret put GUESTBOOK_ADMIN_TOKEN
+```
+
+Use a random secret of at least 24 characters. Never put the value in this repository or in a public message. You can also add it under the Worker's Settings > Variables and Secrets in Cloudflare.
+
+Open the guestbook on the homepage, expand moderation and enter the secret to approve or delete messages. Nothing appears publicly until approved. Submissions are rate limited and link-free. Daily hashed rate-limit keys are kept in storage until the next valid submission on a later day; raw IP addresses aren't saved in the guestbook.
+
+## Discord
+
+The public invite is set in `wrangler.toml` as `DISCORD_INVITE_CODE`. The Worker fetches approximate online and member counts using the public invite API, with caching. No Discord bot token is needed. If the invite data is unavailable, the site shows only the join link. If changing the invite, also update the default link in `public/index.html` and run `npm run sync`.
 
 For older changes, see the commit history.
