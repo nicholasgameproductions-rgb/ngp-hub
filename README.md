@@ -52,3 +52,20 @@ Open the guestbook on the homepage, expand moderation and enter the secret to ap
 The public invite is set in `wrangler.toml` as `DISCORD_INVITE_CODE`. The Worker fetches approximate online and member counts using the public invite API, with caching. No Discord bot token is needed. If the invite data is unavailable, the site shows only the join link. If changing the invite, also update the default link in `public/index.html` and run `npm run sync`.
 
 For older changes, see the commit history.
+
+## Google sign-in
+
+Google login is optional; password accounts keep working. Create a **Web application** OAuth client in [Google Auth Platform](https://console.cloud.google.com/auth/clients). Set the authorized redirect URI to:
+
+```
+https://ngp-hub.nicholasgameproductions.workers.dev/api/account/google/callback
+```
+
+Add the two values to the deployed Worker using Cloudflare's Settings > Variables and Secrets, or:
+
+```sh
+npx wrangler secret put GOOGLE_CLIENT_ID
+npx wrangler secret put GOOGLE_CLIENT_SECRET
+```
+
+Never commit the client secret. If using a custom domain, set `GOOGLE_ORIGIN` to that HTTPS origin and register its exact callback URI. Configure the Google consent screen and publish it or add test users as appropriate. Google login uses the authorization code flow with PKCE, one-time state and the Google subject identifier; it requests only the OpenID identity scope and does not retain Google access tokens or email addresses. Existing users can connect Google after signing in and confirming their current password. New Google users choose a public username after authorization.
