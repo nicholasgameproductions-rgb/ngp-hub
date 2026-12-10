@@ -91,3 +91,19 @@ test('Mouse-reactive weather has real rain streaks and an independent interactio
 test('Rain streak angle follows directional wind',()=>{assert.ok(weather.includes('rotate(var(--wind-angle,0deg))'));assert.ok(html.includes('Move your mouse to change the wind'))});
 
 test('Canvas weather preserves the CSS fallback',()=>{assert.ok(weather.includes('data-canvas-weather=true'));assert.ok(html.includes('class="snowfall"'));assert.ok(html.includes('data-weather="snow"'))});
+
+
+test('Home has quick links and an always visible seek bar', () => {
+  assert.ok(html.includes('id="homeSearch"'));
+  assert.ok(html.includes('id="homeCopyServer"'));
+  assert.ok(html.indexOf('class="home-seek"') < html.indexOf('id="profilePlayerDetails"'));
+  assert.equal([...html.matchAll(/<audio\b/g)].length, 1);
+});
+
+test('Server command buttons copy literal commands', async () => {
+  const code = await readFile(new URL('../public/site.js', import.meta.url), 'utf8');
+  for (const command of ['/spawn', '/games', '/oneblock', '/shop', '/ah', '/helpop']) {
+    assert.ok(html.includes('data-command-copy="' + command + '"'));
+  }
+  assert.ok(code.includes('copy(button.dataset.commandCopy)'));
+});
