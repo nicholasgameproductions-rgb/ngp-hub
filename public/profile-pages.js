@@ -151,10 +151,13 @@ $('editProfile').onclick=()=>edit(true);$('cancel').onclick=()=>edit(false);
 $('copyKey').onclick=async()=>{const k=$('key').value.trim();if(!keyPattern.test(k)){status('Enter your edit key first.');return;}try{await copy(k);status('Private edit key copied. Keep it safe.');}catch{status('Clipboard unavailable; use the edit key field.');}};
 $('deleteProfile').onclick=async()=>{if(!saved||!confirm('Permanently delete this profile?'))return;try{await api(saved.slug,'DELETE',null,$('key').value.trim());try{localStorage.removeItem('ngp-profile-key:'+saved.slug);}catch{}location.href='/profiles/';}catch(e){status(e.message);}};
 $('reportProfile').onclick=async()=>{if(!saved||!confirm('Report this profile for review?'))return;try{await api(saved.slug,'POST',null,null,'/report');status('Report sent.',false);$('reportProfile').disabled=true;}catch(e){status(e.message,false);}};
+$('enterProfile').onclick=()=>{ $('profileEntry').hidden=true;setTrack(0,true);$('playSong').focus({preventScroll:true}); };
+$('enterQuietProfile').onclick=()=>{ $('profileEntry').hidden=true;$('editProfile').focus({preventScroll:true}); };
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('profileEntry').hidden)$('enterQuietProfile').click();});
 async function start(){
   if(requested){
     if(!slugPattern.test(requested)){status('Invalid username.',false);return;}
-    try{saved=(await api(requested)).profile;document.title=saved.name+' / NGP';edit(false);}catch(e){status(e.message,false);}
+    try{saved=(await api(requested)).profile;document.title=saved.name+' / NGP';edit(false);if(saved.songs.length){$('entryProfileName').textContent=saved.name;$('profileEntry').hidden=false;$('enterProfile').focus({preventScroll:true});}}catch(e){status(e.message,false);}
   }else{edit(true);addLink();preview();}
 }
 start();
