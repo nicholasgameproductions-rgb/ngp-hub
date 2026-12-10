@@ -1,5 +1,5 @@
 /* NGP.lol — account and profile editor */
-:root { --editor-bg: #111113; --editor-panel: #18181b; --editor-line: #303035; --editor-text: #ededee; --editor-muted: #a2a2ac; }
+:root { --editor-bg: #111113; --editor-panel: #151517; --editor-line: #2c2c30; --editor-text: #ededee; --editor-muted: #a2a2ac; }
 body { -webkit-font-smoothing: antialiased; font-kerning: normal; }
 .profile-top { max-width: none; min-height: 60px; padding: 12px 24px; border-bottom: 1px solid var(--editor-line); background: var(--editor-bg); }
 .profile-top .profile-brand { letter-spacing: -.035em; font-size: 14px; }
@@ -8,8 +8,8 @@ body { -webkit-font-smoothing: antialiased; font-kerning: normal; }
 .account-nav a, .account-nav button { border-radius: 6px; padding: 7px 10px; }
 .account-nav a:hover, .account-nav button:hover { background: #ffffff09; }
 .account-welcome { background: var(--editor-bg); }
-.welcome-inner { width: min(100%,400px); border: 1px solid var(--editor-line); background: var(--editor-panel); padding: 30px; border-radius: 12px; box-shadow: none; }
-.welcome-inner h1 { color: var(--editor-text); font-size: 29px; letter-spacing: -.045em; }
+.welcome-inner { width: min(100%,400px); border: 0; background: transparent; padding: 24px; border-radius: 0; box-shadow: none; }
+.welcome-inner h1 { color: var(--editor-text); font-size: 30px; letter-spacing: -.035em; }
 .welcome-inner p { font-size: 13px; }
 .welcome-actions { gap: 7px; }
 .welcome-actions button, .welcome-discover { min-height: 41px; border-radius: 7px; }
@@ -24,9 +24,9 @@ body { -webkit-font-smoothing: antialiased; font-kerning: normal; }
 .editor-head > p:empty { display: none; }
 .editor-account { padding: 10px 0; margin: 10px 0 0; border-color: var(--editor-line); }
 .editor .discord-editor-shortcut:not([hidden]) { margin: 9px 0 14px; background: #ffffff04; border-color: var(--editor-line); }
-.editor-tabs { gap: 3px; padding: 4px; border: 1px solid var(--editor-line); border-radius: 8px; background: var(--editor-bg); margin: 12px 0 18px; }
+.editor-tabs { gap: 4px; padding: 0; border: 0; border-bottom: 1px solid var(--editor-line); border-radius: 0; background: transparent; margin: 12px 0 18px; }
 .editor-tabs button { min-height: 36px; border: 0; background: transparent; color: var(--editor-muted); border-radius: 5px; }
-.editor-tabs button[aria-pressed=true] { background: #303035; color: var(--editor-text); }
+.editor-tabs button[aria-pressed=true] { background: transparent; color: var(--editor-text); box-shadow: inset 0 -2px var(--editor-muted); border-radius: 0; }
 .editor label { color: var(--editor-text); font-size: 12px; font-weight: 500; margin: 13px 0; gap: 6px; }
 .editor input:not([type=checkbox]):not([type=range]), .editor textarea, .editor select,
 .account-dialog input:not([type=checkbox]), .account-dialog textarea, .account-dialog select {
@@ -40,14 +40,14 @@ body { -webkit-font-smoothing: antialiased; font-kerning: normal; }
 .editor .editor-save { border-color: var(--editor-line); background: var(--editor-panel); padding-top: 12px; }
 .editor .primary, .account-dialog .primary { background: #eeeef0; color: #151517; border: 0; }
 .editor .primary:hover, .account-dialog .primary:hover { background: #d7d7dc; }
-.account-dialog { background: var(--editor-panel); border: 1px solid var(--editor-line); border-radius: 12px; padding: 22px; box-shadow: 0 20px 60px #0004; }
+.account-dialog { background: var(--editor-panel); border: 1px solid var(--editor-line); border-radius: 9px; padding: 22px; box-shadow: none; }
 .account-dialog::backdrop { background: #0009; }
 .account-dialog h2 { font-size: 23px; letter-spacing: -.035em; }
 .account-dialog label { font-size: 12px; }
 #featureDialog { width: min(100% - 24px,560px); }
 .feature-tabs { display: flex; gap: 5px; padding-bottom: 12px; border-bottom: 1px solid var(--editor-line); }
 .feature-tabs button { background: transparent; border-color: transparent; min-height: 34px; }
-.feature-tabs button[aria-pressed=true] { background: #303035; color: var(--editor-text); }
+.feature-tabs button[aria-pressed=true] { background: transparent; color: var(--editor-text); box-shadow: inset 0 -2px var(--editor-muted); border-radius: 0; }
 .feature-tabs button:hover { border-color: var(--editor-line); }
 .feature-row { padding: 12px 0; border-color: var(--editor-line); }
 #featureContent { min-width: 0; }

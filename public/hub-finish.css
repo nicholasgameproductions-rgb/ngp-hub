@@ -1,6 +1,6 @@
 /* NGP.lol — shared layout */
 :root {
-  --ui-radius: 10px;
+  --ui-radius: 7px;
   --ui-edge: color-mix(in srgb, var(--line) 82%, transparent);
   --ui-hover: color-mix(in srgb, var(--text) 6%, transparent);
 }
@@ -19,20 +19,21 @@ body:not([data-page=home]) header .nav { min-height: 64px; gap: 12px; }
 .nav .brand { font-size: 15px; white-space: nowrap; }
 body:not([data-page=home]) .navlinks { gap: 5px; }
 .navlinks a { padding: 9px 10px; border-radius: 6px; }
-.navlinks a:hover, .navlinks a[aria-current=page] { background: var(--ui-hover); color: var(--text); }
-.navlinks a[aria-current=page]::after { display: none; }
+.navlinks a:hover, .navlinks a[aria-current=page] { background: transparent; color: var(--text); }
+.navlinks a[aria-current=page]::after { display: block; height: 1px; bottom: 3px; }
 .status-strip { background: transparent; }
 .status-strip-inner { min-height: 32px; }
 body:not([data-page=home]) .section { padding-top: 36px; }
 body:not([data-page=home]) .sectionhead,
 body:not([data-page=home]) .music-heading { border-bottom: 0; padding-bottom: 0; margin-bottom: 24px; }
-.sectionhead h2, .music-heading h2, .game-heading h2 { font-size: 30px; font-weight: 650; letter-spacing: -.045em; line-height: 1.16; }
+.sectionhead h2, .music-heading h2, .game-heading h2 { font-size: 27px; font-weight: 620; letter-spacing: -.035em; line-height: 1.16; }
 .sectionhead .sub, .music-heading .sub, .game-heading .sub { font-size: 13px; margin-top: 5px; }
 .panel, .library-main, .library-side, .tool-sidebar, .game-shell, .cards .card {
   border: 1px solid var(--ui-edge); border-radius: var(--ui-radius); box-shadow: none;
 }
 .panel { padding: 20px; }
-.cards { gap: 12px; }
+.cards { gap: 0; }
+.cards .card { border: 0; border-bottom: 1px solid var(--ui-edge); border-radius: 0; background: transparent; }
 .library-layout, .toolsgrid, .servergrid { gap: 14px; }
 .library-main, .library-side { min-width: 0; }
 .library-toolbar { gap: 8px; }
@@ -57,60 +58,101 @@ body:not([data-page=home]) .music-heading { border-bottom: 0; padding-bottom: 0;
 .dock-icon { border-radius: 7px; }
 .dock-controls .btn { border-radius: 6px; }
 
-/* Personal page */
-body[data-page=home] .landing { padding: 62px 0 28px; }
-body[data-page=home] .home-stage { width: min(100%, 530px); max-width: 530px; }
+/* Home */
+body[data-page=home] .landing {
+  padding: 64px 0 32px;
+  min-height: 100svh;
+}
+body[data-page=home] .home-stage {
+  width: min(100%, 460px);
+  max-width: 460px;
+}
 body[data-page=home] .profile-card {
-  padding: 27px 30px 17px;
-  border-radius: 16px;
-  border-color: color-mix(in srgb, var(--line) 68%, transparent);
-  background: color-mix(in srgb, var(--panel) 94%, transparent);
-  box-shadow: 0 14px 48px #0002;
+  padding: 20px 18px 12px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
-body[data-page=home] .profile-card .avatar-ring { width: 90px; height: 90px; margin-bottom: 12px; }
-body[data-page=home] .profile-card .home-name { font-size: 39px; font-weight: 620; letter-spacing: -.05em; }
-body[data-page=home] .profile-card .profile-symbols { margin: 8px 0 7px; gap: 3px; }
-body[data-page=home] .profile-card .profile-description { font-size: 14px; line-height: 1.5; }
-body[data-page=home] .profile-card .maya-line { margin-top: 7px; font-size: 13px; }
-body[data-page=home] .profile-card .profile-location { margin-top: 8px; font-size: 11px; color: var(--muted); }
+body[data-page=home] .profile-card .avatar-ring {
+  width: 92px;
+  height: 92px;
+  margin-bottom: 15px;
+}
+body[data-page=home] .profile-card .home-name {
+  font-size: 37px;
+  font-weight: 650;
+  letter-spacing: -.045em;
+}
+body[data-page=home] .profile-card .profile-symbols { margin: 6px 0; gap: 2px; }
+body[data-page=home] .profile-card .profile-description { font-size: 14px; line-height: 1.6; }
+body[data-page=home] .profile-card .maya-line { margin-top: 5px; font-size: 13px; }
+body[data-page=home] .profile-card .profile-location { margin-top: 9px; font-size: 11px; }
+
+body[data-page=home] .profile-card .profile-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px 17px;
+  margin: 20px 0 17px;
+}
+body[data-page=home] .profile-card .profile-nav a {
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+body[data-page=home] .profile-card .profile-nav a.home-profiles { color: var(--text); }
+body[data-page=home] .profile-card .profile-nav a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 body[data-page=home] .profile-card .discord-presence-card {
-  margin: 18px 0 0; padding: 11px 12px; border-radius: 9px;
-  background: color-mix(in srgb, var(--soft) 60%, transparent); border-color: var(--ui-edge);
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--ui-edge);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
 }
-.discord-profile-identity { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
-.discord-profile-identity img { width: 36px; height: 36px; flex: none; border-radius: 50%; object-fit: cover; }
+.discord-profile-identity { display: flex; align-items: center; gap: 10px; margin-top: 7px; }
+.discord-profile-identity img { width: 34px; height: 34px; flex: none; object-fit: cover; border-radius: 50%; }
 .discord-profile-identity .discord-presence-body { display: grid !important; gap: 2px !important; flex: 1; min-width: 0; margin: 0 !important; }
-.discord-profile-identity a { margin-left: auto; color: var(--muted); text-decoration: none; font-size: 16px; }
+.discord-profile-identity a { color: var(--muted); text-decoration: none; font-size: 16px; }
 .discord-profile-identity [hidden] { display: none !important; }
-body[data-page=home] .profile-card .home-listen { margin: 16px 0 9px; padding: 12px 0 6px; }
+
+body[data-page=home] .profile-card .home-listen {
+  margin: 10px 0 0;
+  padding: 12px;
+  border: 1px solid var(--ui-edge);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+}
 body[data-page=home] .profile-card .home-now { gap: 8px; }
 .home-now-meta { min-width: 0; }
 .home-now-meta a { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 body[data-page=home] .profile-card .home-now #homePlay { width: 34px; min-width: 34px; height: 34px; border-radius: 50%; }
-body[data-page=home] .profile-card .home-seek { gap: 8px; margin-top: 8px; }
-body[data-page=home] .profile-card .listening-panel { margin: 6px 0; }
-body[data-page=home] .profile-card .profile-nav {
-  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 15px 0 10px;
+body[data-page=home] .profile-card .home-seek { gap: 8px; margin-top: 7px; }
+body[data-page=home] .profile-card .listening-panel { margin: 6px 0 12px; border-top: 0; padding: 0 2px; }
+body[data-page=home] .profile-card .community-links {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 13px; margin: 10px 0;
 }
-body[data-page=home] .profile-card .profile-nav a {
-  padding: 9px 5px; border: 1px solid var(--ui-edge); border-radius: 7px;
-  background: transparent; color: var(--text); font-size: 12px; font-weight: 500;
-  text-decoration: none;
-}
-body[data-page=home] .profile-card .profile-nav a:hover { background: var(--ui-hover); border-color: var(--muted); text-decoration: none; }
-body[data-page=home] .profile-card .community-links { display: flex; gap: 4px 12px; justify-content: center; }
 body[data-page=home] .community-links button, body[data-page=home] .community-links a {
-  border: 0; background: none; padding: 5px 2px; font-size: 12px; color: var(--muted);
+  padding: 5px 0; border: 0; background: transparent; color: var(--muted); font-size: 12px;
 }
-body[data-page=home] .community-links .profile-create-link { color: var(--text); font-weight: 600; }
+body[data-page=home] .community-links button:hover, body[data-page=home] .community-links a:hover { color: var(--text); }
 body[data-page=home] .community-links .discord-counts { font-size: 10px; }
-body[data-page=home] .profile-card .profile-quick { gap: 3px 13px; margin: 5px 0; font-size: 11px; }
-body[data-page=home] .profile-card .profile-foot { padding-top: 12px; margin-top: 10px; gap: 5px 11px; font-size: 10px; }
-body[data-page=home] .profile-drawer[open] { background: var(--panel); border-radius: 10px; box-shadow: none; }
-.profile-corner .profile-icon { width: 38px; height: 38px; border-radius: 8px; }
-.enter-inner .entry-avatar { width: 80px; height: 80px; }
-.enter-inner .entry-name { font-size: 34px; font-weight: 620; }
-.enter-inner .entry-action { text-transform: none; letter-spacing: 0; font-size: 13px; }
+body[data-page=home] .profile-card .profile-foot {
+  margin-top: 9px; padding-top: 10px; gap: 4px 11px;
+  border-top: 1px solid var(--ui-edge); font-size: 11px;
+}
+body[data-page=home] .profile-drawer[open] { padding: 12px 14px; border: 1px solid var(--ui-edge); background: var(--panel); border-radius: 8px; }
+body[data-page=home] .profile-drawer > summary { font-size: 11px; }
+.profile-corner .profile-icon { width: 38px; height: 38px; border-radius: 6px; }
+.enter-inner .entry-avatar { width: 80px; height: 80px; border: 0; padding: 0; }
+.enter-inner .entry-name { font-size: 34px; font-weight: 600; }
+.enter-inner .entry-action { font-size: 13px; letter-spacing: 0; text-transform: none; }
 
 @media (max-width: 1050px) {
   body:not([data-page=home]) header .nav { gap: 6px; }
@@ -118,11 +160,11 @@ body[data-page=home] .profile-drawer[open] { background: var(--panel); border-ra
 }
 @media (max-width: 700px) {
   body[data-page=home] .landing { padding: 64px 0 20px; }
-  body[data-page=home] .profile-card { padding: 22px 17px 14px; border-radius: 12px; }
+  body[data-page=home] .profile-card { padding: 12px 12px 10px; }
   body[data-page=home] .profile-card .avatar-ring { width: 76px; height: 76px; }
   body[data-page=home] .profile-card .home-name { font-size: 33px; }
-  body[data-page=home] .profile-card .profile-nav { gap: 5px; }
-  body[data-page=home] .profile-card .profile-nav a { font-size: 12px; padding: 10px 3px; }
+  body[data-page=home] .profile-card .profile-nav { gap: 3px 14px; }
+  body[data-page=home] .profile-card .profile-nav a { font-size: 13px; padding: 6px 0; }
   body:not([data-page=home]) .section { padding-top: 22px; }
   body:not([data-page=home]) header .nav { min-height: 52px; }
   .sectionhead h2, .music-heading h2, .game-heading h2 { font-size: 25px; }

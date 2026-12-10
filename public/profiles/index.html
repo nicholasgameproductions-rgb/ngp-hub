@@ -9,14 +9,14 @@
 <link rel="icon" href="/nicholasgp-avatar.png">
 <link rel="stylesheet" href="/weather.css?v=319">
 <link rel="stylesheet" href="/profile-pages.css?v=20">
-<link rel="stylesheet" href="/profile-finish.css?v=1">
+<link rel="stylesheet" href="/profile-finish.css?v=2">
 </head>
 <body data-page="profiles">
 <header class="profile-top"><a class="profile-brand" href="/"><img src="/nicholasgp-avatar.png" alt="" width="26" height="26"><span>NGP.lol</span></a><span class="profile-crumb">/ <a href="/profiles/">Profiles</a></span><div class="account-nav"><a href="/profiles/" id="accountHome">Dashboard</a><a href="/profiles/" id="publicProfileLink" hidden>View profile</a><button id="accountOpen" type="button">Log in</button><button id="discoverOpen" type="button">Explore</button><button id="socialSettings" type="button" hidden>Account</button><button id="logout" type="button" hidden>Log out</button></div></header>
-<section id="accountWelcome" class="account-welcome" aria-labelledby="welcomeTitle"><div class="welcome-inner"><h1 id="welcomeTitle">NGP Profiles</h1><p>Links, music, socials.</p><div class="welcome-actions"><button id="welcomeRegister" class="primary" type="button">Create account</button><button id="welcomeLogin" type="button">Sign in</button></div><form id="findProfile" class="find-profile"><label for="findUsername">Find a profile</label><div><input id="findUsername" placeholder="username" minlength="3" maxlength="24" required autocapitalize="none" spellcheck="false"><button type="submit">Open</button></div><p id="findStatus" role="status"></p></form><p id="startupStatus" class="startup-status" role="status">Connecting…</p><noscript><p>Enable JavaScript to manage your profile.</p></noscript><button type="button" class="welcome-discover" id="discoverWelcome">Explore profiles</button><a class="welcome-back" href="/">Back to NGP.lol</a></div></section>
+<section id="accountWelcome" class="account-welcome" aria-labelledby="welcomeTitle"><div class="welcome-inner"><h1 id="welcomeTitle">profiles</h1><p>your own page on NGP.lol.</p><div class="welcome-actions"><button id="welcomeRegister" class="primary" type="button">Create account</button><button id="welcomeLogin" type="button">Sign in</button></div><form id="findProfile" class="find-profile"><label for="findUsername">Find profile</label><div><input id="findUsername" placeholder="username" minlength="3" maxlength="24" required autocapitalize="none" spellcheck="false"><button type="submit">Open</button></div><p id="findStatus" role="status"></p></form><p id="startupStatus" class="startup-status" role="status">Connecting…</p><noscript><p>Enable JavaScript to manage your profile.</p></noscript><button type="button" class="welcome-discover" id="discoverWelcome">Explore</button><a class="welcome-back" href="/">Back to NGP.lol</a></div></section>
 <main class="profile-workspace" hidden>
   <section class="preview" aria-label="Public profile">
-    <div class="preview-toolbar" id="previewTag" hidden><span>Live preview</span><div role="group" aria-label="Preview size"><button type="button" id="desktopPreview" aria-pressed="true" title="Desktop preview">Desktop</button><button type="button" id="mobilePreview" aria-pressed="false" title="Mobile preview">Mobile</button></div></div>
+    <div class="preview-toolbar" id="previewTag" hidden><span>Preview</span><div role="group" aria-label="Preview size"><button type="button" id="desktopPreview" aria-pressed="true" title="Desktop preview">Desktop</button><button type="button" id="mobilePreview" aria-pressed="false" title="Mobile preview">Mobile</button></div></div>
     <div id="wallpaper" class="wallpaper"></div>
     <article id="card" class="user-card" data-layout="glass">
       <img id="avatarPreview" class="user-avatar" alt="" hidden>
@@ -37,7 +37,7 @@
     </article>
   </section>
   <section id="editor" class="editor" hidden aria-labelledby="editorTitle"><div class="editor-head">
-    <h2 id="editorTitle">Create your profile</h2>
+    <h2 id="editorTitle">Create profile</h2>
     <p class="muted"></p><div class="editor-account" id="editorAccount" hidden><div><span id="editorHandle"></span><small id="editorViewCount">Views —</small></div><button type="button" id="editorCopy">Copy link</button></div><button type="button" id="editorDiscord" class="discord-editor-shortcut" hidden><span>Discord</span><small id="editorDiscordLabel">Connect your account</small><span aria-hidden="true">›</span></button>
     </div><div class="editor-tabs" role="group" aria-label="Profile editor sections"><button type="button" data-editor-tab="identity" aria-pressed="true">Profile</button><button type="button" data-editor-tab="links" aria-pressed="false">Links</button><button type="button" data-editor-tab="appearance" aria-pressed="false">Style</button><button type="button" data-editor-tab="music" aria-pressed="false">Music</button></div>
     <form id="profileForm" novalidate>
