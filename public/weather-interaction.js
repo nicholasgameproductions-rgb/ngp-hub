@@ -14,7 +14,7 @@ function easeWind(current, target, dt) {
   return current + (target - current) * (1 - Math.exp(-dt / 310));
 }
 
-// mouse = wind. move it faster and the snow gets bullied harder
+// Pointer position sets the wind; actual movement adds a brief, damped gust.
 function mouseImpulse(previous, next, dt) {
   return clamp((next - previous) / Math.max(8, dt) * .48, -1.15, 1.15);
 }
@@ -53,7 +53,7 @@ function step(p, dt, w, h, wind, rain) {
   return vx;
 }
 
-// snow near the mouse gets sent flying a lil more
+// A cursor gust acts on the whole field, with extra momentum near the pointer.
 function snowBreeze(p, dt, px, py, direction, kickX, kickY) {
   let local=0, dx=0, dy=0;
   if(px!==null && py!==null) {
@@ -115,7 +115,7 @@ function advanceRain(drop, dt, w, h, wind, gust, beat, random = Math.random) {
 
 function weatherPulse(energy, strength = 1) {
   const p = clamp(energy * strength, 0, 1);
-  // bro it's the quiet part why is the entire screen going absolutely insane
+  // Keep the quiet baseline restrained, then open up on actual hits.
   const hit = p * p;
   return {
     hit,
@@ -270,8 +270,8 @@ function drawRain(dt,light,fx) {
   }
   ctx.strokeStyle=light?'#607c9b':'#c7d9ee';
   ctx.lineCap='butt';
-  // ITS RAIN NOT SNOW IN DISGUISE
-  // i am NOT sacrificing 40 fps for rain
+  // Faint tails and bright, narrow heads create rain streaks, not floating dots.
+  // Batch both segments by depth; no per-particle gradients or shadows.
   for(let i=0;i<RAIN_PLANES.length;i++) {
     const plane=RAIN_PLANES[i];
     for(let segment=0;segment<2;segment++) {
@@ -289,7 +289,7 @@ function drawRain(dt,light,fx) {
       ctx.stroke();
     }
   }
-  // two fade levels. we are not rendering each raindrop's entire life story
+  // Quantize fading into two batches to avoid per-splash draw calls.
   ctx.lineWidth=.65;
   for(let phase=0;phase<2;phase++) {
     ctx.globalAlpha=phase===0?.30:.12;
@@ -387,14 +387,13 @@ function resetPointer(){pointer=null;pointerY=null;previousX=null;previousY=null
 document.addEventListener('pointerout',e=>{if(!e.relatedTarget)resetPointer();},{passive:true});
 window.addEventListener('blur',resetPointer);
 window.addEventListener('ngp:weather-test',()=>{if(allowed())testUntil=performance.now()+2600;});
-// if they asked for less motion, stop the actual snow too bro
 if(reducedMotion.addEventListener)reducedMotion.addEventListener('change',sync);
 else reducedMotion.addListener?.(sync);
+window.addEventListener('ngp:weather-reset',()=>{canvasFailed=false;sync();});
+window.addEventListener('focus',sync);
 window.addEventListener('resize',sync,{passive:true});
 document.addEventListener('visibilitychange',sync);
 window.addEventListener('pageshow',sync);
-window.addEventListener('focus',sync);
-window.addEventListener('ngp:weather-reset',()=>{canvasFailed=false;sync();});
 const observer=new MutationObserver(sync);
 observer.observe(root,{attributes:true,attributeFilter:['data-weather','data-snow-density','data-theme','data-weather-motion']});
 observer.observe(document.body,{attributes:true,attributeFilter:['data-page','data-game-active']});
