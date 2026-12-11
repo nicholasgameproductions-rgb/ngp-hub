@@ -138,25 +138,44 @@ function splashShape(age, life, layer) {
   };
 }
 
+// profiles don't ship the big html snowfield, make a backup here
+function fallbackField(kind,count){
+ if(layer.querySelector('.'+kind+'field'))return;
+ const field=document.createElement('div');
+ field.className=kind+'field';
+ for(let i=0;i<count;i++){
+  const part=document.createElement('span');
+  const rain=kind==='rain';
+  const duration=rain?.65+(i%7)*.09:13+(i%10);
+  part.className=rain?'drop':'snowfall';
+  const vars={x:(i*37.31)%100+'%',size:rain?'1px':(13+i%7)+'px',opacity:rain?.42:.82,duration:duration+'s',delay:-(i*1.73%duration)+'s',drift:(i%2?-18:22)+'px',length:(22+i%36)+'px'};
+  for(const [key,value] of Object.entries(vars))part.style.setProperty('--'+key,String(value));
+  if(rain){const streak=document.createElement('span');streak.className='rain-streak';part.append(streak);}
+  else part.textContent='❅';
+  field.append(part);
+ }
+ layer.append(field);
+}
+fallbackField('snow',24);
+fallbackField('rain',100);
 const canvas=document.createElement('canvas');
 canvas.className='weather-canvas';
 canvas.setAttribute('aria-hidden','true');
 let ctx;
-try { ctx=canvas.getContext('2d',{alpha:true}); } catch { return; }
-if(!ctx)return;
-layer.append(canvas);
+try { ctx=canvas.getContext('2d',{alpha:true}); } catch {}
+if(ctx)layer.append(canvas);
 
 let width=0,height=0,dpr=1,particles=[],drops=[],splashes=[];
 let mode='',wind=0,pointer=null,last=null,frame=0,bass=0,elapsed=0;
 let pointerY=null, pointerKick=0, pointerLift=0, previousX=null, previousY=null, lastPointer=0;
 let quality=1, frameAverage=16.7, lastTune=0;
 let sprite=null, spriteLight=null;
-let testUntil=0;
+let testUntil=0,canvasFailed=false;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const random=Math.random;
 
 function allowed() {
-  return !reducedMotion.matches && root.dataset.motion!=='off' && !document.hidden && root.dataset.weather!=='off' &&
+  return !reducedMotion.matches && !document.hidden && ['snow','rain'].includes(root.dataset.weather) &&
     !(document.body.dataset.page==='play' && document.body.dataset.gameActive==='true');
 }
 
@@ -211,6 +230,7 @@ function drawSnow(dt,light,fx) {
     sprite=document.createElement('canvas');
     sprite.width=sprite.height=64;
     const brush=sprite.getContext('2d');
+    if(!brush)throw Error('Snow sprite unavailable');
     brush.textAlign='center';brush.textBaseline='middle';
     brush.fillStyle=light?'#806475':'#e8d5de';
     brush.font='42px Arial,sans-serif';
@@ -307,14 +327,14 @@ function tick(now) {
       if(Math.abs(next-quality)>.01) {quality=next;configure();}
     }
   }
-  const reactive=!reducedMotion.matches && root.dataset.motion!=='off';
+  const reactive=!reducedMotion.matches;
   if(!reactive){resetPointer();wind=0;for(const p of particles){p.mouseVX=0;p.mouseVY=0;}}
   pointerKick*=Math.exp(-dt/390);
   pointerLift*=Math.exp(-dt/320);
   wind=easeWind(wind,pointer===null?0:windTarget(pointer,width),dt*3.4);
   const energy=reactive?(now<testUntil?Math.max(0,Math.sin((testUntil-now)*.012)**8):root.dataset.reactiveWeather==='true'?(window.ngpSiteMusic?.bass?.()||0):0):0;
   bass+=(clamp(energy,0,1)-bass)*(1-Math.exp(-dt/(energy>bass?7:115)));
-  draw(dt);
+  try{draw(dt);}catch{useFallback();return;}
   frame=requestAnimationFrame(tick);
 }
 
@@ -322,23 +342,31 @@ function stop() {
   if(frame)cancelAnimationFrame(frame);
   frame=0;last=null;resetPointer();wind=0;bass=0;frameAverage=16.7;
 }
+function useFallback(){
+  // better to have css snow than an invisible canvas lol
+  stop();
+  canvasFailed=true;
+  layer.removeAttribute('data-canvas-weather');
+}
 function sync() {
+  const mode=root.dataset.weather;
+  root.dataset.weatherState=reducedMotion.matches?'reduced':mode==='off'?'off':document.hidden?'paused':allowed()?'on':'paused';
   if(!allowed()) {
     stop();
     layer.removeAttribute('data-canvas-weather');
-    ctx.clearRect(0,0,width,height);
+    if(ctx)ctx.clearRect(0,0,width,height);
     return;
   }
-  resize();configure();
-  draw(0);
-  layer.dataset.canvasWeather='true';
-  if(!frame) {
-    frame=requestAnimationFrame(tick);
-  }
+  if(!ctx||canvasFailed)return;
+  try{
+    resize();configure();draw(0);
+    layer.dataset.canvasWeather='true';
+    if(!frame)frame=requestAnimationFrame(tick);
+  }catch{useFallback();}
 }
 
 window.addEventListener('pointermove',e=>{
-  if(e.pointerType==='touch'||!allowed()||reducedMotion.matches||root.dataset.motion==='off')return;
+  if(e.pointerType==='touch'||!allowed()||reducedMotion.matches)return;
   const now=performance.now();
   if(previousX!==null && now-lastPointer<150) {
     const dt=now-lastPointer;
@@ -350,7 +378,7 @@ window.addEventListener('pointermove',e=>{
 function resetPointer(){pointer=null;pointerY=null;previousX=null;previousY=null;pointerKick=0;pointerLift=0;lastPointer=0;}
 document.addEventListener('pointerout',e=>{if(!e.relatedTarget)resetPointer();},{passive:true});
 window.addEventListener('blur',resetPointer);
-window.addEventListener('ngp:weather-test',()=>{if(allowed()&&!reducedMotion.matches&&root.dataset.motion!=='off')testUntil=performance.now()+2600;});
+window.addEventListener('ngp:weather-test',()=>{if(allowed())testUntil=performance.now()+2600;});
 // if they asked for less motion, stop the actual snow too bro
 if(reducedMotion.addEventListener)reducedMotion.addEventListener('change',sync);
 else reducedMotion.addListener?.(sync);

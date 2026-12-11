@@ -59,7 +59,7 @@ body:not([data-page=home]) .music-heading { border-bottom: 0; padding-bottom: 0;
 .dock-controls .btn { border-radius: 6px; }
 
 /* home */
-body[data-page=home] > .ngp-weather { z-index: 0; }
+body[data-page=home] > .ngp-weather { z-index: 2; }
 body[data-page=home] main.wrap { position: relative; z-index: 1; }
 body[data-page=home] .landing {
   isolation: auto;
@@ -201,7 +201,7 @@ html[data-motion=off] body[data-page=home] .profile-card {
 }
 
 /* less weather here bc ppl actually need to read */
-body:not([data-page=home]) .ngp-weather { z-index: 0; opacity: .45; }
+body:not([data-page=home]) .ngp-weather { z-index: 2; opacity: .45; }
 body:not([data-page=home]) main.wrap { position: relative; z-index: 1; }
 body:not([data-page=home]) .panel { border-color: var(--ui-edge); }
 body[data-page=home] .profile-card .home-listen,

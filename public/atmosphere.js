@@ -46,6 +46,7 @@
   $('prefsDialog').addEventListener('toggle', showSignal);
   $('weatherReconnect').addEventListener('click', () => window.ngpSiteMusic?.resumeAnalyser?.());
   $('weatherTest').addEventListener('click', () => {
+    if(reduced.matches){signalLabel.textContent='System reduced motion is on';return;}
     if(root.dataset.weather==='off') {
       $('profileSnow').value='rain';
       $('profileSnow').dispatchEvent(new Event('change'));

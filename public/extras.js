@@ -29,8 +29,11 @@ if (weatherButton) {
   function weatherLabel() {
     const mode = $('profileSnow').value;
     weatherButton.dataset.mode = mode;
-    weatherButton.title = 'Weather: ' + mode + ' (click to change)';
-    weatherButton.setAttribute('aria-label', weatherButton.title);
+    const paused=reduced.matches;
+    weatherButton.title='Weather: '+mode+(paused?' (paused by system reduced motion)':' (click to change)');
+    weatherButton.setAttribute('aria-label',weatherButton.title);
+    $('weatherPreferenceNote').textContent=paused?'Weather is paused by your system’s reduced-motion setting.':mode==='off'?'Weather is off. Choose snow or rain.':'Weather is on.';
+  
   }
   weatherButton.addEventListener('click', () => {
     const modes = ['snow', 'rain', 'off'];
@@ -40,6 +43,8 @@ if (weatherButton) {
     weatherLabel();
   });
   $('profileSnow').addEventListener('change', weatherLabel);
+  if(reduced.addEventListener)reduced.addEventListener('change',weatherLabel);
+  else reduced.addListener?.(weatherLabel);
   $('resetPrefs').addEventListener('click', () => queueMicrotask(weatherLabel));
   weatherLabel();
 }
