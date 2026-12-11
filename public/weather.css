@@ -168,8 +168,8 @@ html[data-weather-paused=true] .ngp-weather .snowfall,html[data-weather-paused=t
 
 /* reduced motion means NO weather, not slightly slower weather */
 @media(prefers-reduced-motion:reduce) {
-  html .ngp-weather { display:none!important; }
-  html .ngp-weather .snowfall,html .ngp-weather .rain-streak,html .ngp-weather .drop::after {animation:none!important;}
+  html:not([data-weather-motion=on]) .ngp-weather { display:none!important; }
+  html:not([data-weather-motion=on]) .ngp-weather .snowfall,html:not([data-weather-motion=on]) .ngp-weather .rain-streak,html:not([data-weather-motion=on]) .ngp-weather .drop::after {animation:none!important;}
 }
 
 
@@ -206,3 +206,6 @@ html[data-weather-paused=true] .ngp-weather .snowfall,html[data-weather-paused=t
 .ngp-weather[data-canvas-weather=true] .snowfield,.ngp-weather[data-canvas-weather=true] .rainfield {
   display: none;
 }
+
+/* keep the fallback visible if canvas gives up */
+.ngp-weather .weather-canvas { z-index:1; }

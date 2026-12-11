@@ -46,19 +46,20 @@
   $('prefsDialog').addEventListener('toggle', showSignal);
   $('weatherReconnect').addEventListener('click', () => window.ngpSiteMusic?.resumeAnalyser?.());
   $('weatherTest').addEventListener('click', () => {
-    if(reduced.matches){signalLabel.textContent='System reduced motion is on';return;}
+    if(reduced.matches&&root.dataset.weatherMotion!=='on'){signalLabel.textContent='Choose Always animate weather first';return;}
     if(root.dataset.weather==='off') {
       $('profileSnow').value='rain';
       $('profileSnow').dispatchEvent(new Event('change'));
     }
     $('prefsDialog').close();
+    window.dispatchEvent(new Event('ngp:weather-reset'));
     window.dispatchEvent(new Event('ngp:weather-test'));
   });
 
   function syncWeather() {
     root.dataset.glass = glass.checked ? 'on' : 'off';
     // music weather is its own thing don't combine these again
-    root.dataset.reactiveWeather = String(reactive.checked && !reduced.matches);
+    root.dataset.reactiveWeather = String(reactive.checked && (!reduced.matches||root.dataset.weatherMotion==='on'));
   }
 
   // don't go idle while bro is literally typing
@@ -88,6 +89,7 @@
   for (const event of ['play', 'pause', 'ended']) audio.addEventListener(event, wake);
   reduced.addEventListener?.('change', () => { wake(); syncWeather(); });
   $('reduceFx').addEventListener('change', () => { wake(); syncWeather(); });
+  $('weatherMotion').addEventListener('change',syncWeather);
 
   // random page id. nobody needs your local filenames or listening history
   const id = globalThis.crypto?.randomUUID?.();

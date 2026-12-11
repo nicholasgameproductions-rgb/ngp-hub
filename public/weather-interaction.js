@@ -173,9 +173,10 @@ let sprite=null, spriteLight=null;
 let testUntil=0,canvasFailed=false;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const random=Math.random;
+try{root.dataset.weatherMotion=localStorage.getItem('ngp-weather-motion')==='on'?'on':'system';}catch{root.dataset.weatherMotion='system';}
 
 function allowed() {
-  return !reducedMotion.matches && !document.hidden && ['snow','rain'].includes(root.dataset.weather) &&
+  return (!reducedMotion.matches||root.dataset.weatherMotion==='on') && !document.hidden && ['snow','rain'].includes(root.dataset.weather) &&
     !(document.body.dataset.page==='play' && document.body.dataset.gameActive==='true');
 }
 
@@ -315,7 +316,7 @@ function draw(dt) {
 
 function tick(now) {
   frame=0;
-  if(!allowed()){stop();return;}
+  if(!allowed()){sync();return;}
   const raw=last===null?16.7:now-last;
   const dt=clamp(raw,0,80);
   last=now;elapsed+=dt;
@@ -327,12 +328,16 @@ function tick(now) {
       if(Math.abs(next-quality)>.01) {quality=next;configure();}
     }
   }
-  const reactive=!reducedMotion.matches;
-  if(!reactive){resetPointer();wind=0;for(const p of particles){p.mouseVX=0;p.mouseVY=0;}}
   pointerKick*=Math.exp(-dt/390);
   pointerLift*=Math.exp(-dt/320);
   wind=easeWind(wind,pointer===null?0:windTarget(pointer,width),dt*3.4);
-  const energy=reactive?(now<testUntil?Math.max(0,Math.sin((testUntil-now)*.012)**8):root.dataset.reactiveWeather==='true'?(window.ngpSiteMusic?.bass?.()||0):0):0;
+  // music shouldn't be able to kill the weather loop
+  let energy=0;
+  if(now<testUntil)energy=Math.max(0,Math.sin((testUntil-now)*.012)**8);
+  else if(root.dataset.reactiveWeather==='true'){
+    try{energy=Number(window.ngpSiteMusic?.bass?.())||0;}catch{}
+  }
+  if(!Number.isFinite(energy))energy=0;
   bass+=(clamp(energy,0,1)-bass)*(1-Math.exp(-dt/(energy>bass?7:115)));
   try{draw(dt);}catch{useFallback();return;}
   frame=requestAnimationFrame(tick);
@@ -347,26 +352,29 @@ function useFallback(){
   stop();
   canvasFailed=true;
   layer.removeAttribute('data-canvas-weather');
+  root.dataset.weatherRenderer='css';
 }
 function sync() {
   const mode=root.dataset.weather;
-  root.dataset.weatherState=reducedMotion.matches?'reduced':mode==='off'?'off':document.hidden?'paused':allowed()?'on':'paused';
+  root.dataset.weatherState=mode==='off'?'off':reducedMotion.matches&&root.dataset.weatherMotion!=='on'?'reduced':allowed()?'on':'paused';
   if(!allowed()) {
     stop();
     layer.removeAttribute('data-canvas-weather');
-    if(ctx)ctx.clearRect(0,0,width,height);
+    root.dataset.weatherRenderer='off';
+    if(ctx)try{ctx.clearRect(0,0,width,height);}catch{}
     return;
   }
-  if(!ctx||canvasFailed)return;
+  if(!ctx||canvasFailed){root.dataset.weatherRenderer='css';return;}
   try{
     resize();configure();draw(0);
     layer.dataset.canvasWeather='true';
+    root.dataset.weatherRenderer='canvas';
     if(!frame)frame=requestAnimationFrame(tick);
   }catch{useFallback();}
 }
 
 window.addEventListener('pointermove',e=>{
-  if(e.pointerType==='touch'||!allowed()||reducedMotion.matches)return;
+  if(e.pointerType==='touch'||!allowed())return;
   const now=performance.now();
   if(previousX!==null && now-lastPointer<150) {
     const dt=now-lastPointer;
@@ -385,8 +393,10 @@ else reducedMotion.addListener?.(sync);
 window.addEventListener('resize',sync,{passive:true});
 document.addEventListener('visibilitychange',sync);
 window.addEventListener('pageshow',sync);
+window.addEventListener('focus',sync);
+window.addEventListener('ngp:weather-reset',()=>{canvasFailed=false;sync();});
 const observer=new MutationObserver(sync);
-observer.observe(root,{attributes:true,attributeFilter:['data-weather','data-snow-density','data-theme','data-motion']});
+observer.observe(root,{attributes:true,attributeFilter:['data-weather','data-snow-density','data-theme','data-weather-motion']});
 observer.observe(document.body,{attributes:true,attributeFilter:['data-page','data-game-active']});
 sync();
 })();

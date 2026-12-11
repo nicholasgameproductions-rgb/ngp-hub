@@ -19,6 +19,13 @@ $('profileShowPlace').checked=read('ngp-profile-place',true)!==false;
 $('profileAnimate').checked=read('ngp-profile-animate',true)!==false;
 const typingImage=$('profileTyping'),typingFallback=$('profileTypingFallback');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const weatherMotion=$('weatherMotion');
+try{weatherMotion.value=localStorage.getItem('ngp-weather-motion')==='on'?'on':'system';}catch{}
+function applyWeatherMotion(){
+ html.dataset.weatherMotion=weatherMotion.value==='on'?'on':'system';
+ try{localStorage.setItem('ngp-weather-motion',html.dataset.weatherMotion);}catch{}
+}
+applyWeatherMotion();
 let typingReady=false;
 function updateTyping(){const enabled=$('profileAnimate').checked&&!$('reduceFx').checked&&!reduced.matches&&document.body.dataset.page==='home';if(enabled){const light=html.dataset.theme==='light';const url='https://ngp-typing-svg.nicholasgameproductions.workers.dev/api?lines=dev+%26+gamer%3Bcreating+NGP+Client%3Brunning+NicholasSMP&width=460&height=30&size=19&font=monospace&color='+(light?'79546A':'DCB6C9')+'&center=true&vCenter=true&duration=3200&pause=900&repeat=true';if(typingImage.getAttribute('src')!==url){typingReady=false;typingImage.src=url}}else{typingReady=false;typingImage.removeAttribute('src')}typingImage.hidden=!enabled||!typingReady;typingFallback.hidden=enabled&&typingReady}
 typingImage.onload=()=>{typingReady=true;updateTyping()};typingImage.onerror=()=>{typingReady=false;typingImage.hidden=true;typingFallback.hidden=false};
@@ -29,10 +36,10 @@ if (weatherButton) {
   function weatherLabel() {
     const mode = $('profileSnow').value;
     weatherButton.dataset.mode = mode;
-    const paused=reduced.matches;
+    const paused=reduced.matches&&weatherMotion.value!=='on';
     weatherButton.title='Weather: '+mode+(paused?' (paused by system reduced motion)':' (click to change)');
     weatherButton.setAttribute('aria-label',weatherButton.title);
-    $('weatherPreferenceNote').textContent=paused?'Weather is paused by your system’s reduced-motion setting.':mode==='off'?'Weather is off. Choose snow or rain.':'Weather is on.';
+    $('weatherPreferenceNote').textContent=mode==='off'?'Weather is off.':paused?'Your system has reduced motion enabled. Choose Always animate weather to enable it.':html.dataset.weatherRenderer==='css'?'Weather is using the basic renderer.':'Weather is on.';
   
   }
   weatherButton.addEventListener('click', () => {
@@ -43,6 +50,8 @@ if (weatherButton) {
     weatherLabel();
   });
   $('profileSnow').addEventListener('change', weatherLabel);
+  weatherMotion.addEventListener('change',()=>{applyWeatherMotion();weatherLabel();window.dispatchEvent(new Event('ngp:weather-reset'));});
+  new MutationObserver(weatherLabel).observe(html,{attributes:true,attributeFilter:['data-weather-renderer','data-weather-state']});
   if(reduced.addEventListener)reduced.addEventListener('change',weatherLabel);
   else reduced.addListener?.(weatherLabel);
   $('resetPrefs').addEventListener('click', () => queueMicrotask(weatherLabel));
@@ -68,7 +77,7 @@ function clock(){const d=new Date();$('localClock').textContent=$('showClock').c
 motion();profilePrefs();clock();setInterval(clock,15000);
 $('reduceFx').onchange=motion;$('showClock').onchange=()=>{store('ngp-show-clock',$('showClock').checked);clock()};
 $('startMusic').onchange=()=>{store('ngp-autoplay',$('startMusic').checked);try{sessionStorage.removeItem('ngp-sound-mode')}catch{}};
-$('resetPrefs').onclick=()=>{applyAppearance('graphite');$('profileSnow').value='snow';$('profileSnowDensity').value='low';$('profileShowPlace').checked=true;$('profileAnimate').checked=true;profilePrefs();$('reduceFx').checked=false;$('showClock').checked=true;$('startMusic').checked=true;motion();clock();store('ngp-show-clock',true);store('ngp-autoplay',true);try{sessionStorage.removeItem('ngp-sound-mode')}catch{}};
+$('resetPrefs').onclick=()=>{weatherMotion.value='system';applyWeatherMotion();applyAppearance('graphite');$('profileSnow').value='snow';$('profileSnowDensity').value='low';$('profileShowPlace').checked=true;$('profileAnimate').checked=true;profilePrefs();$('reduceFx').checked=false;$('showClock').checked=true;$('startMusic').checked=true;motion();clock();store('ngp-show-clock',true);store('ngp-autoplay',true);try{sessionStorage.removeItem('ngp-sound-mode')}catch{}};
 $('openPrefs').onclick=()=>dialog.showModal();$('closePrefs').onclick=()=>dialog.close();
 $('shareHome').onclick=async()=>{const url=location.origin+'/';try{if(navigator.share){await navigator.share({title:'nicholasgp / NGP',url});return}}catch(e){if(e?.name==='AbortError')return}copy(url)};
 const lab=$('labText');function stats(){const s=lab.value;$('labStats').textContent=Array.from(s).length+' characters · '+(s.trim()?s.trim().split(/\s+/u).length:0)+' words · '+(s?s.split(/\r?\n/).length:0)+' lines'}
