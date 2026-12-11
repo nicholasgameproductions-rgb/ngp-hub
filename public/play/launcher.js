@@ -15,7 +15,7 @@
   const enabled=$('javaBridge').checked;
   for(const link of links){
    const url=new URL(link.href);
-   if(enabled)url.searchParams.delete('java');else url.searchParams.set('java','0');
+   if(enabled)url.searchParams.set('java','1');else url.searchParams.delete('java');
    link.href=url.href;
   }
   try{localStorage.setItem('ngp-launch-java',enabled?'on':'off');}catch{}

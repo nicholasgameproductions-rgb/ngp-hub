@@ -21,11 +21,11 @@ test('Atmosphere controls and shared audio hooks are present', async () => {
   const player = await readFile(new URL('../public/music-player.js', import.meta.url), 'utf8');
   const weather = await readFile(new URL('../public/weather-interaction.js', import.meta.url), 'utf8');
   const atmosphere = await readFile(new URL('../public/atmosphere.js', import.meta.url), 'utf8');
-  for (const id of ['idleMode', 'reactiveWeather', 'shareListening', 'idleExit', 'homeListenerCount', 'musicListenerCount', 'homeListeningRows', 'musicListeningRows', 'listeningName', 'publishListeningName', 'visitCount']) {
+  for (const id of ['idleMode', 'shareListening', 'idleExit', 'homeListenerCount', 'musicListenerCount', 'homeListeningRows', 'musicListeningRows', 'listeningName', 'publishListeningName', 'visitCount']) {
     assert.ok(html.includes('id="' + id + '"'));
   }
-  assert.ok(player.includes('getByteFrequencyData'));
-  assert.ok(weather.includes('ngpSiteMusic?.bass?.()'));
+  assert.doesNotMatch(player,/getByteFrequencyData/);
+  assert.doesNotMatch(weather,/ngpSiteMusic|weatherPulse/);
   assert.ok(atmosphere.includes('60000'));
   assert.ok(atmosphere.includes('dialog[open]'));
   assert.ok(atmosphere.includes('share.checked'));

@@ -55,8 +55,8 @@ test('Play is a separate document with direct client links',async()=>{
  const play=await readFile(new URL('../public/play/index.html',import.meta.url),'utf8');
  assert.doesNotMatch(play,/<iframe|<audio|ngp-weather|enterScreen|music-player\.js/);
  assert.doesNotMatch(html,/id="clientFrame"|src="\/game\.js/);
- assert.match(play,/ngpclientfr\/files\/1_1UT12\/WASM\//);
- assert.match(play,/ngpclientfr\/files\/1_1UT13\/JS\//);
+ assert.match(play,/\/client\/wasm\//);
+ assert.match(play,/\/client\/js\//);
  const site=await readFile(new URL('../public/site.js',import.meta.url),'utf8');
  assert.ok(site.includes("if(p==='play'){location.assign('/play/'+search);return;}"));
 });

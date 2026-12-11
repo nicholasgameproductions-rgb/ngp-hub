@@ -10,12 +10,8 @@ function createFocusAudio(audio, doc, win) {
   if (!AudioContext) return { unlock() {}, sync() {} };
 
   audio.crossOrigin = 'anonymous';
-  let context, dry, wet, analyser, bins, attached = false, lastAway;
+  let context, dry, wet, attached = false, lastAway;
   let focused = doc.hasFocus();
-  let floor = 0, previous = 0, pulse = 0, lastSample = 0, lastBeat = -1;
-  let wave, spectrum, peak = .012, previousRaw = 0, averageRaw = 0, lastSignal = 0, lastFlux = 0;
-  let previousBands = new Float32Array(3);
-
   function away() {
     return doc.hidden || !focused;
   }
@@ -51,22 +47,8 @@ function createFocusAudio(audio, doc, win) {
     dry.gain.value = lastAway ? 0 : 1;
     wet.gain.value = lastAway ? 0.72 : 0;
     const source = context.createMediaElementSource(audio);
-    if (typeof context.createAnalyser === 'function') {
-      analyser = context.createAnalyser();
-      analyser.fftSize = 2048;
-      analyser.smoothingTimeConstant = 0.08;
-      analyser.minDecibels = -100;
-      analyser.maxDecibels = -5;
-      bins = new Uint8Array(analyser.frequencyBinCount);
-      wave = new Float32Array(analyser.fftSize);
-      spectrum = new Float32Array(analyser.frequencyBinCount);
-      source.connect(analyser);
-      analyser.connect(dry);
-      analyser.connect(filter);
-    } else {
-      source.connect(dry);
-      source.connect(filter);
-    }
+    source.connect(dry);
+    source.connect(filter);
     filter.connect(wet);
     dry.connect(context.destination);
     wet.connect(context.destination);
@@ -94,87 +76,9 @@ function createFocusAudio(audio, doc, win) {
   doc.addEventListener('pointerdown', unlock, true);
   doc.addEventListener('keydown', unlock, true);
   audio.addEventListener('playing', unlock);
-  // read the actual music not how far the song is in
-  // silence is NOT a beat bro
-  function bass() {
-    if (!analyser || context.state !== 'running' || audio.paused || audio.muted || audio.volume === 0) {
-      floor = previous = pulse = lastSample = previousRaw = averageRaw = 0;
-      peak = .012; lastBeat = -1; lastSignal = lastFlux = 0; previousBands.fill(0);
-      return 0;
-    }
-    const now = context.currentTime;
-    const dt = lastSample ? Math.max(0, Math.min(.15, now-lastSample)) : .025;
-    if(lastSample && dt < .012) return pulse;
-    lastSample = now;
-    const floatFFT = typeof analyser.getFloatFrequencyData === 'function';
-    if(floatFFT) analyser.getFloatFrequencyData(spectrum);
-    else analyser.getByteFrequencyData(bins);
-    const hz = (context.sampleRate || 48000) / analyser.fftSize;
-    // float dB bc the other one was clipping like crazy
-    // split the frequencies so the kick doesn't just disappear
-    // in songs with bass that never stops
-    const bands = [0,0,0], counts = [0,0,0];
-    let kick = 0;
-    for(let i=Math.max(1,Math.floor(25/hz));i<=Math.min(bins.length-1,Math.ceil(5500/hz));i++) {
-      const db = floatFFT ? spectrum[i] : -100 + 95*bins[i]/255;
-      const amplitude = Number.isFinite(db) && db > -100 ? Math.pow(10,db/20) : 0;
-      const band = i*hz<180 ? 0 : i*hz<1000 ? 1 : 2;
-      bands[band] += amplitude*amplitude;
-      counts[band]++;
-      if(band===0) kick=Math.max(kick,amplitude);
-    }
-    let flux=0;
-    for(let i=0;i<3;i++) {
-      bands[i]=Math.sqrt(bands[i]/Math.max(1,counts[i]));
-      flux+=Math.max(0,bands[i]-previousBands[i])*(i===0?1:i===1?.65:.4);
-      previousBands[i]=bands[i];
-    }
-    let rms=0;
-    if(typeof analyser.getFloatTimeDomainData === 'function') {
-      analyser.getFloatTimeDomainData(wave);
-      for(let i=0;i<wave.length;i+=4) rms += wave[i]*wave[i];
-      rms=Math.sqrt(rms/Math.ceil(wave.length/4));
-    }
-    const raw = bands[0]*.4 + kick*.27 + bands[1]*.15 + bands[2]*.06 + rms*.12;
-    lastFlux=flux;
-    if(raw>.000025)lastSignal=now;
-    if(raw < .000025) {
-      pulse *= Math.exp(-dt/.12);
-      previousRaw = previous = 0;
-      averageRaw *= Math.exp(-dt/.6);
-      return pulse < .01 ? 0 : pulse;
-    }
-    // detect the kick BEFORE normalizing
-    // otherwise the louder songs somehow do absolutely nothing
-    const rawRise = Math.max(0,raw-previousRaw);
-    const relativeRise = rawRise/Math.max(.000025,averageRaw);
-    const accent = Math.max(0,raw-averageRaw)/Math.max(.000025,averageRaw);
-    averageRaw += (raw-averageRaw)*(1-Math.exp(-dt/.48));
-    previousRaw = raw;
-    peak = Math.max(.00008, raw, peak*Math.exp(-dt/.9));
-    const normalized = Math.min(1, raw/peak);
-    floor += (normalized-floor)*(1-Math.exp(-dt/.45));
-    const rise = Math.max(0,normalized-previous);
-    previous = normalized;
-    const kickHit = relativeRise > .085 || (accent > .22 && relativeRise > .025) || rise > .055 || lastFlux > Math.max(.00004, averageRaw*.13);
-    if(kickHit && now-lastBeat>.12) {
-      pulse = 1;
-      lastBeat=now;
-    }
-    const base = Math.min(.58,normalized*.38+Math.max(0,normalized-floor)*.6);
-    pulse = Math.max(base,pulse*Math.exp(-dt/.21));
-    return Math.min(1,pulse);
-  }
-  audio.addEventListener('pause', () => bass());
-  return { unlock, sync, bass, ready: () => Boolean(attached && analyser && context.state === 'running'), hasSignal: () => Boolean(lastSignal && context.currentTime-lastSignal<1.5) };
+  return { unlock, sync };
 }
 const focusAudio = createFocusAudio(audio, document, window);
-// weather asks for the audio data when it needs it
-// no more random timer nonsense eating the input
-function weatherBeat() {
-  return focusAudio.bass?.() || 0;
-}
-
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const notify=t=>{try{toast(t)}catch{}};
@@ -314,7 +218,7 @@ function enter(sound){if(dismissed)return;dismiss();if(sound&&read('ngp-autoplay
 $('enterSound').onclick=()=>enter(true);$('enterQuiet').onclick=e=>{e.stopPropagation();enter(false)};
 gate.onclick=e=>{if(!e.target.closest('button'))enter(true)};
 document.addEventListener('keydown',e=>{if(gate.hidden)return;if(e.key==='Escape'){e.preventDefault();enter(false)}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('enterSound')?$('enterQuiet'):$('enterSound')).focus()}});
-window.ngpSiteMusic={bass:weatherBeat, reactiveReady:()=>focusAudio.ready?.()||false, reactiveSignal:()=>focusAudio.hasSignal?.()||false, resumeAnalyser:()=>focusAudio.unlock(), listeningTrack:()=>!audio.paused&&!audio.ended&&!audio.muted&&audio.volume>0&&audio.readyState>=2&&!tracks[index]?.local?tracks[index]?.id||null:null,suspendForGame(){pause(false);note('Site music paused while the game is open.');},gameClosed(){note('');}};
+window.ngpSiteMusic={listeningTrack:()=>!audio.paused&&!audio.ended&&!audio.muted&&audio.volume>0&&audio.readyState>=2&&!tracks[index]?.local?tracks[index]?.id||null:null,suspendForGame(){pause(false);note('Site music paused while the game is open.');},gameClosed(){note('');}};
 $('musicRate').value=String(audio.playbackRate);if(shuffle)shuffled();drawLibrary();drawNext();progress();
 // if click to enter shows up every time i switch tabs im gonna lose it
 reveal();

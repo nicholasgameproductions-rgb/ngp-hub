@@ -8,13 +8,14 @@ function exercise(code){
  function el(){return {dataset:{},children:[],style:{setProperty(){}},append(n){this.children.push(n)},setAttribute(){},removeAttribute(k){if(k==='data-canvas-weather')delete this.dataset.canvasWeather},querySelector(){return null},getContext(){return ctx}}}
  const root=el(),layer=el(),body=el();root.dataset={weather:'snow',theme:'dark',reactiveWeather:'true'};body.dataset.page='home';
  const document={documentElement:root,body,hidden:false,querySelector:()=>layer,createElement:el,addEventListener(k,f){events[k]=f}};
- const window={matchMedia:()=>reduced,addEventListener(k,f){events[k]=f},ngpSiteMusic:{bass(){throw Error('audio died')}}};
+ const window={matchMedia:()=>reduced,addEventListener(k,f){events[k]=f},get ngpSiteMusic(){throw Error('weather must not read music')}};
  class Observer{constructor(f){watch.push(f)}observe(){}}
  const raf=f=>{queue.set(++seq,f);return seq};
  const cancel=id=>queue.delete(id);
  new Function('document','window','localStorage','MutationObserver','innerWidth','innerHeight','devicePixelRatio','requestAnimationFrame','cancelAnimationFrame','performance',code)(document,window,{getItem:()=>null},Observer,1000,800,1,raf,cancel,{now:()=>clock});
  function step(n){for(let i=0;i<n;i++){clock+=16.7;const f=[...queue.values()];queue.clear();for(const cb of f)cb(clock)}}
  assert(root.dataset.weatherRenderer==='canvas','initial renderer');step(20);assert(calls>200&&queue.size===1,'snow loop');assert(coords[0][1]!==coords[12][1],'snow not moving');
+ const before=coords.at(-12)[0];events.pointermove({pointerType:'mouse',clientX:950,clientY:400});step(20);assert(coords.at(-12)[0]!==before,'mouse moves snow');
  root.dataset.weather='rain';watch[0]();step(30);assert(lines>100&&queue.size===1,'rain loop');
  reduced.matches=true;step(10);assert(queue.size===1&&root.dataset.weatherState==='on','system setting does not stop weather');
  root.dataset.weather='snow';watch[0]();step(10);assert(queue.size===1&&root.dataset.weatherState==='on','switch weather');

@@ -4,7 +4,6 @@
   const $ = id => document.getElementById(id);
   const audio = $('musicAudio');
   const idle = $('idleMode');
-  const reactive = $('reactiveWeather');
   const glass = $('glassWeather');
   const share = $('shareListening');
   const publicName = $('listeningName');
@@ -22,44 +21,11 @@
   };
   const prefs = [
     [idle, 'ngp-idle'],
-    [reactive, 'ngp-reactive-weather'],
     [glass, 'ngp-glass-weather'],
     [share, 'ngp-share-listening']
   ];
   for (const [input, key] of prefs) input.checked = read(key);
-
-  const meter = $('weatherSignal');
-  const signalLabel = $('weatherSignalLabel');
-  function showSignal() {
-    if (!$('prefsDialog').open) return;
-    const enabled = root.dataset.reactiveWeather === 'true';
-    const playing = !audio.paused && !audio.muted && audio.volume > 0;
-    const ready = window.ngpSiteMusic?.reactiveReady?.();
-    const signal = enabled && playing && ready && root.dataset.weather !== 'off'
-      ? window.ngpSiteMusic.bass() : 0;
-    meter.value = Math.max(0,Math.min(1,signal));
-    signalLabel.textContent = !reactive.checked ? 'Off' : !enabled ? 'System reduced motion is on' :
-      root.dataset.weather === 'off' ? 'Choose snow or rain' : !playing ? 'Play music to test' :
-      !ready ? 'Click reconnect audio' : !window.ngpSiteMusic?.reactiveSignal?.() ? 'No audio signal detected' : 'Receiving live audio';
-  }
-  setInterval(showSignal, 100);
-  $('prefsDialog').addEventListener('toggle', showSignal);
-  $('weatherReconnect').addEventListener('click', () => window.ngpSiteMusic?.resumeAnalyser?.());
-  $('weatherTest').addEventListener('click', () => {
-    if(root.dataset.weather==='off') {
-      $('profileSnow').value='rain';
-      $('profileSnow').dispatchEvent(new Event('change'));
-    }
-    $('prefsDialog').close();
-    window.dispatchEvent(new Event('ngp:weather-reset'));
-    window.dispatchEvent(new Event('ngp:weather-test'));
-  });
-
-  function syncWeather() {
-    root.dataset.glass = glass.checked ? 'on' : 'off';
-    // music weather is its own thing don't combine these again
-    root.dataset.reactiveWeather = String(reactive.checked);
-  }
+  function syncWeather(){root.dataset.glass=glass.checked?'on':'off';}
 
   // don't go idle while bro is literally typing
   let timer;
@@ -86,8 +52,8 @@
   window.addEventListener('ngp:route', wake);
   document.addEventListener('visibilitychange', wake);
   for (const event of ['play', 'pause', 'ended']) audio.addEventListener(event, wake);
-  reduced.addEventListener?.('change', () => { wake(); syncWeather(); });
-  $('reduceFx').addEventListener('change', () => { wake(); syncWeather(); });
+  reduced.addEventListener?.('change', wake);
+  $('reduceFx').addEventListener('change', wake);
 
   // random page id. nobody needs your local filenames or listening history
   const id = globalThis.crypto?.randomUUID?.();

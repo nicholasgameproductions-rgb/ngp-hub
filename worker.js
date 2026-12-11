@@ -88,10 +88,22 @@ function secureProfilePage(response){
  headers.set('Cache-Control','no-cache');
  return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }
+// keep the game on its original origin so standalone saves stay put
+export function clientLink(url){
+ if(url.pathname==='/client/')return url.origin+'/play/'+url.search;
+ const path=url.pathname.replace(/\/+$/,'');
+ const build=path==='/client/wasm'?'1_1UT12/WASM/':path==='/client/js'?'1_1UT13/JS/':null;
+ if(!build)return null;
+ return 'https://nicholasgameproductions-rgb.github.io/ngpclientfr/files/'+build+'?build=r20-world-height'+(url.searchParams.get('java')==='1'?'':'&java=0');
+}
 export default {
  scheduled(controller,env,ctx){ctx.waitUntil(tickDiscord(env));},
  async fetch(request,env,ctx){
  const url=new URL(request.url);
+ if(['GET','HEAD'].includes(request.method)){
+  const target=clientLink(url);
+  if(target)return Response.redirect(target,302);
+ }
  if(url.pathname==='/api/discord/health'&&request.method==='GET'){
   return Response.json(await discordGatewayHealth(env),{headers});
  }

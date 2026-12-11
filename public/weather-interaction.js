@@ -14,7 +14,7 @@ function easeWind(current, target, dt) {
   return current + (target - current) * (1 - Math.exp(-dt / 310));
 }
 
-// Pointer position sets the wind; actual movement adds a brief, damped gust.
+// move the mouse, move the weather
 function mouseImpulse(previous, next, dt) {
   return clamp((next - previous) / Math.max(8, dt) * .48, -1.15, 1.15);
 }
@@ -53,7 +53,7 @@ function step(p, dt, w, h, wind, rain) {
   return vx;
 }
 
-// A cursor gust acts on the whole field, with extra momentum near the pointer.
+// nearby snow gets pushed a lil harder
 function snowBreeze(p, dt, px, py, direction, kickX, kickY) {
   let local=0, dx=0, dy=0;
   if(px!==null && py!==null) {
@@ -62,7 +62,7 @@ function snowBreeze(p, dt, px, py, direction, kickX, kickY) {
     local=Math.max(0,1-distance/300)**2;
     if(distance>1){dx/=distance;dy/=distance;}else{dx=0;dy=0;}
   }
-  const targetX=direction*105+kickX*245+local*(kickX*260+dx*85);
+  const targetX=direction*140+kickX*300+local*(kickX*310+dx*100);
   const targetY=kickY*125+local*(kickY*155+dy*55);
   const blend=1-Math.exp(-dt/105);
   p.mouseVX=(p.mouseVX||0)+(targetX-(p.mouseVX||0))*blend;
@@ -92,9 +92,9 @@ function rainDrop(i, n, w, h, random = Math.random) {
   };
 }
 
-function advanceRain(drop, dt, w, h, wind, gust, beat, random = Math.random) {
+function advanceRain(drop, dt, w, h, wind, gust, random = Math.random) {
   const seconds = dt / 1000;
-  const speed = drop.speed * clamp(h / 800, .7, 1.35) * (1 + beat * .85);
+  const speed = drop.speed * clamp(h / 800, .7, 1.35);
   drop.vy = speed;
   drop.vx = speed * (.07 + clamp(wind,-1.4,1.4) * .57 + gust * (.045 + .02 * drop.layer));
   const previousY = drop.y;
@@ -111,22 +111,6 @@ function advanceRain(drop, dt, w, h, wind, gust, beat, random = Math.random) {
   drop.x = wrap(drop.x + drop.vx * seconds, w);
   drop.y = nextY;
   return null;
-}
-
-function weatherPulse(energy, strength = 1) {
-  const p = clamp(energy * strength, 0, 1);
-  // Keep the quiet baseline restrained, then open up on actual hits.
-  const hit = p * p;
-  return {
-    hit,
-    snowSpeed: 1 + hit * 4.2,
-    snowSize: 1 + hit * 1.25,
-    snowWind: hit * 1.5,
-    rainSpeed: hit,
-    rainLength: 1 + hit * .85,
-    rainWidth: 1 + hit * .18,
-    brightness: 1 + hit * 1.65
-  };
 }
 
 function splashShape(age, life, layer) {
@@ -166,11 +150,11 @@ try { ctx=canvas.getContext('2d',{alpha:true}); } catch {}
 if(ctx)layer.append(canvas);
 
 let width=0,height=0,dpr=1,particles=[],drops=[],splashes=[];
-let mode='',wind=0,pointer=null,last=null,frame=0,bass=0,elapsed=0;
+let mode='',wind=0,pointer=null,last=null,frame=0,elapsed=0;
 let pointerY=null, pointerKick=0, pointerLift=0, previousX=null, previousY=null, lastPointer=0;
 let quality=1, frameAverage=16.7, lastTune=0;
 let sprite=null, spriteLight=null;
-let testUntil=0,canvasFailed=false;
+let canvasFailed=false;
 const random=Math.random;
 
 function allowed() {
@@ -224,7 +208,7 @@ function configure() {
   }
 }
 
-function drawSnow(dt,light,fx) {
+function drawSnow(dt,light) {
   if(!sprite || spriteLight!==light) {
     sprite=document.createElement('canvas');
     sprite.width=sprite.height=64;
@@ -237,18 +221,17 @@ function drawSnow(dt,light,fx) {
     spriteLight=light;
   }
   for(const p of particles) {
-    const angle = Math.sin(p.phase + elapsed*.0012);
-    step(p,dt*fx.snowSpeed,width,height,angle*fx.snowWind,false);
+    step(p,dt,width,height,0,false);
     const breeze=snowBreeze(p,dt,pointer,pointerY,wind,pointerKick,pointerLift);
     p.x=wrap(p.x+breeze.x,width);
     p.y=clamp(p.y+breeze.y,-70,height+36);
-    ctx.globalAlpha=Math.min(.94,p.alpha*.87*fx.brightness);
-    const size=p.size*1.6*(1+(fx.snowSize-1)*.45);
+    ctx.globalAlpha=Math.min(.94,p.alpha*.87);
+    const size=p.size*1.6;
     ctx.drawImage(sprite,p.x-size/2,p.y-size/2,size,size);
   }
 }
 
-function drawRain(dt,light,fx) {
+function drawRain(dt,light) {
   const gust=Math.sin(elapsed*.0009)*.65+Math.sin(elapsed*.0027)*.35;
   const secs=dt/1000;
   for(let i=splashes.length-1;i>=0;i--) {
@@ -261,7 +244,7 @@ function drawRain(dt,light,fx) {
   }
   for(const drop of drops) {
     const influence=mouseWind(wind,pointerKick)+localWind(drop.x,drop.y,pointer,pointerY,pointerKick);
-    const impact=advanceRain(drop,dt*clamp(1+pointerLift*.14,.8,1.2),width,height,influence,gust,fx.rainSpeed);
+    const impact=advanceRain(drop,dt*clamp(1+pointerLift*.14,.8,1.2),width,height,influence,gust);
     if(impact && impact.layer>0 && impact.x>=0 && impact.x<=width && splashes.length<Math.round(18*quality)) {
       splashes.push({...impact,age:0,life:.28+random()*.17,spread:.75+random()*.5});
     }
@@ -273,12 +256,12 @@ function drawRain(dt,light,fx) {
   for(let i=0;i<RAIN_PLANES.length;i++) {
     const plane=RAIN_PLANES[i];
     for(let segment=0;segment<2;segment++) {
-      ctx.lineWidth=plane.width*fx.rainWidth*(segment===0?.68:1);
-      ctx.globalAlpha=Math.min(.8,plane.alpha*fx.brightness)*(segment===0?.34:1);
+      ctx.lineWidth=plane.width*(segment===0?.68:1);
+      ctx.globalAlpha=Math.min(.8,plane.alpha)*(segment===0?.34:1);
       ctx.beginPath();
       for(const drop of drops) {
         if(drop.layer!==i || drop.y<0 || drop.x<-85 || drop.x>width+85)continue;
-        const length=drop.length*fx.rainLength;
+        const length=drop.length;
         const dx=drop.vx/Math.max(1,drop.vy)*length;
         const from=segment===0?1:.43, to=segment===0?.43:0;
         ctx.moveTo(drop.x-dx*from,drop.y-length*from);
@@ -306,9 +289,8 @@ function drawRain(dt,light,fx) {
 function draw(dt) {
   ctx.clearRect(0,0,width,height);
   const light=root.dataset.theme==='light';
-  const fx=weatherPulse(bass,1.15);
-  if(mode==='rain')drawRain(dt,light,fx);
-  else drawSnow(dt,light,fx);
+  if(mode==='rain')drawRain(dt,light);
+  else drawSnow(dt,light);
   ctx.globalAlpha=1;
 }
 
@@ -329,21 +311,13 @@ function tick(now) {
   pointerKick*=Math.exp(-dt/390);
   pointerLift*=Math.exp(-dt/320);
   wind=easeWind(wind,pointer===null?0:windTarget(pointer,width),dt*3.4);
-  // music shouldn't be able to kill the weather loop
-  let energy=0;
-  if(now<testUntil)energy=Math.max(0,Math.sin((testUntil-now)*.012)**8);
-  else if(root.dataset.reactiveWeather==='true'){
-    try{energy=Number(window.ngpSiteMusic?.bass?.())||0;}catch{}
-  }
-  if(!Number.isFinite(energy))energy=0;
-  bass+=(clamp(energy,0,1)-bass)*(1-Math.exp(-dt/(energy>bass?7:115)));
   try{draw(dt);}catch{useFallback();return;}
   frame=requestAnimationFrame(tick);
 }
 
 function stop() {
   if(frame)cancelAnimationFrame(frame);
-  frame=0;last=null;resetPointer();wind=0;bass=0;frameAverage=16.7;
+  frame=0;last=null;resetPointer();wind=0;frameAverage=16.7;
 }
 function useFallback(){
   // better to have css snow than an invisible canvas lol
@@ -384,7 +358,6 @@ window.addEventListener('pointermove',e=>{
 function resetPointer(){pointer=null;pointerY=null;previousX=null;previousY=null;pointerKick=0;pointerLift=0;lastPointer=0;}
 document.addEventListener('pointerout',e=>{if(!e.relatedTarget)resetPointer();},{passive:true});
 window.addEventListener('blur',resetPointer);
-window.addEventListener('ngp:weather-test',()=>{if(allowed())testUntil=performance.now()+2600;});
 window.addEventListener('ngp:weather-reset',()=>{canvasFailed=false;sync();});
 window.addEventListener('focus',sync);
 window.addEventListener('resize',sync,{passive:true});

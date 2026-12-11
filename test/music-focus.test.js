@@ -97,27 +97,4 @@ test('Browsers without Web Audio retain ordinary playback', () => {
   assert.equal(f.audio.crossOrigin, undefined);
 });
 
-test('Bass response follows real FFT samples and stops when muted', () => {
-  const f = fixture();
-  let level = 0;
-  let ctx;
-  f.win.AudioContext = class extends f.win.AudioContext {
-    constructor() { super(); ctx = this; this.sampleRate = 48000; }
-    createAnalyser() {
-      return { frequencyBinCount: 1024, connect() {},
-        getByteFrequencyData(bins) { bins.fill(level); } };
-    }
-  };
-  const effect = make(f.audio, f.doc, f.win);
-  f.audio.fire('playing');
-  assert.equal(effect.bass(), 0);
-  level = 240;
-  ctx.currentTime += .016;
-  const peak = effect.bass();
-  assert.ok(peak > .25 && peak <= 1);
-  level = 0;
-  for (let i = 0; i < 50; i++) { ctx.currentTime += .016; effect.bass(); }
-  assert.ok(effect.bass() < peak);
-  f.audio.muted = true;
-  assert.equal(effect.bass(), 0);
-});
+test('Music no longer allocates a beat analyser',()=>{assert.doesNotMatch(code,/createAnalyser|weatherBeat/)});
