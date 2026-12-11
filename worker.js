@@ -158,6 +158,8 @@ export default {
  if(['GET','HEAD'].includes(request.method)){
   const target=clientLink(url);
   if(target)return Response.redirect(target,302);
+  // directory URLs need the trailing slash for relative game files
+  if(/^\/client\/files\/(?:1_1UT12\/WASM|1_1UT13\/JS)$/.test(url.pathname))return Response.redirect(url.origin+url.pathname+'/'+url.search,302);
   if(url.pathname.startsWith('/client/'))return serveClient(request,url);
  }
  if(url.pathname==='/api/discord/health'&&request.method==='GET'){

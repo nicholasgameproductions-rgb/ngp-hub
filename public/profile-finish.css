@@ -217,3 +217,12 @@ input[type=range][aria-disabled=true] { opacity:.6;cursor:not-allowed; }
 @media(prefers-reduced-motion:reduce) {
  .account-dialog *, .editor *, .account-welcome * { transition:none!important;animation:none!important; }
 }
+
+/* keep account controls usable even with the phone keyboard open */
+@media(max-width:540px){
+ .profile-top{flex-wrap:wrap;gap:8px}
+ .profile-top .account-nav{min-width:0;flex-wrap:wrap;gap:6px}
+ .account-dialog{max-height:calc(100dvh - 16px);overscroll-behavior:contain}
+ .account-dialog input:not([type=checkbox]),.editor textarea{font-size:16px}
+ .user-card{min-width:0;overflow-wrap:anywhere}
+}

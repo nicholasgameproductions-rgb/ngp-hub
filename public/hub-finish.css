@@ -257,3 +257,31 @@ input[type=range][aria-disabled=true]{opacity:.6;cursor:not-allowed}
 #profileEgg{display:block;width:100%;height:100%;border-radius:50%;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
 .profile-card .home-seek input,.seekrow input{min-height:24px}
 .volume-shell .volume-fold input{min-height:24px}
+
+/* smaller screens shouldn't have to fight the header */
+@media(max-width:900px){
+ body:not([data-page=home]) header .nav{flex-wrap:wrap;gap:7px;padding-block:8px}
+ body:not([data-page=home]) .navlinks{order:9;flex:0 0 100%;width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain;gap:9px;padding:0 0 3px;scrollbar-width:thin}
+ .navlinks a{flex:none;padding:10px 9px;min-height:38px}
+ .navlinks a[aria-current=page]::after{bottom:3px}
+ .nav .builder-link{margin-left:auto}
+ .status-strip-inner{min-width:0;gap:6px}
+ .status-strip-inner .status-right{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(max-width:460px){
+ .nav .brand{margin-right:auto}
+ .nav .builder-link{margin-left:0;font-size:11px;padding:7px 9px}
+ .nav #navVoice,.nav #quickSearch{font-size:11px}
+ .nav #quickSearch .search-word{display:none}
+ .nav .btn{min-height:34px}
+ .navlinks a{font-size:12px}
+ .status-strip .strip-updated{display:none}
+ body[data-page=home] .profile-card .profile-nav a{min-height:36px;display:inline-flex;align-items:center}
+}
+@supports(padding:max(0px)){
+ .music-dock{padding-bottom:env(safe-area-inset-bottom,0px)}
+}
+main:focus{outline:none}
+:where(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#commandMenu{max-height:calc(100dvh - 24px);overflow:auto}
+#commandResults{overscroll-behavior:contain}

@@ -103,6 +103,7 @@
     if (sending) { pending = true; return; }
     if (!id || location.protocol !== 'https:') { render(null); return; }
     const track = share.checked ? window.ngpSiteMusic?.listeningTrack?.() || null : null;
+    if(document.hidden&&!track&&!lastSent)return;
     const name = track && showName.checked ? publicName.value.trim().slice(0, 24) : '';
     const payload = track || lastSent ? { id, track, name } : { view: true };
     sending = true;

@@ -442,7 +442,7 @@ function restoreDraft(){
   if(d.owner&&d.owner!==account?.username)return;
   if(saved&&(!account||saved.slug!==account.username||d.profile.slug!==saved.slug))return;
   const p=d.profile;
-  for(const id of ['slug','name','bio','accent','color','layout','weather'])$(id).value=p[id]||$(id).value;
+  for(const id of ['slug','name','bio','accent','color','layout','weather'])if(typeof p[id]==='string')$(id).value=p[id];
   if(account)$('slug').value=account.username;
   avatar=p.avatar||'';background=p.background||'';songFields.forEach((id,i)=>$(id).value=p.songs?.[i]||'');
   $('linkFields').replaceChildren();for(const link of p.links||[])addLink(link.label,link.url,link.description||'',Boolean(link.featured));

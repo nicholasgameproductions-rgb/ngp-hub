@@ -31,7 +31,7 @@ if (weatherButton) {
     weatherButton.dataset.mode = mode;
     weatherButton.title='Weather: '+mode+' (click to change)';
     weatherButton.setAttribute('aria-label',weatherButton.title);
-    $('weatherPreferenceNote').textContent=mode==='off'?'Weather is off.':'Weather is on.';
+    $('weatherPreferenceNote').textContent=mode==='off'?'Weather is off.':html.dataset.weatherRenderer==='css'?'Weather is on (basic effects).':'Move your mouse to change the wind.';
   
   }
   weatherButton.addEventListener('click', () => {
@@ -43,8 +43,6 @@ if (weatherButton) {
   });
   $('profileSnow').addEventListener('change', weatherLabel);
   new MutationObserver(weatherLabel).observe(html,{attributes:true,attributeFilter:['data-weather-renderer','data-weather-state']});
-  if(reduced.addEventListener)reduced.addEventListener('change',weatherLabel);
-  else reduced.addListener?.(weatherLabel);
   $('resetPrefs').addEventListener('click', () => queueMicrotask(weatherLabel));
   weatherLabel();
 }
