@@ -1,0 +1,202 @@
+.ngp-weather {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  overflow: hidden;
+  display: block;
+  isolation: isolate;
+  user-select:none;
+}
+
+.ngp-weather .snowfield,.ngp-weather .rainfield {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  filter:brightness(var(--weather-brightness,1));
+}
+
+.ngp-weather .rainfield {
+  display: none;
+}
+
+.ngp-weather .snowfall {
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  color: #e8d5de;
+  font: 400 var(--size)/1 Arial,sans-serif;
+  opacity: var(--opacity);
+  animation: ngp-fall var(--duration) linear var(--delay) infinite;
+  will-change: transform;
+}
+
+.ngp-weather .snowfall:nth-child(n+13) {
+  display: none;
+}
+
+html[data-snow-density=high] .ngp-weather .snowfall {
+  display: block;
+}
+
+.ngp-weather .drop {
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  opacity: var(--opacity);
+}
+
+.ngp-weather .drop > .rain-streak {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--size);
+  height: var(--length);
+  background: linear-gradient(180deg,transparent,rgba(204,220,241,.75));
+  border-radius: 2px;
+  animation: ngp-rain-fall var(--duration) linear var(--delay) infinite;
+  will-change: transform;
+}
+
+.ngp-weather .drop::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: -6px;
+  width: 13px;
+  height: 4px;
+  border: 1px solid rgba(204,220,241,.6);
+  border-radius: 50%;
+  animation: ngp-rain-splash var(--duration) linear var(--delay) infinite;
+  will-change: transform,opacity;
+}
+
+.ngp-weather .drop:nth-child(n+81) {
+  display: none;
+}
+
+html[data-snow-density=high] .ngp-weather .drop {
+  display: block;
+}
+
+html[data-weather=rain] .ngp-weather .snowfield {
+  display: none;
+}
+
+html[data-weather=rain] .ngp-weather .rainfield {
+  display: block;
+}
+
+html[data-weather=off] .ngp-weather,body[data-page=play][data-game-active=true] .ngp-weather {
+  display: none;
+}
+
+html[data-theme=light] .ngp-weather .snowfall {
+  color: #806475;
+}
+
+html[data-theme=light] .ngp-weather .drop > .rain-streak {
+  background: linear-gradient(180deg,transparent,rgba(82,109,146,.8));
+}
+
+html[data-theme=light] .ngp-weather .drop::after {
+  border-color: rgba(82,109,146,.6);
+}
+
+@keyframes ngp-fall {
+  0% {
+    transform: translate3d(0,-25px,0);
+  }
+  50% {
+    transform: translate3d(var(--drift),50vh,0);
+  }
+  100% {
+    transform: translate3d(0,105vh,0);
+  }
+}
+
+@keyframes ngp-rain-fall {
+  0% {
+    transform: translate3d(0,-50px,0) rotate(var(--weather-tilt,0deg));
+    opacity: 1;
+  }
+  84% {
+    transform: translate3d(var(--weather-wind,0px),calc(100vh - 25px),0) rotate(var(--weather-tilt,0deg));
+    opacity: 1;
+  }
+  85%,100% {
+    transform: translate3d(var(--weather-wind,0px),105vh,0) rotate(var(--weather-tilt,0deg));
+    opacity: 0;
+  }
+}
+
+@keyframes ngp-rain-splash {
+  0%,83% {
+    opacity: 0;
+    transform: scale(.2);
+  }
+  85% {
+    opacity: .8;
+    transform: scale(.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+html[data-weather-paused=true] .ngp-weather .snowfall,html[data-weather-paused=true] .ngp-weather .drop > .rain-streak,html[data-weather-paused=true] .ngp-weather .drop::after {
+  animation-play-state: paused;
+}
+
+html[data-weather=snow] .ngp-weather .snowfall {
+  animation: ngp-fall var(--duration) linear var(--delay) infinite!important;
+}
+
+html[data-weather=rain] .ngp-weather .drop > .rain-streak {
+  animation: ngp-rain-fall var(--duration) linear var(--delay) infinite!important;
+}
+
+html[data-weather=rain] .ngp-weather .drop::after {
+  animation: ngp-rain-splash var(--duration) linear var(--delay) infinite!important;
+}
+
+html[data-weather-paused=true] .ngp-weather .snowfall,html[data-weather-paused=true] .ngp-weather .drop > .rain-streak,html[data-weather-paused=true] .ngp-weather .drop::after {
+  animation-play-state: paused!important;
+}
+
+/* reduced motion means NO weather, not slightly slower weather */
+@media(prefers-reduced-motion:reduce) {
+  html:not([data-weather-motion=on]) .ngp-weather { display:none!important; }
+  html:not([data-weather-motion=on]) .ngp-weather .snowfall,html:not([data-weather-motion=on]) .ngp-weather .rain-streak,html:not([data-weather-motion=on]) .ngp-weather .drop::after {animation:none!important;}
+}
+
+
+@media(max-width:650px) {
+  .ngp-weather .drop:nth-child(n+49) {
+    display: none;
+  }
+  html[data-snow-density=high] .ngp-weather .drop:nth-child(-n+72) {
+    display: block;
+  }
+  html[data-snow-density=high] .ngp-weather .drop:nth-child(n+73) {
+    display: none;
+  }
+}
+
+.ngp-weather .snowfall,.ngp-weather .drop {
+  pointer-events: none;
+  will-change: transform,translate;
+}
+
+
+.ngp-weather[data-paused=true] .snowfall,.ngp-weather[data-paused=true] .rain-streak,.ngp-weather[data-paused=true] .drop::after{animation-play-state:paused!important}
+/* these need to keep moving when only other animations are disabled */
+html[data-weather=snow] .ngp-weather .snowfall{animation:ngp-fall var(--duration) linear var(--delay) infinite!important}
+html[data-weather=rain] .ngp-weather .drop>.rain-streak{animation:ngp-rain-fall var(--duration) linear var(--delay) infinite!important}
+html[data-weather=rain] .ngp-weather .drop::after{animation:ngp-rain-splash var(--duration) linear var(--delay) infinite!important}
+.ngp-weather[data-paused=true] .snowfall,.ngp-weather[data-paused=true] .rain-streak,.ngp-weather[data-paused=true] .drop::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){html:not([data-weather-motion=on]) .ngp-weather{display:none!important}}

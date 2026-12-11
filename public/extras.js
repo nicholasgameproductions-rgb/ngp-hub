@@ -39,7 +39,7 @@ if (weatherButton) {
     const paused=reduced.matches&&weatherMotion.value!=='on';
     weatherButton.title='Weather: '+mode+(paused?' (paused by system reduced motion)':' (click to change)');
     weatherButton.setAttribute('aria-label',weatherButton.title);
-    $('weatherPreferenceNote').textContent=mode==='off'?'Weather is off.':paused?'Your system has reduced motion enabled. Choose Always animate weather to enable it.':html.dataset.weatherRenderer==='css'?'Weather is using the basic renderer.':'Weather is on.';
+    $('weatherPreferenceNote').textContent=mode==='off'?'Weather is off.':paused?'Your system has reduced motion enabled. Choose Always animate weather to enable it.':'Weather is on.';
   
   }
   weatherButton.addEventListener('click', () => {
