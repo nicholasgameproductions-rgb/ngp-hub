@@ -88,13 +88,68 @@ function secureProfilePage(response){
  headers.set('Cache-Control','no-cache');
  return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }
-// keep the game on its original origin so standalone saves stay put
+const clientOrigin='https://nicholasgameproductions-rgb.github.io';
+const clientPrefix='/ngpclientfr/';
+const clientRootFiles=new Set(['client-ui.css','controller.js','favicon.png','files.css','friends.js','hub-embed.js','java-bridge.js','java-setup.html','js-startup.js','loading-preview.png','logo.png','music.js','ngskin.png','presence-config.json','presence.js','server-directory-r17.json','server-directory.js','settings.js','shell.js','skin-patch.js','skin-tools.js','sound-preview.png','splashes-r20.txt','startup-assets.js','themes.js','wasm-screens.js','wasm-worlds.js','THIRD-PARTY-NOTICES.txt']);
 export function clientLink(url){
  if(url.pathname==='/client/')return url.origin+'/play/'+url.search;
  const path=url.pathname.replace(/\/+$/,'');
  const build=path==='/client/wasm'?'1_1UT12/WASM/':path==='/client/js'?'1_1UT13/JS/':null;
  if(!build)return null;
- return 'https://nicholasgameproductions-rgb.github.io/ngpclientfr/files/'+build+'?build=r20-world-height'+(url.searchParams.get('java')==='1'?'':'&java=0');
+ const target=new URL('/client/files/'+build,url.origin);
+ target.searchParams.set('build','r20-world-height');
+ if(url.searchParams.get('java')!=='1')target.searchParams.set('java','0');
+ return target.href;
+}
+export function clientAsset(url){
+ if(!url.pathname.startsWith('/client/'))return null;
+ const path=url.pathname.slice(8);
+ // only public game files, not the rest of the repository
+ if(!/^[a-zA-Z0-9_./-]+$/.test(path)||path.split('/').some(p=>p==='.'||p==='..'))return null;
+ const build=/^files\/(?:1_1UT12\/WASM|1_1UT13\/JS)\/(?:[a-zA-Z0-9_./-]*)$/.test(path);
+ const shared=/^(?:music|themes|lan)\/[a-zA-Z0-9_./-]+$/.test(path);
+ if(!build&&!shared&&!clientRootFiles.has(path))return null;
+ return new URL(clientPrefix+path+(build&&path.endsWith('/')?'index.html':'')+url.search,clientOrigin);
+}
+// stream the big chunks instead of putting 12MB buffers in worker memory
+export async function serveClient(request,url,fetcher=fetch){
+ let target=clientAsset(url);
+ if(!target)return new Response('Client asset not found',{status:404});
+ const requestHeaders=new Headers();
+ for(const name of ['accept','range','if-range','if-none-match','if-modified-since']){
+  const value=request.headers.get(name);
+  if(value)requestHeaders.set(name,value);
+ }
+ let upstream;
+ try{
+  for(let i=0;i<3;i++){
+   upstream=await fetcher(target.href,{method:request.method,headers:requestHeaders,redirect:'manual'});
+   if(![301,302,303,307,308].includes(upstream.status))break;
+   const location=upstream.headers.get('location');
+   if(!location)throw Error('Missing redirect');
+   const next=new URL(location,target);
+   if(next.origin!==clientOrigin||!next.pathname.startsWith(clientPrefix))throw Error('Unexpected asset redirect');
+   const local=new URL('/client/'+next.pathname.slice(clientPrefix.length)+next.search,url.origin);
+   if(!clientAsset(local))throw Error('Unexpected asset path');
+   target=next;
+  }
+  if([301,302,303,307,308].includes(upstream.status))throw Error('Too many asset redirects');
+ }catch{return new Response('NGP Client assets are temporarily unavailable. Try again.',{status:502,headers:{'Cache-Control':'no-store'}});}
+ if(!upstream.ok&&upstream.status!==304&&upstream.status!==416)return new Response('Client asset unavailable',{status:upstream.status,headers:{'Cache-Control':'no-store'}});
+ const out=new Headers();
+ for(const name of ['content-type','content-range','accept-ranges','etag','last-modified','cache-control','content-encoding','vary']){
+  const value=upstream.headers.get(name);
+  if(value)out.set(name,value);
+ }
+ const path=target.pathname;
+ if(/\.m?js$/.test(path))out.set('content-type','text/javascript; charset=utf-8');
+ else if(/\.wasm$/.test(path))out.set('content-type','application/wasm');
+ else if(/\.(?:epk|epw)\.\d+$/.test(path))out.set('content-type','application/octet-stream');
+ else if(/(?:\/|\.html)$/.test(path)){out.set('content-type','text/html; charset=utf-8');out.set('cache-control','no-cache');}
+ out.set('X-Content-Type-Options','nosniff');
+ out.set('Referrer-Policy','strict-origin-when-cross-origin');
+ // no upstream cookies or service worker scope headers
+ return new Response(request.method==='HEAD'||upstream.status===304?null:upstream.body,{status:upstream.status,headers:out});
 }
 export default {
  scheduled(controller,env,ctx){ctx.waitUntil(tickDiscord(env));},
@@ -103,6 +158,7 @@ export default {
  if(['GET','HEAD'].includes(request.method)){
   const target=clientLink(url);
   if(target)return Response.redirect(target,302);
+  if(url.pathname.startsWith('/client/'))return serveClient(request,url);
  }
  if(url.pathname==='/api/discord/health'&&request.method==='GET'){
   return Response.json(await discordGatewayHealth(env),{headers});

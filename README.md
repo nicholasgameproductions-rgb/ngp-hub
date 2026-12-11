@@ -21,3 +21,5 @@ Cloudflare Workers + SQLite Durable Objects. Discord presence runs on Cloudflare
 [setup](docs/setup.md) · [presence status](https://ngp-lol.nicholasgameproductions.workers.dev/api/discord/health)
 
 — nicholasgp
+
+The game is available at `https://nicholasgp.lol/client/`. WASM and JS run under the same domain with assets streamed from the client repository. Browser saves are origin-specific; use the original GitHub Pages client for old worlds.
