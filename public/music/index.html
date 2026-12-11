@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="/weather.css?v=331" id="ngp-weather-style">
     <link rel="stylesheet" href="/community.css?v=2">
     <link rel="stylesheet" href="/atmosphere.css?v=7">
-    <link rel="stylesheet" href="/hub-finish.css?v=11">
+    <link rel="stylesheet" href="/hub-finish.css?v=12">
   </head>
   <body data-page="music">
     <div class="hub-boot" id="hubBoot" role="status" aria-label="Loading NGP Hub" hidden>
@@ -71,6 +71,7 @@
         </div>
         <div class="home-stage">
           <div class="profile-card">
+            <div class="profile-main">
             <div class="profile-head">
               <div class="avatar-ring">
                 <img id="profileEgg" class="avatar" src="/nicholasgp-avatar.png" alt="nicholasgp" draggable="false" width="118" height="118" decoding="async">
@@ -96,8 +97,6 @@
               <a href="/projects/">projects</a>
               <a href="/tools/">tools</a>
             </nav>
-            <div class="home-builder"><div class="home-builder-copy"><strong>Make your own profile</strong><small>Custom links, themes and music.</small></div><a class="builder-link" href="/profiles/?create=1">create profile ↗</a></div>
-            <section class="discord-presence-card" data-discord-presence="home" hidden aria-label="Discord presence"><div class="discord-presence-heading"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.211.375-.445.865-.609 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.618-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.675 4.37a.07.07 0 0 0-.032.027C.533 9.045-.32 13.579.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.11 13.11 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.251-.192.371-.29a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.245.197.372.29a.077.077 0 0 1-.007.128 12.3 12.3 0 0 1-1.873.891.076.076 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .031-.056c.5-5.177-.838-9.673-3.549-13.66a.061.061 0 0 0-.031-.027zM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.212 0 2.176 1.095 2.157 2.419 0 1.334-.955 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.212 0 2.176 1.095 2.157 2.419 0 1.334-.945 2.419-2.157 2.419z"/></svg><strong>Discord</strong><span class="discord-live-state" data-discord-state></span></div><div class="discord-profile-identity"><img data-discord-avatar alt="" width="36" height="36" hidden><div class="discord-presence-body"><strong data-discord-name></strong><small data-discord-handle></small><span data-discord-activity></span><small data-discord-detail></small></div><a data-discord-profile href="#" target="_blank" rel="noopener noreferrer" hidden aria-label="Open Discord profile">↗</a></div></section>
             <div class="home-listen">
       <div class="listen-heading">
                 <span class="listen-label"><span class="home-status-dot" aria-hidden="true"></span><span id="homeListening">music</span></span><span class="listener-count" id="homeListenerCount">Checking…</span><span id="openingSequence" class="opening-sequence">shuffle</span><a href="/music/">playlist</a>
@@ -134,6 +133,23 @@
     </div>
             <details class="listening-panel"><summary>listening now</summary><div id="homeListeningRows"><p class="fine">Checking…</p></div></details>
             
+            </div>
+            <div class="profile-aside">
+            <section class="featured-sites" aria-labelledby="featuredTitle">
+              <div class="featured-heading"><h2 id="featuredTitle">my other sites</h2><a href="/projects/">all projects <svg class="featured-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              <a class="featured-link" href="https://math.nicholasgp.lol/" target="_blank" rel="noopener">
+                <span class="featured-icon math-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12a4 4 0 0 1 4 4l.5 5a3 3 0 0 1-5 2.5L15 15H9l-2.5 2.5a3 3 0 0 1-5-2.5l.5-5A4 4 0 0 1 6 6Z"/><path d="M6 11h4m-2-2v4m8-2h.01m3 2h.01"/></svg></span>
+                <span class="featured-copy"><strong>NGP Math</strong><small>Browser games. Definitely just math.</small><span class="featured-domain">math.nicholasgp.lol</span></span>
+                <svg class="featured-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+              </a>
+              <a class="featured-link" href="https://chat.nicholasgp.lol/" target="_blank" rel="noopener">
+                <span class="featured-icon chat-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H4l2-4a8 8 0 1 1 14-4Z"/><path d="M8 11h8m-8 3h5"/></svg></span>
+                <span class="featured-copy"><strong>NGP Connect</strong><small>Chat with friends and make communities.</small><span class="featured-domain">chat.nicholasgp.lol</span></span>
+                <svg class="featured-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+              </a>
+            </section>
+            <div class="home-builder"><div class="home-builder-copy"><strong>Make your own profile</strong><small>Custom links, themes and music.</small></div><a class="builder-link" href="/profiles/?create=1">create profile</a></div>
+            <section class="discord-presence-card" data-discord-presence="home" hidden aria-label="Discord presence"><div class="discord-presence-heading"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.211.375-.445.865-.609 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.618-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.675 4.37a.07.07 0 0 0-.032.027C.533 9.045-.32 13.579.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.11 13.11 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.251-.192.371-.29a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.245.197.372.29a.077.077 0 0 1-.007.128 12.3 12.3 0 0 1-1.873.891.076.076 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .031-.056c.5-5.177-.838-9.673-3.549-13.66a.061.061 0 0 0-.031-.027zM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.212 0 2.176 1.095 2.157 2.419 0 1.334-.955 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.212 0 2.176 1.095 2.157 2.419 0 1.334-.945 2.419-2.157 2.419z"/></svg><strong>Discord</strong><span class="discord-live-state" data-discord-state></span></div><div class="discord-profile-identity"><img data-discord-avatar alt="" width="36" height="36" hidden><div class="discord-presence-body"><strong data-discord-name></strong><small data-discord-handle></small><span data-discord-activity></span><small data-discord-detail></small></div><a data-discord-profile href="#" target="_blank" rel="noopener noreferrer" hidden aria-label="Open Discord profile">↗</a></div></section>
             <div class="community-links">
               <button type="button" id="openGuestbook">guestbook</button>
               <button type="button" id="openVoice">Voice</button>
@@ -142,6 +158,7 @@
               <a id="communityDiscord" href="https://discord.gg/hNwd7EcJH" target="_blank" rel="noopener">discord <span class="discord-counts" id="discordCounts">join the server</span></a>
             </div>
             
+            </div>
             <div class="profile-foot">
               <span class="live-browsing" id="liveVisitors">checking visitors…</span>
               <span class="visit-total" aria-label="Total site visits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><strong id="visitCount">…</strong> visits</span>
@@ -877,7 +894,7 @@ nicholasgp</textarea></label>
         <button id="enterSound" class="enter-button" type="button"><img class="entry-avatar" src="/nicholasgp-avatar.png" width="88" height="88" alt=""><span class="entry-name">nicholasgp</span><span class="entry-action">click to enter</span></button><button class="quiet-enter" id="enterQuiet" type="button">enter without music</button>
       </div>
     </div>
-    <script src="/site.js?v=313" defer></script>
+    <script src="/site.js?v=314" defer></script>
     <script src="/music-catalog.js?v=261" defer></script>
     <script src="/music-player.js?v=321" defer></script>
     <script src="/extras.js?v=315" defer></script>

@@ -60,20 +60,6 @@ for(const b of document.querySelectorAll('[data-tool]'))b.addEventListener('keyd
 
 
 document.querySelector('.personal-projects')?.append(...projects.filter(p=>p.name==='NGP Math'||p.name==='NGP Connect').map(p=>{const row=el('div','personal-row'),a=link('',p.links[0][1],'');a.append(el('strong','',p.name),el('small','',p.desc));row.append(a,link('open ↗',p.links[0][1],'personal-action'));return row}));
-document.querySelector('.profile-card .profile-nav')?.append(link('games','https://math.nicholasgp.lol/',''),link('chat','https://chat.nicholasgp.lol/',''));
-// Featured sites on the home profile, above the profile creator.
-const featuredAnchor=document.querySelector('.profile-card .home-builder');
-if(featuredAnchor){
-  for(const [name,description,action,url] of [
-    ['NGP Math','A collection of browser games. Occasionally math.','play games ↗','https://math.nicholasgp.lol/'],
-    ['NGP Connect','Chat with friends and make your own community.','open chat ↗','https://chat.nicholasgp.lol/']
-  ]){
-    const row=el('div','home-builder'),copy=el('div','home-builder-copy');
-    copy.append(el('strong','',name),el('small','',description));
-    row.append(copy,link(action,url,'builder-link'));
-    featuredAnchor.before(row);
-  }
-}
 const routeNames=['home','play','projects','server','music','tools','workspace','updates'];
 const routeTitles={home:'nicholasgp',play:'Play',projects:'Projects',server:'NicholasSMP',music:'Music',tools:'Developer tools',workspace:'Workspace',updates:'Updates'};
 function routeFor(url){const u=new URL(url,location.href);if(u.origin!==location.origin)return null;const p=u.pathname.replace(/^\/+|\/+$/g,'').replace(/(?:^|\/)index\.html$/,'').replace(/\/$/,'');return p===''?'home':routeNames.includes(p)?p:null}
