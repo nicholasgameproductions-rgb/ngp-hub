@@ -2,9 +2,9 @@
 
 my site. profiles, music, minecraft, and whatever i'm working on.
 
-[ngp.lol](https://ngp-lol.nicholasgameproductions.workers.dev/) / [profiles](https://ngp-lol.nicholasgameproductions.workers.dev/profiles/) / [discord](https://discord.gg/hNwd7EcJH)
+[site](https://nicholasgp.lol/) / [profiles](https://nicholasgp.lol/profiles/) / [discord](https://discord.gg/hNwd7EcJH)
 
-profiles have custom themes, songs, cursors, Discord sign-in, comments, friends and messages. the site also has NGP Client, NicholasSMP, my music library and a few tools.
+make a profile, add your music and links, sign in with discord or an ngp account. also home to NGP Client, NicholasSMP and my tools.
 
 ## dev
 

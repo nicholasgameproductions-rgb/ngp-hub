@@ -35,7 +35,7 @@ test('Discord login button stays visible even before the status API responds',as
  const js=await readFile(new URL('../public/profile-pages.js',import.meta.url),'utf8');
  assert.doesNotMatch(html.match(/<div id="discordLoginArea"[^>]*>/)[0],/\bhidden\b/);
  assert.match(js,/\$\('discordLoginArea'\)\.hidden=authMode==='recover';/);
- assert.match(js,/accountAPI\('discord\/start'/);
+ assert.ok(js.includes("accountAPI(provider+'/start',data)"));
 });
 
 test('Discord token and user requests reject redirects without following them',async()=>{
@@ -48,4 +48,13 @@ test('Discord token and user requests reject redirects without following them',a
   assert.deepEqual(await discordLoginIdentity(config,'abc',async()=>Response.json({error:providerError},{status:400})),{error:expected});
  }
  assert.deepEqual(await discordLoginIdentity(config,'abc',async()=>{throw Error('offline');}),{error:'token-network'});
+});
+
+test('Google and Discord share one authorization flow',async()=>{
+ const js=await readFile(new URL('../public/profile-pages.js',import.meta.url),'utf8');
+ assert.ok(js.includes("startOAuth('discord')"));
+ assert.ok(js.includes("startOAuth('google')"));
+ assert.ok(js.includes("accountAPI(provider+'/start',data)"));
+ assert.ok(js.includes("if(d.owner&&d.owner!==account?.username)return;"));
+ assert.ok(js.includes("if(authBusy||!authReady)return;"));
 });

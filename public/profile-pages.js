@@ -7,7 +7,8 @@ const slugPattern=/^[a-z0-9][a-z0-9_-]{2,23}$/,keyPattern=/^[a-f0-9]{64}$/;
 const pathUser=location.pathname.match(/^\/([a-z0-9][a-z0-9_-]{2,23})\/?$/i)?.[1];
 const requested=((pathUser&&pathUser.toLowerCase()!=='profiles'?pathUser:'')||new URLSearchParams(location.search).get('u')||'').toLowerCase();
 if(requested){document.body.classList.add('public-profile');$('accountWelcome').hidden=true;document.querySelector('.profile-workspace').hidden=false;$('namePreview').textContent='Loading profile…';$('handlePreview').textContent='@'+requested;$('initial').hidden=true;}
-let oauthBusy=false;
+let oauthBusy='',authReady=false;
+const authTitles={login:'Sign in',register:'Create account',recover:'Reset password',password:'Account settings'};
 let account=null,authVersion=0,authMode='login',authBusy=false,google={enabled:false,linked:false,pending:false},discordLogin={enabled:false,linked:false,pending:false},claimProvider='google';
 let saved=null,avatar='',background='',cursorImage='',playlist=[],index=0,busy=false,uploading=0;
 let context,analyser,bins,peak=.03,previous=0,pulse=0,sampleTime=0;
@@ -329,8 +330,24 @@ document.addEventListener('pointerdown',connectOnGesture);document.addEventListe
 $('enterQuietProfile').onclick=()=>{ audio.pause();$('profileEntry').hidden=true;$('shareProfile').focus({preventScroll:true}); };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('profileEntry').hidden)$('enterQuietProfile').click();});
 async function accountAPI(op,data){
- const r=await fetch('/api/account/'+op,{method:data===undefined?'GET':'POST',credentials:'same-origin',headers:data===undefined?{}:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data),cache:'no-store',...(data===undefined?{signal:AbortSignal.timeout(8000)}:{})});
- const result=await r.json();if(!r.ok)throw Error(result.error||'Account service unavailable');return result;
+ const options={credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(15000)};
+ if(data!==undefined){
+  options.method='POST';
+  options.headers={'Content-Type':'application/json'};
+  options.body=JSON.stringify(data);
+ }
+ let response;
+ try{response=await fetch('/api/account/'+op,options);}
+ catch{throw Error('Could not reach NGP. Try again.');}
+ const result=await response.json().catch(()=>null);
+ if(!response.ok||!result)throw Error(result?.error||'Account service unavailable. Try again.');
+ return result;
+}
+async function refreshProviders(){
+ const results=await Promise.allSettled([accountAPI('google/status'),accountAPI('discord/status')]);
+ if(results[0].status==='fulfilled')google=results[0].value;
+ if(results[1].status==='fulfilled')discordLogin=results[1].value;
+ googleControls();
 }
 function accountNav(){
  $('socialSettings').hidden=!account;document.dispatchEvent(new CustomEvent('ngp-account',{detail:{username:account?.username||null}}));
@@ -344,12 +361,10 @@ function accountNav(){
 }
 function openAuth(mode='login',username=''){
  if(authBusy)return;
- authMode=mode;$('authForm').hidden=false;$('recoveryCard').hidden=true;$('googleOnboarding').hidden=true;
- $('authTitle').textContent=mode==='register'?'Create account':mode==='recover'?'Reset password':mode==='password'?'Change password':'Log in';
- $('authSubmit').textContent=$('authTitle').textContent;
- $('authTitle').textContent=mode==='login'?'Sign in':$('authTitle').textContent;
- $('authSubmit').textContent=$('authTitle').textContent;
- $('authDescription').textContent=({login:'',register:'',recover:'Enter your recovery key and a new password.',password:''})[mode];
+ authMode=mode;$('accountDialog').setAttribute('aria-labelledby','authTitle');$('authForm').hidden=false;$('recoveryCard').hidden=true;$('googleOnboarding').hidden=true;
+ $('authTitle').textContent=authTitles[mode];
+ $('authSubmit').textContent=mode==='password'?'Change password':authTitles[mode];
+ $('authDescription').textContent=mode==='recover'?'Enter your recovery key and choose a new password.':mode==='password'?'Manage how you sign in.':'';
  $('accountDialog').dataset.mode=mode;
  $('loginTab').setAttribute('aria-pressed',String(mode==='login'));$('registerTab').setAttribute('aria-pressed',String(mode==='register'));
  $('backToLogin').hidden=mode!=='recover';$('passwordHint').hidden=mode==='login';$('legacyClaim').hidden=mode!=='register';$('legacyClaim').open=false;
@@ -383,7 +398,10 @@ function beginProfile(focus=true){
  if(focus)$('slug').focus({preventScroll:true});
 }
 async function afterAuth(){
- $('accountDialog').close();const providers=await Promise.allSettled([accountAPI('google/status'),accountAPI('discord/status')]);if(providers[0].status==='fulfilled')google=providers[0].value;if(providers[1].status==='fulfilled')discordLogin=providers[1].value;googleControls();$('recoveryOutput').value='';showWelcome(false);
+ $('accountDialog').close();
+ $('recoveryOutput').value='';
+ showWelcome(false);
+ void refreshProviders();
  if(account.hasProfile){if(saved?.slug===account.username){if($('editor').hidden)edit(false);return;}dirty=false;location.href='/profiles/';return;}
  if(saved&&saved.slug!==account.username){dirty=false;location.href='/profiles/';return;}
  $('slug').value=account.username;$('slug').readOnly=true;$('publish').textContent='Publish profile';$('editorIntro').textContent='Make it yours, then publish when ready.';await loadCustom(account.username,true);
@@ -393,7 +411,7 @@ async function afterAuth(){
 $('authForm').onsubmit=async e=>{
  e.preventDefault();if(authBusy)return;
  if(authMode!=='login'&&$('authPassword').value!==$('confirmPassword').value){$('authStatus').textContent='Passwords do not match.';return;}
- authBusy=true;$('authSubmit').disabled=true;$('authSubmit').textContent='Please wait…';$('authForm').setAttribute('aria-busy','true');
+ authBusy=true;$('authSubmit').disabled=true;$('authSubmit').textContent='Please wait…';$('authForm').setAttribute('aria-busy','true');googleControls();
  try{
   const data={username:$('authUser').value.trim().toLowerCase(),password:$('authPassword').value};
   if(authMode==='register')data.editKey=$('claimKey').value.trim();
@@ -405,7 +423,7 @@ $('authForm').onsubmit=async e=>{
   $('authPassword').value='';$('confirmPassword').value='';$('currentPassword').value='';$('claimKey').value='';$('recoveryInput').value='';
   if(result.recovery){$('recoveryOutput').value=result.recovery;$('authForm').hidden=true;$('recoveryCard').hidden=false;$('recoveryStatus').textContent='';$('copyRecovery').focus();}
   else afterAuth();
- }catch(e){$('authStatus').textContent=e.message;}finally{authBusy=false;$('authSubmit').disabled=false;$('authSubmit').textContent=({login:'Sign in',register:'Create account',recover:'Reset password',password:'Change password'})[authMode];$('authForm').removeAttribute('aria-busy');}
+ }catch(e){$('authStatus').textContent=e.message;}finally{authBusy=false;$('authSubmit').disabled=false;$('authSubmit').textContent=({login:'Sign in',register:'Create account',recover:'Reset password',password:'Change password'})[authMode];$('authForm').removeAttribute('aria-busy');googleControls();}
 };
 $('copyRecovery').onclick=async()=>{try{await copy($('recoveryOutput').value);$('recoveryStatus').textContent='Copied. Keep this private.';}catch{$('recoveryOutput').select();$('recoveryStatus').textContent='Copy the selected key manually.';}};
 $('finishAuth').onclick=()=>void afterAuth();
@@ -413,35 +431,41 @@ $('accountDialog').addEventListener('cancel',e=>{if(authBusy||!$('recoveryCard')
 $('logout').onclick=async()=>{if(dirty&&!confirm('Log out and discard unsaved changes?'))return;try{await accountAPI('logout',{});dirty=false;location.href='/profiles/';}catch(e){status(e.message,false);}};
 
 function googleControls(){
- const providerOnly=Boolean(account?.googleOnly||account?.discordOnly);
- $('authSubmit').disabled=authBusy;
- $('googleSignIn').disabled=authBusy||!google.enabled||Boolean(account&&google.linked);
- // don't make the button vanish just bc the status request failed
+ const settings=Boolean(account),providerOnly=Boolean(account?.googleOnly||account?.discordOnly);
+ const recovering=authMode==='recover';
+ $('authSubmit').disabled=authBusy||!authReady;
+ // keep both sign-in routes usable, even if the provider status call fails
  $('discordLoginArea').hidden=authMode==='recover';
- $('welcomeDiscord').hidden=false;
- $('welcomeDiscord').disabled=authBusy;
- $('discordLoginButton').disabled=authBusy||Boolean(account&&discordLogin.linked);
- $('discordLoginText').textContent=authBusy&&oauthBusy?'Opening Discord…':account?(discordLogin.linked?'Discord sign-in connected':'Connect Discord sign-in'):authMode==='register'?'Continue with Discord':'Sign in with Discord';
- $('authMethodDivider').hidden=Boolean(account)||authMode==='recover';
- $('discordLoginInfo').textContent=account?(discordLogin.linked?'You can use Discord to sign in.':providerOnly?'Add another sign-in method.':'Enter your current password below to connect.'):'';
-
- $('googleArea').hidden=!google.enabled&&!account?.googleOnly;
- $('googleSignIn').disabled=authBusy||!google.enabled||Boolean(account&&google.linked);
- $('googleButtonText').textContent=account?(google.linked?'Google connected':'Connect Google'):'Continue with Google';
- $('googleInfo').textContent=!google.enabled?'Google sign-in is not available yet.':account&&!google.linked?(providerOnly?'Add another sign-in method.':'Enter your current password below to connect Google.'):account&&google.linked?'Google is connected.':'';
+ $('welcomeDiscord').disabled=authBusy||!authReady;
+ $('welcomeLogin').disabled=!authReady;
+ $('accountOpen').disabled=!authReady;
+ $('discordLoginButton').disabled=authBusy||!authReady||Boolean(settings&&discordLogin.linked);
+ $('discordLoginText').textContent=oauthBusy==='discord'?'Opening Discord…':settings?(discordLogin.linked?'Discord connected':'Connect Discord'):'Continue with Discord';
+ $('discordLoginInfo').textContent=settings?(discordLogin.linked?'Enabled for sign-in.':providerOnly?'Use Discord as another sign-in method.':'Enter your current password below to connect.'):'';
+ $('authMethodDivider').hidden=settings||recovering;
+ $('googleArea').hidden=recovering||(!google.enabled&&!account?.googleOnly);
+ $('googleSignIn').disabled=authBusy||!authReady||!google.enabled||Boolean(settings&&google.linked);
+ $('googleButtonText').textContent=oauthBusy==='google'?'Opening Google…':settings?(google.linked?'Google connected':'Connect Google'):'Continue with Google';
+ $('googleInfo').textContent=settings?(google.linked?'Enabled for sign-in.':providerOnly?'Add another sign-in method.':'Enter your current password below to connect.'):'';
  $('passwordArea').hidden=providerOnly;
- for(const id of ['loginTab','registerTab'])$(id).hidden=Boolean(account)||authMode==='recover';
- $('recoverTab').hidden=Boolean(account)||authMode!=='login';
- if(providerOnly)$('authTitle').textContent='Account';
+ for(const id of ['loginTab','registerTab'])$(id).hidden=settings||recovering;
+ $('recoverTab').hidden=settings||authMode!=='login';
+ if(providerOnly)$('authTitle').textContent='Account settings';
 }
 function saveDraft(){
  if($('editor').hidden)return;
- try{sessionStorage.setItem('ngp-google-draft',JSON.stringify({time:Date.now(),profile:collect()}));}catch{}
+ try{
+  sessionStorage.setItem('ngp-google-draft',JSON.stringify({time:Date.now(),owner:account?.username||null,profile:collect()}));
+ }catch{}
 }
 function restoreDraft(){
  try{
   const raw=sessionStorage.getItem('ngp-google-draft');sessionStorage.removeItem('ngp-google-draft');
-  const d=JSON.parse(raw);if(!d||Date.now()-d.time>600000||!d.profile||(saved&&(!account||saved.slug!==account.username||d.profile.slug!==saved.slug)))return;
+  const d=JSON.parse(raw);
+  if(!d||Date.now()-d.time>600000||!d.profile)return;
+  // don't paste someone's draft over a different account
+  if(d.owner&&d.owner!==account?.username)return;
+  if(saved&&(!account||saved.slug!==account.username||d.profile.slug!==saved.slug))return;
   const p=d.profile;
   for(const id of ['slug','name','bio','accent','color','layout','weather'])$(id).value=p[id]||$(id).value;
   if(account)$('slug').value=account.username;
@@ -450,28 +474,29 @@ function restoreDraft(){
   applyAppearance(p.appearance);applyExtras(p);preview();
  }catch{}
 }
-$('googleSignIn').onclick=async()=>{
- if(authBusy)return;authBusy=true;$('googleSignIn').disabled=true;
+async function startOAuth(provider){
+ if(authBusy||!authReady)return;
+ oauthBusy=provider;
+ authBusy=true;
+ googleControls();
+ $('authStatus').textContent='';
  try{
-  const result=await accountAPI('google/start',account?{current:$('currentPassword').value}:{});
-  const url=new URL(result.url);if(url.origin!=='https://accounts.google.com')throw Error('Invalid sign-in destination');
-  saveDraft();dirty=false;location.assign(url.href);
- }catch(e){$('authStatus').textContent=e.message;}
- finally{authBusy=false;googleControls();}
-};
-async function startDiscordLogin(){
- if(authBusy)return;
- oauthBusy=authBusy=true;googleControls();$('authStatus').textContent='';
- try{
-  const result=await accountAPI('discord/start',account?{current:$('currentPassword').value}:{});
-  discordLogin.enabled=true;
+  const data=account?{current:$('currentPassword').value}:{};
+  const result=await accountAPI(provider+'/start',data);
   const url=new URL(result.url);
-  if(url.origin!=='https://discord.com'||url.pathname!=='/oauth2/authorize')throw Error('Invalid sign-in destination');
-  saveDraft();dirty=false;location.assign(url.href);
+  const valid=provider==='discord'
+   ?url.origin==='https://discord.com'&&url.pathname==='/oauth2/authorize'
+   :url.origin==='https://accounts.google.com'&&url.pathname==='/o/oauth2/v2/auth';
+  if(!valid)throw Error('Invalid sign-in destination.');
+  saveDraft();
+  dirty=false;
+  location.assign(url.href);
  }catch(error){
-  oauthBusy=authBusy=false;
+  oauthBusy='';
+  authBusy=false;
   if(!$('accountDialog').open)openAuth('login');
-  $('authStatus').textContent=error.message;googleControls();
+  $('authStatus').textContent=error.message;
+  googleControls();
  }
 }
 const discordErrors={
@@ -496,14 +521,16 @@ function discordError(reason){
  return (Object.hasOwn(discordErrors,reason)?discordErrors[reason]:'Could not sign in with Discord. Try again.')+(Object.hasOwn(discordErrors,reason)?' ('+reason+')':'');
 }
 window.addEventListener('pageshow',event=>{
- if(event.persisted&&oauthBusy){oauthBusy=authBusy=false;googleControls();}
+ if(event.persisted&&oauthBusy){oauthBusy='';authBusy=false;googleControls();}
 });
-$('discordLoginButton').onclick=startDiscordLogin;
-$('welcomeDiscord').onclick=startDiscordLogin;
+$('googleSignIn').onclick=()=>startOAuth('google');
+$('discordLoginButton').onclick=()=>startOAuth('discord');
+$('welcomeDiscord').onclick=()=>startOAuth('discord');
 function showGoogleClaim(provider='google'){
  claimProvider=provider;
  $('claimProviderLabel').textContent=provider==='discord'?'Discord verified':'Google verified';
  $('googleClaimStatus').textContent='';
+ $('accountDialog').setAttribute('aria-labelledby','claimTitle');
  $('authForm').hidden=true;$('recoveryCard').hidden=true;$('googleOnboarding').hidden=false;
  $('googleUsername').value=($('slug').value||$('authUser').value).trim().toLowerCase();
  $('googleAddress').textContent=$('googleUsername').value?shareURL($('googleUsername').value):'';
@@ -511,7 +538,25 @@ function showGoogleClaim(provider='google'){
  $('googleUsername').focus();
 }
 $('googleUsername').oninput=()=>{$('googleAddress').textContent=slugPattern.test($('googleUsername').value.trim().toLowerCase())?shareURL($('googleUsername').value.trim().toLowerCase()):'';};
-$('googleCancel').onclick=async()=>{if(authBusy)return;try{await accountAPI(claimProvider+'/cancel',{});(claimProvider==='discord'?discordLogin:google).pending=false;$('accountDialog').close();}catch(e){$('googleClaimStatus').textContent=e.message;}};
+async function cancelClaim(signIn=false){
+ if(authBusy)return;
+ authBusy=true;
+ $('googleClaim').disabled=$('googleCancel').disabled=$('claimExisting').disabled=true;
+ try{
+  await accountAPI(claimProvider+'/cancel',{});
+  (claimProvider==='discord'?discordLogin:google).pending=false;
+  authBusy=false;
+  if(signIn)openAuth('login');
+  else $('accountDialog').close();
+ }catch(error){$('googleClaimStatus').textContent=error.message;}
+ finally{
+  authBusy=false;
+  $('googleClaim').disabled=$('googleCancel').disabled=$('claimExisting').disabled=false;
+  googleControls();
+ }
+}
+$('googleCancel').onclick=()=>cancelClaim();
+$('claimExisting').onclick=()=>cancelClaim(true);
 $('googleClaimForm').onsubmit=async e=>{
  e.preventDefault();if(authBusy)return;authBusy=true;$('googleClaim').disabled=true;
  try{
@@ -529,7 +574,8 @@ async function start(){
  const initialAuth=authVersion;
  const initialProfile=requested?api(requested).then(value=>({value}),error=>({error})):null;
  const [sessionResult,googleResult,discordResult]=await Promise.allSettled([accountAPI('me'),accountAPI('google/status'),accountAPI('discord/status')]);
- if(authVersion!==initialAuth||authBusy)return;
+ authReady=true;
+ if(authVersion!==initialAuth||authBusy){googleControls();return;}
  if(sessionResult.status==='fulfilled'&&sessionResult.value.username)account=sessionResult.value;
  if(googleResult.status==='fulfilled')google=googleResult.value;
  if(discordResult.status==='fulfilled')discordLogin=discordResult.value;
@@ -555,9 +601,11 @@ async function start(){
    openAuth(account?'password':'login');$('authStatus').textContent=discordError(oauthParams.get('reason'));
   }else if(discordReturned==='linked')status('Discord sign-in connected.');
   else if(discordReturned==='success'&&!account){openAuth('login');$('authStatus').textContent='Your sign-in session could not be restored. Try again.';}
+  else if(discordReturned==='choose'&&!account){openAuth('login');$('authStatus').textContent='Your Discord verification expired. Please sign in again.';}
  }
  else if(google.pending)showGoogleClaim();else if(returned==='error'){openAuth(account?'password':'login');$('authStatus').textContent='Google sign-in did not complete. Try again.';}else if(returned==='linked')status('Google account connected.');
  }
 }
-start().catch(error=>{console.error('Profile startup:',error);if(requested){showWelcome(false);$('namePreview').textContent='Could not load profile';status('Reload the page to try again.',false);}else{showWelcome(true);$('startupStatus').textContent='Something went wrong. Reload or try signing in.';}}).finally(()=>{$('welcomeRegister').disabled=false;});
+googleControls();
+start().catch(error=>{console.error('Profile startup:',error);if(requested){showWelcome(false);$('namePreview').textContent='Could not load profile';status('Reload the page to try again.',false);}else{showWelcome(true);$('startupStatus').textContent='Something went wrong. Reload or try signing in.';}}).finally(()=>{authReady=true;$('welcomeRegister').disabled=false;googleControls();});
 })();

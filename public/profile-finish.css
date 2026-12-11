@@ -127,48 +127,93 @@ body { -webkit-font-smoothing: antialiased; font-kerning: normal; }
   .account-welcome .welcome-actions button { min-height:44px; }
 }
 
-/* login stuff (finally) */
-.discord-signin{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;padding:10px 14px;background:#5865f2;color:#fff;border:1px solid #5865f2;border-radius:7px;font-size:13px;font-weight:650}
-.discord-signin svg{flex:none}
-.discord-signin:hover:not(:disabled){background:#4752c4;border-color:#4752c4}
-.discord-signin:focus-visible{outline:2px solid #a8b0ff;outline-offset:3px}
-#discordLoginArea,#googleArea{margin:10px 0}
-#discordLoginArea p:empty,#googleArea p:empty{display:none}
-.provider-info{margin:7px 0 0;line-height:1.45}
-.provider-label{color:var(--editor-muted);font-size:12px;margin:0 0 8px}
-#welcomeDiscord{margin:16px 0 20px}
-.account-welcome{padding:48px 20px}
-.account-welcome .welcome-inner{max-width:420px}
-.account-welcome .welcome-inner .find-profile{margin-top:24px;padding-top:22px}
-.account-dialog{width:min(420px,calc(100% - 24px));padding:26px}
-.account-dialog .auth-brand{margin-bottom:14px}
-.account-dialog .auth-heading{margin-bottom:18px}
-.account-dialog .auth-tabs{margin-top:18px}
-.account-dialog .auth-foot{font-size:11px;opacity:.7}
-.editor-head h2{font-size:25px;letter-spacing:-.035em}
-.editor .editor-intro{margin-top:7px;max-width:36ch}
-.editor-tabs button{font-weight:550}
-.editor .editor-save{padding-bottom:14px}
-@media(max-width:540px){.account-dialog{padding:19px}.account-welcome{padding:36px 18px}.editor-head h2{font-size:23px}}
+/* accounts */
+.discord-signin {
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;min-height:44px;padding:10px 14px;
+  background:#5865f2;color:#fff;border:1px solid #5865f2;
+  border-radius:7px;font-size:13px;font-weight:650;
+}
+.discord-signin svg { flex:none; }
+.discord-signin:hover:not(:disabled) { background:#4752c4;border-color:#4752c4; }
+.discord-signin:focus-visible { outline:2px solid #a8b0ff;outline-offset:3px; }
+.discord-signin:disabled { opacity:.65;cursor:wait; }
+#discordLoginArea,#googleArea { margin:10px 0; }
+#discordLoginArea p:empty,#googleArea p:empty { display:none; }
+.provider-info { margin:7px 0 0;line-height:1.45; }
+.provider-label { color:var(--editor-muted);font-size:12px;margin:0 0 8px; }
+.auth-method-divider {
+  display:flex;align-items:center;gap:12px;margin:17px 0 13px;
+  font-size:11px;color:var(--editor-muted);
+}
+.auth-method-divider[hidden] { display:none; }
+.auth-method-divider::before,.auth-method-divider::after {
+  content:"";height:1px;background:var(--editor-line);flex:1;
+}
+.account-dialog {
+  width:min(420px,calc(100% - 24px));padding:26px;
+  max-height:calc(100dvh - 24px);overflow-y:auto;
+}
+.account-dialog .auth-brand { margin-bottom:14px; }
+.account-dialog .auth-heading { gap:12px;margin-bottom:16px; }
+.account-dialog .auth-tabs { margin-top:12px; }
+.account-dialog .auth-foot { font-size:11px;color:var(--editor-muted); }
+.account-dialog .auth-foot a { color:inherit; }
+#authStatus:not(:empty),#googleClaimStatus:not(:empty) {
+  color:#f3b4b9;background:#dd647012;border:1px solid #dd647035;
+  border-radius:7px;padding:10px 12px;line-height:1.5;
+  overflow-wrap:anywhere;margin:13px 0 4px;
+}
+#authStatus:empty,#googleClaimStatus:empty { display:none; }
+.claim-actions { display:flex;flex-direction:column;gap:7px;margin-top:14px; }
+.claim-actions button { min-height:38px; }
 
-/* keyboard users exist too, my bad */
-.a11y-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
-input[type=range]:focus-visible{outline:2px solid var(--accent,#e5a7bb)!important;outline-offset:4px!important}
-input[type=range][aria-disabled=true]{opacity:.6;cursor:not-allowed}
+/* landing page */
+.account-welcome { padding:48px 20px; }
+.account-welcome .welcome-inner {
+  width:min(100%,440px);max-width:440px;padding:28px;
+  background:var(--editor-panel);border:1px solid var(--editor-line);
+  border-radius:14px;
+}
+.welcome-inner .welcome-kicker {
+  font-size:10px;letter-spacing:.09em;color:var(--editor-muted);
+  margin:0 0 16px;font-weight:650;
+}
+.account-welcome .welcome-inner h1 { font-size:clamp(31px,6vw,40px);margin-bottom:10px; }
+.account-welcome .welcome-intro { color:var(--editor-muted);max-width:32ch; }
+#welcomeDiscord { margin:16px 0 20px; }
+.account-welcome .welcome-inner .find-profile { margin-top:24px;padding-top:22px; }
+.welcome-footer {
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:8px;margin-top:14px;
+}
+.welcome-footer .welcome-back { margin:0; }
+.welcome-footer .welcome-discover { padding:0;color:var(--editor-text); }
+.editor-head h2 { font-size:25px;letter-spacing:-.035em; }
+.editor .editor-intro { margin-top:7px;max-width:36ch; }
+.editor-tabs button { font-weight:550; }
+.editor .editor-save { padding-bottom:14px; }
+.editor .editor-save .actions { align-items:center; }
+.editor .editor-save .primary { flex:1; }
 
-.user-avatar,.profile-brand img{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
-.profile-player #seek,.profile-player #volume{min-height:24px}
-
-/* discord should actually look like a sign in option */
-.account-dialog .discord-signin{background:#5865f2;color:#fff;border:1px solid #5865f2;min-height:44px;font-weight:650}
-.account-dialog .discord-signin:hover:not(:disabled){background:#4752c4;border-color:#4752c4}
-.auth-method-divider{display:flex;align-items:center;gap:12px;margin:17px 0 13px;font-size:11px;color:var(--editor-muted,#a4a4aa)}
-.auth-method-divider[hidden]{display:none!important}
-.auth-method-divider::before,.auth-method-divider::after{content:"";height:1px;background:var(--editor-line,#303036);flex:1}
-.auth-method-divider+.auth-tabs,.auth-method-divider+#passwordArea .auth-tabs{margin-top:0}
-
-/* errors should be readable, not a tiny grey paragraph at the bottom */
-#authStatus:not(:empty),#googleClaimStatus:not(:empty){color:#f3b4b9;background:#dd647012;border:1px solid #dd647035;border-radius:7px;padding:10px 12px;line-height:1.5;overflow-wrap:anywhere;margin:13px 0 4px}
-#authStatus:empty,#googleClaimStatus:empty{display:none}
-.account-dialog .discord-signin:disabled{opacity:.65;cursor:wait}
-@media(max-width:450px){.account-dialog{max-height:calc(100dvh - 24px);overflow-y:auto}.account-dialog .auth-heading{gap:12px}}
+/* keep keyboard focus visible */
+.a11y-only {
+  position:absolute!important;width:1px!important;height:1px!important;
+  padding:0!important;margin:-1px!important;overflow:hidden!important;
+  clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;
+  white-space:nowrap!important;border:0!important;
+}
+input[type=range]:focus-visible { outline:2px solid var(--accent,#e5a7bb);outline-offset:4px; }
+input[type=range][aria-disabled=true] { opacity:.6;cursor:not-allowed; }
+.user-avatar,.profile-brand img { -webkit-user-select:none;user-select:none;-webkit-user-drag:none; }
+.profile-player #seek,.profile-player #volume { min-height:24px; }
+@media(max-width:540px) {
+ .account-dialog { padding:19px; }
+ .account-welcome { padding:24px 14px; }
+ .account-welcome .welcome-inner { padding:23px 18px; }
+ .editor-head h2 { font-size:23px; }
+ .welcome-footer { font-size:12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .account-dialog *, .editor *, .account-welcome * { transition:none!important;animation:none!important; }
+}
