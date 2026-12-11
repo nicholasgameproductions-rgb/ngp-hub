@@ -15,4 +15,4 @@ services:
       - key: DISCORD_GUILD_ID
         value: "1560592857054580738"
       - key: NGP_ORIGIN
-        value: https://ngp-hub.nicholasgameproductions.workers.dev
+        value: https://nicholasgp.lol

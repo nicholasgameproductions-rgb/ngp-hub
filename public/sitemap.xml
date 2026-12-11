@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ngp-hub.nicholasgameproductions.workers.dev/</loc></url>
-  <url><loc>https://ngp-hub.nicholasgameproductions.workers.dev/play/</loc></url>
-  <url><loc>https://ngp-hub.nicholasgameproductions.workers.dev/projects/</loc></url>
-  <url><loc>https://ngp-hub.nicholasgameproductions.workers.dev/server/</loc></url>
-  <url><loc>https://ngp-hub.nicholasgameproductions.workers.dev/music/</loc></url>
-  <url><loc>https://ngp-hub.nicholasgameproductions.workers.dev/tools/</loc></url>
-  <url><loc>https://ngp-hub.nicholasgameproductions.workers.dev/workspace/</loc></url>
-  <url><loc>https://ngp-hub.nicholasgameproductions.workers.dev/updates/</loc></url>
+  <url><loc>https://nicholasgp.lol/</loc></url>
+  <url><loc>https://nicholasgp.lol/play/</loc></url>
+  <url><loc>https://nicholasgp.lol/projects/</loc></url>
+  <url><loc>https://nicholasgp.lol/server/</loc></url>
+  <url><loc>https://nicholasgp.lol/music/</loc></url>
+  <url><loc>https://nicholasgp.lol/tools/</loc></url>
+  <url><loc>https://nicholasgp.lol/workspace/</loc></url>
+  <url><loc>https://nicholasgp.lol/updates/</loc></url>
+  <url><loc>https://nicholasgp.lol/profiles/</loc></url>
 </urlset>

@@ -2,7 +2,7 @@
 
 Personal profiles, music, Minecraft projects and tools by [nicholasgp](https://github.com/nicholasgameproductions-rgb).
 
-**[Open NGP.lol](https://ngp-lol.nicholasgameproductions.workers.dev/)** · [Profiles](https://ngp-lol.nicholasgameproductions.workers.dev/profiles/) · [Discord](https://discord.gg/hNwd7EcJH)
+**[Open NGP.lol](https://nicholasgp.lol/)** · [Profiles](https://nicholasgp.lol/profiles/) · [Discord](https://discord.gg/hNwd7EcJH)
 
 ## What's on the site
 
@@ -15,7 +15,7 @@ Personal profiles, music, Minecraft projects and tools by [nicholasgp](https://g
 
 ## Profiles
 
-Create an account at [/profiles/](https://ngp-lol.nicholasgameproductions.workers.dev/profiles/), customize the page and publish it. Public profiles use `/<username>`.
+Create an account at [/profiles/](https://nicholasgp.lol/profiles/), customize the page and publish it. Public profiles use `/<username>`.
 
 Theme exports contain appearance settings only. Profile discovery is opt-in. Playlists support up to five tracks, including one custom audio upload (up to 4 MiB in MP3, OGG, WAV or M4A). Only upload audio you have permission to share. Browser autoplay restrictions still apply.
 
@@ -47,9 +47,9 @@ npm run sync
 npm test
 ```
 
-Edit `public/index.html`, then run `npm run sync` to regenerate the secondary Hub pages. The test command checks that these pages match and runs the Node test suite.
+Edit `public/index.html`, then run `npm run sync` to regenerate the secondary Hub pages, robots.txt and sitemap.xml. The canonical site is https://nicholasgp.lol; `/play/`, `/profiles/` and `/admin/` have separate templates. The test command checks that these pages match and runs the Node test suite.
 
-The site runs on Cloudflare Workers with SQLite-backed Durable Objects. Deploy through the configured GitHub integration, or use Wrangler against the intended Worker. The checked-in `wrangler.toml` still names the original `ngp-hub` Worker; for a separately deployed `ngp-lol` Worker, use the explicit target:
+The site runs on Cloudflare Workers with SQLite-backed Durable Objects. Deploy through the configured GitHub integration, or use Wrangler against the intended Worker. The checked-in `wrangler.toml` targets the existing production `ngp-lol` Worker. To make the target explicit:
 
 ```sh
 npx wrangler deploy --name ngp-lol
@@ -83,7 +83,7 @@ Use the existing application in the [Discord Developer Portal](https://discord.c
 https://ngp-lol.nicholasgameproductions.workers.dev/api/account/features/discord-callback
 ```
 
-The original NGP Hub redirect can remain registered if that site is still in use. The application accepts both trusted origins. Enable **Presence Intent** and **Server Members Intent** in Bot settings and install the bot in the NGP Discord server. Administrator permissions and Message Content Intent are not needed.
+Keep this exact Worker callback for Discord sign-in; it is not a public site link. The original NGP Hub redirect can remain registered if that site is still in use. Presence linking on the custom domain additionally requires its exact callback to be registered and `DISCORD_ORIGIN` configured to `https://nicholasgp.lol`. The application accepts both trusted origins. Enable **Presence Intent** and **Server Members Intent** in Bot settings and install the bot in the NGP Discord server. Administrator permissions and Message Content Intent are not needed.
 
 ### Worker configuration
 
@@ -110,7 +110,7 @@ Use only one Gateway host for the bot. Stop the optional Windows scheduled task 
 
 ### Service health
 
-[Discord health endpoint](https://ngp-lol.nicholasgameproductions.workers.dev/api/discord/health)
+[Discord health endpoint](https://nicholasgp.lol/api/discord/health)
 
 A working cloud service reports `enabled: true`, `connected: true` and `guildReady: true`. `linked` is the number of linked accounts and `known` counts accounts with confirmed presence. `lastSync` and `lastHeartbeatAck` should remain recent.
 
@@ -132,7 +132,7 @@ The standalone bot uses the same bot token, guild ID and bridge secret, with `NG
 
 ## Administration and security
 
-Open [/admin/](https://ngp-lol.nicholasgameproductions.workers.dev/admin/) using the configured `GUESTBOOK_ADMIN_TOKEN` (a random secret of at least 24 characters). The admin dashboard manages badges, reports and the homepage Discord connection. Guestbook submissions require moderation and are rate limited.
+Open [/admin/](https://nicholasgp.lol/admin/) using the configured `GUESTBOOK_ADMIN_TOKEN` (a random secret of at least 24 characters). The admin dashboard manages badges, reports and the homepage Discord connection. Guestbook submissions require moderation and are rate limited.
 
 Discord OAuth requests only the identify scope. OAuth access tokens are not retained. Profile linking is tied to the authenticated account and a short-lived authorization flow. Live activity can be disabled by the user; disconnecting removes the public connection.
 
@@ -140,10 +140,10 @@ NGP online/listening presence is separate from Discord and Minecraft presence. I
 
 ### Optional Google sign-in
 
-Native password accounts work without Google. To enable Google login on NGP.lol, set `GOOGLE_ORIGIN` to `https://ngp-lol.nicholasgameproductions.workers.dev`, configure `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as Worker secrets, and register:
+Native password accounts work without Google. To enable Google login on the custom domain, register the following callback with Google first, then set `GOOGLE_ORIGIN` to `https://nicholasgp.lol` and configure `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the existing production Worker. Do not change a working OAuth origin until its replacement callback is registered:
 
 ```text
-https://ngp-lol.nicholasgameproductions.workers.dev/api/account/google/callback
+https://nicholasgp.lol/api/account/google/callback
 ```
 
 Google OAuth uses PKCE and one-time state. It does not retain Google access tokens or email addresses. Existing accounts can link Google after confirming their password.

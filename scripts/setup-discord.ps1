@@ -1,3 +1,4 @@
+# Legacy ngp-hub Worker only. For production ngp-lol use configure-ngp-lol-discord.ps1.
 # Run from the NGP Hub repository on Windows.
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)

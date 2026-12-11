@@ -1,7 +1,7 @@
 import { Client, GatewayIntentBits, ActivityType, Events } from 'discord.js';
 
 const { DISCORD_BOT_TOKEN, DISCORD_GUILD_ID, DISCORD_BRIDGE_SECRET,
-  NGP_ORIGIN = 'https://ngp-hub.nicholasgameproductions.workers.dev' } = process.env;
+  NGP_ORIGIN = 'https://nicholasgp.lol' } = process.env;
 if (!DISCORD_BOT_TOKEN || !/^\d{17,20}$/.test(DISCORD_GUILD_ID || '') || !DISCORD_BRIDGE_SECRET || DISCORD_BRIDGE_SECRET.length < 32) {
   throw Error('Missing bot token, guild ID or bridge secret.');
 }

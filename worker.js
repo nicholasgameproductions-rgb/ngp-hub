@@ -176,10 +176,15 @@ export default {
    const page=await env.ASSETS.fetch(new Request(target,{method:request.method}));
    if(check.status===404&&page.ok)return secureProfilePage(new Response(page.body,{status:404,headers:page.headers}));
    if(page.ok&&check.ok&&request.method==='GET'&&typeof HTMLRewriter!=='undefined'){
-    const {profile:p}=await check.json(),canonical=url.origin+'/'+slug;
-    const meta=[['og:title',p.name+' (@'+slug+')'],['og:description',p.bio||'NGP profile'],['og:url',canonical],['og:type','profile'],['og:image',p.avatar?url.origin+'/api/profiles/'+slug+'/avatar':url.origin+'/nicholasgp-avatar.png']];
-    const esc=x=>String(x).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-    const rewriter=new HTMLRewriter().on('title',{element(el){el.setInnerContent(p.name+' / NGP');}}).on('head',{element(el){el.append(meta.map(([key,val])=>'<meta property="'+key+'" content="'+esc(val)+'">').join('')+'<link rel="canonical" href="'+esc(canonical)+'">',{html:true});}});
+    const {profile:p}=await check.json();
+    const publicOrigin=url.origin==='https://ngp-lol.nicholasgameproductions.workers.dev'?'https://nicholasgp.lol':url.origin;
+    const canonical=publicOrigin+'/'+slug;
+    const meta=[['og:title',p.name+' (@'+slug+')'],['og:description',p.bio||'NGP profile'],['og:url',canonical],['og:type','profile'],['og:image',p.avatar?publicOrigin+'/api/profiles/'+slug+'/avatar':publicOrigin+'/nicholasgp-avatar.png']];
+    const rewriter=new HTMLRewriter()
+     .on('title',{element(el){el.setInnerContent(p.name+' / NGP');}})
+     .on('link[rel="canonical"]',{element(el){el.setAttribute('href',canonical);}})
+     .on('meta[name="description"]',{element(el){el.setAttribute('content',p.bio||'NGP profile');}});
+    for(const [key,value] of meta)rewriter.on('meta[property="'+key+'"]',{element(el){el.setAttribute('content',value);}});
     return secureProfilePage(rewriter.transform(page));
    }
    return page.ok?secureProfilePage(page):page;

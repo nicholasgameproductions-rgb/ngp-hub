@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
+const site = 'https://nicholasgp.lol';
 const publicDir = new URL('../public/', import.meta.url);
 const pages = {
   "projects": [
@@ -29,7 +30,7 @@ const pages = {
 };
 
 function render(home, page, title, description) {
-  const url = 'https://ngp-lol.nicholasgameproductions.workers.dev/' + page + '/';
+  const url = site + '/' + page + '/';
   return home
     .replace(/<title>[^<]*<\/title>/, '<title>' + title + '</title>')
     .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*(")/g, '$1' + description + '$2')
@@ -57,4 +58,18 @@ for (const [page, [title, description]] of Object.entries(pages)) {
   } else {
     await writeFile(path, html);
   }
+}
+
+const publicRoutes = ['/', '/play/', ...Object.keys(pages).map(page => '/' + page + '/'), '/profiles/'];
+const robots = 'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /client/files/\n\nSitemap: ' + site + '/sitemap.xml\n';
+const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  publicRoutes.map(path => '  <url><loc>' + site + path + '</loc></url>').join('\n') + '\n</urlset>\n';
+for (const [file, content] of [['robots.txt', robots], ['sitemap.xml', sitemap]]) {
+  const path = new URL(file, publicDir);
+  if (check) {
+    if (await readFile(path, 'utf8') !== content) {
+      console.error(file + ': run npm run sync');
+      process.exitCode = 1;
+    }
+  } else await writeFile(path, content);
 }

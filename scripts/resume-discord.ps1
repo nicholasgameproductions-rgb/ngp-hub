@@ -1,3 +1,4 @@
+# Legacy ngp-hub Worker only. For production ngp-lol use configure-ngp-lol-discord.ps1.
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
 $origin = 'https://ngp-hub.nicholasgameproductions.workers.dev'

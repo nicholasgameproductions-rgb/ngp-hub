@@ -50,7 +50,7 @@ $config = Get-Content -LiteralPath (Join-Path $state 'presence-config.json') -Ra
 $env:DISCORD_BOT_TOKEN = Read-Key 'discord-bot.dpapi'
 $env:DISCORD_BRIDGE_SECRET = Read-Key 'discord-bridge.dpapi'
 $env:DISCORD_GUILD_ID = $config.guild
-$env:NGP_ORIGIN = 'https://ngp-hub.nicholasgameproductions.workers.dev'
+$env:NGP_ORIGIN = 'https://nicholasgp.lol'
 $log = Join-Path $state 'presence.log'
 $entry = Join-Path $state 'presence-bot\index.mjs'
 try {

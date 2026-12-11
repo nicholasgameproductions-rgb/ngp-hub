@@ -37,6 +37,6 @@ try {
         $missing | ConvertTo-Json -Compress | & npx.cmd --yes wrangler secret bulk --name $worker
         if ($LASTEXITCODE -ne 0) { throw 'Secret upload failed.' }
     } else { Write-Host 'All four Discord secrets already exist on ngp-lol.' }
-    Write-Host "Check $origin/api/discord/health after the current GitHub deployment is active."
-    Start-Process "$origin/api/discord/health"
+    Write-Host "Check https://nicholasgp.lol/api/discord/health after the current GitHub deployment is active."
+    Start-Process "https://nicholasgp.lol/api/discord/health"
 } finally { $missing.Clear() }
