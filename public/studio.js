@@ -3,9 +3,8 @@
 'use strict';
 const $=id=>document.getElementById(id),read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const address='nicholasgp.englishisfun.site';
-$('copyHomeIP').onclick=$('launchCopyIP').onclick=()=>copy(address);
+$('copyHomeIP').onclick=()=>copy(address);
 function wasmGC(){try{return typeof WebAssembly!=='undefined'&&WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,3,1,95,0]))}catch{return false}}
-$('wasmSupport').textContent=wasmGC()?'WebAssembly GC available.':'WebAssembly GC not detected; use JavaScript if WASM fails.';
 function device(){const lines=['Browser: '+navigator.userAgent,'Platform: '+(navigator.userAgentData?.platform||navigator.platform||'Unknown'),'Screen: '+screen.width+' × '+screen.height,'Viewport: '+innerWidth+' × '+innerHeight,'Pixel ratio: '+devicePixelRatio,'Logical processors: '+(navigator.hardwareConcurrency||'Unknown'),'Approx. memory (GB): '+(navigator.deviceMemory||'Not reported'),'WebAssembly GC: '+(wasmGC()?'Detected':'Not detected'),'WebGL 2: '+webgl(),'Secure context: '+(isSecureContext?'Yes':'No')];$('deviceOutput').textContent=lines.join('\n')}
 function webgl(){try{const c=document.createElement('canvas'),g=c.getContext('webgl2');if(g){g.getExtension('WEBGL_lose_context')?.loseContext();return 'Available'}return 'Unavailable'}catch{return 'Unavailable'}}
 $('deviceRefresh').onclick=device;$('deviceCopy').onclick=()=>copy($('deviceOutput').textContent);document.addEventListener('click',e=>{if(e.target.closest('[data-tool=device]'))device()});device();

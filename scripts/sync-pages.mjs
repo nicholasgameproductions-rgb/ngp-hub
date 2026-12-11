@@ -2,10 +2,6 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const publicDir = new URL('../public/', import.meta.url);
 const pages = {
-  "play": [
-    "NGP Client R20 / NGP",
-    "Play NGP Client R20, Minecraft 1.12.2 in your browser with WASM and JavaScript builds."
-  ],
   "projects": [
     "Projects / NGP",
     "Explore the public projects and tools by Nicholas Game Productions."

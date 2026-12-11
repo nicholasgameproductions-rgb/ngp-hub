@@ -56,8 +56,6 @@ $('profileShareTrack').onclick=()=>$('shareTrack').click();
 $('profileRepeat').onclick=()=>$('repeatMusic').click();
 const drawer=$('profileDrawer');$('profileMore').onclick=()=>{drawer.open=!drawer.open;if(drawer.open)drawer.scrollIntoView({block:'nearest',behavior:'auto'})};drawer.addEventListener('toggle',()=>{$('profileMore').setAttribute('aria-expanded',String(drawer.open));$('profileMore').textContent=drawer.open?'less':'more'});
 $('profileExpand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else toast('Fullscreen unavailable.')}catch{toast('Fullscreen unavailable.')}};
-function gameLink(){$('profileGameReturn').hidden=$('gameReturn').hidden}
-new MutationObserver(gameLink).observe($('gameReturn'),{attributes:true,attributeFilter:['hidden']});gameLink();
 window.addEventListener('ngp:route',updateTyping);reduced.addEventListener?.('change',updateTyping);
 
 $('reduceFx').checked=read('ngp-reduce-effects',false)===true;

@@ -7,7 +7,7 @@ const html = await readFile(new URL('../public/index.html',import.meta.url),'utf
 const weather = (await readFile(new URL('../public/weather.css', import.meta.url), 'utf8'))
   .replace(/\s*([{}:;])\s*/g, '$1').replace(/;}/g, '}');
 test('HTML contains required sections and controls',()=>{for(const id of ['projects','server','tools','updates','search','projectList','hashBtn','svgPreview','refreshStatus'])assert.ok(html.includes('id="'+id+'"'),id)});
-test('Shared scripts parse',async()=>{for(const file of ['site.js','music-catalog.js','music-player.js','extras.js','studio.js','game.js','workbench.js','utility-pack.js','typing-studio.js','hub-effects.js']){const code=await readFile(new URL('../public/'+file,import.meta.url),'utf8');new vm.Script(code);assert.ok(html.includes('src="/'+file+'"')||html.includes('src="/'+file+'?'))}});
+test('Shared scripts parse',async()=>{for(const file of ['site.js','music-catalog.js','music-player.js','extras.js','studio.js','workbench.js','utility-pack.js','typing-studio.js','hub-effects.js']){const code=await readFile(new URL('../public/'+file,import.meta.url),'utf8');new vm.Script(code);assert.ok(html.includes('src="/'+file+'"')||html.includes('src="/'+file+'?'))}});
 test('Each page has a direct route and initial page state',async()=>{for(const page of ['play','projects','server','music','tools','workspace','updates']){const doc=await readFile(new URL('../public/'+page+'/index.html',import.meta.url),'utf8');assert.ok(doc.includes('data-page="'+page+'"'));assert.ok(doc.includes('data-route="'+page+'"'))}});
 test('Intro is first in music player',async()=>{const code=await readFile(new URL('../public/music-player.js',import.meta.url),'utf8');assert.match(code,/const tracks=\[\{\.\.\.night,intro:true/);assert.match(code,/id:'intro-wiv'/);assert.match(code,/setSource\(index,0\);play\(\)/)});
 test('Asset routing',async()=>{let called=false;const r=await worker.fetch(new Request('https://example.com/'),{ASSETS:{fetch:()=>{called=true;return new Response('ok')}}},{});assert.ok(called);assert.equal(await r.text(),'ok')});
@@ -20,7 +20,7 @@ test('Status moved outside profile into shared header',()=>{const header=html.ma
 
 test('New home and settings controls exist',()=>{for(const id of ['homeSeek','prefsDialog','statusTrend','mcPreview','labText','passOutput','recentMusic'])assert.ok(html.includes('id="'+id+'"'))});
 
-test('Launcher and local utilities present',()=>{for(const id of ['play','taskForm','timerDisplay','imageDownload','tellOutput','nextList','profileSnow'])assert.ok(html.includes('id="'+id+'"'),id)});
+test('Launcher and local utilities present',()=>{for(const id of ['taskForm','timerDisplay','imageDownload','tellOutput','nextList','profileSnow'])assert.ok(html.includes('id="'+id+'"'),id)});
 
 test('Music library uses real track rows and no fake artwork',()=>{assert.ok(!html.includes('class="album-art"'));assert.ok(!html.includes('class="record"'));for(const id of ['musicSort','allMusic','shareTrack','musicRate','sleepMusic','queueCount'])assert.ok(html.includes('id="'+id+'"'))});
 
@@ -30,14 +30,14 @@ test('Every direct page shows exactly its own content before JavaScript',async()
   const path=page==='home'?'index.html':page+'/index.html';
   const doc=await readFile(new URL('../public/'+path,import.meta.url),'utf8');
   const sections=[...doc.matchAll(/<section\b[^>]*\bdata-route="([^"]+)"[^>]*>/g)];
-  assert.equal(sections.length,8);
+  assert.equal(sections.length,page==='play'?1:7);
   assert.deepEqual(sections.filter(m=>!/\s+hidden(?=\s|>)/.test(m[0])).map(m=>m[1]),[page]);
  }
 });
-test('Route switching updates all section visibility, including Play',async()=>{
+test('Route switching updates all hub section visibility',async()=>{
  const code=await readFile(new URL('../public/site.js',import.meta.url),'utf8');
  const fn=code.slice(code.indexOf('function showRoute('),code.indexOf('window.ngpNavigate='));
- const names=['home','play','projects','server','music','tools','workspace','updates'];
+ const names=['home','projects','server','music','tools','workspace','updates'];
  const sections=names.map(route=>({dataset:{route},hidden:route!=='home'}));
  const doc={body:{dataset:{page:'home'}},querySelectorAll:s=>s==='main > [data-route]'?sections:[]};
  const win={scrollTo(){},dispatchEvent(){},history:{pushState(){}}};
@@ -51,7 +51,15 @@ test('CSS does not hide an entire route using a hardcoded allowlist',async()=>{
  assert.ok(css.includes('main>[data-route]:not([hidden]){display:block}'));
 });
 
-test('Embedded launcher uses original client and does not start before a click',async()=>{const code=await readFile(new URL('../public/game.js',import.meta.url),'utf8');assert.ok(html.includes('id="clientFrame"'));assert.ok(html.includes('allowfullscreen'));assert.ok(!/<iframe[^>]*id="clientFrame"[^>]*\ssrc=/.test(html));assert.match(code,/event\.origin!==origin\|\|event\.source!==frame\.contentWindow/);assert.match(code,/data\.token!==token/)});
+test('Play is a separate document with direct client links',async()=>{
+ const play=await readFile(new URL('../public/play/index.html',import.meta.url),'utf8');
+ assert.doesNotMatch(play,/<iframe|<audio|ngp-weather|enterScreen|music-player\.js/);
+ assert.doesNotMatch(html,/id="clientFrame"|src="\/game\.js/);
+ assert.match(play,/ngpclientfr\/files\/1_1UT12\/WASM\//);
+ assert.match(play,/ngpclientfr\/files\/1_1UT13\/JS\//);
+ const site=await readFile(new URL('../public/site.js',import.meta.url),'utf8');
+ assert.ok(site.includes("if(p==='play'){location.assign('/play/'+search);return;}"));
+});
 
 test('Home exposes direct project links and shared music controls',()=>{for(const id of ['homePrev','homeVolume','homePlay','homeNext'])assert.ok(html.includes('id="'+id+'"'));assert.ok(html.includes('class="personal-projects"'));assert.equal([...html.matchAll(/<audio\b/g)].length,1)});
 
@@ -74,7 +82,7 @@ test('Home uses original local avatar and optional rose tint',()=>{const home=ht
 test('Reference-inspired profile has accessible compact controls',()=>{for(const id of ['profilePrefs','profileExpand','profileMore','profileDrawer','profileTyping','profileSnow','profileAnimate','profileRepeat','profileAvatarCopy'])assert.ok(html.includes('id="'+id+'"'),id)});
 
 test('Public sharing and home server status controls exist',()=>{for(const id of ['sharePage','copyPublicLink','profileLiveLabel','profileLiveDot'])assert.ok(html.includes('id="'+id+'"'),id)});
-test('Each route has public social metadata',async()=>{for(const page of ['home','play','projects','server','music','tools','workspace','updates']){const path=page==='home'?'index.html':page+'/index.html';const doc=await readFile(new URL('../public/'+path,import.meta.url),'utf8');const url='https://ngp-hub.nicholasgameproductions.workers.dev/'+(page==='home'?'':page+'/');assert.ok(doc.includes('rel="canonical" href="'+url+'"'));assert.ok(doc.includes('property="og:url" content="'+url+'"'));assert.ok(doc.includes('property="og:image"'))}});
+test('Each route has public social metadata',async()=>{for(const page of ['home','play','projects','server','music','tools','workspace','updates']){const path=page==='home'?'index.html':page+'/index.html';const doc=await readFile(new URL('../public/'+path,import.meta.url),'utf8');const url=page==='play'?'https://nicholasgp.lol/play/':'https://ngp-lol.nicholasgameproductions.workers.dev/'+(page==='home'?'':page+'/');assert.ok(doc.includes('rel="canonical" href="'+url+'"'));assert.ok(doc.includes('property="og:url" content="'+url+'"'));assert.ok(doc.includes('property="og:image"'))}});
 
 test('Typing studio contains export, preview and advanced controls',()=>{for(const id of ['svgPreview','svgWidth','svgHeight','svgFormat','svgDownload','svgShareEditor','svgCopyHTML','svgSave','svgLoad'])assert.ok(html.includes('id="'+id+'"'),id)});
 

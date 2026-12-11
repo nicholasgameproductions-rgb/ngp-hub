@@ -46,7 +46,7 @@
       </div>
       <div class="status-strip">
         <div class="wrap status-strip-inner">
-          <a class="status-link" href="/server/" aria-label="NicholasSMP server status"><span class="status-beacon"><i class="dot" id="heroDot"></i></span><strong>NicholasSMP</strong><span class="status-separator" aria-hidden="true"></span><span id="heroState" role="status" aria-live="polite">Checking…</span><span id="heroCount"></span><span class="status-arrow" aria-hidden="true">↗</span></a><span class="status-right"><span class="live-browsing" id="headerVisitors">Checking…</span><a href="/play/" id="gameReturn" hidden>Game running · Return ↗</a><span id="stripUpdated" class="strip-updated"></span></span>
+          <a class="status-link" href="/server/" aria-label="NicholasSMP server status"><span class="status-beacon"><i class="dot" id="heroDot"></i></span><strong>NicholasSMP</strong><span class="status-separator" aria-hidden="true"></span><span id="heroState" role="status" aria-live="polite">Checking…</span><span id="heroCount"></span><span class="status-arrow" aria-hidden="true">↗</span></a><span class="status-right"><span class="live-browsing" id="headerVisitors">Checking…</span><span id="stripUpdated" class="strip-updated"></span></span>
         </div>
       </div>
     </header>
@@ -145,7 +145,7 @@
             <div class="profile-foot">
               <span class="live-browsing" id="liveVisitors">checking visitors…</span>
               <span class="visit-total" aria-label="Total site visits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><strong id="visitCount">…</strong> visits</span>
-              <a class="home-live-link" href="/server/"><span id="profileLiveDot" class="dot"></span><span id="profileLiveLabel">server status</span></a><span id="localClock" aria-label="Your local time"></span><a href="/play/" id="profileGameReturn" hidden>return to game ↗</a><span id="profileHint" role="status"></span>
+              <a class="home-live-link" href="/server/"><span id="profileLiveDot" class="dot"></span><span id="profileLiveLabel">server status</span></a><span id="localClock" aria-label="Your local time"></span><span id="profileHint" role="status"></span>
             </div>
           </div>
           <details class="profile-drawer" id="profileDrawer">
@@ -177,66 +177,6 @@
               <a href="/projects/">projects</a><a href="/workspace/">workspace</a><a href="/updates/">updates</a><a href="/profiles/">profiles</a>
             </nav>
           </details>
-        </div>
-      </section>
-      <section id="play" data-route="play" class="section" hidden>
-        <div class="game-page">
-          <div class="game-heading">
-            <img src="https://nicholasgameproductions-rgb.github.io/ngpclientfr/logo.png" width="40" height="40" alt="" decoding="async">
-            <div>
-              <h2>NGP Client R20</h2>
-              <p class="sub">Minecraft 1.12.2 in your browser</p>
-            </div>
-            <a href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/" class="text-button" target="_blank" rel="noopener">Standalone ↗</a>
-          </div>
-          <div class="game-shell" id="gameShell">
-            <div class="game-toolbar">
-              <span id="gameTitle">Play in browser</span>
-              <div class="game-tools" id="gameTools" hidden>
-                <button type="button" class="btn ghost" id="gameFocus">Focus game</button><button type="button" class="btn ghost" id="gameFullscreen">Fullscreen</button><a class="btn ghost" id="gameExternal" href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/files/1_1UT12/WASM/" target="_blank" rel="noopener">New tab ↗</a><button type="button" class="btn ghost" id="gameStop">Close game</button>
-              </div>
-            </div>
-            <div class="game-start" id="gameStart">
-              <div class="game-start-inner">
-                <h3>Choose a version</h3>
-                <p class="sub">Try WASM first. Use JavaScript if it doesn't work.</p>
-                <p id="wasmSupport" role="status" class="fine">Checking browser support…</p>
-                <div class="game-editions">
-                  <label><input type="radio" name="gameEdition" id="gameWasm" value="wasm" checked><span><strong>WASM</strong><small>WebAssembly GC</small></span></label><label><input type="radio" name="gameEdition" id="gameJs" value="js"><span><strong>JavaScript</strong><small>If WASM doesn’t work</small></span></label>
-                </div>
-                <label class="game-java"><input type="checkbox" id="gameJava"> Enable Java bridge</label><button type="button" class="btn primary" id="gameLaunch">Play here</button><a class="text-button" id="gameFallback" href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/files/1_1UT12/WASM/?build=r20-world-height&amp;java=0" target="_blank" rel="noopener">open separately ↗</a><noscript>
-                  <p>
-                    <a href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/files/1_1UT12/WASM/?build=r20-world-height&amp;java=0">Open WASM client</a>
-                  </p>
-                </noscript>
-              </div>
-            </div>
-            <div class="game-viewport" id="gameViewport" hidden>
-              <iframe id="clientFrame" title="NGP Client game" allow="fullscreen; autoplay; gamepad" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-            </div>
-            <div class="game-state" id="gameState" role="status" aria-live="polite">
-            </div>
-          </div>
-          <div class="game-bottom">
-            <div>
-              <h3>NicholasSMP</h3>
-              <p class="sub">Multiplayer → Add server</p>
-              <div class="server-copy-row">
-                <code>nicholasgp.englishisfun.site</code><button class="btn" id="launchCopyIP">Copy</button>
-              </div>
-              <div class="play-links">
-                <a href="/server/">Live status ↗</a><a href="https://topeaglerservers.com/vote/2fd704c0" target="_blank" rel="noopener">Vote ↗</a>
-              </div>
-            </div>
-            <div class="game-help">
-              <h3>Controls &amp; saves</h3>
-              <p>Click the game to focus. Esc releases the mouse.</p>
-              <p>Save and quit before closing. Embedded worlds may be separate from standalone saves.</p>
-              <div class="play-links">
-                <a href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/java-setup.html" target="_blank" rel="noopener">Java setup</a><a href="https://github.com/nicholasgameproductions-rgb/ngpclientfr" target="_blank" rel="noopener">Source</a><a href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">Notices</a>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
       <section id="music" data-route="music" class="section music-section" hidden>
@@ -940,12 +880,11 @@ nicholasgp</textarea></label>
         <button id="enterSound" class="enter-button" type="button"><img class="entry-avatar" src="/nicholasgp-avatar.png" width="88" height="88" alt=""><span class="entry-name">nicholasgp</span><span class="entry-action">click to enter</span></button><button class="quiet-enter" id="enterQuiet" type="button">enter without music</button>
       </div>
     </div>
-    <script src="/site.js?v=311" defer></script>
+    <script src="/site.js?v=312" defer></script>
     <script src="/music-catalog.js?v=261" defer></script>
     <script src="/music-player.js?v=319" defer></script>
-    <script src="/extras.js?v=313" defer></script>
-    <script src="/studio.js?v=303" defer></script>
-    <script src="/game.js?v=261" defer></script>
+    <script src="/extras.js?v=314" defer></script>
+    <script src="/studio.js?v=304" defer></script>
     <script src="/workbench.js?v=303" defer></script>
     <script src="/utility-pack.js?v=261" defer></script>
     <script src="/typing-studio.js?v=302" defer></script>
