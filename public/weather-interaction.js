@@ -171,12 +171,10 @@ let pointerY=null, pointerKick=0, pointerLift=0, previousX=null, previousY=null,
 let quality=1, frameAverage=16.7, lastTune=0;
 let sprite=null, spriteLight=null;
 let testUntil=0,canvasFailed=false;
-const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const random=Math.random;
-try{root.dataset.weatherMotion=localStorage.getItem('ngp-weather-motion')==='on'?'on':'system';}catch{root.dataset.weatherMotion='system';}
 
 function allowed() {
-  return (!reducedMotion.matches||root.dataset.weatherMotion==='on') && !document.hidden && ['snow','rain'].includes(root.dataset.weather) &&
+  return !document.hidden && ['snow','rain'].includes(root.dataset.weather) &&
     !(document.body.dataset.page==='play' && document.body.dataset.gameActive==='true');
 }
 
@@ -356,7 +354,7 @@ function useFallback(){
 }
 function sync() {
   const mode=root.dataset.weather;
-  root.dataset.weatherState=mode==='off'?'off':reducedMotion.matches&&root.dataset.weatherMotion!=='on'?'reduced':allowed()?'on':'paused';
+  root.dataset.weatherState=mode==='off'?'off':allowed()?'on':'paused';
   if(!allowed()) {
     stop();
     layer.removeAttribute('data-canvas-weather');
@@ -387,15 +385,13 @@ function resetPointer(){pointer=null;pointerY=null;previousX=null;previousY=null
 document.addEventListener('pointerout',e=>{if(!e.relatedTarget)resetPointer();},{passive:true});
 window.addEventListener('blur',resetPointer);
 window.addEventListener('ngp:weather-test',()=>{if(allowed())testUntil=performance.now()+2600;});
-if(reducedMotion.addEventListener)reducedMotion.addEventListener('change',sync);
-else reducedMotion.addListener?.(sync);
 window.addEventListener('ngp:weather-reset',()=>{canvasFailed=false;sync();});
 window.addEventListener('focus',sync);
 window.addEventListener('resize',sync,{passive:true});
 document.addEventListener('visibilitychange',sync);
 window.addEventListener('pageshow',sync);
 const observer=new MutationObserver(sync);
-observer.observe(root,{attributes:true,attributeFilter:['data-weather','data-snow-density','data-theme','data-weather-motion']});
+observer.observe(root,{attributes:true,attributeFilter:['data-weather','data-snow-density','data-theme']});
 observer.observe(document.body,{attributes:true,attributeFilter:['data-page','data-game-active']});
 sync();
 })();

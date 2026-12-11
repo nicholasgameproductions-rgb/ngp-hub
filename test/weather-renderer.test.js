@@ -16,8 +16,8 @@ function exercise(code){
  function step(n){for(let i=0;i<n;i++){clock+=16.7;const f=[...queue.values()];queue.clear();for(const cb of f)cb(clock)}}
  assert(root.dataset.weatherRenderer==='canvas','initial renderer');step(20);assert(calls>200&&queue.size===1,'snow loop');assert(coords[0][1]!==coords[12][1],'snow not moving');
  root.dataset.weather='rain';watch[0]();step(30);assert(lines>100&&queue.size===1,'rain loop');
- reduced.matches=true;mediaEvents.change();assert(!queue.size&&root.dataset.weatherState==='reduced','reduced motion');
- root.dataset.weatherMotion='on';watch[0]();step(10);assert(queue.size===1&&root.dataset.weatherState==='on','explicit override');
+ reduced.matches=true;step(10);assert(queue.size===1&&root.dataset.weatherState==='on','system setting does not stop weather');
+ root.dataset.weather='snow';watch[0]();step(10);assert(queue.size===1&&root.dataset.weatherState==='on','switch weather');
  root.dataset.weather='snow';watch[0]();broken=true;step(1);assert(!queue.size&&root.dataset.weatherRenderer==='css'&&!layer.dataset.canvasWeather,'fallback');
  broken=false;events['ngp:weather-reset']();step(10);assert(queue.size===1&&root.dataset.weatherRenderer==='canvas','retry');
  document.hidden=true;events.visibilitychange();assert(!queue.size,'hidden pause');document.hidden=false;events.visibilitychange();step(10);assert(queue.size===1,'resume');

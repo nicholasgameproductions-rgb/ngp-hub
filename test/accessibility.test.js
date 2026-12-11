@@ -2,14 +2,14 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const read=path=>readFile(new URL('../public/'+path,import.meta.url),'utf8');
-test('Weather respects system reduced motion independently of other site animations',async()=>{
+test('Weather follows its own setting instead of system motion',async()=>{
  const js=await read('weather-interaction.js'),css=await read('weather.css');
- const allowed=new Function('root','document','reducedMotion',js.slice(js.indexOf('function allowed()'),js.indexOf('function resize()'))+'return allowed();');
- for(const mode of ['snow','rain'])for(const reduce of [true,false])for(const motion of ['off','on'])for(const weatherMotion of ['system','on']){
-  assert.equal(allowed({dataset:{weather:mode,motion,weatherMotion}},{hidden:false,body:{dataset:{page:'home'}}},{matches:reduce}),!reduce||weatherMotion==='on');
+ const allowed=new Function('root','document',js.slice(js.indexOf('function allowed()'),js.indexOf('function resize()'))+'return allowed();');
+ for(const weather of ['snow','rain','off'])for(const hidden of [true,false])for(const game of [true,false]){
+  assert.equal(allowed({dataset:{weather}},{hidden,body:{dataset:{page:game?'play':'home',gameActive:String(game)}}}),weather!=='off'&&!hidden&&!game);
  }
- assert.match(js,/addEventListener\('change',sync\)/);
- assert.match(css,/@media\(prefers-reduced-motion:reduce\)\s*\{\s*html:not\(\[data-weather-motion=on\]\) \.ngp-weather \{ display:none!important;/);
+ assert.doesNotMatch(js,/prefers-reduced-motion|weatherMotion/);
+ assert.doesNotMatch(css,/prefers-reduced-motion/);
 });
 test('All music seek controls have labels and keyboard instructions',async()=>{
  for(const [page,ids] of [['index.html',['homeSeek','musicSeek']],['profiles/index.html',['seek']]]){
@@ -27,7 +27,7 @@ test('The decorative home avatar is not a keyboard tab stop',async()=>{
  assert.match(tag,/draggable="false"/);
 });
 
-test('Weather has a CSS fallback and keeps system reduced motion',async()=>{
+test('Weather has a CSS fallback',async()=>{
  const js=await read('weather-interaction.js'),css=await read('weather.css');
  assert.match(js,/fallbackField\('snow',24\)/);
  assert.match(js,/fallbackField\('rain',100\)/);

@@ -166,10 +166,7 @@ html[data-weather-paused=true] .ngp-weather .snowfall,html[data-weather-paused=t
   animation-play-state: paused!important;
 }
 
-@media(prefers-reduced-motion:reduce) {
-  html:not([data-weather-motion=on]) .ngp-weather { display:none!important; }
-  html:not([data-weather-motion=on]) .ngp-weather .snowfall,html:not([data-weather-motion=on]) .ngp-weather .rain-streak,html:not([data-weather-motion=on]) .ngp-weather .drop::after {animation:none!important;}
-}
+/* weather is controlled by the weather setting, not the other animations */
 
 @media(max-width:650px) {
   .ngp-weather .drop:nth-child(n+49) {
