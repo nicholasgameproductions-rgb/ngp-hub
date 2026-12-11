@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="/weather.css?v=331" id="ngp-weather-style">
     <link rel="stylesheet" href="/community.css?v=2">
     <link rel="stylesheet" href="/atmosphere.css?v=7">
-    <link rel="stylesheet" href="/hub-finish.css?v=10">
+    <link rel="stylesheet" href="/hub-finish.css?v=11">
   </head>
   <body data-page="tools">
     <div class="hub-boot" id="hubBoot" role="status" aria-label="Loading NGP Hub" hidden>
@@ -100,14 +100,14 @@
             <section class="discord-presence-card" data-discord-presence="home" hidden aria-label="Discord presence"><div class="discord-presence-heading"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.211.375-.445.865-.609 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.618-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.675 4.37a.07.07 0 0 0-.032.027C.533 9.045-.32 13.579.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.11 13.11 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.251-.192.371-.29a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.245.197.372.29a.077.077 0 0 1-.007.128 12.3 12.3 0 0 1-1.873.891.076.076 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .031-.056c.5-5.177-.838-9.673-3.549-13.66a.061.061 0 0 0-.031-.027zM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.212 0 2.176 1.095 2.157 2.419 0 1.334-.955 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.212 0 2.176 1.095 2.157 2.419 0 1.334-.945 2.419-2.157 2.419z"/></svg><strong>Discord</strong><span class="discord-live-state" data-discord-state></span></div><div class="discord-profile-identity"><img data-discord-avatar alt="" width="36" height="36" hidden><div class="discord-presence-body"><strong data-discord-name></strong><small data-discord-handle></small><span data-discord-activity></span><small data-discord-detail></small></div><a data-discord-profile href="#" target="_blank" rel="noopener noreferrer" hidden aria-label="Open Discord profile">↗</a></div></section>
             <div class="home-listen">
       <div class="listen-heading">
-                <span class="listen-label"><span class="home-status-dot" aria-hidden="true"></span><span id="homeListening">music</span></span><span class="listener-count" id="homeListenerCount">Checking…</span><span id="openingSequence" class="opening-sequence">opening track 1 / 2</span><a href="/music/">playlist</a>
+                <span class="listen-label"><span class="home-status-dot" aria-hidden="true"></span><span id="homeListening">music</span></span><span class="listener-count" id="homeListenerCount">Checking…</span><span id="openingSequence" class="opening-sequence">shuffle</span><a href="/music/">playlist</a>
               </div>
       <div class="home-now">
         <div class="home-now-art" aria-hidden="true">
                   <span class="sound-bars"><i></i><i></i><i></i><i></i><i></i></span>
                 </div>
         <div class="home-now-meta">
-                  <a href="/music/" id="homeTrack">Nightcrawler - Instrumental Slowed</a><small id="homeArtist">fam0uz</small>
+                  <a href="/music/" id="homeTrack">Selecting a song…</a><small id="homeArtist">NGP Music</small>
                 </div>
         <button class="btn ghost transport-icon" id="homePrev" aria-label="Previous track"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14m13-14-10 7 10 7z"/></svg></button><button class="btn ghost transport-icon" id="homePlay" aria-label="Play music">▶</button><button class="btn ghost transport-icon" id="homeNext" aria-label="Next track"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
       </div>
@@ -119,7 +119,7 @@
                 
       <div class="home-listen-bottom">
                   <div class="home-music-actions">
-                    <button class="text-button" id="homeFavorite" type="button" aria-pressed="false">save song</button><button class="text-button" id="homeShuffle" type="button" aria-pressed="true">shuffle on</button>
+                    <button class="text-button" id="homeFavorite" type="button" aria-pressed="false">save song</button><button class="text-button" id="homeShuffle" type="button" aria-pressed="true" title="Refresh shuffled order" aria-label="Refresh shuffled order">shuffle on</button>
                   </div>
                   <button class="text-button" type="button" id="homeVolumeShortcut">volume ↗</button>
                 </div>
@@ -214,8 +214,8 @@
               </div>
               <details class="listening-panel" open><summary>Listening now</summary><div id="musicListeningRows"><p class="fine">Checking…</p></div></details>
               <div class="now-meta">
-                <h3 id="trackTitle">Nightcrawler - Instrumental Slowed</h3>
-                <p class="sub" id="trackArtist">fam0uz</p>
+                <h3 id="trackTitle">Selecting a song…</h3>
+                <p class="sub" id="trackArtist">NGP Music</p>
               </div>
               <div class="seekrow">
                 <span id="elapsed">0:00</span><input type="range" id="musicSeek" min="0" max="1000" step="1" value="0" aria-disabled="true" aria-label="Song position" aria-valuetext="Loading track duration" aria-describedby="musicSeekHelp"><span id="musicSeekHelp" class="a11y-only">Use arrow keys to move five seconds, Home to restart, or End to move to the end.</span><span id="duration">0:00</span>
@@ -224,7 +224,7 @@
                 <button class="btn ghost transport" id="prevMusic" aria-label="Previous track">‹‹</button><button class="btn primary transport play" id="playMusic" aria-label="Play">▶</button><button class="btn ghost transport" id="nextMusic" aria-label="Next track">››</button>
               </div>
               <div class="player-options">
-                <button class="btn ghost" id="shuffleMusic" aria-pressed="true">Shuffle on</button><button class="btn ghost" id="repeatMusic" aria-label="Repeat mode">Repeat all</button><button class="btn ghost" id="favoriteMusic" aria-pressed="false">Save</button><button class="btn ghost" id="replayMusic">Replay</button><button class="btn ghost" id="shareTrack">Copy song link</button><button class="btn ghost" id="muteMusic" aria-pressed="false">Mute</button>
+                <button class="btn ghost" id="shuffleMusic" aria-pressed="true" title="Refresh shuffled order" aria-label="Refresh shuffled order">Shuffle on</button><button class="btn ghost" id="repeatMusic" aria-label="Repeat mode">Repeat all</button><button class="btn ghost" id="favoriteMusic" aria-pressed="false">Save</button><button class="btn ghost" id="replayMusic">Replay</button><button class="btn ghost" id="shareTrack">Copy song link</button><button class="btn ghost" id="muteMusic" aria-pressed="false">Mute</button>
               </div>
               <label class="player-field"><span>Volume</span><input type="range" id="musicVolume" min="0" max="100" value="25" aria-label="Music volume"></label><label class="player-field"><span>Speed</span><select id="musicRate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label><label class="player-field"><span>Sleep timer</span><select id="sleepMusic"><option value="0">Off</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label>
               <p class="fine" id="sleepNote">
@@ -856,7 +856,7 @@ nicholasgp</textarea></label>
     </div>
     <div class="music-dock" id="musicDock">
       <div class="dock-wrap">
-        <a class="dock-song" href="/music/"><span class="dock-icon">♫</span><span><strong id="dockTitle">Nightcrawler - Instrumental Slowed</strong><small id="dockArtist">fam0uz</small></span></a>
+        <a class="dock-song" href="/music/"><span class="dock-icon">♫</span><span><strong id="dockTitle">Selecting a song…</strong><small id="dockArtist">NGP Music</small></span></a>
         <div class="dock-controls">
           <button class="btn ghost" id="dockPrev" aria-label="Previous track">‹‹</button><button class="btn primary" id="dockPlay" aria-label="Play">▶</button><button class="btn ghost" id="dockNext" aria-label="Next track">››</button>
           <div class="volume-shell volume-dock" id="dockVolumeShell" data-open="false" data-muted="false">
@@ -879,7 +879,7 @@ nicholasgp</textarea></label>
     </div>
     <script src="/site.js?v=313" defer></script>
     <script src="/music-catalog.js?v=261" defer></script>
-    <script src="/music-player.js?v=320" defer></script>
+    <script src="/music-player.js?v=321" defer></script>
     <script src="/extras.js?v=315" defer></script>
     <script src="/studio.js?v=304" defer></script>
     <script src="/workbench.js?v=303" defer></script>

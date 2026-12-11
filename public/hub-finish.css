@@ -285,3 +285,10 @@ main:focus{outline:none}
 :where(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #commandMenu{max-height:calc(100dvh - 24px);overflow:auto}
 #commandResults{overscroll-behavior:contain}
+
+/* long track names stay inside the player */
+.home-now-meta,.dock-song>span:last-child,.library-track .track-select{min-width:0}
+.home-now-meta a,.dock-song strong,.library-track .track-title,.library-track .track-artist,.dock-song small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.library-track.current{box-shadow:inset 2px 0 var(--accent)}
+#shuffleMusic[aria-pressed=true],#homeShuffle[aria-pressed=true]{color:var(--accent)}
+@media(max-width:480px){.home-now-meta{flex:1}.library-track .track-title{font-size:13px}.library-track .track-artist{font-size:11px}.music-section .track-action{min-height:32px}}
