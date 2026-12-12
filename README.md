@@ -43,3 +43,5 @@ The hub uses native HTML, CSS and JavaScript on Cloudflare Workers, without a fr
 After deploying, run `npm run verify:live` to compare the production pages and shared styles with the checkout. A successful GitHub push alone does not verify the Cloudflare deployment.
 
 Profile badges are managed at `/admin/` with the existing admin token. The server owns the badge catalog and colors; badges are display labels only and never grant permissions. Existing assignments remain in `user_badges`.
+
+`/status/` checks five fixed service endpoints, with a one-minute per-isolate cache. Reachability is not a guarantee of gameplay, calling or login. Light/dark appearance is shared with Math and Connect through a non-sensitive same-site cookie; credentials remain isolated. `npm run deploy` runs the test suite first.

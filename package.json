@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "npx wrangler dev",
-    "deploy": "npx wrangler deploy",
+    "deploy": "npm test && npx wrangler deploy",
     "test": "node scripts/sync-pages.mjs --check && node --test",
     "sync": "node scripts/sync-pages.mjs",
     "check:site": "node scripts/sync-pages.mjs --check && node --test test/site-domain.test.js test/site-structure.test.js",

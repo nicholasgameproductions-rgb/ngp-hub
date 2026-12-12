@@ -25,12 +25,27 @@ function store(key, val) {
 }
 let favorites = new Set(read('ngp-favorites', [])),
   filter = 'All';
-let theme = read('ngp-theme', 'dark');
+// Only appearance crosses subdomains. Never put account tokens in this cookie.
+function sharedTheme() {
+  if (location.hostname !== 'nicholasgp.lol' && !location.hostname.endsWith('.nicholasgp.lol')) return '';
+  return document.cookie.match(/(?:^|;\s*)ngp_appearance=(light|dark)(?:;|$)/)?.[1] || '';
+}
+let theme = sharedTheme() || read('ngp-theme', 'dark');
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  const shared = sharedTheme();
+  if (!shared || shared === theme) return;
+  theme = shared;
+  document.documentElement.dataset.theme = theme;
+  store('ngp-theme', theme);
+});
 document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
 $('theme').onclick = () => {
   theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = theme;
   store('ngp-theme', theme);
+  if (location.protocol === 'https:' && (location.hostname === 'nicholasgp.lol' || location.hostname.endsWith('.nicholasgp.lol')))
+    document.cookie = 'ngp_appearance=' + theme + '; Domain=nicholasgp.lol; Path=/; Max-Age=31536000; Secure; SameSite=Lax';
 };
 let toastTimer;
 function toast(t) {

@@ -1,3 +1,4 @@
+import { serviceStatus } from './service-status.js';
 import { profiles, validUsername } from './profiles.js';
 export { Profiles } from './profiles.js';
 import { tickDiscord, discordGatewayHealth } from './discord-gateway.js';
@@ -435,6 +436,8 @@ export default {
       )
     )
       return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET' } });
+    if (url.pathname === '/api/services')
+      return Response.json(await serviceStatus(), { headers });
     if (url.pathname === '/api/health')
       return Response.json({ ok: true, service: 'ngp-hub', version: '3.2.0' }, { headers });
     if (url.pathname === '/api/intro-audio' || url.pathname.startsWith('/api/audio/')) {
