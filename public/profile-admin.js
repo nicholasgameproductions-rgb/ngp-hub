@@ -140,6 +140,41 @@
       if (current === token && token) out.textContent = e.message;
     }
   }
+  const services = [
+    ['hub','NGP.lol','https://nicholasgp.lol/','ngp-hub'],
+    ['connect','NGP Connect','https://chat.nicholasgp.lol/admin/','ngp-connect'],
+    ['games','NGP Math','https://math.nicholasgp.lol/','ngpmath'],
+    ['client','NGP Client','https://nicholasgp.lol/client/','ngpclientfr'],
+    ['typing','Typing SVG','https://ngp-typing-svg.nicholasgameproductions.workers.dev/','ngp-typing-svg']
+  ];
+  let serviceSeq=0;
+  async function serviceOverview(){
+    if(!data||!token)return;
+    const seq=++serviceSeq,current=token,rows=$('serviceRows');
+    $('serviceNote').textContent='Checking services…';
+    const selected=new URLSearchParams(location.search).get('service');
+    let states=[];
+    try{
+      const response=await fetch('/api/services',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+      if(!response.ok)throw Error('Service checks unavailable');
+      states=(await response.json()).services||[];
+    }catch{}
+    if(seq!==serviceSeq||token!==current||!data)return;
+    rows.replaceChildren();
+    for(const [id,name,url,repo] of services){
+      const row=el('article','');row.className='admin-account';row.id='service-'+id;
+      const heading=el('strong',name),status=states.find(s=>s.id===id);
+      row.append(heading,el('p',status?.state==='reachable'?'Reachable':status?.state==='unavailable'?'Unavailable':'Unknown'));
+      const links=el('nav','');links.className='admin-toolbar';
+      for(const [label,href] of [[id==='connect'?'Connect admin':'Open site',url],['Source','https://github.com/nicholasgameproductions-rgb/'+repo],['Builds','https://github.com/nicholasgameproductions-rgb/'+repo+'/actions']]){
+        const link=el('a',label);link.href=href;links.append(link);
+      }
+      row.append(links);rows.append(row);
+    }
+    $('serviceNote').textContent=states.length?'Service checks loaded.':'Service checks unavailable.';
+    if(services.some(s=>s[0]===selected))$('service-'+selected).scrollIntoView({block:'nearest'});
+  }
+  $('serviceRefresh').onclick=serviceOverview;
   $('refreshCommentReports').onclick = commentReports;
   async function refresh() {
     try {
@@ -154,6 +189,7 @@
       $('adminStatus').textContent = data.accounts.length + ' accounts';
       render();
       void commentReports();
+      void serviceOverview();
       if (!$('adminDiscord').children.length) {
         try {
           const d = await api('discord/status');
@@ -187,6 +223,9 @@
     data = null;
     expanded.clear();
     refreshSeq++;
+    serviceSeq++;
+    $('serviceRows').replaceChildren();
+    $('serviceNote').textContent='';
     $('adminRows').replaceChildren();
     $('adminDiscord').replaceChildren();
     $('adminCommentReports').replaceChildren();

@@ -208,6 +208,7 @@ const clientRootFiles = new Set([
   'THIRD-PARTY-NOTICES.txt'
 ]);
 export function clientLink(url) {
+  if (/^\/(?:client|play)\/admin\/?$/.test(url.pathname)) return url.origin + '/admin/?service=client';
   if (url.pathname === '/client/') return url.origin + '/play/' + url.search;
   const path = url.pathname.replace(/\/+$/, '');
   const build =
