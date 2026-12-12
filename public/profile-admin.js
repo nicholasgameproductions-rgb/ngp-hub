@@ -5,7 +5,10 @@
     data = null;
   const expanded = new Set();
   const pending = new Set();
-  let refreshSeq = 0, badgeRevision = 0;
+  let refreshSeq = 0, badgeRevision = 0, authEpoch = 0;
+  let view='overview',guestEntries=[],guestSeq=0,detailSeq=0;
+  const initialView = new URLSearchParams(location.search).get('service');
+  const views={overview:['Overview','Manage NGP services and community.'],accounts:['Accounts & badges','Search profiles and manage cosmetic badges.'],reports:['Reports','Review profile and comment reports.'],guestbook:['Guestbook','Approve or remove public guestbook entries.'],discord:['Discord','Manage the homepage presence connection.'],games:['Games','Catalog and deployment diagnostics.'],client:['Minecraft client','JS and WASM launcher diagnostics.'],typing:['Typing SVG','Image generator diagnostics.']};
   async function api(op, body) {
     const r = await fetch('/api/account/features/admin/' + op, {
       method: body ? 'POST' : 'GET',
@@ -17,7 +20,7 @@
       cache: 'no-store'
     });
     const d = await r.json();
-    if (!r.ok) throw Error(d.error || 'Unavailable');
+    if (!r.ok) throw Object.assign(Error(d.error || 'Unavailable'), {status:r.status});
     return d;
   }
   function el(tag, text) {
@@ -38,7 +41,10 @@
     const groups = [...new Set(catalog.map(badge => badge.group))];
     const rows = $('adminRows');
     rows.replaceChildren();
-    for (const a of data.accounts.filter(x => x.slug.includes(q))) {
+    const filter=$('accountFilter').value;
+    const matches=data.accounts.filter(x=>x.slug.includes(q)&&(filter==='all'||(filter==='published'&&x.updated)||(filter==='unpublished'&&!x.updated)||(filter==='reported'&&x.reports>0)));
+    $('accountCount').textContent=matches.length+' of '+data.accounts.length+' loaded';
+    for (const a of matches) {
       const row = el('article', '');
       row.className = 'admin-account';
       const header = el('div', '');
@@ -95,15 +101,15 @@
       row.append(header, current, details);
       rows.append(row);
     }
-    for (const report of data.reports.filter(x => !data.accounts.some(a => a.slug === x.slug)))
-      rows.append(el('p', report.slug + ' · ' + report.count + ' reports (legacy profile)'));
+    if (!matches.length) rows.append(el('p','No matching accounts.'));
+    renderMetrics();
   }
   async function commentReports() {
-    const current = token;
+    const current = token, epoch=authEpoch;
     const out = $('adminCommentReports');
     try {
       const d = await api('comment-reports');
-      if (current !== token || !token) return;
+      if (current !== token || epoch!==authEpoch || !token) return;
       out.replaceChildren();
       if (!d.reports.length) out.append(el('p', 'No reported comments.'));
       for (const c of d.reports) {
@@ -120,7 +126,7 @@
           const b = el('button', label);
           b.type = 'button';
           b.onclick = async () => {
-            if (current !== token || !token) return;
+            if (current !== token || epoch!==authEpoch || !token) return;
             if (action === 'remove' && !confirm('Delete this comment?')) return;
             b.disabled = true;
             try {
@@ -164,7 +170,8 @@
     for(const [id,name,url,repo] of services){
       const row=el('article','');row.className='admin-account';row.id='service-'+id;
       const heading=el('strong',name),status=states.find(s=>s.id===id);
-      row.append(heading,el('p',status?.state==='reachable'?'Reachable':status?.state==='unavailable'?'Unavailable':'Unknown'));
+      const health=el('span',status?.state==='reachable'?'Reachable'+(Number.isFinite(status.ms)?' · '+status.ms+' ms':''):status?.state==='unavailable'?'Unavailable':'Unknown');health.className='service-state';health.dataset.state=status?.state||'unknown';
+      const line=el('div','');line.className='service-line';line.append(heading,health);row.append(line);
       const links=el('nav','');links.className='admin-toolbar';
       for(const [label,href] of [[id==='connect'?'Connect admin':'Open site',url],['Source','https://github.com/nicholasgameproductions-rgb/'+repo],['Builds','https://github.com/nicholasgameproductions-rgb/'+repo+'/actions']]){
         const link=el('a',label);link.href=href;links.append(link);
@@ -172,8 +179,71 @@
       row.append(links);rows.append(row);
     }
     $('serviceNote').textContent=states.length?'Service checks loaded.':'Service checks unavailable.';
-    if(services.some(s=>s[0]===selected))$('service-'+selected).scrollIntoView({block:'nearest'});
+    // The service query selects a real section on sign-in, rather than scrolling a long page.
   }
+  function metric(label,value){const card=el('div','');card.className='admin-metric';card.append(el('span',label),el('strong',String(value)));return card}
+  function renderMetrics(){
+    if(!data)return;
+    $('adminMetrics').replaceChildren(metric('Accounts loaded',data.accounts.length),metric('Published profiles',data.accounts.filter(x=>x.updated).length),metric('Assigned badges',data.badges.length),metric('Reported profiles',data.reports.length));
+    const list=$('profileReports');list.replaceChildren();
+    for(const report of data.reports){const row=el('div','');row.className='service-line';const link=el('a','@'+report.slug);link.href='/'+encodeURIComponent(report.slug);row.append(link,el('span',report.count+' reports'));list.append(row)}
+    if(!list.children.length)list.append(el('p','No profile reports.'));
+  }
+  async function guestAPI(body){
+    const response=await fetch('/api/guestbook/admin',{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+    const result=await response.json();if(!response.ok)throw Error(result.error||'Guestbook unavailable');return result;
+  }
+  function renderGuest(){
+    const rows=$('guestRows'),filter=$('guestFilter').value;
+    rows.replaceChildren();
+    for(const entry of guestEntries.filter(e=>filter==='all'||(filter==='approved'?e.approved:!e.approved))){
+      const row=el('article','');row.className='admin-comment';
+      row.append(el('strong',entry.name),el('small',' · '+(entry.approved?'Approved':'Pending')+' · '+new Date(entry.time).toLocaleString()),el('p',entry.message));
+      for(const [label,action] of (entry.approved?[['Delete','delete']]:[['Approve','approve'],['Delete','delete']])){
+        const b=el('button',label);if(action==='delete')b.className='danger';
+        b.onclick=async()=>{if(!token||!data)return;if(action==='delete'&&!confirm('Delete this guestbook entry?'))return;const epoch=authEpoch;b.disabled=true;try{await guestAPI({id:entry.id,action});if(epoch===authEpoch)await loadGuest()}catch(e){if(epoch===authEpoch)$('guestStatus').textContent=e.message}finally{b.disabled=false}};
+        row.append(b);
+      }rows.append(row);
+    }if(!rows.children.length)rows.append(el('p','No matching entries.'));
+  }
+  async function loadGuest(){
+    if(!token||!data)return;
+    const seq=++guestSeq,epoch=authEpoch;$('guestStatus').textContent='Loading…';
+    try{const d=await guestAPI();if(seq!==guestSeq||epoch!==authEpoch)return;guestEntries=d.entries||[];$('guestStatus').textContent=guestEntries.filter(x=>!x.approved).length+' pending';renderGuest()}catch(e){if(seq===guestSeq&&epoch===authEpoch)$('guestStatus').textContent=e.message}
+  }
+  const maintenance={
+    games:[['Open game library','https://math.nicholasgp.lol/'],['Public catalog','https://math.nicholasgp.lol/catalog.json']],
+    client:[['Launch WASM','/client/wasm/'],['Launch JS','/client/js/'],['Client CDN','https://nicholasgameproductions-rgb.github.io/ngpclientfr/']],
+    typing:[['Open editor','https://ngp-typing-svg.nicholasgameproductions.workers.dev/'],['SVG sample','https://ngp-typing-svg.nicholasgameproductions.workers.dev/api?lines=NGP'],['GIF sample','https://ngp-typing-svg.nicholasgameproductions.workers.dev/typing.gif?lines=NGP']]
+  };
+  async function detail(){
+    if(!token||!data||!maintenance[view])return;
+    const service=view,seq=++detailSeq,epoch=authEpoch;
+    const entry=services.find(x=>x[0]===service);
+    $('serviceTitle').textContent=entry[1];$('detailStatus').textContent='Checking…';
+    $('detailMetrics').replaceChildren();$('detailChecks').replaceChildren();$('detailLinks').replaceChildren();
+    for(const [label,href] of [...maintenance[service],['Source','https://github.com/nicholasgameproductions-rgb/'+entry[3]],['Builds','https://github.com/nicholasgameproductions-rgb/'+entry[3]+'/actions']]){const link=el('a',label);link.href=href;$('detailLinks').append(link)}
+    try{
+      const response=await fetch('/api/services/detail?service='+service,{cache:'no-store'});
+      if(!response.ok)throw Error('Diagnostics unavailable');
+      const result=await response.json();
+      if(seq!==detailSeq||epoch!==authEpoch||view!==service)return;
+      for(const x of result.metrics||[])$('detailMetrics').append(metric(x.label,x.value));
+      for(const check of result.checks||[]){const row=el('div','');row.className='service-line';const status=el('span',check.state+(Number.isFinite(check.ms)?' · '+check.ms+' ms':''));status.className='service-state';status.dataset.state=check.state;row.append(el('strong',check.label),status);$('detailChecks').append(row)}
+      $('detailStatus').textContent='Checked '+new Date(result.checkedAt).toLocaleString()+' · public endpoint checks';
+    }catch(e){if(seq===detailSeq&&epoch===authEpoch&&view===service)$('detailStatus').textContent=e.message}
+  }
+  function selectView(next){
+    if(!data||!token||!Object.hasOwn(views,next))return;
+    view=next;detailSeq++;$('adminTitle').textContent=views[next][0];$('adminCrumb').textContent=views[next][0];$('adminDescription').textContent=views[next][1];
+    for(const b of document.querySelectorAll('[data-view]')){if(b.dataset.view===next)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+    for(const p of document.querySelectorAll('[data-panel]'))p.hidden=p.dataset.panel!==(maintenance[next]?'service':next);
+    if(next==='guestbook')void loadGuest();
+    if(next==='reports')void commentReports();
+    if(maintenance[next])void detail();
+  }
+  for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>selectView(b.dataset.view);
+  $('guestRefresh').onclick=loadGuest;$('guestFilter').onchange=renderGuest;$('detailRefresh').onclick=detail;$('accountFilter').onchange=render;
   $('serviceRefresh').onclick=serviceOverview;
   $('refreshCommentReports').onclick = commentReports;
   async function refresh() {
@@ -183,9 +253,11 @@
       if (!current || token !== current || seq !== refreshSeq) return;
       // An older list response must not undo a badge we just saved.
       if (revision !== badgeRevision && data) result.badges = data.badges;
+      const first=!data;
       data = result;
       $('adminData').hidden = false;
-      $('adminLogin').hidden = true;
+      $('loginView').hidden = true;
+      if(first)selectView(maintenance[initialView]?initialView:'overview');
       $('adminStatus').textContent = data.accounts.length + ' accounts';
       render();
       void commentReports();
@@ -193,6 +265,7 @@
       if (!$('adminDiscord').children.length) {
         try {
           const d = await api('discord/status');
+          if(current!==token||seq!==refreshSeq||!data)return;
           window.ngpDiscordLink.render(
             $('adminDiscord'),
             $('adminDiscordStatus'),
@@ -210,15 +283,17 @@
   }
   $('adminLogin').onsubmit = (e) => {
     e.preventDefault();
+    authEpoch++;
     token = $('adminToken').value;
     $('adminToken').value = '';
     void refresh();
   };
-  $('adminRefresh').onclick = refresh;
+  $('adminRefresh').onclick = ()=>{if(view==='guestbook')void loadGuest();else if(maintenance[view])void detail();else void refresh()};
   $('adminSearch').oninput = () => {
     if (data) render();
   };
-  $('adminLock').onclick = () => {
+  function lock() {
+    authEpoch++;guestSeq++;detailSeq++;guestEntries=[];
     token = '';
     data = null;
     expanded.clear();
@@ -230,8 +305,14 @@
     $('adminDiscord').replaceChildren();
     $('adminCommentReports').replaceChildren();
     $('adminDiscordStatus').textContent = '';
+    for(const id of ['guestRows','detailMetrics','detailChecks','detailLinks','adminMetrics','profileReports'])$(id).replaceChildren();
+    for(const id of ['guestStatus','detailStatus','accountCount'])$(id).textContent='';
+    $('adminSearch').value='';$('adminToken').value='';
     $('adminData').hidden = true;
-    $('adminLogin').hidden = false;
+    $('loginView').hidden = false;
     $('adminStatus').textContent = 'Locked';
-  };
+  }
+  $('adminLock').onclick=lock;
+  window.addEventListener('pagehide',lock);
+  const notice=$('adminStatus');new MutationObserver(()=>{notice.hidden=!notice.textContent}).observe(notice,{childList:true,characterData:true,subtree:true});
 })();

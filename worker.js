@@ -1,4 +1,4 @@
-import { serviceStatus } from './service-status.js';
+import { serviceStatus, serviceDetail } from './service-status.js';
 import { profiles, validUsername } from './profiles.js';
 export { Profiles } from './profiles.js';
 import { tickDiscord, discordGatewayHealth } from './discord-gateway.js';
@@ -437,6 +437,10 @@ export default {
       )
     )
       return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET' } });
+    if (url.pathname === '/api/services/detail') {
+      const detail = await serviceDetail(url.searchParams.get('service'));
+      return Response.json(detail || {error:'Unknown service'}, {status:detail?200:404,headers});
+    }
     if (url.pathname === '/api/services')
       return Response.json(await serviceStatus(), { headers });
     if (url.pathname === '/api/health')

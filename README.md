@@ -51,3 +51,5 @@ Profile badges are managed at `/admin/` with the existing admin token. The serve
 The hub has a restricted, short-lived, one-use code exchange for Connect. It uses a separate opaque account subject and a SHA-256 proof of possession; hub sessions and passwords never leave the hub. Both Workers must explicitly set `NGP_SSO_ENABLED=1` after a staging integration test. Existing login remains unchanged. This is not an automatic account merge.
 
 The existing token-protected `/admin/` includes service reachability, source and build links. `/client/admin/` and `/play/admin/` open its client section. Static services do not have a separate private database or an independent admin login.
+
+The central admin console now has separate account, reports, guestbook, Discord, Games, Client and Typing SVG views. Game diagnostics summarize the live public catalog; launcher and generator diagnostics check fixed public endpoints and never forward credentials. These checks do not test gameplay or deploy changes. All existing moderation operations continue to use the configured admin token.
