@@ -1,3 +1,4 @@
+import { connectAuth } from './connect-auth.js';
 import {
   setupCommunity,
   communityProfile,
@@ -420,6 +421,7 @@ export async function profileFeature(ctx, req, id, op) {
   return json({ error: 'Not found' }, 404);
 }
 export async function accountFeature(ctx, req, op) {
+  if (op.startsWith('connect/')) return connectAuth(ctx, req, op.slice(8), limited);
   if (op === 'discord-callback') return discordCallback(ctx, req);
   if (op === 'discord-bridge') return discordBridge(ctx, req);
   const db = ctx.sql,

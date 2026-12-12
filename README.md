@@ -45,3 +45,7 @@ After deploying, run `npm run verify:live` to compare the production pages and s
 Profile badges are managed at `/admin/` with the existing admin token. The server owns the badge catalog and colors; badges are display labels only and never grant permissions. Existing assignments remain in `user_badges`.
 
 `/status/` checks five fixed service endpoints, with a one-minute per-isolate cache. Reachability is not a guarantee of gameplay, calling or login. Light/dark appearance is shared with Math and Connect through a non-sensitive same-site cookie; credentials remain isolated. `npm run deploy` runs the test suite first.
+
+### Shared account link (staged)
+
+The hub has a restricted, short-lived, one-use code exchange for Connect. It uses a separate opaque account subject and a SHA-256 proof of possession; hub sessions and passwords never leave the hub. Both Workers must explicitly set `NGP_SSO_ENABLED=1` after a staging integration test. Existing login remains unchanged. This is not an automatic account merge.
