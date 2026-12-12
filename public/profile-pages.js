@@ -380,11 +380,22 @@
     svg.append(path);
     return svg;
   }
+  const typingMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let deviceTyping = null;
+  try {
+    const saved = localStorage.getItem('ngp-profile-text-motion');
+    if (saved === 'on' || saved === 'off') deviceTyping = saved === 'on';
+  } catch {}
+
+  function animateProfileText() {
+    return !$('editor').hidden || (deviceTyping ?? !typingMotion.matches);
+  }
+
   let bioTimer = 0,
     lastBioKey = '';
   function displayBio(text, effect) {
     const b = $('bioPreview'),
-      key = JSON.stringify([text, effect]);
+      key = JSON.stringify([text, effect, animateProfileText()]);
     if (key === lastBioKey) return;
     lastBioKey = key;
     clearTimeout(bioTimer);
@@ -392,7 +403,7 @@
     b.classList.remove('bio-animate');
     b.textContent = text;
     b.removeAttribute('aria-label');
-    if (!text || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!text || !animateProfileText()) return;
     if (effect === 'fade') {
       void b.offsetWidth;
       b.classList.add('bio-animate');
@@ -438,7 +449,6 @@
       return null;
     }
   }
-  const typingMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const typingText = $('typingImageFallback');
   let currentTyping = null;
   let typingTimer = 0;
@@ -518,22 +528,35 @@
 
   function renderTyping(value) {
     const data = typingImage(value || '');
-    if (currentTyping?.url === data?.url && currentTyping?.reduced === typingMotion.matches) return;
+    const animate = animateProfileText();
+    if (currentTyping?.url === data?.url && currentTyping?.animate === animate) return;
     stopTyping();
-    currentTyping = data?.url ? { ...data, reduced: typingMotion.matches } : null;
+    currentTyping = data?.url ? { ...data, animate } : null;
     const wrap = $('typingImagePreview');
     wrap.hidden = !currentTyping;
     typingText.textContent = '';
     if (!currentTyping) return;
     typingText.setAttribute('aria-label', data.text);
     typingText.textContent = data.text;
-    // A loaded SVG isn't proof that its animation is running. Let the browser type the damn text.
-    if (!typingMotion.matches) startTyping(currentTyping);
+    // The editor needs to show the actual effect, even when Windows has animations turned off.
+    if (animate) startTyping(currentTyping);
   }
 
-  typingMotion.addEventListener?.('change', () => {
+  const motionSetting = $('deviceTyping');
+  function syncTextMotion() {
+    motionSetting.checked = deviceTyping ?? !typingMotion.matches;
     if (currentTyping) renderTyping(currentTyping.url);
-  });
+    if ($('editor').hidden && saved) displayBio(saved.bio || '', saved.extras?.bioEffect || 'none');
+  }
+  motionSetting.onchange = () => {
+    deviceTyping = motionSetting.checked;
+    try {
+      localStorage.setItem('ngp-profile-text-motion', deviceTyping ? 'on' : 'off');
+    } catch {}
+    syncTextMotion();
+  };
+  motionSetting.checked = deviceTyping ?? !typingMotion.matches;
+  typingMotion.addEventListener?.('change', syncTextMotion);
   function display(p) {
     const style = { ...defaults, ...p.appearance };
     const extra = p.extras || {},
