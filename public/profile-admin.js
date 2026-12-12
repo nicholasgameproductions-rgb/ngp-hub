@@ -5,6 +5,7 @@
     data = null;
   const expanded = new Set();
   const pending = new Set();
+  let refreshSeq = 0, badgeRevision = 0;
   async function api(op, body) {
     const r = await fetch('/api/account/features/admin/' + op, {
       method: body ? 'POST' : 'GET',
@@ -75,6 +76,7 @@
               await api('badge', { slug: a.slug, badge: badge.name, enabled });
               if (token !== currentToken || !data) return;
               // Update the one badge. No need to reload the whole damn dashboard.
+              badgeRevision++;
               data.badges = data.badges.filter(x => x.slug !== a.slug || x.badge !== badge.name);
               if (enabled) data.badges.push({slug: a.slug, badge: badge.name});
               $('adminStatus').textContent = (enabled ? 'Added ' : 'Removed ') + badge.name + ' · @' + a.slug;
@@ -141,9 +143,10 @@
   $('refreshCommentReports').onclick = commentReports;
   async function refresh() {
     try {
-      const current = token;
+      const current = token, seq = ++refreshSeq, revision = badgeRevision;
       const result = await api('list');
-      if (!current || token !== current) return;
+      if (!current || token !== current || seq !== refreshSeq) return;
+      if (revision !== badgeRevision && data) result.badges = data.badges;
       data = result;
       $('adminData').hidden = false;
       $('adminLogin').hidden = true;
@@ -182,6 +185,7 @@
     token = '';
     data = null;
     expanded.clear();
+    refreshSeq++;
     $('adminRows').replaceChildren();
     $('adminDiscord').replaceChildren();
     $('adminCommentReports').replaceChildren();

@@ -11,7 +11,8 @@
     presence = false,
     heartbeatBusy = false,
     discoverSeq = 0,
-    showSeq = 0;
+    showSeq = 0,
+    profileSeq = 0;
   const req = async (op, data) => {
     const r = await fetch('/api/account/features/' + op, {
       method: data === undefined ? 'GET' : 'POST',
@@ -301,12 +302,15 @@
   }
   async function updateProfile() {
     if (!slug) return;
+    const target = slug, seq = ++profileSeq;
     try {
-      const r = await fetch('/api/profiles/' + encodeURIComponent(slug) + '/social', {
+      const r = await fetch('/api/profiles/' + encodeURIComponent(target) + '/social', {
         cache: 'no-store'
       });
       if (!r.ok) return;
-      profile = await r.json();
+      const result = await r.json();
+      if (target !== slug || seq !== profileSeq) return;
+      profile = result;
       $('userBadges').replaceChildren(
         ...(profile.badgeDetails || profile.badges.map(name => ({name}))).map(badge => {
           const chip = node('span', badge.name, 'profile-badge');
