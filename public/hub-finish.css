@@ -1,6 +1,6 @@
 /* shared css */
 :root {
-  --ui-radius: 7px;
+  --ui-radius: var(--ngp-radius-panel, 7px);
   --ui-edge: color-mix(in srgb, var(--line) 82%, transparent);
   --ui-hover: color-mix(in srgb, var(--text) 6%, transparent);
 }
@@ -18,13 +18,13 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: var(--ngp-focus-offset, 3px);
 }
 .btn,
 .input,
 select,
 textarea {
-  border-radius: 7px;
+  border-radius: var(--ngp-radius-panel, 7px);
 }
 .btn,
 .text-button {
@@ -48,18 +48,18 @@ body:not([data-page='home']) header {
 }
 body:not([data-page='home']) header .nav {
   min-height: 64px;
-  gap: 12px;
+  gap: var(--ngp-space-12, 12px);
 }
 .nav .brand {
-  font-size: 15px;
+  font-size: var(--ngp-type-label, 15px);
   white-space: nowrap;
 }
 body:not([data-page='home']) .navlinks {
-  gap: 5px;
+  gap: var(--ngp-space-5, 5px);
 }
 .navlinks a {
   padding: 9px 10px;
-  border-radius: 6px;
+  border-radius: var(--ngp-radius-control, 6px);
 }
 .navlinks a:hover,
 .navlinks a[aria-current='page'] {
@@ -89,15 +89,15 @@ body:not([data-page='home']) .music-heading {
 .sectionhead :is(h1, h2),
 .music-heading :is(h1, h2),
 .game-heading h2 {
-  font-size: 27px;
-  font-weight: 620;
+  font-size: var(--ngp-type-page-title, 27px);
+  font-weight: var(--ngp-weight-title, 620);
   letter-spacing: -0.035em;
   line-height: 1.16;
 }
 .sectionhead .sub,
 .music-heading .sub,
 .game-heading .sub {
-  font-size: 13px;
+  font-size: var(--ngp-type-detail, 13px);
   margin-top: 5px;
 }
 .panel,
@@ -125,17 +125,17 @@ body:not([data-page='home']) .music-heading {
 .library-layout,
 .toolsgrid,
 .servergrid {
-  gap: 14px;
+  gap: var(--ngp-space-14, 14px);
 }
 .library-main,
 .library-side {
   min-width: 0;
 }
 .library-toolbar {
-  gap: 8px;
+  gap: var(--ngp-space-8, 8px);
 }
 .library-tabs {
-  gap: 15px;
+  gap: var(--ngp-space-15, 15px);
   flex-wrap: wrap;
 }
 .library-tab {
@@ -143,10 +143,10 @@ body:not([data-page='home']) .music-heading {
 }
 .library-search,
 .library-actions {
-  gap: 7px;
+  gap: var(--ngp-space-7, 7px);
 }
 .library-columns {
-  font-size: 10px;
+  font-size: var(--ngp-type-micro, 10px);
 }
 .music-queue {
   scrollbar-width: thin;
@@ -159,20 +159,20 @@ body:not([data-page='home']) .music-heading {
   line-height: 1.4;
 }
 .player-options {
-  gap: 5px;
+  gap: var(--ngp-space-5, 5px);
 }
 .player-options .btn {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption, 11px);
   min-height: 32px;
 }
 .player-field {
-  gap: 12px;
+  gap: var(--ngp-space-12, 12px);
 }
 .tool-sidebar {
   padding: 10px;
 }
 .tool-sidebar .tab {
-  border-radius: 6px;
+  border-radius: var(--ngp-radius-control, 6px);
 }
 .tool-sidebar .tab:hover {
   background: var(--ui-hover);
@@ -181,10 +181,10 @@ body:not([data-page='home']) .music-heading {
   min-width: 0;
 }
 .game-heading {
-  gap: 12px;
+  gap: var(--ngp-space-12, 12px);
 }
 .game-toolbar {
-  gap: 6px;
+  gap: var(--ngp-space-6, 6px);
 }
 .music-dock {
   background: var(--panel);
@@ -195,10 +195,10 @@ body:not([data-page='home']) .music-heading {
   min-height: 60px;
 }
 .dock-icon {
-  border-radius: 7px;
+  border-radius: var(--ngp-radius-panel, 7px);
 }
 .dock-controls .btn {
-  border-radius: 6px;
+  border-radius: var(--ngp-radius-control, 6px);
 }
 
 /* home */
@@ -221,7 +221,7 @@ body[data-page='home'] .home-stage {
 body[data-page='home'] .profile-card {
   position: relative;
   padding: 24px 28px 16px;
-  border-radius: 20px;
+  border-radius: var(--ngp-radius-profile, 20px);
   border: 1px solid color-mix(in srgb, var(--text) 13%, transparent);
   background: color-mix(in srgb, var(--panel) 78%, transparent);
   background-image: linear-gradient(165deg, #ffffff09, transparent 48%);
@@ -239,7 +239,7 @@ body[data-page='home'] .profile-card .avatar-ring {
 }
 body[data-page='home'] .profile-card .home-name {
   font-size: 37px;
-  font-weight: 650;
+  font-weight: var(--ngp-weight-heading, 650);
   letter-spacing: -0.045em;
 }
 body[data-page='home'] .profile-card .profile-symbols {
@@ -247,16 +247,16 @@ body[data-page='home'] .profile-card .profile-symbols {
   gap: 2px;
 }
 body[data-page='home'] .profile-card .profile-description {
-  font-size: 14px;
+  font-size: var(--ngp-type-body, 14px);
   line-height: 1.6;
 }
 body[data-page='home'] .profile-card .maya-line {
   margin-top: 5px;
-  font-size: 13px;
+  font-size: var(--ngp-type-detail, 13px);
 }
 body[data-page='home'] .profile-card .profile-location {
   margin-top: 9px;
-  font-size: 11px;
+  font-size: var(--ngp-type-caption, 11px);
 }
 
 body[data-page='home'] .profile-card .profile-nav {
@@ -271,8 +271,8 @@ body[data-page='home'] .profile-card .profile-nav a {
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--ngp-type-detail, 13px);
+  font-weight: var(--ngp-weight-medium, 500);
 }
 body[data-page='home'] .profile-card .profile-nav a.home-profiles {
   color: var(--text);
@@ -286,13 +286,13 @@ body[data-page='home'] .profile-card .discord-presence-card {
   margin: 0 0 10px;
   padding: 10px 12px;
   border: 1px solid var(--ui-edge);
-  border-radius: 8px;
+  border-radius: var(--ngp-radius-md, 8px);
   background: color-mix(in srgb, var(--panel) 38%, transparent);
 }
 .discord-profile-identity {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--ngp-space-10, 10px);
   margin-top: 7px;
 }
 .discord-profile-identity img {
@@ -300,7 +300,7 @@ body[data-page='home'] .profile-card .discord-presence-card {
   height: 34px;
   flex: none;
   object-fit: cover;
-  border-radius: 50%;
+  border-radius: var(--ngp-radius-round, 50%);
 }
 .discord-profile-identity .discord-presence-body {
   display: grid !important;
@@ -312,7 +312,7 @@ body[data-page='home'] .profile-card .discord-presence-card {
 .discord-profile-identity a {
   color: var(--muted);
   text-decoration: none;
-  font-size: 16px;
+  font-size: var(--ngp-type-subheading, 16px);
 }
 .discord-profile-identity [hidden] {
   display: none !important;
@@ -322,11 +322,11 @@ body[data-page='home'] .profile-card .home-listen {
   margin: 10px 0 0;
   padding: 12px;
   border: 1px solid var(--ui-edge);
-  border-radius: 8px;
+  border-radius: var(--ngp-radius-md, 8px);
   background: color-mix(in srgb, var(--panel) 38%, transparent);
 }
 body[data-page='home'] .profile-card .home-now {
-  gap: 8px;
+  gap: var(--ngp-space-8, 8px);
 }
 .home-now-meta {
   min-width: 0;
@@ -340,7 +340,7 @@ body[data-page='home'] .profile-card .home-now #homePlay {
   width: 34px;
   min-width: 34px;
   height: 34px;
-  border-radius: 50%;
+  border-radius: var(--ngp-radius-round, 50%);
 }
 body[data-page='home'] .player-details > summary {
   list-style: none;
@@ -351,7 +351,7 @@ body[data-page='home'] .player-details > summary::-webkit-details-marker {
   display: none;
 }
 body[data-page='home'] .profile-card .home-seek {
-  gap: 8px;
+  gap: var(--ngp-space-8, 8px);
   margin-top: 7px;
 }
 body[data-page='home'] .profile-card .community-links {
@@ -367,32 +367,32 @@ body[data-page='home'] .community-links a {
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--ngp-type-small, 12px);
 }
 body[data-page='home'] .community-links button:hover,
 body[data-page='home'] .community-links a:hover {
   color: var(--text);
 }
 body[data-page='home'] .community-links .discord-counts {
-  font-size: 10px;
+  font-size: var(--ngp-type-micro, 10px);
 }
 body[data-page='home'] .profile-card .profile-foot {
   margin-top: 9px;
   padding-top: 10px;
   gap: 4px 11px;
   border-top: 1px solid var(--ui-edge);
-  font-size: 11px;
+  font-size: var(--ngp-type-caption, 11px);
 }
 body[data-page='home'] .profile-drawer:not([hidden]) {
   padding: 12px 14px;
   border: 1px solid var(--ui-edge);
   background: var(--panel);
-  border-radius: 8px;
+  border-radius: var(--ngp-radius-md, 8px);
 }
 .profile-corner .profile-icon {
   width: 38px;
   height: 38px;
-  border-radius: 6px;
+  border-radius: var(--ngp-radius-control, 6px);
 }
 .enter-inner .entry-avatar {
   width: 80px;
@@ -402,17 +402,17 @@ body[data-page='home'] .profile-drawer:not([hidden]) {
 }
 .enter-inner .entry-name {
   font-size: 34px;
-  font-weight: 600;
+  font-weight: var(--ngp-weight-semibold, 600);
 }
 .enter-inner .entry-action {
-  font-size: 13px;
+  font-size: var(--ngp-type-detail, 13px);
   letter-spacing: 0;
   text-transform: none;
 }
 
 @media (max-width: 1050px) {
   body:not([data-page='home']) header .nav {
-    gap: 6px;
+    gap: var(--ngp-space-6, 6px);
   }
   .navlinks a {
     padding-inline: 6px;
@@ -437,7 +437,7 @@ body[data-page='home'] .profile-drawer:not([hidden]) {
     gap: 3px 14px;
   }
   body[data-page='home'] .profile-card .profile-nav a {
-    font-size: 13px;
+    font-size: var(--ngp-type-detail, 13px);
     padding: 6px 0;
   }
   body:not([data-page='home']) .section {
@@ -457,7 +457,7 @@ body[data-page='home'] .profile-drawer:not([hidden]) {
   .library-layout,
   .toolsgrid,
   .servergrid {
-    gap: 10px;
+    gap: var(--ngp-space-10, 10px);
   }
 }
 @media (min-width: 701px) and (max-height: 780px) {
@@ -524,7 +524,7 @@ body[data-page='home'] .profile-card .profile-symbols button {
   min-height: 30px;
 }
 body[data-page='home'] .profile-card .profile-foot {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption, 11px);
 }
 body[data-page='home'] .profile-card .home-now #homePlay {
   min-width: 36px;
@@ -556,7 +556,7 @@ body[data-page='home'] .profile-card .discord-profile-identity a:hover {
     padding-inline: 15px;
   }
   body[data-page='home'] .profile-card .profile-foot {
-    font-size: 10px;
+    font-size: var(--ngp-type-micro, 10px);
   }
 }
 
@@ -573,7 +573,7 @@ body[data-page='home'] .profile-card .home-builder {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--ngp-space-12, 12px);
   margin: 0 0 16px;
   padding: 13px 0;
   border-block: 1px solid var(--ui-edge);
@@ -585,13 +585,13 @@ body[data-page='home'] .profile-card .home-builder {
   gap: 2px;
 }
 .home-builder-copy strong {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--ngp-type-detail, 13px);
+  font-weight: var(--ngp-weight-semibold, 600);
   color: var(--text);
 }
 .home-builder-copy small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--ngp-type-caption, 11px);
   line-height: 1.45;
 }
 .home-builder .builder-link,
@@ -603,13 +603,13 @@ body[data-page='home'] .profile-card .home-builder {
   background: var(--text);
   color: var(--bg);
   border: 1px solid transparent;
-  border-radius: 7px;
-  font-weight: 650;
+  border-radius: var(--ngp-radius-panel, 7px);
+  font-weight: var(--ngp-weight-heading, 650);
   white-space: nowrap;
 }
 .home-builder .builder-link {
   padding: 9px 13px;
-  font-size: 12px;
+  font-size: var(--ngp-type-small, 12px);
   min-height: 36px;
 }
 .home-builder .builder-link:hover,
@@ -630,7 +630,7 @@ body[data-page='home'] .profile-card .community-links {
   body[data-page='home'] .profile-card .home-builder {
     align-items: flex-start;
     flex-direction: column;
-    gap: 9px;
+    gap: var(--ngp-space-9, 9px);
   }
   .home-builder .builder-link {
     width: 100%;
@@ -673,7 +673,7 @@ input[type='range'][aria-disabled='true'] {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 50%;
+  border-radius: var(--ngp-radius-round, 50%);
   user-select: none;
   -webkit-user-select: none;
   -webkit-user-drag: none;
@@ -690,7 +690,7 @@ input[type='range'][aria-disabled='true'] {
 @media (max-width: 900px) {
   body:not([data-page='home']) header .nav {
     flex-wrap: wrap;
-    gap: 7px;
+    gap: var(--ngp-space-7, 7px);
     padding-block: 8px;
   }
   body:not([data-page='home']) .navlinks {
@@ -700,7 +700,7 @@ input[type='range'][aria-disabled='true'] {
     min-width: 0;
     overflow-x: auto;
     overscroll-behavior-inline: contain;
-    gap: 9px;
+    gap: var(--ngp-space-9, 9px);
     padding: 0 0 3px;
     scrollbar-width: thin;
   }
@@ -717,7 +717,7 @@ input[type='range'][aria-disabled='true'] {
   }
   .status-strip-inner {
     min-width: 0;
-    gap: 6px;
+    gap: var(--ngp-space-6, 6px);
   }
   .status-strip-inner .status-right {
     min-width: 0;
@@ -732,12 +732,12 @@ input[type='range'][aria-disabled='true'] {
   }
   .nav .builder-link {
     margin-left: 0;
-    font-size: 11px;
+    font-size: var(--ngp-type-caption, 11px);
     padding: 7px 9px;
   }
   .nav #navVoice,
   .nav #quickSearch {
-    font-size: 11px;
+    font-size: var(--ngp-type-caption, 11px);
   }
   .nav #quickSearch .search-word {
     display: none;
@@ -746,7 +746,7 @@ input[type='range'][aria-disabled='true'] {
     min-height: 34px;
   }
   .navlinks a {
-    font-size: 12px;
+    font-size: var(--ngp-type-small, 12px);
   }
   .status-strip .strip-updated {
     display: none;
@@ -767,7 +767,7 @@ main:focus {
 }
 :where(a, button, input, select, textarea, summary):focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: var(--ngp-focus-offset, 3px);
 }
 #commandMenu {
   max-height: calc(100dvh - 24px);
@@ -805,10 +805,10 @@ main:focus {
     flex: 1;
   }
   .library-track .track-title {
-    font-size: 13px;
+    font-size: var(--ngp-type-detail, 13px);
   }
   .library-track .track-artist {
-    font-size: 11px;
+    font-size: var(--ngp-type-caption, 11px);
   }
   .music-section .track-action {
     min-height: 32px;
@@ -856,7 +856,7 @@ body[data-page='home'] .profile-card .typing-line img {
   height: auto;
 }
 body[data-page='home'] .profile-card .profile-description {
-  font-size: 13px;
+  font-size: var(--ngp-type-detail, 13px);
   line-height: 1.55;
 }
 body[data-page='home'] .profile-card .profile-location {
@@ -867,7 +867,7 @@ body[data-page='home'] .profile-card .profile-nav {
   gap: 2px 12px;
 }
 body[data-page='home'] .profile-card .profile-nav a {
-  font-size: 13px;
+  font-size: var(--ngp-type-detail, 13px);
   min-height: 30px;
   display: inline-flex;
   align-items: center;
@@ -885,9 +885,9 @@ body[data-page='home'] .profile-aside {
 .featured-heading {
   padding: 2px 0 7px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--ngp-type-small, 12px);
   line-height: 1.4;
-  font-weight: 500;
+  font-weight: var(--ngp-weight-medium, 500);
   margin: 0;
 }
 .featured-link {
@@ -903,28 +903,28 @@ body[data-page='home'] .profile-aside {
 }
 .featured-copy {
   display: grid;
-  gap: 3px;
+  gap: var(--ngp-space-3, 3px);
   min-width: 0;
 }
 .featured-copy strong {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--ngp-space-5, 5px);
   width: max-content;
   max-width: 100%;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--ngp-type-label, 15px);
+  font-weight: var(--ngp-weight-semibold, 600);
   line-height: 1.35;
 }
 .featured-copy small {
   color: var(--text);
   opacity: 0.8;
-  font-size: 12px;
+  font-size: var(--ngp-type-small, 12px);
   line-height: 1.4;
 }
 .featured-domain {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--ngp-type-caption, 11px);
   overflow-wrap: anywhere;
   line-height: 1.4;
 }
@@ -945,10 +945,10 @@ body[data-page='home'] .profile-card .home-builder {
   border-top: 0;
 }
 body[data-page='home'] .profile-card .home-builder-copy strong {
-  font-weight: 550;
+  font-weight: var(--ngp-weight-control, 550);
 }
 body[data-page='home'] .profile-card .home-builder-copy small {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption, 11px);
 }
 body[data-page='home'] .profile-card .home-builder .builder-link {
   background: none;
@@ -956,8 +956,8 @@ body[data-page='home'] .profile-card .home-builder .builder-link {
   color: var(--text);
   padding: 5px 0;
   min-height: 34px;
-  font-weight: 500;
-  gap: 3px;
+  font-weight: var(--ngp-weight-medium, 500);
+  gap: var(--ngp-space-3, 3px);
 }
 body[data-page='home'] .profile-card .home-builder .builder-link:hover {
   text-decoration: underline;
@@ -977,7 +977,7 @@ body[data-page='home'] .profile-card .home-listen {
   padding: 10px 11px;
   background: transparent;
   border-color: var(--ui-edge);
-  border-radius: 6px;
+  border-radius: var(--ngp-radius-control, 6px);
 }
 body[data-page='home'] .profile-card .community-links {
   justify-content: flex-start;
@@ -1075,12 +1075,12 @@ body[data-page='home'] .profile-drawer {
   min-width: 0;
 }
 #projects .project h3 {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: var(--ngp-type-subheading, 16px);
+  font-weight: var(--ngp-weight-semibold, 600);
   line-height: 1.3;
 }
 #projects .project p {
-  font-size: 13px;
+  font-size: var(--ngp-type-detail, 13px);
   line-height: 1.5;
   margin: 0;
 }
@@ -1094,8 +1094,8 @@ body[data-page='home'] .profile-drawer {
   background: transparent;
   padding: 4px 0;
   min-height: 28px;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--ngp-type-small, 12px);
+  font-weight: var(--ngp-weight-medium, 500);
 }
 #projects .project .actions .btn:hover {
   text-decoration: underline;
@@ -1111,7 +1111,7 @@ body[data-page='home'] .profile-drawer {
   fill: currentColor;
 }
 #projects .toolbar {
-  gap: 10px;
+  gap: var(--ngp-space-10, 10px);
 }
 body:not([data-page='home']) .sectionhead,
 body:not([data-page='home']) .music-heading {
@@ -1120,7 +1120,7 @@ body:not([data-page='home']) .music-heading {
 body:not([data-page='home']) .panel,
 body:not([data-page='home']) .library-main,
 body:not([data-page='home']) .library-side {
-  border-radius: 10px;
+  border-radius: var(--ngp-radius-dialog, 10px);
 }
 body:not([data-page='home']) .panel h3 {
   letter-spacing: -0.02em;
@@ -1129,7 +1129,7 @@ body:not([data-page='home']) .tool-sidebar .tab {
   padding-block: 9px;
 }
 body:not([data-page='home']) .navlinks a[aria-current='page'] {
-  font-weight: 650;
+  font-weight: var(--ngp-weight-heading, 650);
 }
 body:not([data-page='home']) .ngp-weather {
   pointer-events: none;
@@ -1160,7 +1160,7 @@ body:not([data-page='home']) .ngp-weather {
 /* Tools: one sidebar is enough. No boxes inside boxes inside boxes. */
 #tools .toolsgrid {
   grid-template-columns: 185px minmax(0, 1fr);
-  gap: 24px;
+  gap: var(--ngp-space-24, 24px);
 }
 #tools .tool-sidebar {
   padding: 0 16px 0 0;
@@ -1189,7 +1189,7 @@ body:not([data-page='home']) .ngp-weather {
   min-width: 0;
 }
 #tools .svg-workspace {
-  gap: 24px;
+  gap: var(--ngp-space-24, 24px);
 }
 #tools .svg-preview-side {
   border: 0;
@@ -1203,7 +1203,7 @@ body:not([data-page='home']) .ngp-weather {
 }
 #tools .svg-preview-stage {
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--ngp-radius-sm, 4px);
 }
 #tools .svg-presets {
   border-bottom: 0;
@@ -1218,7 +1218,7 @@ body:not([data-page='home']) .ngp-weather {
 @media (max-width: 760px) {
   #tools .toolsgrid {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: var(--ngp-space-16, 16px);
   }
   #tools .tool-sidebar {
     position: static;
@@ -1280,7 +1280,7 @@ body:not([data-page='home']) .ngp-weather {
 }
 @media (max-width: 540px) {
   .library-tabs {
-    gap: 10px;
+    gap: var(--ngp-space-10, 10px);
   }
 }
 

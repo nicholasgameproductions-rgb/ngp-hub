@@ -58,3 +58,15 @@ test('Each static page contains its own route; shared panels load before site.js
     assert.equal(new Set(ids).size, ids.length);
   }
 });
+
+test('Hub design tokens resolve across shared stylesheets', async () => {
+  const base = await read('site.css');
+  const definitions = new Set([...base.matchAll(/(--ngp-[\w-]+)\s*:/g)].map(m=>m[1]));
+  assert.ok(definitions.size >= 30);
+  for (const file of ['site.css','hub-finish.css','community.css','atmosphere.css']) {
+    const css = await read(file);
+    for (const match of css.matchAll(/var\((--ngp-[\w-]+)/g)) {
+      assert.ok(definitions.has(match[1]), file + ': undefined ' + match[1]);
+    }
+  }
+});

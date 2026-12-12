@@ -1,5 +1,5 @@
 .listener-count {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption, 11px);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -20,7 +20,7 @@
   border: 0;
   padding: 12px 16px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--ngp-type-small, 12px);
   opacity: 0;
   visibility: hidden;
   transition:
@@ -54,10 +54,10 @@ body[data-page='home'][data-idle='true'] .idle-exit {
 .visit-total {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--ngp-space-6, 6px);
   white-space: nowrap;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--ngp-type-small, 12px);
 }
 .visit-total svg {
   width: 15px;
@@ -67,7 +67,7 @@ body[data-page='home'][data-idle='true'] .idle-exit {
 }
 .visit-total strong {
   color: var(--text);
-  font-weight: 600;
+  font-weight: var(--ngp-weight-semibold, 600);
   font-variant-numeric: tabular-nums;
 }
 .profile-foot .visit-total {
@@ -81,26 +81,26 @@ body[data-page='home'][data-idle='true'] .idle-exit {
   text-align: left;
 }
 .listening-panel h3 {
-  font-weight: 600;
-  font-size: 12px;
+  font-weight: var(--ngp-weight-semibold, 600);
+  font-size: var(--ngp-type-small, 12px);
   color: var(--muted);
 }
 .listening-row {
   display: grid;
-  gap: 3px;
+  gap: var(--ngp-space-3, 3px);
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
   min-width: 0;
 }
 .listening-row a {
-  font-size: 12px;
+  font-size: var(--ngp-type-small, 12px);
   overflow-wrap: anywhere;
 }
 .listening-row a:hover {
   text-decoration: underline;
 }
 .listening-row small {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption, 11px);
   color: var(--muted);
   overflow-wrap: anywhere;
 }
@@ -129,7 +129,7 @@ html[data-weather='rain'][data-theme='dark'] body[data-page='home'] .landing {
   gap: 6px 12px;
 }
 .profile-foot .visit-total {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption, 11px);
 }
 .profile-card .listen-heading {
   flex-wrap: wrap;
@@ -140,11 +140,11 @@ html[data-weather='rain'][data-theme='dark'] body[data-page='home'] .landing {
 .profile-card :is(a, button):focus-visible,
 .profile-corner button:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: var(--ngp-focus-offset, 3px);
 }
 @media (max-width: 420px) {
   .profile-corner {
-    gap: 5px;
+    gap: var(--ngp-space-5, 5px);
   }
   .profile-corner-right .profile-icon {
     width: 38px;
@@ -187,7 +187,7 @@ html[data-weather='rain'][data-theme='dark'] body[data-page='home'] .landing {
 .boot-mark img {
   width: 64px;
   height: 64px;
-  border-radius: 50%;
+  border-radius: var(--ngp-radius-round, 50%);
   image-rendering: pixelated;
 }
 .boot-name {
@@ -227,7 +227,7 @@ html[data-weather='rain'][data-theme='dark'] body[data-page='home'] .landing {
 }
 .enter-inner .entry-action {
   letter-spacing: 0.14em;
-  font-size: 11px;
+  font-size: var(--ngp-type-caption, 11px);
 }
 .enter-inner .quiet-enter {
   opacity: 0.75;
@@ -245,7 +245,7 @@ html[data-weather='rain'][data-theme='dark'] body[data-page='home'] .landing {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--ngp-space-12, 12px);
 }
 .voice-head h2 {
   margin: 0;
@@ -254,23 +254,23 @@ html[data-weather='rain'][data-theme='dark'] body[data-page='home'] .landing {
 .voice-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: var(--ngp-space-7, 7px);
   margin: 12px 0;
 }
 .voice-member {
   display: flex;
-  gap: 12px;
+  gap: var(--ngp-space-12, 12px);
   align-items: center;
   justify-content: space-between;
   padding: 8px 0;
   border-top: 1px solid var(--line);
-  font-size: 12px;
+  font-size: var(--ngp-type-small, 12px);
 }
 .voice-member button {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption, 11px);
 }
 #voiceStatus {
-  font-size: 12px;
+  font-size: var(--ngp-type-small, 12px);
   color: var(--muted);
   overflow-wrap: anywhere;
 }

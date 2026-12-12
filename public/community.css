@@ -5,7 +5,7 @@
   flex-wrap: wrap;
   gap: 8px 18px;
   margin-top: 10px;
-  font-size: 13px;
+  font-size: var(--ngp-type-detail, 13px);
 }
 .community-links a,
 .community-links button {
@@ -21,7 +21,7 @@
 }
 .discord-counts {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--ngp-type-caption, 11px);
   margin-left: 4px;
 }
 #profileEgg {
@@ -29,7 +29,7 @@
   background: none;
   padding: 0;
   display: block;
-  border-radius: 50%;
+  border-radius: var(--ngp-radius-round, 50%);
   width: 100%;
   height: 100%;
 }
@@ -38,7 +38,7 @@
   max-height: 85dvh;
   overflow: auto;
   padding: 18px;
-  border-radius: 10px;
+  border-radius: var(--ngp-radius-dialog, 10px);
 }
 #guestbookForm {
   margin-top: 14px;
@@ -46,7 +46,7 @@
 #guestbookForm label,
 #guestbookAdminForm label {
   display: block;
-  font-size: 12px;
+  font-size: var(--ngp-type-small, 12px);
   color: var(--muted);
   margin: 8px 0;
 }
@@ -71,7 +71,7 @@
 .guestbook-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--ngp-space-12, 12px);
   justify-content: space-between;
   margin-top: 8px;
 }
@@ -89,13 +89,13 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--ngp-space-8, 8px);
 }
 .guest-entry-head strong {
   overflow-wrap: anywhere;
 }
 .guest-entry-head time {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption, 11px);
   color: var(--muted);
   flex: none;
 }
@@ -107,7 +107,7 @@
 #guestbookAdmin {
   margin-top: 22px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--ngp-type-small, 12px);
 }
 #guestbookAdmin summary {
   cursor: pointer;
