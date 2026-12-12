@@ -3,19 +3,19 @@ import { readFile, writeFile } from 'node:fs/promises';
 const site = 'https://nicholasgp.lol';
 const publicDir = new URL('../public/', import.meta.url);
 const pages = {
-  projects: ['Projects / NGP', 'Projects and tools by Nicholas Game Productions.'],
+  projects: ['Projects / NGP', 'Browse my Minecraft client, server, web projects and developer tools. Source code and live sites are linked here.'],
   server: [
     'NicholasSMP / NGP',
-    'NicholasSMP Season 2 — server status, address, game modes and how to join.'
+    'NicholasSMP Season 2 — Minecraft 1.12.2 server status, connection address, game modes and how to join.'
   ],
-  music: ['Music / NGP', 'NGP Client music library, shuffle and queue.'],
+  music: ['Music / NGP', 'Listen to the NGP music library, save favorites, build a queue or play your own local audio.'],
   tools: [
     'Developer tools / NGP',
-    'Minecraft calculators, SVG tools, text utilities and file tools for your browser.'
+    'Create animated typing SVGs, format JSON, calculate Minecraft coordinates and use browser-based file and text tools.'
   ],
   workspace: [
     'Workspace / NGP',
-    'A browser-local workspace for notes, snippets, tasks and timers.'
+    'Keep notes, tasks and code snippets, with a focus timer and stopwatch. Your workspace stays in this browser.'
   ],
   updates: ['Updates / NGP', 'Recent public repository activity from Nicholas Game Productions.']
 };
@@ -39,6 +39,8 @@ function render(home, page, title, description) {
       '$1' + url + '$2'
     )
     .replace('data-page="home"', 'data-page="' + page + '"')
+    .replace(/(<a\b[^>]*data-nav="([^"]+)"[^>]*)(>)/g, (_, tag, route, close) => tag.replace(/\s+aria-current="page"/g, '') + (route === page ? ' aria-current="page"' : '') + close)
+    .replace(/<h([12])([^>]*\bid="heading-([^"]+)"[^>]*)>([^<]*)<\/h[12]>/g, (_, level, attrs, route, text) => '<h' + (route === page ? '1' : '2') + attrs + '>' + text + '</h' + (route === page ? '1' : '2') + '>')
     .replace(/<section\b[^>]*\bdata-route="[^"]+"[^>]*>/g, (tag) => {
       const route = tag.match(/data-route="([^"]+)"/)[1];
       const visible = tag.replace(/\s+hidden(?=\s|>)/, '');

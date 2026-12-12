@@ -227,6 +227,7 @@
       if (!b.hidden) n++;
     }
     $('toolFilterNote').textContent = q ? n + ' matches' : '';
+    window.dispatchEvent(new Event('ngp:tool-filter'));
   };
   let snippets = read('ngp-snippets', []);
   if (!Array.isArray(snippets)) snippets = [];

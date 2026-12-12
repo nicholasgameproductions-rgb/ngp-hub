@@ -3,72 +3,13 @@ const $ = (id) => document.getElementById(id),
   owner = 'nicholasgameproductions-rgb',
   gh = 'https://github.com/' + owner + '/',
   typing = 'https://ngp-typing-svg.nicholasgameproductions.workers.dev';
-const projects = [
-  {
-    name: 'NGP Math',
-    tag: 'Gaming',
-    desc: 'Browser games. Occasionally math.',
-    links: [
-      ['Open site', 'https://math.nicholasgp.lol/'],
-      ['Source', gh + 'ngpmath']
-    ]
-  },
-  {
-    name: 'NGP Connect',
-    tag: 'Web',
-    desc: 'Chat, friends and communities.',
-    links: [
-      ['Open chat', 'https://chat.nicholasgp.lol/'],
-      ['Source', gh + 'ngp-connect']
-    ]
-  },
-  {
-    name: 'NGP Client R20',
-    tag: 'Gaming',
-    desc: 'My Minecraft 1.12.2 client. JS and WASM builds.',
-    links: [
-      ['Play here', '#play'],
-      ['Source & setup', gh + 'ngpclientfr']
-    ]
-  },
-  {
-    name: 'NicholasSMP',
-    tag: 'Gaming',
-    desc: 'My 1.12.2 server: Survival, OneBlock, KitPvP, Pillars and Dungeons.',
-    links: [
-      ['Server status', '#server'],
-      ['Status monitor', gh + 'nicholasSMPstatus']
-    ]
-  },
-  {
-    name: 'NGP Typing SVG',
-    tag: 'Tools',
-    desc: 'Animated text for GitHub profiles and websites.',
-    links: [
-      ['Create SVG', '/tools/?tool=typing'],
-      ['Standalone editor', typing],
-      ['Source', gh + 'ngp-typing-svg']
-    ]
-  },
-  {
-    name: 'Eaglercraft NGP',
-    tag: 'Gaming',
-    desc: 'Eaglercraft 1.12 development and source.',
-    links: [['Repository', gh + 'Eagler1.12ngp']]
-  },
-  {
-    name: 'Web tools',
-    tag: 'Tools',
-    desc: 'Minecraft calculators, animated SVGs, file checksums, text tools and more.',
-    links: [['Open utilities', '#tools']]
-  },
-  {
-    name: 'englishisfun.site',
-    tag: 'Web',
-    desc: 'My other site.',
-    links: [['Visit website', 'https://englishisfun.site']]
-  }
-];
+// The project directory is real HTML. Search and favorites enhance it, not replace its source.
+const projects = Array.from(document.querySelectorAll('#projectList > [data-project-category]'), card => ({
+  name: card.querySelector('h3').textContent,
+  tag: card.dataset.projectCategory,
+  desc: card.querySelector('p').textContent,
+  links: Array.from(card.querySelectorAll('.actions a'), a => [a.textContent, a.getAttribute('href')])
+}));
 function read(key, def) {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? def;
@@ -507,15 +448,36 @@ async function loadUpdates() {
   }
 }
 $('refreshUpdates').onclick = loadUpdates;
-for (const b of document.querySelectorAll('[data-tool]'))
-  b.onclick = () => {
-    document
-      .querySelectorAll('[data-tool]')
-      .forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-    document
-      .querySelectorAll('[data-pane]')
-      .forEach((x) => (x.hidden = x.dataset.pane !== b.dataset.tool));
-  };
+const toolTabs = Array.from(document.querySelectorAll('[data-tool]'));
+function syncToolTabs(selected) {
+  const visible = toolTabs.filter(tab => !tab.hidden);
+  const focusable = visible.includes(selected) ? selected : visible[0];
+  for (const tab of toolTabs) tab.tabIndex = tab === focusable ? 0 : -1;
+}
+function activateTool(button) {
+  for (const tab of toolTabs) tab.setAttribute('aria-selected', String(tab === button));
+  for (const panel of document.querySelectorAll('[data-pane]'))
+    panel.hidden = panel.dataset.pane !== button.dataset.tool;
+  syncToolTabs(button);
+}
+for (const button of toolTabs) {
+  button.addEventListener('click', () => activateTool(button));
+  button.addEventListener('keydown', event => {
+    const visible = toolTabs.filter(tab => !tab.hidden);
+    const index = visible.indexOf(button);
+    if (index < 0) return;
+    let next;
+    if (event.key === 'Home') next = visible[0];
+    else if (event.key === 'End') next = visible.at(-1);
+    else if (['ArrowDown','ArrowRight'].includes(event.key)) next = visible[(index + 1) % visible.length];
+    else if (['ArrowUp','ArrowLeft'].includes(event.key)) next = visible[(index - 1 + visible.length) % visible.length];
+    if (!next) return;
+    event.preventDefault();
+    next.focus();
+    next.click();
+  });
+}
+window.addEventListener('ngp:tool-filter', () => syncToolTabs(toolTabs.find(tab => tab.getAttribute('aria-selected') === 'true')));
 function json(min, validate) {
   try {
     const obj = JSON.parse($('jsonInput').value);
@@ -870,6 +832,25 @@ function showRoute(p, push = true, search = '') {
   for (const section of document.querySelectorAll('main > [data-route]'))
     section.hidden = section.dataset.route !== p;
   document.title = routeTitles[p] + ' / NGP';
+  // The active page owns the top-level heading, even after a soft navigation.
+  for (const heading of document.querySelectorAll('[data-route-heading]')) {
+    const tag = heading.closest('[data-route]').dataset.route === p ? 'H1' : 'H2';
+    if (heading.tagName === tag) continue;
+    const replacement = document.createElement(tag.toLowerCase());
+    for (const attribute of heading.attributes) replacement.setAttribute(attribute.name, attribute.value);
+    replacement.textContent = heading.textContent;
+    heading.replaceWith(replacement);
+  }
+  const section = document.querySelector?.('main > [data-route="' + p + '"]');
+  const canonical = 'https://nicholasgp.lol' + pathFor(p);
+  const meta = (selector, attr, value) => {
+    if (value) document.querySelector?.(selector)?.setAttribute(attr, value);
+  };
+  meta('link[rel="canonical"]', 'href', canonical);
+  meta('meta[property="og:url"]', 'content', canonical);
+  meta('meta[property="og:title"]', 'content', document.title);
+  meta('meta[name="description"]', 'content', section?.dataset.pageDescription);
+  meta('meta[property="og:description"]', 'content', section?.dataset.pageDescription);
   for (const a of document.querySelectorAll('[data-nav]')) {
     if (a.dataset.nav === p) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');

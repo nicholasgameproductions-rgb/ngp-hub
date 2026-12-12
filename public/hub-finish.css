@@ -86,8 +86,8 @@ body:not([data-page='home']) .music-heading {
   padding-bottom: 0;
   margin-bottom: 24px;
 }
-.sectionhead h2,
-.music-heading h2,
+.sectionhead :is(h1, h2),
+.music-heading :is(h1, h2),
 .game-heading h2 {
   font-size: 27px;
   font-weight: 620;
@@ -446,8 +446,8 @@ body[data-page='home'] .profile-drawer:not([hidden]) {
   body:not([data-page='home']) header .nav {
     min-height: 52px;
   }
-  .sectionhead h2,
-  .music-heading h2,
+  .sectionhead :is(h1, h2),
+  .music-heading :is(h1, h2),
   .game-heading h2 {
     font-size: 25px;
   }
@@ -1285,3 +1285,11 @@ body:not([data-page='home']) .ngp-weather {
     gap: 10px;
   }
 }
+
+/* Page headings and keyboard navigation */
+[data-route-heading]{margin:0;line-height:1.16}
+.sectionhead h1,.music-heading h1{font-size:27px;font-weight:620;letter-spacing:-.035em}
+.repository-link{margin-top:14px}
+.no-script-note{padding-block:12px;color:var(--muted);font-size:13px}
+[data-pane]:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.toolmenu [role=tab]:focus-visible{outline-offset:-2px}

@@ -5,33 +5,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="theme-color" content="#111112">
-    <meta name="description" content="NicholasSMP Season 2 — server status, address, game modes and how to join.">
+    <meta name="description" content="NicholasSMP Season 2 — Minecraft 1.12.2 server status, connection address, game modes and how to join.">
     <title>NicholasSMP / NGP</title>
     <link rel="canonical" href="https://nicholasgp.lol/server/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="NGP.lol">
     <meta property="og:title" content="NicholasSMP / NGP">
-    <meta property="og:description" content="NicholasSMP Season 2 — server status, address, game modes and how to join.">
+    <meta property="og:description" content="NicholasSMP Season 2 — Minecraft 1.12.2 server status, connection address, game modes and how to join.">
     <meta property="og:url" content="https://nicholasgp.lol/server/">
     <meta property="og:image" content="https://nicholasgp.lol/nicholasgp-avatar.png">
     <meta name="twitter:card" content="summary">
     <link rel="icon" type="image/png" href="/nicholasgp-avatar.png">
-    <link rel="stylesheet" href="/site.css?v=318">
+    <link rel="stylesheet" href="/site.css?v=319">
     <link rel="stylesheet" href="/weather.css?v=331" id="ngp-weather-style">
     <link rel="stylesheet" href="/community.css?v=2">
     <link rel="stylesheet" href="/atmosphere.css?v=8">
-    <link rel="stylesheet" href="/hub-finish.css?v=18">
+    <link rel="stylesheet" href="/hub-finish.css?v=19">
   </head>
   <body data-page="server">
     <div class="hub-boot" id="hubBoot" role="status" aria-label="Loading NGP Hub" hidden>
       <div class="boot-mark"><img src="/nicholasgp-avatar.png" width="64" height="64" alt=""><div class="boot-name">NGP</div><div class="boot-line" aria-hidden="true"></div></div>
     </div>
     <a class="skip-link" href="#home">Skip to content</a>
+    <noscript><div class="wrap no-script-note">JavaScript is off. You can still browse projects and navigate between pages; music, live status and editing need JavaScript.</div></noscript>
     <header>
       <div class="wrap nav">
         <a href="/" class="brand"><img src="/nicholasgp-avatar.png" alt="" width="29" height="29"><span>NGP.lol</span></a>
         <nav class="navlinks" aria-label="Main navigation">
-          <a href="/" data-nav="home">Home</a><a href="/client/" data-nav="play">Play</a><a href="/projects/" data-nav="projects">Projects</a><a href="/server/" data-nav="server">Server</a><a href="/music/" data-nav="music">Music</a><a href="/tools/" data-nav="tools">Tools</a><a href="/workspace/" data-nav="workspace">Workspace</a><a href="/updates/" data-nav="updates">Updates</a>
+          <a href="/" data-nav="home">Home</a><a href="/client/" data-nav="play">Play</a><a href="/projects/" data-nav="projects">Projects</a><a href="/server/" data-nav="server" aria-current="page">Server</a><a href="/music/" data-nav="music">Music</a><a href="/tools/" data-nav="tools">Tools</a><a href="/workspace/" data-nav="workspace">Workspace</a><a href="/updates/" data-nav="updates">Updates</a>
         </nav>
         <a class="btn builder-link" href="/profiles/?create=1">Create profile</a><button class="btn ghost" id="navVoice" type="button">voice</button>
         <button class="btn ghost" id="quickSearch" aria-label="Quick navigation"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="search-word">Search</span></button>
@@ -45,7 +46,7 @@
       </div>
     </header>
     <main class="wrap" id="home" tabindex="-1">
-      <section class="landing" data-route="home" hidden>
+      <section class="landing" data-route="home" aria-labelledby="heading-home" data-page-description="nicholasgp — NGP Client R20, NicholasSMP, music and developer projects." hidden>
 
         <div class="profile-corner profile-corner-left">
           <div class="volume-shell volume-home" id="homeVolumeShell" data-open="false" data-muted="false">
@@ -71,7 +72,7 @@
               <div class="avatar-ring">
                 <img id="profileEgg" class="avatar" src="/nicholasgp-avatar.png" alt="nicholasgp" draggable="false" width="118" height="118" decoding="async">
               </div>
-              <h1 class="home-name">nicholasgp</h1>
+              <h2 class="home-name" id="heading-home" data-route-heading>nicholasgp</h2>
               <div class="profile-symbols">
                 <a href="https://github.com/nicholasgameproductions-rgb" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3a3 3 0 0 0-.8-2.2c3-.3 6.2-1.5 6.2-7a5.4 5.4 0 0 0-1.5-3.8 5 5 0 0 0-.2-3.8S17.5 2 15 3.7a13 13 0 0 0-6 0C6.5 2 5.3 2.2 5.3 2.2A5 5 0 0 0 5.1 6a5.4 5.4 0 0 0-1.5 3.8c0 5.5 3.2 6.7 6.2 7A3 3 0 0 0 9 19v3"/></svg></a><button id="shareHome" type="button" title="Share profile" aria-label="Share profile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M5 11v9h14v-9"/></svg></button>
                 <button id="profileAvatarCopy" type="button" aria-label="Copy avatar URL" title="Copy avatar URL"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg></button>
@@ -189,11 +190,11 @@
           </div>
         </div>
       </section>
-      <section id="music" data-route="music" class="section music-section" hidden>
+      <section id="music" data-route="music" class="section music-section" aria-labelledby="heading-music" data-page-description="Listen to the NGP music library, save favorites, build a queue or play your own local audio." hidden>
         <div class="music-heading">
           <div>
-            <h2>Music</h2>
-            <p class="sub">My playlist.</p>
+            <h2 id="heading-music" data-route-heading>Music</h2>
+            <p class="sub">Listen to the NGP music library, save favorites, build a queue or play your own local audio.</p>
           </div>
           <label class="btn import-btn">Import audio<input type="file" id="localMusic" accept="audio/*,.ogg,.m4a,.mp3,.wav,.flac,.opus" multiple></label>
         </div>
@@ -288,11 +289,11 @@
           </aside>
         </div>
       </section>
-      <section id="projects" data-route="projects" class="section" hidden>
+      <section id="projects" data-route="projects" class="section" aria-labelledby="heading-projects" data-page-description="Browse my Minecraft client, server, web projects and developer tools. Source code and live sites are linked here." hidden>
         <div class="sectionhead">
           <div>
-            <h2>Projects</h2>
-            <p class="sub">My projects.</p>
+            <h2 id="heading-projects" data-route-heading>Projects</h2>
+            <p class="sub">Browse my Minecraft client, server, web projects and developer tools. Source code and live sites are linked here.</p>
           </div>
           <span id="projectCount" class="label" aria-live="polite"></span>
         </div>
@@ -302,13 +303,61 @@
           </div>
         </div>
         <div class="cards" id="projectList">
+          <article class="project" data-project-category="Gaming">
+            <span class="label">Gaming</span>
+            <h3>NGP Math</h3>
+            <p>Browser games. Occasionally math.</p>
+            <div class="actions"><a class="btn" href="https://math.nicholasgp.lol/" target="_blank" rel="noopener">Open site</a><a class="btn" href="https://github.com/nicholasgameproductions-rgb/ngpmath" target="_blank" rel="noopener">Source</a></div>
+          </article>
+          <article class="project" data-project-category="Web">
+            <span class="label">Web</span>
+            <h3>NGP Connect</h3>
+            <p>Chat, friends and communities.</p>
+            <div class="actions"><a class="btn" href="https://chat.nicholasgp.lol/" target="_blank" rel="noopener">Open chat</a><a class="btn" href="https://github.com/nicholasgameproductions-rgb/ngp-connect" target="_blank" rel="noopener">Source</a></div>
+          </article>
+          <article class="project" data-project-category="Gaming">
+            <span class="label">Gaming</span>
+            <h3>NGP Client R20</h3>
+            <p>My Minecraft 1.12.2 client. JS and WASM builds.</p>
+            <div class="actions"><a class="btn" href="/client/">Play here</a><a class="btn" href="https://github.com/nicholasgameproductions-rgb/ngpclientfr" target="_blank" rel="noopener">Source &amp; setup</a></div>
+          </article>
+          <article class="project" data-project-category="Gaming">
+            <span class="label">Gaming</span>
+            <h3>NicholasSMP</h3>
+            <p>My 1.12.2 server: Survival, OneBlock, KitPvP, Pillars and Dungeons.</p>
+            <div class="actions"><a class="btn" href="/server/">Server status</a><a class="btn" href="https://github.com/nicholasgameproductions-rgb/nicholasSMPstatus" target="_blank" rel="noopener">Status monitor</a></div>
+          </article>
+          <article class="project" data-project-category="Tools">
+            <span class="label">Tools</span>
+            <h3>NGP Typing SVG</h3>
+            <p>Animated text for GitHub profiles and websites.</p>
+            <div class="actions"><a class="btn" href="/tools/?tool=typing">Create SVG</a><a class="btn" href="https://ngp-typing-svg.nicholasgameproductions.workers.dev" target="_blank" rel="noopener">Standalone editor</a><a class="btn" href="https://github.com/nicholasgameproductions-rgb/ngp-typing-svg" target="_blank" rel="noopener">Source</a></div>
+          </article>
+          <article class="project" data-project-category="Gaming">
+            <span class="label">Gaming</span>
+            <h3>Eaglercraft NGP</h3>
+            <p>Eaglercraft 1.12 development and source.</p>
+            <div class="actions"><a class="btn" href="https://github.com/nicholasgameproductions-rgb/Eagler1.12ngp" target="_blank" rel="noopener">Repository</a></div>
+          </article>
+          <article class="project" data-project-category="Tools">
+            <span class="label">Tools</span>
+            <h3>Web tools</h3>
+            <p>Minecraft calculators, animated SVGs, file checksums, text tools and more.</p>
+            <div class="actions"><a class="btn" href="/tools/">Open utilities</a></div>
+          </article>
+          <article class="project" data-project-category="Web">
+            <span class="label">Web</span>
+            <h3>englishisfun.site</h3>
+            <p>My other site.</p>
+            <div class="actions"><a class="btn" href="https://englishisfun.site" target="_blank" rel="noopener">Visit website</a></div>
+          </article>
         </div>
         <p class="notice" id="noProjects" hidden>No projects found.</p>
       </section>
-      <section id="server" data-route="server" class="section">
+      <section id="server" data-route="server" class="section" aria-labelledby="heading-server" data-page-description="NicholasSMP Season 2 — Minecraft 1.12.2 server status, connection address, game modes and how to join.">
         <div class="sectionhead">
           <div>
-            <h2>NicholasSMP</h2>
+            <h1 id="heading-server" data-route-heading>NicholasSMP</h1>
             <p class="sub">Season 2 · Minecraft 1.12.2</p>
           </div>
           <button class="btn" id="refreshStatus"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg> Refresh status</button>
@@ -382,49 +431,49 @@
           </div>
         </div>
       </section>
-      <section id="tools" data-route="tools" class="section" hidden>
+      <section id="tools" data-route="tools" class="section" aria-labelledby="heading-tools" data-page-description="Create animated typing SVGs, format JSON, calculate Minecraft coordinates and use browser-based file and text tools." hidden>
         <div class="sectionhead">
           <div>
-            <h2>Developer tools</h2>
-            <p class="sub">Minecraft and web tools.</p>
+            <h2 id="heading-tools" data-route-heading>Developer tools</h2>
+            <p class="sub">Create animated typing SVGs, format JSON, calculate Minecraft coordinates and use browser-based file and text tools.</p>
           </div>
         </div>
         <div class="toolsgrid">
           <div class="tool-sidebar">
             <input class="input" id="toolFilter" type="search" placeholder="Find a tool" aria-label="Find a tool">
             <div class="toolmenu" role="tablist" aria-label="Developer utilities">
-              <button class="tab" role="tab" aria-selected="true" data-tool="typing">Typing SVG</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="json">JSON formatter</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="encode">Text encoder</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="hash">SHA-256 hash</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="time">Timestamp</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="uuid">UUID generator</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="color">Color contrast</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="text">Text lab</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="password">Password generator</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="mc">Minecraft colors</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="image">Image converter</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="tellraw">Tellraw builder</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="device">Device info</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="coords">Nether / chunks</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="commands">Minecraft commands</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="motd">MOTD builder</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="regex">Regex tester</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="stacks">Stack calculator</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="distance">Coordinate distance</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="bytes">File sizes</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="rgb">Color converter</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="url">URL inspector</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="duration">Duration calculator</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="jsondiff">JSON compare</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="picker">Random picker</button>
-              <button class="tab" role="tab" aria-selected="false" data-tool="filehash">File checksum</button>
+              <button class="tab" role="tab" aria-selected="true" data-tool="typing" id="tool-tab-typing" aria-controls="tool-pane-typing" tabindex="0">Typing SVG</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="json" id="tool-tab-json" aria-controls="tool-pane-json" tabindex="-1">JSON formatter</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="encode" id="tool-tab-encode" aria-controls="tool-pane-encode" tabindex="-1">Text encoder</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="hash" id="tool-tab-hash" aria-controls="tool-pane-hash" tabindex="-1">SHA-256 hash</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="time" id="tool-tab-time" aria-controls="tool-pane-time" tabindex="-1">Timestamp</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="uuid" id="tool-tab-uuid" aria-controls="tool-pane-uuid" tabindex="-1">UUID generator</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="color" id="tool-tab-color" aria-controls="tool-pane-color" tabindex="-1">Color contrast</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="text" id="tool-tab-text" aria-controls="tool-pane-text" tabindex="-1">Text lab</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="password" id="tool-tab-password" aria-controls="tool-pane-password" tabindex="-1">Password generator</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="mc" id="tool-tab-mc" aria-controls="tool-pane-mc" tabindex="-1">Minecraft colors</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="image" id="tool-tab-image" aria-controls="tool-pane-image" tabindex="-1">Image converter</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="tellraw" id="tool-tab-tellraw" aria-controls="tool-pane-tellraw" tabindex="-1">Tellraw builder</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="device" id="tool-tab-device" aria-controls="tool-pane-device" tabindex="-1">Device info</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="coords" id="tool-tab-coords" aria-controls="tool-pane-coords" tabindex="-1">Nether / chunks</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="commands" id="tool-tab-commands" aria-controls="tool-pane-commands" tabindex="-1">Minecraft commands</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="motd" id="tool-tab-motd" aria-controls="tool-pane-motd" tabindex="-1">MOTD builder</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="regex" id="tool-tab-regex" aria-controls="tool-pane-regex" tabindex="-1">Regex tester</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="stacks" id="tool-tab-stacks" aria-controls="tool-pane-stacks" tabindex="-1">Stack calculator</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="distance" id="tool-tab-distance" aria-controls="tool-pane-distance" tabindex="-1">Coordinate distance</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="bytes" id="tool-tab-bytes" aria-controls="tool-pane-bytes" tabindex="-1">File sizes</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="rgb" id="tool-tab-rgb" aria-controls="tool-pane-rgb" tabindex="-1">Color converter</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="url" id="tool-tab-url" aria-controls="tool-pane-url" tabindex="-1">URL inspector</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="duration" id="tool-tab-duration" aria-controls="tool-pane-duration" tabindex="-1">Duration calculator</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="jsondiff" id="tool-tab-jsondiff" aria-controls="tool-pane-jsondiff" tabindex="-1">JSON compare</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="picker" id="tool-tab-picker" aria-controls="tool-pane-picker" tabindex="-1">Random picker</button>
+              <button class="tab" role="tab" aria-selected="false" data-tool="filehash" id="tool-tab-filehash" aria-controls="tool-pane-filehash" tabindex="-1">File checksum</button>
             </div>
             <p class="fine" id="toolFilterNote">
             </p>
           </div>
           <div class="panel toolbody">
-            <div data-pane="typing" role="tabpanel" class="typing-studio">
+            <div data-pane="typing" role="tabpanel" id="tool-pane-typing" aria-labelledby="tool-tab-typing" tabindex="0" class="typing-studio">
               <div class="svg-heading">
                 <div>
                   <h3>NGP Typing SVG</h3>
@@ -512,7 +561,7 @@ nicholasgp</textarea></label>
                 </div>
               </div>
             </div>
-            <div data-pane="json" role="tabpanel" hidden>
+            <div data-pane="json" role="tabpanel" id="tool-pane-json" aria-labelledby="tool-tab-json" tabindex="0" hidden>
               <h3>JSON formatter</h3>
               <p class="sub">Format, minify or validate JSON without uploading it.</p>
               <label class="field"><span>Input</span><textarea id="jsonInput" spellcheck="false">{"project":"NGP","active":true}</textarea></label>
@@ -523,7 +572,7 @@ nicholasgp</textarea></label>
               <p class="fine" id="jsonNote" role="status">
               </p>
             </div>
-            <div data-pane="encode" role="tabpanel" hidden>
+            <div data-pane="encode" role="tabpanel" id="tool-pane-encode" aria-labelledby="tool-tab-encode" tabindex="0" hidden>
               <h3>Text encoder</h3>
               <p class="sub">Convert Unicode text to and from Base64 or URL encoding.</p>
               <label class="field"><span>Input</span><textarea id="encodeInput" spellcheck="false"></textarea></label>
@@ -537,7 +586,7 @@ nicholasgp</textarea></label>
               <p class="fine" id="encodeNote" role="status">
               </p>
             </div>
-            <div data-pane="hash" role="tabpanel" hidden>
+            <div data-pane="hash" role="tabpanel" id="tool-pane-hash" aria-labelledby="tool-tab-hash" tabindex="0" hidden>
               <h3>SHA-256 hash</h3>
               <p class="sub">Hash text or a file using SHA-256.</p>
               <label class="field"><span>Text</span><textarea id="hashInput"></textarea></label>
@@ -545,7 +594,7 @@ nicholasgp</textarea></label>
               <p class="fine" id="hashNote" role="status">
               </p>
             </div>
-            <div data-pane="time" role="tabpanel" hidden>
+            <div data-pane="time" role="tabpanel" id="tool-pane-time" aria-labelledby="tool-tab-time" tabindex="0" hidden>
               <h3>Unix timestamp</h3>
               <p class="sub">Convert seconds or milliseconds to UTC and local time.</p>
               <label class="field"><span>Timestamp</span><input class="input" id="timestamp" inputmode="numeric"></label>
@@ -556,12 +605,12 @@ nicholasgp</textarea></label>
               </div>
               <label class="field"><span>Result</span><textarea id="timeOutput" readonly></textarea></label><button class="btn" data-copy="timeOutput">Copy result</button>
             </div>
-            <div data-pane="uuid" role="tabpanel" hidden>
+            <div data-pane="uuid" role="tabpanel" id="tool-pane-uuid" aria-labelledby="tool-tab-uuid" tabindex="0" hidden>
               <h3>UUID generator</h3>
               <p class="sub">Generate random v4 UUIDs.</p>
               <label class="field"><span>Quantity (1–100)</span><input type="number" class="input" id="uuidCount" min="1" max="100" value="5"></label><button class="btn primary" id="generateUUID">Generate</button><label class="field"><span>UUIDs</span><textarea id="uuidOutput" readonly rows="7"></textarea></label><button class="btn" data-copy="uuidOutput">Copy UUIDs</button>
             </div>
-            <div data-pane="color" role="tabpanel" hidden>
+            <div data-pane="color" role="tabpanel" id="tool-pane-color" aria-labelledby="tool-tab-color" tabindex="0" hidden>
               <h3>Color contrast</h3>
               <p class="sub">Check WCAG contrast ratios before choosing text and background colors.</p>
               <div class="fields">
@@ -573,7 +622,7 @@ nicholasgp</textarea></label>
               </p>
               <button class="btn" id="swapColors">Swap colors</button>
             </div>
-            <div data-pane="text" role="tabpanel" hidden>
+            <div data-pane="text" role="tabpanel" id="tool-pane-text" aria-labelledby="tool-tab-text" tabindex="0" hidden>
               <h3>Text lab</h3>
               <p class="sub">Count and edit text.</p>
               <label class="field"><span>Input</span><textarea id="labText" spellcheck="false"></textarea></label>
@@ -588,7 +637,7 @@ nicholasgp</textarea></label>
                 <button class="btn" data-copy="labText">Copy</button>
               </div>
             </div>
-            <div data-pane="password" role="tabpanel" hidden>
+            <div data-pane="password" role="tabpanel" id="tool-pane-password" aria-labelledby="tool-tab-password" tabindex="0" hidden>
               <h3>Password generator</h3>
               <p class="sub">Random passwords generated in your browser. Not saved.</p>
               <label class="field"><span>Length (16–128)</span><input class="input" id="passLength" type="number" min="16" max="128" value="24"></label>
@@ -600,7 +649,7 @@ nicholasgp</textarea></label>
               <p class="fine" id="passNote">
               </p>
             </div>
-            <div data-pane="mc" role="tabpanel" hidden>
+            <div data-pane="mc" role="tabpanel" id="tool-pane-mc" aria-labelledby="tool-tab-mc" tabindex="0" hidden>
               <h3>Minecraft color preview</h3>
               <p class="sub">Preview legacy 1.12.2 color and formatting codes for chat, MOTDs and prefixes.</p>
               <label class="field"><span>Text with &amp; or § codes</span><textarea id="mcText">&amp;6&amp;lNicholasSMP &amp;8| &amp;bSurvival</textarea></label>
@@ -612,7 +661,7 @@ nicholasgp</textarea></label>
                 <button class="btn" id="mcSection">Copy § codes</button><button class="btn" id="mcAmp">Copy &amp; codes</button><button class="btn" id="mcPlain">Copy plain text</button>
               </div>
             </div>
-            <div data-pane="image" role="tabpanel" hidden>
+            <div data-pane="image" role="tabpanel" id="tool-pane-image" aria-labelledby="tool-tab-image" tabindex="0" hidden>
               <h3>Image converter</h3>
               <p class="sub">Resize and convert images locally. Nothing is uploaded.</p>
               <label class="field"><span>Image (up to 20 MB)</span><input class="input" type="file" id="imageFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp"></label>
@@ -633,7 +682,7 @@ nicholasgp</textarea></label>
               <p id="imageNote" class="fine" role="status">Select an image.</p>
               <button class="btn primary" id="imageDownload" disabled>Convert &amp; download</button>
             </div>
-            <div data-pane="tellraw" role="tabpanel" hidden>
+            <div data-pane="tellraw" role="tabpanel" id="tool-pane-tellraw" aria-labelledby="tool-tab-tellraw" tabindex="0" hidden>
               <h3>Minecraft tellraw builder</h3>
               <p class="sub">Build a Java 1.12.2 command with JSON escaping handled for you.</p>
               <label class="field"><span>Target</span><input class="input" id="tellTarget" value="@a" placeholder="@a or player name"></label>
@@ -657,7 +706,7 @@ nicholasgp</textarea></label>
               </p>
               <button class="btn" data-copy="tellOutput">Copy command</button>
             </div>
-            <div data-pane="device" role="tabpanel" hidden>
+            <div data-pane="device" role="tabpanel" id="tool-pane-device" aria-labelledby="tool-tab-device" tabindex="0" hidden>
               <h3>Device information</h3>
               <p class="sub">Browser info for troubleshooting.</p>
               <pre id="deviceOutput" class="device-output"></pre>
@@ -665,7 +714,7 @@ nicholasgp</textarea></label>
                 <button class="btn" id="deviceRefresh">Refresh</button><button class="btn" id="deviceCopy">Copy report</button>
               </div>
             </div>
-            <div data-pane="coords" role="tabpanel" hidden>
+            <div data-pane="coords" role="tabpanel" id="tool-pane-coords" aria-labelledby="tool-tab-coords" tabindex="0" hidden>
               <h3>Nether coordinates &amp; chunks</h3>
               <p class="sub">Java 1.12.2 horizontal coordinates. Y stays the same for this calculator.</p>
               <label class="field"><span>Starting dimension</span><select id="coordDim"><option value="overworld">Overworld → Nether</option><option value="nether">Nether → Overworld</option></select></label>
@@ -675,7 +724,7 @@ nicholasgp</textarea></label>
               </div>
               <pre class="device-output" id="coordResult"></pre><button class="btn" id="coordCopy">Copy result</button>
             </div>
-            <div data-pane="commands" role="tabpanel" hidden>
+            <div data-pane="commands" role="tabpanel" id="tool-pane-commands" aria-labelledby="tool-tab-commands" tabindex="0" hidden>
               <h3>Minecraft command builder</h3>
               <p class="sub">Java 1.12.2 commands. Review before running as an operator.</p>
               <label class="field"><span>Command</span><select id="cmdKind"><option value="give">Give item</option>
@@ -688,7 +737,7 @@ nicholasgp</textarea></label>
               </p>
               <button class="btn" data-copy="cmdOutput">Copy command</button>
             </div>
-            <div data-pane="motd" role="tabpanel" hidden>
+            <div data-pane="motd" role="tabpanel" id="tool-pane-motd" aria-labelledby="tool-tab-motd" tabindex="0" hidden>
               <h3>Server MOTD</h3>
               <p class="sub">Two lines with legacy Minecraft color codes. Export a server.properties entry.</p>
               <label class="field"><span>Line 1</span><input class="input" id="motdOne" maxlength="160" value="&amp;6&amp;lNicholasSMP"></label>
@@ -706,7 +755,7 @@ nicholasgp</textarea></label>
                 <button class="btn" data-copy="motdOutput">Copy server.properties line</button><button class="btn" id="motdRaw">Copy colored text</button>
               </div>
             </div>
-            <div data-pane="regex" role="tabpanel" hidden>
+            <div data-pane="regex" role="tabpanel" id="tool-pane-regex" aria-labelledby="tool-tab-regex" tabindex="0" hidden>
               <h3>Regex tester</h3>
               <p class="sub">Test JavaScript regex with a time limit.</p>
               <div class="fields">
@@ -715,7 +764,7 @@ nicholasgp</textarea></label>
               </div>
               <label class="field"><span>Text</span><textarea id="regexText" maxlength="10000">NicholasSMP NGP Client</textarea></label><button class="btn primary" id="regexRun">Test pattern</button><pre class="device-output" id="regexOutput" role="status"></pre>
             </div>
-            <div data-pane="stacks" role="tabpanel" hidden>
+            <div data-pane="stacks" role="tabpanel" id="tool-pane-stacks" aria-labelledby="tool-tab-stacks" tabindex="0" hidden>
               <h3>Stack calculator</h3>
               <label class="field"><span>Items</span><input class="input" id="stackCount" type="number" value="1728"></label>
               <label class="field"><span>Stack size</span><select id="stackSize"><option>64</option>
@@ -726,7 +775,7 @@ nicholasgp</textarea></label>
               </div>
               <pre class="device-output extra-result" id="stacksResult" role="status"></pre>
             </div>
-            <div data-pane="distance" role="tabpanel" hidden>
+            <div data-pane="distance" role="tabpanel" id="tool-pane-distance" aria-labelledby="tool-tab-distance" tabindex="0" hidden>
               <h3>Coordinate distance</h3>
               <label class="field"><span>From (X Y Z)</span><input class="input" id="distFrom" type="text" value="0 64 0"></label>
               <label class="field"><span>To (X Y Z)</span><input class="input" id="distTo" type="text" value="120 70 -80"></label>
@@ -735,7 +784,7 @@ nicholasgp</textarea></label>
               </div>
               <pre class="device-output extra-result" id="distanceResult" role="status"></pre>
             </div>
-            <div data-pane="bytes" role="tabpanel" hidden>
+            <div data-pane="bytes" role="tabpanel" id="tool-pane-bytes" aria-labelledby="tool-tab-bytes" tabindex="0" hidden>
               <h3>File sizes</h3>
               <label class="field"><span>Size</span><input class="input" id="byteValue" type="number" value="1"></label>
               <label class="field"><span>Unit</span><select id="byteUnit"><option>B</option>
@@ -750,7 +799,7 @@ nicholasgp</textarea></label>
               </div>
               <pre class="device-output extra-result" id="bytesResult" role="status"></pre>
             </div>
-            <div data-pane="rgb" role="tabpanel" hidden>
+            <div data-pane="rgb" role="tabpanel" id="tool-pane-rgb" aria-labelledby="tool-tab-rgb" tabindex="0" hidden>
               <h3>Color converter</h3>
               <label class="field"><span>HEX color</span><input class="input" id="rgbHex" type="text" value="#190d14"></label><input id="rgbPicker" type="color" value="#190d14" aria-label="Pick color">
               <div id="rgbSample" class="contrast-sample">
@@ -760,7 +809,7 @@ nicholasgp</textarea></label>
               </div>
               <pre class="device-output extra-result" id="rgbResult" role="status"></pre>
             </div>
-            <div data-pane="url" role="tabpanel" hidden>
+            <div data-pane="url" role="tabpanel" id="tool-pane-url" aria-labelledby="tool-tab-url" tabindex="0" hidden>
               <h3>URL inspector</h3>
               <p class="sub">Inspect a link without visiting it.</p>
               <label class="field"><span>URL</span><input class="input" id="urlValue" type="text" value="https://example.com/path?key=value#section"></label>
@@ -769,7 +818,7 @@ nicholasgp</textarea></label>
               </div>
               <pre class="device-output extra-result" id="urlResult" role="status"></pre>
             </div>
-            <div data-pane="duration" role="tabpanel" hidden>
+            <div data-pane="duration" role="tabpanel" id="tool-pane-duration" aria-labelledby="tool-tab-duration" tabindex="0" hidden>
               <h3>Duration calculator</h3>
               <label class="field"><span>First (HH:MM:SS)</span><input class="input" id="durationA" type="text" value="01:30:00"></label>
               <label class="field"><span>Operation</span><select id="durationOp"><option>Add</option>
@@ -780,7 +829,7 @@ nicholasgp</textarea></label>
               </div>
               <pre class="device-output extra-result" id="durationResult" role="status"></pre>
             </div>
-            <div data-pane="jsondiff" role="tabpanel" hidden>
+            <div data-pane="jsondiff" role="tabpanel" id="tool-pane-jsondiff" aria-labelledby="tool-tab-jsondiff" tabindex="0" hidden>
               <h3>JSON compare</h3>
               <p class="sub">Ignores object key order.</p>
               <label class="field"><span>Before</span><textarea id="diffA" maxlength="50000">{"enabled":true}</textarea></label>
@@ -790,7 +839,7 @@ nicholasgp</textarea></label>
               </div>
               <pre class="device-output extra-result" id="jsondiffResult" role="status"></pre>
             </div>
-            <div data-pane="picker" role="tabpanel" hidden>
+            <div data-pane="picker" role="tabpanel" id="tool-pane-picker" aria-labelledby="tool-tab-picker" tabindex="0" hidden>
               <h3>Random picker</h3>
               <p class="sub">One entry per line. Draws without replacement.</p>
               <label class="field"><span>Entries</span><textarea id="pickEntries" maxlength="50000"></textarea></label><button class="btn" id="pickReset">Reset draw</button>
@@ -799,7 +848,7 @@ nicholasgp</textarea></label>
               </div>
               <pre class="device-output extra-result" id="pickerResult" role="status"></pre>
             </div>
-            <div data-pane="filehash" role="tabpanel" hidden>
+            <div data-pane="filehash" role="tabpanel" id="tool-pane-filehash" aria-labelledby="tool-tab-filehash" tabindex="0" hidden>
               <h3>File checksum</h3>
               <p class="sub">Local file hashing, up to 64 MB. Nothing uploaded.</p>
               <label class="field"><span>File</span><input class="input" id="checksumInput" type="file" value=""></label>
@@ -813,10 +862,10 @@ nicholasgp</textarea></label>
           </div>
         </div>
       </section>
-      <section id="workspace" data-route="workspace" class="section" hidden>
+      <section id="workspace" data-route="workspace" class="section" aria-labelledby="heading-workspace" data-page-description="Keep notes, tasks and code snippets, with a focus timer and stopwatch. Your workspace stays in this browser." hidden>
         <div class="sectionhead">
           <div>
-            <h2>Workspace</h2>
+            <h2 id="heading-workspace" data-route-heading>Workspace</h2>
             <p class="sub">Notes, tasks, snippets and timers. Saved in this browser.</p>
           </div>
           <span class="label" id="noteState" role="status"></span>
@@ -877,10 +926,10 @@ nicholasgp</textarea></label>
           </div>
         </div>
       </section>
-      <section id="updates" data-route="updates" class="section" hidden>
+      <section id="updates" data-route="updates" class="section" aria-labelledby="heading-updates" data-page-description="Recent public repository activity from Nicholas Game Productions." hidden>
         <div class="sectionhead">
           <div>
-            <h2>Updates</h2>
+            <h2 id="heading-updates" data-route-heading>Updates</h2>
             <p class="sub">Recent commits.</p>
           </div>
           <button class="btn" id="refreshUpdates"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg> Refresh</button>
@@ -889,7 +938,7 @@ nicholasgp</textarea></label>
           <div class="updates" id="updateList">
             <p class="notice">Loading public repositories…</p>
           </div>
-          <a class="btn ghost" style="margin-top:14px" href="https://github.com/nicholasgameproductions-rgb?tab=repositories" target="_blank" rel="noopener">All repositories <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+          <a class="btn ghost repository-link" href="https://github.com/nicholasgameproductions-rgb?tab=repositories" target="_blank" rel="noopener">All repositories <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
         </div>
       </section>
     </main>
@@ -1035,13 +1084,13 @@ nicholasgp</textarea></label>
         <button class="quiet-enter" id="enterQuiet" type="button">enter without music</button>
       </div>
     </div>
-    <script src="/site.js?v=315" defer></script>
+    <script src="/site.js?v=316" defer></script>
     <script src="/music-catalog.js?v=261" defer></script>
     <script src="/music-player.js?v=322" defer></script>
     <script src="/extras.js?v=316" defer></script>
     <script src="/studio.js?v=304" defer></script>
     <script src="/workbench.js?v=303" defer></script>
-    <script src="/utility-pack.js?v=261" defer></script>
+    <script src="/utility-pack.js?v=262" defer></script>
     <script src="/typing-studio.js?v=302" defer></script>
     <script src="/hub-effects.js?v=306" defer></script>
     <script src="/weather-interaction.js?v=333" defer></script>

@@ -1744,8 +1744,8 @@ dialog::backdrop {
     gap: 9px;
     margin-bottom: 16px;
   }
-  .sectionhead h2,
-  .music-heading h2 {
+  .sectionhead :is(h1, h2),
+  .music-heading :is(h1, h2) {
     font-size: 24px;
   }
   .landing {
@@ -2799,8 +2799,8 @@ body:not([data-page='home']) .section {
   padding-bottom: 18px;
   margin-bottom: 22px;
 }
-.sectionhead h2,
-.music-heading h2,
+.sectionhead :is(h1, h2),
+.music-heading :is(h1, h2),
 .game-heading h2 {
   font-size: clamp(26px, 4vw, 34px);
   font-weight: 680;
@@ -3188,8 +3188,8 @@ dialog .field {
     padding-bottom: 14px;
     margin-bottom: 16px;
   }
-  .sectionhead h2,
-  .music-heading h2,
+  .sectionhead :is(h1, h2),
+  .music-heading :is(h1, h2),
   .game-heading h2 {
     font-size: 27px;
   }
@@ -3325,8 +3325,8 @@ dialog {
 dialog::backdrop {
   background: #080508a6;
 }
-.sectionhead h2,
-.music-heading h2,
+.sectionhead :is(h1, h2),
+.music-heading :is(h1, h2),
 .game-heading h2 {
   letter-spacing: -0.04em;
 }
@@ -4183,8 +4183,8 @@ header .nav {
 .status-strip-inner {
   height: 30px;
 }
-.sectionhead h2,
-.music-heading h2 {
+.sectionhead :is(h1, h2),
+.music-heading :is(h1, h2) {
   font-size: 24px;
   letter-spacing: -0.025em;
 }
@@ -4231,8 +4231,8 @@ header .nav {
   .nav > a[href='/profiles/'] {
     padding: 5px 7px;
   }
-  .sectionhead h2,
-  .music-heading h2 {
+  .sectionhead :is(h1, h2),
+  .music-heading :is(h1, h2) {
     font-size: 21px;
   }
 }
@@ -4260,8 +4260,8 @@ body:not([data-page='home']) .music-heading {
   border-bottom: 1px solid var(--line);
   margin-bottom: 22px;
 }
-.sectionhead h2,
-.music-heading h2 {
+.sectionhead :is(h1, h2),
+.music-heading :is(h1, h2) {
   font-size: 25px;
   font-weight: 650;
   letter-spacing: -0.03em;
@@ -4333,8 +4333,8 @@ textarea {
   body:not([data-page='home']) .section {
     padding-top: 22px;
   }
-  .sectionhead h2,
-  .music-heading h2 {
+  .sectionhead :is(h1, h2),
+  .music-heading :is(h1, h2) {
     font-size: 21px;
   }
   body:not([data-page='home']) .sectionhead,
