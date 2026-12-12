@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="/weather.css?v=331" id="ngp-weather-style">
     <link rel="stylesheet" href="/community.css?v=2">
     <link rel="stylesheet" href="/atmosphere.css?v=8">
-    <link rel="stylesheet" href="/hub-finish.css?v=17">
+    <link rel="stylesheet" href="/hub-finish.css?v=18">
   </head>
   <body data-page="workspace">
     <div class="hub-boot" id="hubBoot" role="status" aria-label="Loading NGP Hub" hidden>
@@ -40,7 +40,7 @@
       </div>
       <div class="status-strip">
         <div class="wrap status-strip-inner">
-          <a class="status-link" href="/server/" aria-label="NicholasSMP server status"><span class="status-beacon"><i class="dot" id="heroDot"></i></span><strong>NicholasSMP</strong><span class="status-separator" aria-hidden="true"></span><span id="heroState" role="status" aria-live="polite">Checking…</span><span id="heroCount"></span><span class="status-arrow" aria-hidden="true">↗</span></a><span class="status-right"><span class="live-browsing" id="headerVisitors">Checking…</span><span id="stripUpdated" class="strip-updated"></span></span>
+          <a class="status-link" href="/server/" aria-label="NicholasSMP server status"><span class="status-beacon"><i class="dot" id="heroDot"></i></span><strong>NicholasSMP</strong><span class="status-separator" aria-hidden="true"></span><span id="heroState" role="status" aria-live="polite">Checking…</span><span id="heroCount"></span><span class="status-arrow" aria-hidden="true"><svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></span></a><span class="status-right"><span class="live-browsing" id="headerVisitors">Checking…</span><span id="stripUpdated" class="strip-updated"></span></span>
         </div>
       </div>
     </header>
@@ -118,7 +118,7 @@
                     <button class="text-button" id="homeFavorite" type="button" aria-pressed="false">save song</button>
                     <button class="text-button" id="homeShuffle" type="button" aria-pressed="true" title="Refresh shuffled order" aria-label="Refresh shuffled order">shuffle on</button>
                   </div>
-                  <button class="text-button" type="button" id="homeVolumeShortcut">volume ↗</button>
+                  <button class="text-button" type="button" id="homeVolumeShortcut">volume <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
                 </div>
                 <p class="home-audio-note" id="homeAudioNote" role="status">
                 </p>
@@ -166,16 +166,16 @@
                 <a href="/projects/">all projects</a>
               </div>
       <div class="personal-row">
-                <a href="/client/"><strong>NGP Client R20</strong><small>Minecraft 1.12.2 / JS &amp; WASM</small></a><a class="personal-action play-action" href="/client/">play ↗</a>
+                <a href="/client/"><strong>NGP Client R20</strong><small>Minecraft 1.12.2 / JS &amp; WASM</small></a><a class="personal-action play-action" href="/client/">play <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
               </div>
       <div class="personal-row">
                 <a href="/server/"><strong>NicholasSMP</strong><small class="server-inline"><span class="dot" id="homeLiveDot"></span><span id="homeLiveText">checking status…</span></small></a>
                 <div class="row-actions">
-                  <button class="text-button personal-action" id="copyHomeIP" type="button">copy ip</button><button class="text-button personal-action" id="homeVote" type="button">vote ↗</button>
+                  <button class="text-button personal-action" id="copyHomeIP" type="button">copy ip</button><button class="text-button personal-action" id="homeVote" type="button">vote <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
                 </div>
               </div>
       <div class="personal-row">
-                <a href="https://ngp-typing-svg.nicholasgameproductions.workers.dev/" target="_blank" rel="noopener"><strong>NGP Typing SVG</strong><small>animated text for GitHub profiles</small></a><a class="personal-action" href="/tools/?tool=typing">create ↗</a>
+                <a href="https://ngp-typing-svg.nicholasgameproductions.workers.dev/" target="_blank" rel="noopener"><strong>NGP Typing SVG</strong><small>animated text for GitHub profiles</small></a><a class="personal-action" href="/tools/?tool=typing">create <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
               </div>
     </div>
             <div class="profile-quick">
@@ -231,7 +231,7 @@
               <div class="now-label">
                 <span class="playing-dot" id="playDot"></span><span id="playerState">Paused</span><span class="listener-count" id="musicListenerCount">checking listeners…</span>
               </div>
-              <section class="listening-panel" aria-labelledby="listeningTitle"><h3 id="listeningTitle">Listening now</h3><div id="musicListeningRows"><p class="fine">Checking…</p></div></section>
+
               <div class="now-meta">
                 <h3 id="trackTitle">Selecting a song…</h3>
                 <p class="sub" id="trackArtist">NGP Music</p>
@@ -266,6 +266,7 @@
               <p id="musicNote" class="fine" role="status">
               </p>
             </div>
+              <section class="listening-panel" aria-labelledby="listeningTitle"><h3 id="listeningTitle">Listening now</h3><div id="musicListeningRows"><p class="fine">Checking…</p></div></section>
             <div class="up-next">
               <div class="queue-heading">
                 <h3>Up next <span id="queueCount"></span>
@@ -364,7 +365,7 @@
               <li>Paste the address shown here and connect.</li>
             </ol>
             <div class="actions">
-              <a class="btn ghost" href="https://topeaglerservers.com/vote/2fd704c0" target="_blank" rel="noopener">Vote for NicholasSMP ↗</a>
+              <a class="btn ghost" href="https://topeaglerservers.com/vote/2fd704c0" target="_blank" rel="noopener">Vote for NicholasSMP <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
             </div>
             <details class="server-commands">
               <summary>Useful commands</summary>
@@ -429,7 +430,7 @@
                   <h3>NGP Typing SVG</h3>
                   <p class="sub">Make animated text for profiles, GitHub and websites.</p>
                 </div>
-                <a class="text-button" href="https://ngp-typing-svg.nicholasgameproductions.workers.dev/" target="_blank" rel="noopener">Standalone editor ↗</a>
+                <a class="text-button" href="https://ngp-typing-svg.nicholasgameproductions.workers.dev/" target="_blank" rel="noopener">Standalone editor <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
               </div>
               <div class="svg-presets">
                 <span>Presets</span><button class="btn ghost" data-svg-preset="profile">Profile</button>
@@ -504,7 +505,7 @@ nicholasgp</textarea></label>
                       <button class="btn primary" id="copySVG">Copy image URL</button>
                       <button class="btn" id="copyMarkdown">Markdown</button>
                       <button class="btn" id="svgCopyHTML">HTML</button>
-                      <button class="btn" id="svgDownload">Download</button><a class="btn ghost" id="openSVG" target="_blank" rel="noopener">Open image ↗</a><button class="btn ghost" id="svgShareEditor">Share editable settings</button>
+                      <button class="btn" id="svgDownload">Download</button><a class="btn ghost" id="openSVG" target="_blank" rel="noopener">Open image <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a><button class="btn ghost" id="svgShareEditor">Share editable settings</button>
                     </div>
                     <p class="fine">Previews run in your browser. Shared links include your text and settings.</p>
                   </div>
@@ -888,7 +889,7 @@ nicholasgp</textarea></label>
           <div class="updates" id="updateList">
             <p class="notice">Loading public repositories…</p>
           </div>
-          <a class="btn ghost" style="margin-top:14px" href="https://github.com/nicholasgameproductions-rgb?tab=repositories" target="_blank" rel="noopener">All repositories ↗</a>
+          <a class="btn ghost" style="margin-top:14px" href="https://github.com/nicholasgameproductions-rgb?tab=repositories" target="_blank" rel="noopener">All repositories <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
         </div>
       </section>
     </main>
@@ -897,7 +898,7 @@ nicholasgp</textarea></label>
     <footer class="wrap footer">
       <span>nicholas game productions / 2026</span>
       <nav aria-label="Footer navigation">
-        <a href="/">profile</a><a href="https://github.com/nicholasgameproductions-rgb" target="_blank" rel="noopener">github ↗</a><button class="text-button" id="sharePage" type="button">share page</button>
+        <a href="/">profile</a><a href="https://github.com/nicholasgameproductions-rgb" target="_blank" rel="noopener">github <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a><button class="text-button" id="sharePage" type="button">share page</button>
         <button class="text-button" id="backTop">back to top ↑</button>
       </nav>
     </footer>
@@ -1034,7 +1035,7 @@ nicholasgp</textarea></label>
         <button class="quiet-enter" id="enterQuiet" type="button">enter without music</button>
       </div>
     </div>
-    <script src="/site.js?v=314" defer></script>
+    <script src="/site.js?v=315" defer></script>
     <script src="/music-catalog.js?v=261" defer></script>
     <script src="/music-player.js?v=322" defer></script>
     <script src="/extras.js?v=316" defer></script>

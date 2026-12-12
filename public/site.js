@@ -7,7 +7,6 @@ const projects = [
   {
     name: 'NGP Math',
     tag: 'Gaming',
-    icon: 'M',
     desc: 'Browser games. Occasionally math.',
     links: [
       ['Open site', 'https://math.nicholasgp.lol/'],
@@ -17,7 +16,6 @@ const projects = [
   {
     name: 'NGP Connect',
     tag: 'Web',
-    icon: 'NC',
     desc: 'Chat, friends and communities.',
     links: [
       ['Open chat', 'https://chat.nicholasgp.lol/'],
@@ -27,7 +25,6 @@ const projects = [
   {
     name: 'NGP Client R20',
     tag: 'Gaming',
-    icon: 'MC',
     desc: 'My Minecraft 1.12.2 client. JS and WASM builds.',
     links: [
       ['Play here', '#play'],
@@ -37,7 +34,6 @@ const projects = [
   {
     name: 'NicholasSMP',
     tag: 'Gaming',
-    icon: 'SMP',
     desc: 'My 1.12.2 server: Survival, OneBlock, KitPvP, Pillars and Dungeons.',
     links: [
       ['Server status', '#server'],
@@ -47,7 +43,6 @@ const projects = [
   {
     name: 'NGP Typing SVG',
     tag: 'Tools',
-    icon: '>_',
     desc: 'Animated text for GitHub profiles and websites.',
     links: [
       ['Create SVG', '/tools/?tool=typing'],
@@ -58,21 +53,18 @@ const projects = [
   {
     name: 'Eaglercraft NGP',
     tag: 'Gaming',
-    icon: '1.12',
     desc: 'Eaglercraft 1.12 development and source.',
     links: [['Repository', gh + 'Eagler1.12ngp']]
   },
   {
     name: 'Web tools',
     tag: 'Tools',
-    icon: '{}',
     desc: 'Minecraft calculators, animated SVGs, file checksums, text tools and more.',
     links: [['Open utilities', '#tools']]
   },
   {
     name: 'englishisfun.site',
     tag: 'Web',
-    icon: 'WWW',
     desc: 'My other site.',
     links: [['Visit website', 'https://englishisfun.site']]
   }
@@ -153,6 +145,24 @@ function link(label, url, cls = 'btn') {
   }
   return a;
 }
+function lineIcon(pathData, size = 14) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', size);
+  svg.setAttribute('height', size);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', pathData);
+  path.setAttribute('fill', 'none');
+  path.setAttribute('stroke', 'currentColor');
+  path.setAttribute('stroke-width', '1.8');
+  path.setAttribute('stroke-linecap', 'round');
+  path.setAttribute('stroke-linejoin', 'round');
+  svg.append(path);
+  return svg;
+}
 function renderProjects() {
   const q = $('search').value.trim().toLowerCase();
   const found = projects.filter(
@@ -166,18 +176,25 @@ function renderProjects() {
   for (const p of found) {
     const card = el('article', 'project'),
       top = el('div', 'projecttop'),
-      star = el('button', 'star', favorites.has(p.name) ? '★' : '☆');
+      star = el('button', 'star');
+    star.type = 'button';
+    star.append(
+      lineIcon('m12 3 2.8 5.7 6.3.9-4.5 4.4 1.1 6.2-5.7-3-5.7 3 1.1-6.2L3 9.6l6.2-.9L12 3Z', 17)
+    );
     star.setAttribute('aria-pressed', String(favorites.has(p.name)));
-    star.setAttribute('aria-label', 'Save ' + p.name);
+    star.setAttribute('aria-label', (favorites.has(p.name) ? 'Remove saved ' : 'Save ') + p.name);
     star.onclick = () => {
       favorites.has(p.name) ? favorites.delete(p.name) : favorites.add(p.name);
       store('ngp-favorites', [...favorites]);
       renderProjects();
     };
-    top.append(el('div', 'picon', p.icon), star);
+    top.append(star);
     const a = el('div', 'actions');
-    for (const [name, url] of p.links)
-      a.append(link(name + (url.startsWith('https://') ? ' ↗' : ''), url));
+    for (const [name, url] of p.links) {
+      const item = link(name, url);
+      if (url.startsWith('https://')) item.append(lineIcon('M7 17 17 7M7 7h10v10'));
+      a.append(item);
+    }
     card.append(top, el('span', 'label', p.tag), el('h3', '', p.name), el('p', '', p.desc), a);
     $('projectList').append(card);
   }
@@ -814,7 +831,7 @@ document.querySelector('.personal-projects')?.append(
       const row = el('div', 'personal-row'),
         a = link('', p.links[0][1], '');
       a.append(el('strong', '', p.name), el('small', '', p.desc));
-      row.append(a, link('open ↗', p.links[0][1], 'personal-action'));
+      row.append(a, link('open', p.links[0][1], 'personal-action'));
       return row;
     })
 );
