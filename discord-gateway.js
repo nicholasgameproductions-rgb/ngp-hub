@@ -1,4 +1,4 @@
-// Shared Discord gateway connection.
+// One bot connection for the whole site. One is enough bullshit to debug.
 import { validateSnapshot } from './discord-presence.js';
 
 const origin = 'https://ngp-hub.nicholasgameproductions.workers.dev';
@@ -184,7 +184,7 @@ export class DiscordGateway {
 
   changed() {
     this.dirty = true;
-    // Cron recovers a missed alarm.
+    // If the alarm shits itself, cron gets another shot at it.
     this.state.waitUntil(
       this.wake(3000).catch(() => {
         this.lastError = 'alarm-schedule';

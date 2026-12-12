@@ -134,7 +134,7 @@
     };
   }
 
-  // Create the CSS fallback once for each weather mode.
+  // Make the fallback particles once. 144 spans in every HTML file was a stupid idea.
   function fallbackField(kind, count) {
     if (layer.querySelector('.' + kind + 'field')) return;
     const field = document.createElement('div');
@@ -428,7 +428,7 @@
     frameAverage = 16.7;
   }
   function useFallback() {
-    // Fall back to CSS if the canvas fails.
+    // If the canvas shits itself, CSS weather is still there.
     stop();
     canvasFailed = true;
     layer.removeAttribute('data-canvas-weather');

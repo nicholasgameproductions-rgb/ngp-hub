@@ -341,7 +341,7 @@ async function fetchServerStatus() {
     return old;
   const direct = await directStatus().catch(() => null);
   if (direct) return direct;
-  // The Worker caches status requests.
+  // Let the Worker cache it instead of every tab hammering the API.
   if (
     location.protocol !== 'file:' &&
     Date.now() >= Number(read('ngp-status-worker-retry', 0) || 0)
@@ -842,7 +842,7 @@ function pathFor(p) {
   return p === 'home' ? '/' : '/' + p + '/';
 }
 function showRoute(p, push = true, search = '') {
-  // Keep the game in a separate document.
+  // Minecraft doesn't need the whole damn music player running next to it.
   if (p === 'play') {
     location.assign('/play/' + search);
     return;

@@ -341,6 +341,14 @@ body[data-page='home'] .profile-card .home-now #homePlay {
   height: 34px;
   border-radius: 50%;
 }
+body[data-page='home'] .player-details > summary {
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+body[data-page='home'] .player-details > summary::-webkit-details-marker {
+  display: none;
+}
 body[data-page='home'] .profile-card .home-seek {
   gap: 8px;
   margin-top: 7px;
@@ -771,7 +779,7 @@ main:focus {
   overscroll-behavior: contain;
 }
 
-/* long track names stay inside the player */
+/* Don't let a 200-character song title eat the damn player. */
 .home-now-meta,
 .dock-song > span:last-child,
 .library-track .track-select {
@@ -1132,7 +1140,7 @@ body:not([data-page='home']) .ngp-weather {
   }
 }
 
-/* Tools use the same open layout as the project directory. */
+/* Tools: one sidebar is enough. No boxes inside boxes inside boxes. */
 #tools .toolsgrid {
   grid-template-columns: 185px minmax(0, 1fr);
   gap: 24px;

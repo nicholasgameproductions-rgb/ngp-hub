@@ -38,7 +38,7 @@
     root.dataset.glass = glass.checked ? 'on' : 'off';
   }
 
-  // Avoid entering idle mode while an input is focused.
+  // Don't put the site to sleep while someone's still typing, ffs.
   let timer;
   function wake() {
     delete document.body.dataset.idle;

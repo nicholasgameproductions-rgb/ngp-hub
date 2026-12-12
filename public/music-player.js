@@ -3,8 +3,7 @@
   const $ = (id) => document.getElementById(id),
     audio = $('musicAudio');
 
-  // make it sound like normal music when you're on the tab
-  // muffled when u tab out (sounds way better)
+  // Muffle the music when the tab loses focus. Don't jumpscare the whole room.
   function createFocusAudio(audio, doc, win) {
     const AudioContext = win.AudioContext || win.webkitAudioContext;
     if (!AudioContext) return { unlock() {}, sync() {} };
@@ -1012,6 +1011,6 @@
   drawLibrary();
   drawNext();
   progress();
-  // if click to enter shows up every time i switch tabs im gonna lose it
+  // Open the entry screen once. Having to click that shit on every tab switch sucked.
   reveal();
 })();

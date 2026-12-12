@@ -91,7 +91,7 @@ export async function queryStatus(fetcher = fetch, now = Date.now()) {
   }
   return { success: false, error: 'Status provider unavailable', attempts: failures };
 }
-// Cache status lookups and retain the last successful response.
+// One status request at a time. No need to DDOS the damn status API ourselves.
 export function createStatusService({ query = queryStatus, clock = Date.now } = {}) {
   let memory = null,
     inFlight = null;
@@ -231,7 +231,7 @@ export function clientAsset(url) {
     clientOrigin
   );
 }
-// stream the big chunks instead of putting 12MB buffers in worker memory
+// Stream the big files. The Worker does not need to eat 12 MB for every download.
 export async function serveClient(request, url, fetcher = fetch) {
   let target = clientAsset(url);
   if (!target) return new Response('Client asset not found', { status: 404 });

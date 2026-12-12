@@ -1469,7 +1469,7 @@ select:focus-visible {
   }
 }
 
-/* its a login form not a billboard */
+/* it's a login form, not a damn billboard */
 .account-welcome {
   background: #101012;
   place-items: start center;

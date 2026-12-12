@@ -3,15 +3,12 @@ import { readFile, writeFile } from 'node:fs/promises';
 const site = 'https://nicholasgp.lol';
 const publicDir = new URL('../public/', import.meta.url);
 const pages = {
-  projects: [
-    'Projects / NGP',
-    'Explore the public projects and tools by Nicholas Game Productions.'
-  ],
+  projects: ['Projects / NGP', 'Projects and tools by Nicholas Game Productions.'],
   server: [
     'NicholasSMP / NGP',
     'NicholasSMP Season 2 — server status, address, game modes and how to join.'
   ],
-  music: ['Music / NGP', 'Explore the NGP Client music library, shuffle songs and make a queue.'],
+  music: ['Music / NGP', 'NGP Client music library, shuffle and queue.'],
   tools: [
     'Developer tools / NGP',
     'Minecraft calculators, SVG tools, text utilities and file tools for your browser.'
@@ -25,7 +22,12 @@ const pages = {
 
 function render(home, page, title, description) {
   const url = site + '/' + page + '/';
+  // Do not edit the generated pages by hand; sync will overwrite the lot.
   return home
+    .replace(
+      '<!doctype html>',
+      '<!doctype html>\n<!-- Generated from public/index.html. Edit that file, then run npm run sync. -->'
+    )
     .replace(/<title>[^<]*<\/title>/, '<title>' + title + '</title>')
     .replace(
       /(<meta (?:name="description"|property="og:description") content=")[^"]*(")/g,

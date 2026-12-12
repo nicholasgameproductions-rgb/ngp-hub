@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  // make the words go brrrr (svg)
+  // Make text move without shipping a whole damn video.
   const clamp = (x, min, max, fallback) => {
     if (x == null || String(x).trim() === '') return fallback;
     const n = Number(x);
