@@ -18,7 +18,7 @@ npm run sync
 npm test
 ```
 
-Shared pages are generated from `public/index.html`. Run `npm run sync` after changing that file.
+Each public page contains its own route as static HTML. The other panels are restored from a shared, cacheable script before the existing player and navigation initialize. Edit `templates/hub.html`, then run `npm run sync`.
 
 Cloudflare Workers + SQLite Durable Objects. Discord presence runs on Cloudflare.
 
@@ -32,6 +32,6 @@ Profiles: add an optional NGP Typing SVG or GIF link beneath the regular bio. Pa
 
 ## Site structure checks
 
-Run `npm run check:site` to check generated pages, headings, canonical links, the project directory and tool tab IDs. Projects are edited in the HTML directory in `public/index.html`; the search and favorites use that markup as their source. Run `npm run sync` after changing the shared HTML.
+Run `npm run check:site` to check generated pages, headings, canonical links, the project directory and tool tab IDs. Projects are edited in the HTML directory in `templates/hub.html`; the search and favorites use that markup as their source. Run `npm run sync` after changing the shared HTML.
 
-The hub uses native HTML, CSS and JavaScript on Cloudflare Workers, without a frontend framework. Project filtering updates the existing directory in place, and the generated routes share the same source template. Run `npm run check:site` to check routing and markup consistency.
+The hub uses native HTML, CSS and JavaScript on Cloudflare Workers, without a frontend framework. Project filtering updates the existing directory in place. The shared panel bundle preserves uninterrupted music and in-page navigation.

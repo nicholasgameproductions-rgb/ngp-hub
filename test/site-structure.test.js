@@ -13,7 +13,7 @@ test('Each hub route has a single primary heading and current navigation before 
   }
 });
 test('Tool tabs and panels have matching accessible IDs', async () => {
-  const html = await read('index.html');
+  const html = await read('tools/index.html');
   const tabs = [...html.matchAll(/role="tab" aria-selected="(?:true|false)" data-tool="([^"]+)" id="tool-tab-\1" aria-controls="tool-pane-\1"/g)];
   const panels = [...html.matchAll(/data-pane="([^"]+)" role="tabpanel" id="tool-pane-\1" aria-labelledby="tool-tab-\1"/g)];
   assert.equal(tabs.length, 26);
@@ -38,4 +38,23 @@ test('Project filtering preserves DOM nodes and uses one keyboard handler for to
   const render = code.slice(code.indexOf('function renderProjects()'),code.indexOf('for (const f of'));
   assert.doesNotMatch(render,/replaceChildren/);
   assert.doesNotMatch(code,/for \(const b of document.querySelectorAll\('\[data-tool\]'\)\)\s*b.addEventListener\('keydown'/);
+});
+
+test('Each static page contains its own route; shared panels load before site.js', async () => {
+  const bundle = await read('route-panels.js');
+  const match = bundle.match(/const panels = ([\s\S]*?);\n  const main/);
+  assert.ok(match);
+  const panels = JSON.parse(match[1]);
+  const routes = ['home','music','projects','server','tools','workspace','updates'];
+  assert.deepEqual(Object.keys(panels), routes);
+  for (const route of routes) {
+    const html = await read(route === 'home' ? 'index.html' : route + '/index.html');
+    assert.deepEqual([...html.matchAll(/<section\b[^>]*data-route="([^"]+)"/g)].map(m => m[1]), [route]);
+    assert.match(html, /<script src="\/route-panels\.js\?v=[a-f0-9]+" defer><\/script>\s*<script src="\/site\.js/);
+    assert.match(panels[route], new RegExp('<h2\\b[^>]*id="heading-' + route + '"'));
+    const staticIds = [...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+    const restoredIds = routes.filter(other=>other!==route).flatMap(other=>[...panels[other].matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
+    const ids = [...staticIds, ...restoredIds];
+    assert.equal(new Set(ids).size, ids.length);
+  }
 });
