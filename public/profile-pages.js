@@ -433,31 +433,111 @@
       if (!lines.trim() || lines.length > 3000 || separator.length > 20) return null;
       const phrases = lines.split(separator).filter(s => s.trim());
       if (!phrases.length || phrases.length > 16 || phrases.some(s => Array.from(s).length > 100)) return null;
-      return { url, text: phrases.join('\n') };
+      return { url, text: phrases.join('\n'), phrases, params };
     } catch {
       return null;
     }
   }
   const typingMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let currentTyping = null;
+  let typingTimer = 0;
+
+  function stopTypingFallback() {
+    clearTimeout(typingTimer);
+    typingTimer = 0;
+  }
+
+  function animateTypingFallback(data, pending, fallback) {
+    stopTypingFallback();
+    const { params, phrases } = data;
+    const number = (name, min, max, defaultValue) => {
+      const raw = params.get(name);
+      if (raw == null || raw.trim() === '') return defaultValue;
+      const value = Number(raw);
+      return Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : defaultValue;
+    };
+    const flag = (name, defaultValue = false) => params.has(name)
+      ? /^(1|true|yes|on)$/i.test(params.get(name))
+      : defaultValue;
+    const groups = (params.get('groups') || '').split(',').map(Number);
+    const sizes = groups.every(n => Number.isInteger(n) && n > 0) &&
+      groups.reduce((a, b) => a + b, 0) === phrases.length
+      ? groups : flag('multiline') ? [phrases.length] : phrases.map(() => 1);
+    const duration = number('duration', 100, 30000, 3500);
+    const pause = number('pause', 0, 30000, 500);
+    const delays = (params.get('delay') || '0').split(';').map(raw =>
+      Math.max(0, Math.min(30000, Number(raw) || 0)));
+    const segmenter = typeof Intl.Segmenter === 'function'
+      ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+    let index = 0, group = 0, inGroup = 0, completed = [];
+    const active = () => currentTyping === pending && !typingMotion.matches && !fallback.hidden;
+    const later = (fn, ms) => {
+      if (active()) typingTimer = setTimeout(fn, ms);
+    };
+    function next() {
+      if (!active()) return;
+      if (index === phrases.length) {
+        if (!flag('repeat', true)) return;
+        index = group = inGroup = 0;
+        completed = [];
+      }
+      const phrase = phrases[index];
+      const chars = segmenter ? Array.from(segmenter.segment(phrase), x => x.segment) : Array.from(phrase);
+      const interval = Math.max(12, Math.round(duration * .68 / Math.max(1, chars.length)));
+      let count = 0;
+      fallback.textContent = completed.join('\n');
+      function type() {
+        if (!active()) return;
+        fallback.textContent = [...completed, chars.slice(0, ++count).join('')].join('\n');
+        if (count < chars.length) {
+          later(type, interval);
+          return;
+        }
+        completed.push(phrase);
+        index++;
+        inGroup++;
+        later(() => {
+          if (index === phrases.length && !flag('repeat', true)) return;
+          if (inGroup === sizes[group]) {
+            completed = [];
+            inGroup = 0;
+            group++;
+          }
+          next();
+        }, Math.max(0, duration - interval * (chars.length - 1)) + pause);
+      }
+      later(type, delays[index] ?? delays[0] ?? 0);
+    }
+    fallback.setAttribute('aria-label', data.text);
+    fallback.textContent = '';
+    next();
+  }
+
   function renderTyping(value) {
     const data = typingImage(value || '');
     const wrap = $('typingImagePreview'), img = $('typingImageArt'), fallback = $('typingImageFallback');
     if (currentTyping?.url === data?.url && currentTyping?.reduced === typingMotion.matches) return;
+    stopTypingFallback();
     currentTyping = {url: data?.url, reduced: typingMotion.matches};
     img.onload = img.onerror = null;
     img.removeAttribute('src');
     img.hidden = true;
     fallback.hidden = true;
+    fallback.removeAttribute('aria-label');
+    fallback.classList.remove('typing-local');
     wrap.hidden = !data?.url;
     if (!data?.url) return;
     fallback.textContent = data.text;
     fallback.hidden = false;
     if (typingMotion.matches) return;
     const pending = currentTyping;
+    // If the image API craps out, keep typing locally instead of dumping every line on the card.
+    fallback.classList.add('typing-local');
+    animateTypingFallback(data, pending, fallback);
     img.alt = data.text;
     img.onload = () => {
       if (currentTyping !== pending) return;
+      stopTypingFallback();
       fallback.hidden = true;
       img.hidden = false;
     };

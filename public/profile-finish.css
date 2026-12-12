@@ -765,3 +765,5 @@ input[type='range'][aria-disabled='true'] {
 #typingImage[aria-invalid=true]{border-color:#d68181}
 .typing-image-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px}
 #typingImageNote{margin:8px 0 0;font-size:12px}
+
+.profile-typing-image .typing-local { min-height: 1.55em; }
