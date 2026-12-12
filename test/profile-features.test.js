@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validExtras, audioType, accountFeature, profileFeature } from '../profile-features.js';
+import { typingImage, validExtras, audioType, accountFeature, profileFeature } from '../profile-features.js';
 const extras = { bioEffect: 'type', cursor: 'crosshair', cursorImage: '', hotX: 0, hotY: 31 };
 test('Profile extras reject arbitrary CSS and executable image formats', () => {
   assert.deepEqual(validExtras(extras), extras);
@@ -75,4 +75,26 @@ test('Advanced creator controls are allowlisted and discovery is explicit', () =
     { discover: 'true' }
   ])
     assert.equal(validExtras({ ...x, ...bad }), null);
+});
+
+test('Public profiles accept only NGP typing images and preserve the text fallback', () => {
+  const url = 'https://ngp-typing-svg.nicholasgameproductions.workers.dev/api?lines=hello%7C~%7Cworld&separator=%7C~%7C&color=e5a7bb';
+  assert.deepEqual(typingImage(url), {url, text: 'hello\nworld'});
+  assert.equal(validExtras({...extras, typingImage: '![NGP]('+url+')'}).typingImage,url);
+  const gif = url.replace('/api?', '/typing.gif?');
+  assert.equal(validExtras({...extras,typingImage:gif}).typingImage,gif);
+  assert.deepEqual(validExtras({...extras,typingImage:''}),extras);
+  for(const bad of [
+    'https://evil.example/api?lines=hi',
+    'https://ngp-typing-svg.nicholasgameproductions.workers.dev.evil.example/api?lines=hi',
+    'javascript:alert(1)',
+    'data:image/svg+xml;base64,AAA',
+    url.replace('/api?', '/demo?'),
+    url.replace('https:', 'http:'),
+    url+'&lines=duplicate',
+    url+'#fragment',
+    url.replace('hello%7C~%7Cworld', '%FF'),
+    url.replace('hello%7C~%7Cworld','x'.repeat(101)),
+    url+' &bad=1'
+  ]) assert.equal(validExtras({...extras,typingImage:bad}),null);
 });

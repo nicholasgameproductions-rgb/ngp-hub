@@ -24,6 +24,34 @@ const DAY = 86400000,
   CHUNK = 256 * 1024;
 const one = (db, q, ...a) => db.exec(q, ...a).toArray()[0];
 const rows = (db, q, ...a) => db.exec(q, ...a).toArray();
+export function typingImage(value) {
+  if (typeof value !== 'string' || value.length > 4200) return null;
+  let url = value.trim();
+  if (!url) return { url: '', text: '' };
+  const markdown = /^!\[[^\]\r\n]*\]\((https:\/\/[^\r\n]+)\)$/.exec(url);
+  if (markdown) url = markdown[1];
+  const match = /^https:\/\/ngp-typing-svg\.nicholasgameproductions\.workers\.dev\/(?:api\/?|svg\/?|typing\.svg|gif\/?|typing\.gif|api\.gif)?\?([^\s<>"'#]+)$/.exec(url);
+  if (!match || url.length > 4096) return null;
+  try {
+    const params = new Map();
+    for (const field of match[1].split('&')) {
+      const i = field.indexOf('=');
+      if (i < 1) return null;
+      const key = decodeURIComponent(field.slice(0, i).replace(/\+/g, ' '));
+      const val = decodeURIComponent(field.slice(i + 1).replace(/\+/g, ' '));
+      if (params.has(key)) return null;
+      params.set(key, val);
+    }
+    const lines = params.get('lines') || '';
+    const separator = params.get('separator') || ';';
+    if (!lines.trim() || lines.length > 3000 || separator.length > 20) return null;
+    const phrases = lines.split(separator).filter(s => s.trim());
+    if (!phrases.length || phrases.length > 16 || phrases.some(s => Array.from(s).length > 100)) return null;
+    return { url, text: phrases.join('\n') };
+  } catch {
+    return null;
+  }
+}
 export function validExtras(x) {
   if (
     !x ||
@@ -49,6 +77,11 @@ export function validExtras(x) {
     hotX: x.hotX,
     hotY: x.hotY
   };
+  if (x.typingImage !== undefined) {
+    const image = typingImage(x.typingImage);
+    if (!image) return null;
+    if (image.url) result.typingImage = image.url;
+  }
   const enums = {
     font: ['system', 'mono', 'serif', 'rounded'],
     nameEffect: ['none', 'glow', 'shimmer'],

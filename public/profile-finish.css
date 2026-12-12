@@ -753,3 +753,15 @@ input[type='range'][aria-disabled='true'] {
     overflow-wrap: anywhere;
   }
 }
+
+/* typing images fit the card rather than stretching the editor */
+.profile-typing-image{width:100%;min-width:0;margin:8px 0 12px;text-align:inherit;overflow:hidden}
+.profile-typing-image img{display:inline-block;max-width:100%;height:auto;vertical-align:middle;object-fit:contain}
+.profile-typing-image[hidden],.profile-typing-image [hidden]{display:none!important}
+.profile-typing-image .bio{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.typing-image-editor{margin:12px 0;padding:12px;border:1px solid var(--line,#363238);border-radius:8px}
+.typing-image-editor label{margin:0 0 8px}
+#typingImage{resize:vertical;min-height:70px;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace}
+#typingImage[aria-invalid=true]{border-color:#d68181}
+.typing-image-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px}
+#typingImageNote{margin:8px 0 0;font-size:12px}

@@ -410,6 +410,67 @@
       tick();
     }
   }
+  function typingImage(value) {
+    if (typeof value !== 'string' || value.length > 4200) return null;
+    let url = value.trim();
+    if (!url) return { url: '', text: '' };
+    const markdown = /^!\[[^\]\r\n]*\]\((https:\/\/[^\r\n]+)\)$/.exec(url);
+    if (markdown) url = markdown[1];
+    const match = /^https:\/\/ngp-typing-svg\.nicholasgameproductions\.workers\.dev\/(?:api\/?|svg\/?|typing\.svg|gif\/?|typing\.gif|api\.gif)?\?([^\s<>"'#]+)$/.exec(url);
+    if (!match || url.length > 4096) return null;
+    try {
+      const params = new Map();
+      for (const field of match[1].split('&')) {
+        const i = field.indexOf('=');
+        if (i < 1) return null;
+        const key = decodeURIComponent(field.slice(0, i).replace(/\+/g, ' '));
+        const val = decodeURIComponent(field.slice(i + 1).replace(/\+/g, ' '));
+        if (params.has(key)) return null;
+        params.set(key, val);
+      }
+      const lines = params.get('lines') || '';
+      const separator = params.get('separator') || ';';
+      if (!lines.trim() || lines.length > 3000 || separator.length > 20) return null;
+      const phrases = lines.split(separator).filter(s => s.trim());
+      if (!phrases.length || phrases.length > 16 || phrases.some(s => Array.from(s).length > 100)) return null;
+      return { url, text: phrases.join('\n') };
+    } catch {
+      return null;
+    }
+  }
+  const typingMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let currentTyping = null;
+  function renderTyping(value) {
+    const data = typingImage(value || '');
+    const wrap = $('typingImagePreview'), img = $('typingImageArt'), fallback = $('typingImageFallback');
+    if (currentTyping?.url === data?.url && currentTyping?.reduced === typingMotion.matches) return;
+    currentTyping = {url: data?.url, reduced: typingMotion.matches};
+    img.onload = img.onerror = null;
+    img.removeAttribute('src');
+    img.hidden = true;
+    fallback.hidden = true;
+    wrap.hidden = !data?.url;
+    if (!data?.url) return;
+    fallback.textContent = data.text;
+    fallback.hidden = false;
+    if (typingMotion.matches) return;
+    const pending = currentTyping;
+    img.alt = data.text;
+    img.onload = () => {
+      if (currentTyping !== pending) return;
+      fallback.hidden = true;
+      img.hidden = false;
+    };
+    img.onerror = () => {
+      if (currentTyping !== pending) return;
+      img.hidden = true;
+      fallback.hidden = false;
+    };
+    img.src = data.url;
+  }
+  typingMotion.addEventListener?.('change', () => {
+    if (currentTyping?.url) renderTyping(currentTyping.url);
+  });
   function display(p) {
     const style = { ...defaults, ...p.appearance };
     const extra = p.extras || {},
@@ -437,6 +498,7 @@
     $('namePreview').textContent = p.name || 'your name';
     $('handlePreview').textContent = '@' + (p.slug || 'username');
     displayBio(p.bio || '', extra.bioEffect || 'none');
+    renderTyping(extra.typingImage);
     $('initial').textContent = (p.name || '?').slice(0, 1).toUpperCase();
     $('avatarPreview').hidden = !p.avatar;
     $('initial').hidden = Boolean(p.avatar);
@@ -532,6 +594,7 @@
         radius: Number($('cardRadius').value),
         blur: Number($('cardBlur').value),
         bioEffect: $('bioEffect').value,
+        typingImage: typingImage($('typingImage').value)?.url ?? $('typingImage').value.trim(),
         cursor: $('cursorMode').value,
         cursorImage,
         hotX: Math.max(0, Math.min(31, Math.floor(Number($('hotX').value) || 0))),
@@ -575,6 +638,10 @@
     }
     $('profileAddress').textContent = p.slug ? shareURL(p.slug) : 'Choose your username';
     $('bioLength').textContent = $('bio').value.length + ' / 400';
+    const typed = $('typingImage').value.trim();
+    const validTyping = typingImage(typed);
+    $('typingImage').setAttribute('aria-invalid', String(!validTyping));
+    $('typingImageNote').textContent = !typed ? 'Optional. Appears below your bio.' : validTyping ? 'Ready to publish.' : 'Paste a valid NGP Typing SVG or GIF URL (or Markdown image link).';
     for (const id of ['opacity', 'wallpaperDim', 'defaultVolume'])
       $(id + 'Value').textContent = $(id).value + '%';
     updateLinks();
@@ -770,6 +837,7 @@
     $('cardRadius').value = e.radius ?? 12;
     $('cardBlur').value = e.blur ?? 12;
     $('bioEffect').value = e.bioEffect || 'none';
+    $('typingImage').value = e.typingImage || '';
     $('cursorMode').value = e.cursor || 'default';
     cursorImage = e.cursorImage || '';
     $('hotX').value = e.hotX || 0;
@@ -993,6 +1061,11 @@
     )
       preview();
   });
+  $('clearTypingImage').onclick = () => {
+    $('typingImage').value = '';
+    preview();
+    $('typingImage').focus();
+  };
   $('profileForm').onsubmit = async (e) => {
     e.preventDefault();
     if (busy || uploading) return;
@@ -1000,6 +1073,12 @@
     if (!p.name || p.name.length > 40 || p.bio.length > 400) {
       tab('identity');
       status('Enter a display name and keep your bio under 400 characters.');
+      return;
+    }
+    if (!typingImage(p.extras.typingImage)) {
+      tab('identity');
+      status('Use a valid NGP Typing SVG or GIF link, or clear the field.');
+      $('typingImage').focus();
       return;
     }
     if (!slugPattern.test(p.slug)) {

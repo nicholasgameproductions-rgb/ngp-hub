@@ -27,3 +27,5 @@ Cloudflare Workers + SQLite Durable Objects. Discord presence runs on Cloudflare
 — nicholasgp
 
 The game is available at `https://nicholasgp.lol/client/`. WASM and JS run under the same domain with assets streamed from the client repository. Browser saves are origin-specific; use the original GitHub Pages client for old worlds.
+
+Profiles: add an optional NGP Typing SVG or GIF link beneath the regular bio. Paste the image URL or Markdown from the typing tool, preview it, then publish. Only the NGP typing service is accepted; a readable text fallback appears if animation is unavailable.
