@@ -1,6 +1,8 @@
-const json = (data, status = 200) => Response.json(data, {
-  status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
-});
+const json = (data, status = 200) =>
+  Response.json(data, {
+    status,
+    headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
+  });
 
 const DAY = 86400000;
 const MAX_PENDING = 100;
@@ -18,7 +20,7 @@ export function validateEntry(data) {
 
 async function digest(value) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 async function isAdmin(request, env) {
@@ -44,20 +46,27 @@ export class Guestbook {
     const method = request.method;
     try {
       if (path === '/api/guestbook' && method === 'GET') {
-        const rows = await this.storage.get('entries') || [];
-        return json({ entries: rows.filter(e => e.approved).slice(0, 60).map(({ id, name, message, time }) => ({ id, name, message, time })) });
+        const rows = (await this.storage.get('entries')) || [];
+        return json({
+          entries: rows
+            .filter((e) => e.approved)
+            .slice(0, 60)
+            .map(({ id, name, message, time }) => ({ id, name, message, time }))
+        });
       }
 
       if (path === '/api/guestbook' && method === 'POST') {
         if (!this.env.GUESTBOOK_ADMIN_TOKEN || this.env.GUESTBOOK_ADMIN_TOKEN.length < 24) {
           return json({ error: 'Guestbook submissions are not open yet.' }, 503);
         }
-        if (!request.headers.get('Content-Type')?.includes('application/json')) return json({ error: 'JSON required.' }, 415);
+        if (!request.headers.get('Content-Type')?.includes('application/json'))
+          return json({ error: 'JSON required.' }, 415);
         // Bound the request before parsing, even when Content-Length is absent.
         const reader = request.body?.getReader();
         if (!reader) return json({ error: 'Missing entry.' }, 400);
         const decoder = new TextDecoder();
-        let body = '', size = 0;
+        let body = '',
+          size = 0;
         while (true) {
           const { value, done } = await reader.read();
           if (done) break;
@@ -70,25 +79,38 @@ export class Guestbook {
         }
         body += decoder.decode();
         let data;
-        try { data = JSON.parse(body); } catch { return json({ error: 'Invalid entry.' }, 400); }
+        try {
+          data = JSON.parse(body);
+        } catch {
+          return json({ error: 'Invalid entry.' }, 400);
+        }
         if (data?.website) return json({ error: 'Entry rejected.' }, 400);
         const entry = validateEntry(data);
-        if (!entry) return json({ error: 'Use a name (1–24 chars) and a message (1–280 chars), without links.' }, 400);
+        if (!entry)
+          return json(
+            { error: 'Use a name (1–24 chars) and a message (1–280 chars), without links.' },
+            400
+          );
 
         const now = Date.now();
         const day = Math.floor(now / DAY);
         const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
         const key = await digest(this.env.GUESTBOOK_ADMIN_TOKEN + ':' + day + ':' + ip);
 
-        const result = await this.storage.transaction(async tx => {
-          const rows = await tx.get('entries') || [];
-          const limits = await tx.get('limits') || {};
+        const result = await this.storage.transaction(async (tx) => {
+          const rows = (await tx.get('entries')) || [];
+          const limits = (await tx.get('limits')) || {};
           for (const id of Object.keys(limits)) if (limits[id].day !== day) delete limits[id];
           const limit = limits[key] || { day, count: 0, last: 0 };
           if (limit.count >= 5 || now - limit.last < 60000) return 429;
-          if (rows.filter(e => !e.approved).length >= MAX_PENDING) return 503;
+          if (rows.filter((e) => !e.approved).length >= MAX_PENDING) return 503;
           if (Object.keys(limits).length >= 5000 && !limits[key]) return 503;
-          if (rows.some(e => e.name === entry.name && e.message === entry.message && now - e.time < DAY)) return 409;
+          if (
+            rows.some(
+              (e) => e.name === entry.name && e.message === entry.message && now - e.time < DAY
+            )
+          )
+            return 409;
           rows.unshift({ ...entry, id: crypto.randomUUID(), time: now, approved: false });
           limits[key] = { day, count: limit.count + 1, last: now };
           await tx.put('entries', rows);
@@ -96,26 +118,41 @@ export class Guestbook {
           return 201;
         });
         if (result === 201) return json({ ok: true, pending: true }, 201);
-        return json({ error: result === 429 ? 'Slow down and try again later.' : result === 409 ? 'That message was already submitted.' : 'Guestbook is full for now.' }, result);
+        return json(
+          {
+            error:
+              result === 429
+                ? 'Slow down and try again later.'
+                : result === 409
+                  ? 'That message was already submitted.'
+                  : 'Guestbook is full for now.'
+          },
+          result
+        );
       }
 
       if (path === '/api/guestbook/admin') {
-        if (!await isAdmin(request, this.env)) return json({ error: 'Unauthorized.' }, 401);
-        if (method === 'GET') return json({ entries: await this.storage.get('entries') || [] });
+        if (!(await isAdmin(request, this.env))) return json({ error: 'Unauthorized.' }, 401);
+        if (method === 'GET') return json({ entries: (await this.storage.get('entries')) || [] });
         if (method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
         const raw = await request.text();
         if (raw.length > 1024) return json({ error: 'Invalid action.' }, 400);
         let data;
-        try { data = JSON.parse(raw); } catch { return json({ error: 'Invalid action.' }, 400); }
-        if (!data || typeof data.id !== 'string' || !['approve', 'delete'].includes(data.action)) return json({ error: 'Invalid action.' }, 400);
-        const found = await this.storage.transaction(async tx => {
-          let rows = await tx.get('entries') || [];
-          if (!rows.some(e => e.id === data.id)) return false;
-          if (data.action === 'delete') rows = rows.filter(e => e.id !== data.id);
+        try {
+          data = JSON.parse(raw);
+        } catch {
+          return json({ error: 'Invalid action.' }, 400);
+        }
+        if (!data || typeof data.id !== 'string' || !['approve', 'delete'].includes(data.action))
+          return json({ error: 'Invalid action.' }, 400);
+        const found = await this.storage.transaction(async (tx) => {
+          let rows = (await tx.get('entries')) || [];
+          if (!rows.some((e) => e.id === data.id)) return false;
+          if (data.action === 'delete') rows = rows.filter((e) => e.id !== data.id);
           else {
-            rows = rows.map(e => e.id === data.id ? { ...e, approved: true } : e);
+            rows = rows.map((e) => (e.id === data.id ? { ...e, approved: true } : e));
             let approved = 0;
-            rows = rows.filter(e => !e.approved || ++approved <= MAX_APPROVED);
+            rows = rows.filter((e) => !e.approved || ++approved <= MAX_APPROVED);
           }
           await tx.put('entries', rows);
           return true;

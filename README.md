@@ -6,6 +6,8 @@ my site. profiles, music, minecraft, and whatever i'm working on.
 
 make a profile, add your music and links, sign in with discord or an ngp account. also home to NGP Client, NicholasSMP and my tools.
 
+[Math](https://math.nicholasgp.lol/) / [Connect](https://chat.nicholasgp.lol/)
+
 ## dev
 
 Node.js 22+
@@ -15,6 +17,8 @@ npm run dev
 npm run sync
 npm test
 ```
+
+Shared pages are generated from `public/index.html`. Run `npm run sync` after changing that file.
 
 Cloudflare Workers + SQLite Durable Objects. Discord presence runs on Cloudflare.
 

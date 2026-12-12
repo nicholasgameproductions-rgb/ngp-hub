@@ -6,7 +6,9 @@ function storage() {
   let total = 0;
   const recent = new Map();
   return {
-    transactionSync(fn) { return fn(); },
+    transactionSync(fn) {
+      return fn();
+    },
     sql: {
       exec(query, ...args) {
         if (query.startsWith('DELETE FROM recent')) {

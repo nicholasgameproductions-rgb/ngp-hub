@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const code = await readFile(new URL('../public/music-player.js', import.meta.url), 'utf8');
-const make = new Function(code.slice(code.indexOf('function createFocusAudio('), code.indexOf('const focusAudio =')) + ';return createFocusAudio')();
+const make = new Function(
+  code.slice(code.indexOf('function createFocusAudio('), code.indexOf('const focusAudio =')) +
+    ';return createFocusAudio'
+)();
 
 function events(target = {}) {
   const handlers = {};
@@ -18,16 +21,24 @@ function events(target = {}) {
 }
 
 function fixture() {
-  const gains = [], filters = [];
+  const gains = [],
+    filters = [];
   let sources = 0;
   const param = () => ({
-    value: 0, targets: [],
+    value: 0,
+    targets: [],
     cancelScheduledValues() {},
     cancelAndHoldAtTime() {},
-    setTargetAtTime(value, time, duration) { this.targets.push({ value, duration }); }
+    setTargetAtTime(value, time, duration) {
+      this.targets.push({ value, duration });
+    }
   });
   class AudioContext {
-    constructor() { this.state = 'running'; this.currentTime = 1; this.destination = {}; }
+    constructor() {
+      this.state = 'running';
+      this.currentTime = 1;
+      this.destination = {};
+    }
     createGain() {
       const node = { gain: param(), connect() {} };
       gains.push(node);
@@ -38,11 +49,14 @@ function fixture() {
       filters.push(node);
       return node;
     }
-    createMediaElementSource() { sources++; return { connect() {} }; }
+    createMediaElementSource() {
+      sources++;
+      return { connect() {} };
+    }
   }
   const doc = events({ hidden: false, hasFocus: () => true });
   const win = events({ AudioContext });
-  const audio = events({ volume: .25, currentTime: 42, muted: false });
+  const audio = events({ volume: 0.25, currentTime: 42, muted: false });
   return { doc, win, audio, gains, filters, sources: () => sources };
 }
 
@@ -59,17 +73,17 @@ test('Music fades between dry and muffled audio without touching playback', () =
   assert.equal(f.gains[1].gain.value, 0);
   f.doc.hidden = true;
   f.doc.fire('visibilitychange');
-  assert.deepEqual(f.gains[0].gain.targets.at(-1), { value: 0, duration: .18 });
-  assert.deepEqual(f.gains[1].gain.targets.at(-1), { value: .72, duration: .18 });
+  assert.deepEqual(f.gains[0].gain.targets.at(-1), { value: 0, duration: 0.18 });
+  assert.deepEqual(f.gains[1].gain.targets.at(-1), { value: 0.72, duration: 0.18 });
   f.doc.hidden = false;
   f.doc.fire('visibilitychange');
   assert.equal(f.gains[0].gain.targets.at(-1).value, 1);
   assert.equal(f.gains[1].gain.targets.at(-1).value, 0);
   f.win.fire('blur');
-  assert.equal(f.gains[1].gain.targets.at(-1).value, .72);
+  assert.equal(f.gains[1].gain.targets.at(-1).value, 0.72);
   f.win.fire('focus');
   assert.equal(f.gains[0].gain.targets.at(-1).value, 1);
-  assert.equal(f.audio.volume, .25);
+  assert.equal(f.audio.volume, 0.25);
   assert.equal(f.audio.currentTime, 42);
   assert.equal(f.audio.muted, false);
 });
@@ -78,8 +92,18 @@ test('A suspended audio context does not intercept ordinary playback', async () 
   const f = fixture();
   let release;
   f.win.AudioContext = class extends f.win.AudioContext {
-    constructor() { super(); this.state = 'suspended'; }
-    resume() { return new Promise(resolve => { release = () => { this.state = 'running'; resolve(); }; }); }
+    constructor() {
+      super();
+      this.state = 'suspended';
+    }
+    resume() {
+      return new Promise((resolve) => {
+        release = () => {
+          this.state = 'running';
+          resolve();
+        };
+      });
+    }
   };
   make(f.audio, f.doc, f.win);
   f.audio.fire('playing');
@@ -97,4 +121,6 @@ test('Browsers without Web Audio retain ordinary playback', () => {
   assert.equal(f.audio.crossOrigin, undefined);
 });
 
-test('Music no longer allocates a beat analyser',()=>{assert.doesNotMatch(code,/createAnalyser|weatherBeat/)});
+test('Music no longer allocates a beat analyser', () => {
+  assert.doesNotMatch(code, /createAnalyser|weatherBeat/);
+});

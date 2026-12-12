@@ -19,7 +19,9 @@
     const id = globalThis.crypto?.randomUUID?.();
     if (!id) return null;
     session = { id, until: now + windowMs };
-    try { localStorage.setItem(key, JSON.stringify(session)); } catch {}
+    try {
+      localStorage.setItem(key, JSON.stringify(session));
+    } catch {}
     return id;
   }
 
@@ -31,9 +33,17 @@
     try {
       const id = recorded ? null : visitId(Date.now());
       const options = id
-        ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }
+        ? {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id })
+          }
         : { method: 'GET' };
-      const res = await fetch('/api/visits', { ...options, cache: 'no-store', signal: AbortSignal.timeout(7000) });
+      const res = await fetch('/api/visits', {
+        ...options,
+        cache: 'no-store',
+        signal: AbortSignal.timeout(7000)
+      });
       if (!res.ok) throw Error('Unavailable');
       const { total } = await res.json();
       if (!Number.isSafeInteger(total) || total < 0) throw Error('Invalid count');
@@ -49,5 +59,7 @@
 
   refresh();
   setInterval(refresh, 60000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  });
 })();

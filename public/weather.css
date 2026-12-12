@@ -8,7 +8,8 @@
   isolation: isolate;
 }
 
-.ngp-weather .snowfield,.ngp-weather .rainfield {
+.ngp-weather .snowfield,
+.ngp-weather .rainfield {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -23,17 +24,19 @@
   left: var(--x);
   top: 0;
   color: #e8d5de;
-  font: 400 var(--size)/1 Arial,sans-serif;
+  font:
+    400 var(--size) / 1 Arial,
+    sans-serif;
   opacity: var(--opacity);
   animation: ngp-fall var(--duration) linear var(--delay) infinite;
   will-change: transform;
 }
 
-.ngp-weather .snowfall:nth-child(n+13) {
+.ngp-weather .snowfall:nth-child(n + 13) {
   display: none;
 }
 
-html[data-snow-density=high] .ngp-weather .snowfall {
+html[data-snow-density='high'] .ngp-weather .snowfall {
   display: block;
 }
 
@@ -53,92 +56,95 @@ html[data-snow-density=high] .ngp-weather .snowfall {
   left: 0;
   width: var(--size);
   height: var(--length);
-  background: linear-gradient(180deg,transparent,rgba(204,220,241,.75));
+  background: linear-gradient(180deg, transparent, rgba(204, 220, 241, 0.75));
   border-radius: 2px;
   animation: ngp-rain-fall var(--duration) linear var(--delay) infinite;
   will-change: transform;
 }
 
 .ngp-weather .drop::after {
-  content: "";
+  content: '';
   position: absolute;
   bottom: 3px;
   left: -6px;
   width: 13px;
   height: 4px;
-  border: 1px solid rgba(204,220,241,.6);
+  border: 1px solid rgba(204, 220, 241, 0.6);
   border-radius: 50%;
   animation: ngp-rain-splash var(--duration) linear var(--delay) infinite;
-  will-change: transform,opacity;
+  will-change: transform, opacity;
 }
 
-.ngp-weather .drop:nth-child(n+81) {
+.ngp-weather .drop:nth-child(n + 81) {
   display: none;
 }
 
-html[data-snow-density=high] .ngp-weather .drop {
+html[data-snow-density='high'] .ngp-weather .drop {
   display: block;
 }
 
-html[data-weather=rain] .ngp-weather .snowfield {
+html[data-weather='rain'] .ngp-weather .snowfield {
   display: none;
 }
 
-html[data-weather=rain] .ngp-weather .rainfield {
+html[data-weather='rain'] .ngp-weather .rainfield {
   display: block;
 }
 
-html[data-weather=off] .ngp-weather,body[data-page=play][data-game-active=true] .ngp-weather {
+html[data-weather='off'] .ngp-weather,
+body[data-page='play'][data-game-active='true'] .ngp-weather {
   display: none;
 }
 
-html[data-theme=light] .ngp-weather .snowfall {
+html[data-theme='light'] .ngp-weather .snowfall {
   color: #806475;
 }
 
-html[data-theme=light] .ngp-weather .drop > .rain-streak {
-  background: linear-gradient(180deg,transparent,rgba(82,109,146,.8));
+html[data-theme='light'] .ngp-weather .drop > .rain-streak {
+  background: linear-gradient(180deg, transparent, rgba(82, 109, 146, 0.8));
 }
 
-html[data-theme=light] .ngp-weather .drop::after {
-  border-color: rgba(82,109,146,.6);
+html[data-theme='light'] .ngp-weather .drop::after {
+  border-color: rgba(82, 109, 146, 0.6);
 }
 
 @keyframes ngp-fall {
   0% {
-    transform: translate3d(0,-25px,0);
+    transform: translate3d(0, -25px, 0);
   }
   50% {
-    transform: translate3d(var(--drift),50vh,0);
+    transform: translate3d(var(--drift), 50vh, 0);
   }
   100% {
-    transform: translate3d(0,105vh,0);
+    transform: translate3d(0, 105vh, 0);
   }
 }
 
 @keyframes ngp-rain-fall {
   0% {
-    transform: translate3d(0,-50px,0) rotate(var(--wind-angle,0deg));
+    transform: translate3d(0, -50px, 0) rotate(var(--wind-angle, 0deg));
     opacity: 1;
   }
   84% {
-    transform: translate3d(0,calc(100vh - 25px),0) rotate(var(--wind-angle,0deg));
+    transform: translate3d(0, calc(100vh - 25px), 0) rotate(var(--wind-angle, 0deg));
     opacity: 1;
   }
-  85%,100% {
-    transform: translate3d(0,105vh,0) rotate(var(--wind-angle,0deg));
+  85%,
+  100% {
+    transform: translate3d(0, 105vh, 0) rotate(var(--wind-angle, 0deg));
     opacity: 0;
   }
 }
 
 @keyframes ngp-rain-splash {
-  0%,83% {
+  0%,
+  83% {
     opacity: 0;
-    transform: scale(.2);
+    transform: scale(0.2);
   }
   85% {
-    opacity: .8;
-    transform: scale(.3);
+    opacity: 0.8;
+    transform: scale(0.3);
   }
   100% {
     opacity: 0;
@@ -146,43 +152,48 @@ html[data-theme=light] .ngp-weather .drop::after {
   }
 }
 
-html[data-weather-paused=true] .ngp-weather .snowfall,html[data-weather-paused=true] .ngp-weather .drop > .rain-streak,html[data-weather-paused=true] .ngp-weather .drop::after {
+html[data-weather-paused='true'] .ngp-weather .snowfall,
+html[data-weather-paused='true'] .ngp-weather .drop > .rain-streak,
+html[data-weather-paused='true'] .ngp-weather .drop::after {
   animation-play-state: paused;
 }
 
-html[data-weather=snow] .ngp-weather .snowfall {
-  animation: ngp-fall var(--duration) linear var(--delay) infinite!important;
+html[data-weather='snow'] .ngp-weather .snowfall {
+  animation: ngp-fall var(--duration) linear var(--delay) infinite !important;
 }
 
-html[data-weather=rain] .ngp-weather .drop > .rain-streak {
-  animation: ngp-rain-fall var(--duration) linear var(--delay) infinite!important;
+html[data-weather='rain'] .ngp-weather .drop > .rain-streak {
+  animation: ngp-rain-fall var(--duration) linear var(--delay) infinite !important;
 }
 
-html[data-weather=rain] .ngp-weather .drop::after {
-  animation: ngp-rain-splash var(--duration) linear var(--delay) infinite!important;
+html[data-weather='rain'] .ngp-weather .drop::after {
+  animation: ngp-rain-splash var(--duration) linear var(--delay) infinite !important;
 }
 
-html[data-weather-paused=true] .ngp-weather .snowfall,html[data-weather-paused=true] .ngp-weather .drop > .rain-streak,html[data-weather-paused=true] .ngp-weather .drop::after {
-  animation-play-state: paused!important;
+html[data-weather-paused='true'] .ngp-weather .snowfall,
+html[data-weather-paused='true'] .ngp-weather .drop > .rain-streak,
+html[data-weather-paused='true'] .ngp-weather .drop::after {
+  animation-play-state: paused !important;
 }
 
 /* weather is controlled by the weather setting, not the other animations */
 
-@media(max-width:650px) {
-  .ngp-weather .drop:nth-child(n+49) {
+@media (max-width: 650px) {
+  .ngp-weather .drop:nth-child(n + 49) {
     display: none;
   }
-  html[data-snow-density=high] .ngp-weather .drop:nth-child(-n+72) {
+  html[data-snow-density='high'] .ngp-weather .drop:nth-child(-n + 72) {
     display: block;
   }
-  html[data-snow-density=high] .ngp-weather .drop:nth-child(n+73) {
+  html[data-snow-density='high'] .ngp-weather .drop:nth-child(n + 73) {
     display: none;
   }
 }
 
-.ngp-weather .snowfall,.ngp-weather .drop {
+.ngp-weather .snowfall,
+.ngp-weather .drop {
   pointer-events: none;
-  will-change: transform,translate;
+  will-change: transform, translate;
 }
 
 .ngp-weather .weather-canvas {
@@ -194,10 +205,11 @@ html[data-weather-paused=true] .ngp-weather .snowfall,html[data-weather-paused=t
   pointer-events: none;
 }
 
-.ngp-weather[data-canvas-weather=true] .weather-canvas {
+.ngp-weather[data-canvas-weather='true'] .weather-canvas {
   display: block;
 }
 
-.ngp-weather[data-canvas-weather=true] .snowfield,.ngp-weather[data-canvas-weather=true] .rainfield {
+.ngp-weather[data-canvas-weather='true'] .snowfield,
+.ngp-weather[data-canvas-weather='true'] .rainfield {
   display: none;
 }

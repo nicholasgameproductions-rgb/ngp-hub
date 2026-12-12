@@ -7,7 +7,7 @@ export function inviteCode(value) {
 }
 
 export function discordData(data, code) {
-  const count = n => Number.isSafeInteger(n) && n >= 0 ? n : null;
+  const count = (n) => (Number.isSafeInteger(n) && n >= 0 ? n : null);
   if (!data?.guild || typeof data.guild.name !== 'string') throw Error('Invalid Discord invite');
   return {
     available: true,
@@ -33,14 +33,21 @@ export async function discordStatus(request, env, fetcher = fetch) {
   }
   if (pending?.code === code) return Response.json(await pending.promise);
   const promise = (async () => {
-    let data, ttl = 300;
+    let data,
+      ttl = 300;
     try {
-      const res = await fetcher('https://discord.com/api/v10/invites/' + code + '?with_counts=true', {
-        headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(5000)
-      });
+      const res = await fetcher(
+        'https://discord.com/api/v10/invites/' + code + '?with_counts=true',
+        {
+          headers: { Accept: 'application/json' },
+          signal: AbortSignal.timeout(5000)
+        }
+      );
       if (!res.ok) {
-        ttl = res.status === 429 ? Math.max(300, Math.min(3600, Number(res.headers.get('Retry-After')) || 300)) : 120;
+        ttl =
+          res.status === 429
+            ? Math.max(300, Math.min(3600, Number(res.headers.get('Retry-After')) || 300))
+            : 120;
         throw Error('Discord unavailable');
       }
       data = discordData(await res.json(), code);
@@ -50,7 +57,10 @@ export async function discordStatus(request, env, fetcher = fetch) {
     saved = { code, until: Date.now() + ttl * 1000, data };
     if (cache) {
       try {
-        await cache.put(key, Response.json(data, { headers: { 'Cache-Control': 'public, max-age=' + ttl } }));
+        await cache.put(
+          key,
+          Response.json(data, { headers: { 'Cache-Control': 'public, max-age=' + ttl } })
+        );
       } catch {}
     }
     return data;

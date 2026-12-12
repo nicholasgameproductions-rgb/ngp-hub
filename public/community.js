@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const $ = id => document.getElementById(id);
+  const $ = (id) => document.getElementById(id);
   const book = $('guestbookDialog');
   const admin = $('guestbookAdmin');
   const form = $('guestbookForm');
@@ -22,8 +22,10 @@
     if (data !== undefined) headers['Content-Type'] = 'application/json';
     const res = await fetch(path, {
       method: data === undefined ? 'GET' : 'POST',
-      headers, body: data === undefined ? undefined : JSON.stringify(data),
-      cache: 'no-store', signal: AbortSignal.timeout(8000)
+      headers,
+      body: data === undefined ? undefined : JSON.stringify(data),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(8000)
     });
     const result = await res.json();
     if (!res.ok) throw Error(result.error || 'Request failed.');
@@ -60,14 +62,15 @@
   message.addEventListener('input', () => {
     $('guestbookCount').textContent = message.value.length + '/280';
   });
-  form.addEventListener('submit', async e => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const button = $('guestbookSend');
     button.disabled = true;
     note.textContent = 'Sending…';
     try {
       await api('/api/guestbook', {
-        name: $('guestbookName').value, message: message.value,
+        name: $('guestbookName').value,
+        message: message.value,
         website: $('guestbookWebsite').value
       });
       message.value = '';
@@ -119,7 +122,7 @@
     }
   }
 
-  $('guestbookAdminForm').addEventListener('submit', e => {
+  $('guestbookAdminForm').addEventListener('submit', (e) => {
     e.preventDefault();
     moderate();
   });
@@ -140,18 +143,28 @@
   let discordChecked = 0;
   let discordLoading = false;
   async function loadDiscord() {
-    if (document.body.dataset.page !== 'home' || document.hidden || discordLoading ||
-        Date.now() - discordChecked < 300000) return;
+    if (
+      document.body.dataset.page !== 'home' ||
+      document.hidden ||
+      discordLoading ||
+      Date.now() - discordChecked < 300000
+    )
+      return;
     discordLoading = true;
     discordChecked = Date.now();
     try {
       const data = await api('/api/discord');
-      if (typeof data.invite === 'string' && /^https:\/\/discord\.gg\/[a-zA-Z0-9_-]+$/.test(data.invite)) {
+      if (
+        typeof data.invite === 'string' &&
+        /^https:\/\/discord\.gg\/[a-zA-Z0-9_-]+$/.test(data.invite)
+      ) {
         $('communityDiscord').href = data.invite;
       }
       const counts = [];
-      if (data.available && Number.isSafeInteger(data.online)) counts.push('~' + data.online + ' online');
-      if (data.available && Number.isSafeInteger(data.members)) counts.push('~' + data.members + ' members');
+      if (data.available && Number.isSafeInteger(data.online))
+        counts.push('~' + data.online + ' online');
+      if (data.available && Number.isSafeInteger(data.members))
+        counts.push('~' + data.members + ' members');
       $('discordCounts').textContent = counts.length ? counts.join(' · ') : 'join the server';
       if (data.available && typeof data.name === 'string') $('communityDiscord').title = data.name;
     } catch {
@@ -167,7 +180,9 @@
   loadDiscord();
 
   // The surprises don't touch the audio, saved preferences or navigation.
-  let clicks = 0, lastClick = 0, effectTimer;
+  let clicks = 0,
+    lastClick = 0,
+    effectTimer;
   function egg(name, text) {
     let found = [];
     try {
@@ -192,13 +207,32 @@
     }
   });
 
-  const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  const konami = [
+    'ArrowUp',
+    'ArrowUp',
+    'ArrowDown',
+    'ArrowDown',
+    'ArrowLeft',
+    'ArrowRight',
+    'ArrowLeft',
+    'ArrowRight',
+    'b',
+    'a'
+  ];
   let progress = 0;
-  document.addEventListener('keydown', e => {
-    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented ||
-        document.body.dataset.page !== 'home' || !$('enterScreen').hidden ||
-        document.querySelector('dialog[open]') ||
-        e.target.closest?.('input, textarea, select, button, [contenteditable]')) return;
+  document.addEventListener('keydown', (e) => {
+    if (
+      e.repeat ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey ||
+      e.defaultPrevented ||
+      document.body.dataset.page !== 'home' ||
+      !$('enterScreen').hidden ||
+      document.querySelector('dialog[open]') ||
+      e.target.closest?.('input, textarea, select, button, [contenteditable]')
+    )
+      return;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     progress = key === konami[progress] ? progress + 1 : key === konami[0] ? 1 : 0;
     if (progress === konami.length) {
