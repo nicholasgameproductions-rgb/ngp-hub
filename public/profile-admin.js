@@ -75,7 +75,7 @@
             try {
               await api('badge', { slug: a.slug, badge: badge.name, enabled });
               if (token !== currentToken || !data) return;
-              // Update the one badge. No need to reload the whole damn dashboard.
+              // It's one checkbox. Reloading the whole damn dashboard would be ridiculous.
               badgeRevision++;
               data.badges = data.badges.filter(x => x.slug !== a.slug || x.badge !== badge.name);
               if (enabled) data.badges.push({slug: a.slug, badge: badge.name});
@@ -146,6 +146,7 @@
       const current = token, seq = ++refreshSeq, revision = badgeRevision;
       const result = await api('list');
       if (!current || token !== current || seq !== refreshSeq) return;
+      // An older list response must not undo a badge we just saved.
       if (revision !== badgeRevision && data) result.badges = data.badges;
       data = result;
       $('adminData').hidden = false;
