@@ -208,8 +208,54 @@
   }
   function playLabel(id, paused) {
     const b = $(id);
-    b.textContent = paused ? '▶' : 'Ⅱ';
+    b.dataset.playing = String(!paused);
+    b.title = paused ? 'Play' : 'Pause';
     b.setAttribute('aria-label', paused ? 'Play' : 'Pause');
+  }
+  const svgNS = 'http://www.w3.org/2000/svg';
+  function svgIcon(size = 15) {
+    const icon = document.createElementNS(svgNS, 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('width', size);
+    icon.setAttribute('height', size);
+    icon.setAttribute('aria-hidden', 'true');
+    icon.setAttribute('focusable', 'false');
+    return icon;
+  }
+  function pauseIcon() {
+    const icon = svgIcon();
+    for (const x of [7, 13]) {
+      const bar = document.createElementNS(svgNS, 'rect');
+      bar.setAttribute('x', x);
+      bar.setAttribute('y', '5');
+      bar.setAttribute('width', '4');
+      bar.setAttribute('height', '14');
+      bar.setAttribute('rx', '1');
+      bar.setAttribute('fill', 'currentColor');
+      icon.append(bar);
+    }
+    return icon;
+  }
+  const actionPaths = {
+    star: 'm12 3 2.8 5.7 6.3.9-4.5 4.4 1.1 6.2-5.7-3-5.7 3 1.1-6.2L3 9.6l6.2-.9L12 3Z',
+    add: 'M12 5v14M5 12h14',
+    up: 'M12 19V5m-6 6 6-6 6 6',
+    down: 'M12 5v14m-6-6 6 6 6-6',
+    remove: 'm6 6 12 12M18 6 6 18'
+  };
+  function iconButton(cls, name, label, fn) {
+    const b = button(cls, '', label, fn);
+    const icon = svgIcon();
+    const path = document.createElementNS(svgNS, 'path');
+    path.setAttribute('d', actionPaths[name]);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '1.7');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    icon.append(path);
+    b.append(icon);
+    return b;
   }
   function note(s) {
     $('musicNote').textContent = s;
@@ -287,12 +333,22 @@
       const i = Number(row.dataset.track);
       if (!Number.isInteger(i) || !tracks[i]) continue;
       row.classList.toggle('current', i === index);
-      row.querySelector('.track-number').textContent =
-        i === index && !paused ? 'Ⅱ' : String(i + 1).padStart(2, '0');
-      row.querySelector('.track-select').setAttribute('aria-current', String(i === index));
+      const playing = i === index && !paused;
+      const number = row.querySelector('.track-number');
+      const select = row.querySelector('.track-select');
+      if (number.dataset.playing !== String(playing)) {
+        number.dataset.playing = String(playing);
+        if (playing) number.replaceChildren(pauseIcon());
+        else number.textContent = String(i + 1).padStart(2, '0');
+      }
+      const action = (playing ? 'Pause ' : 'Play ') + parts(tracks[i])[0];
+      number.setAttribute('aria-label', action);
+      select.setAttribute('aria-label', action);
+      select.setAttribute('aria-current', String(i === index));
       const f = row.querySelector('.track-save');
-      f.textContent = favorites.has(tracks[i].id) ? '★' : '☆';
-      f.setAttribute('aria-pressed', String(favorites.has(tracks[i].id)));
+      const saved = favorites.has(tracks[i].id);
+      f.setAttribute('aria-pressed', String(saved));
+      f.setAttribute('aria-label', (saved ? 'Remove favorite ' : 'Save ') + parts(tracks[i])[0]);
     }
     save();
   }
@@ -335,13 +391,10 @@
         'track-time',
         Number.isFinite(durations[t.id]) ? fmt(durations[t.id]) : '—'
       );
-      const f = button(
-        'track-action track-save',
-        favorites.has(t.id) ? '★' : '☆',
-        'Save ' + p[0],
-        () => toggleFavorite(i)
+      const f = iconButton('track-action track-save', 'star', 'Save ' + p[0], () =>
+        toggleFavorite(i)
       );
-      const add = button('track-action', '+', 'Queue ' + p[0], () => enqueue(i));
+      const add = iconButton('track-action', 'add', 'Queue ' + p[0], () => enqueue(i));
       f.title = 'Favorite';
       add.title = 'Add to queue';
       r.append(n, title, dur, f, add);
@@ -378,12 +431,12 @@
       const r = node('div', 'next-entry'),
         c = node('div', 'next-controls');
       r.append(node('span', '', parts(tracks[i])[0]));
-      const up = button('text-button', '↑', 'Move up', () => {
+      const up = iconButton('text-button', 'up', 'Move up', () => {
         [upcoming[j - 1], upcoming[j]] = [upcoming[j], upcoming[j - 1]];
         drawNext();
       });
       up.disabled = j === 0;
-      const down = button('text-button', '↓', 'Move down', () => {
+      const down = iconButton('text-button', 'down', 'Move down', () => {
         [upcoming[j + 1], upcoming[j]] = [upcoming[j], upcoming[j + 1]];
         drawNext();
       });
@@ -391,7 +444,7 @@
       c.append(
         up,
         down,
-        button('text-button', '×', 'Remove from queue', () => {
+        iconButton('text-button', 'remove', 'Remove from queue', () => {
           upcoming.splice(j, 1);
           drawNext();
         })

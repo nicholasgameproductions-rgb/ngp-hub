@@ -1213,3 +1213,45 @@ body:not([data-page='home']) .ngp-weather {
     text-align: center;
   }
 }
+
+/* Playback icons are SVG rather than font glyphs. */
+#homePlay,
+#playMusic,
+#dockPlay,
+#homePrev,
+#homeNext,
+#prevMusic,
+#nextMusic,
+#dockPrev,
+#dockNext {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+:is(#homePlay, #playMusic, #dockPlay) svg {
+  flex: none;
+}
+:is(#homePlay, #playMusic, #dockPlay) .pause-symbol,
+:is(#homePlay, #playMusic, #dockPlay)[data-playing='true'] .play-symbol {
+  display: none;
+}
+:is(#homePlay, #playMusic, #dockPlay)[data-playing='true'] .pause-symbol {
+  display: block;
+}
+.track-number svg {
+  display: block;
+  margin-inline: auto;
+}
+
+.track-action,
+.next-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.track-save[aria-pressed='true'] svg path {
+  fill: currentColor;
+}
+.next-controls button svg {
+  flex: none;
+}

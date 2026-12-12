@@ -94,6 +94,7 @@ function harness({
     body,
     getElementById: (k) => ids[k],
     createElement: (t) => new E(t),
+    createElementNS: (_, t) => new E(t),
     querySelector: (s) =>
       ({
         '.sound-bars': bars,
@@ -345,4 +346,32 @@ test('dock and home volume and mute stay synchronized', () => {
   ids.homeVolume.oninput();
   assert.equal(a.muted, false);
   assert.equal(ids.dockVolPercent.textContent, '35%');
+});
+
+test('Every playback button switches icons and its accessible label together', async () => {
+  const { ids } = harness({ query: '?track=track-03' });
+  for (const id of ['homePlay', 'playMusic', 'dockPlay']) {
+    const button = html.match(
+      new RegExp('<button[^>]*id="' + id + '"[^>]*>[\\s\\S]*?</button>')
+    )[0];
+    assert.match(button, /class="play-symbol"/);
+    assert.match(button, /class="pause-symbol"/);
+    assert.equal(ids[id].dataset.playing, 'false');
+    assert.equal(ids[id].getAttribute('aria-label'), 'Play');
+  }
+  ids.homePlay.onclick();
+  await settle();
+  for (const id of ['homePlay', 'playMusic', 'dockPlay']) {
+    assert.equal(ids[id].dataset.playing, 'true');
+    assert.equal(ids[id].getAttribute('aria-label'), 'Pause');
+  }
+  const row = ids.musicQueue.children.find((r) => r.classList.contains('current'));
+  const number = row.querySelector('.track-number');
+  assert.equal(number.dataset.playing, 'true');
+  assert.equal(number.children[0].tag, 'svg');
+  assert.equal(number.getAttribute('aria-label'), 'Pause Fluxxwave');
+  ids.dockPlay.onclick();
+  await settle();
+  assert.equal(number.dataset.playing, 'false');
+  assert.equal(ids.homePlay.getAttribute('aria-label'), 'Play');
 });
