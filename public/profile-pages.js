@@ -382,10 +382,10 @@
   }
   let bioTimer = 0,
     lastBioKey = '';
-  function displayBio(text, effect) {
+  function displayBio(text, effect, restart = false) {
     const b = $('bioPreview'),
       key = JSON.stringify([text, effect]);
-    if (key === lastBioKey) return;
+    if (!restart && key === lastBioKey) return;
     lastBioKey = key;
     clearTimeout(bioTimer);
     b.dataset.effect = effect;
@@ -982,6 +982,7 @@
     }
   };
   function edit(open) {
+    if ($('editor').hidden === open) lastBioKey = '';
     document.body.classList.toggle('profile-editing', open);
     if (!open) setPreviewSize('desktop');
     $('editor').hidden = !open;
@@ -1233,8 +1234,13 @@
       status(e.message, false);
     }
   };
-  $('enterProfile').onclick = () => {
+  // Don't spend the whole fade behind the damn entry screen.
+  function revealProfile() {
     $('profileEntry').hidden = true;
+    if (saved) displayBio(saved.bio || '', saved.extras?.bioEffect || 'none', true);
+  }
+  $('enterProfile').onclick = () => {
+    revealProfile();
     audio
       .play()
       .then(() => status('', false))
@@ -1260,7 +1266,7 @@
   }
   $('enterQuietProfile').onclick = () => {
     audio.pause();
-    $('profileEntry').hidden = true;
+    revealProfile();
     $('shareProfile').focus({ preventScroll: true });
   };
   document.addEventListener('keydown', (e) => {

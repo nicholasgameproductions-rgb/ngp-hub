@@ -2085,10 +2085,7 @@ select:focus-visible {
   font-size: 11px;
 }
 .bio[data-effect='fade'].bio-animate {
-  animation: bioFade 1.2s ease both;
-}
-.bio[data-effect='type'].bio-animate {
-  animation: bioReveal 2.8s steps(36, end) both;
+  animation: bioFade 1.6s ease-out both;
 }
 @keyframes bioFade {
   from {
@@ -2096,19 +2093,6 @@ select:focus-visible {
   }
   to {
     opacity: 1;
-  }
-}
-@keyframes bioReveal {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bio.bio-animate {
-    animation: none !important;
   }
 }
 .feature-tabs {
