@@ -463,7 +463,7 @@ export async function accountFeature(ctx, req, op) {
       provided = (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
     if (
       typeof secret !== 'string' ||
-      secret.length < 24 ||
+      !secret.trim() ||
       provided.length !== secret.length ||
       !crypto.subtle ||
       !(await sameSecret(secret, provided))

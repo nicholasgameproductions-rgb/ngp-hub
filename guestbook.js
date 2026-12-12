@@ -25,7 +25,7 @@ async function digest(value) {
 
 async function isAdmin(request, env) {
   const token = env.GUESTBOOK_ADMIN_TOKEN;
-  if (typeof token !== 'string' || token.length < 24) return false;
+  if (typeof token !== 'string' || !token.trim()) return false;
   const supplied = request.headers.get('Authorization') || '';
   if (supplied.length > 512) return false;
   const a = await digest(supplied);
@@ -56,7 +56,7 @@ export class Guestbook {
       }
 
       if (path === '/api/guestbook' && method === 'POST') {
-        if (!this.env.GUESTBOOK_ADMIN_TOKEN || this.env.GUESTBOOK_ADMIN_TOKEN.length < 24) {
+        if (typeof this.env.GUESTBOOK_ADMIN_TOKEN !== 'string' || !this.env.GUESTBOOK_ADMIN_TOKEN.trim()) {
           return json({ error: 'Guestbook submissions are not open yet.' }, 503);
         }
         if (!request.headers.get('Content-Type')?.includes('application/json'))
@@ -132,7 +132,21 @@ export class Guestbook {
       }
 
       if (path === '/api/guestbook/admin') {
-        if (!(await isAdmin(request, this.env))) return json({ error: 'Unauthorized.' }, 401);
+        if (!(await isAdmin(request, this.env))) {
+          const minute = Math.floor(Date.now() / 60000);
+          const key = await digest(request.headers.get('CF-Connecting-IP') || 'unknown');
+          const allowed = await this.storage.transaction(async tx => {
+            let limits = await tx.get('adminFailures');
+            if (limits?.minute !== minute) limits = { minute, counts: {} };
+            if (Object.keys(limits.counts).length >= 1000 && !limits.counts[key]) return false;
+            const count = (limits.counts[key] || 0) + 1;
+            if (count > 8) return false;
+            limits.counts[key] = count;
+            await tx.put('adminFailures', limits);
+            return true;
+          });
+          return json({ error: allowed ? 'Unauthorized.' : 'Try again later.' }, allowed ? 401 : 429);
+        }
         if (method === 'GET') return json({ entries: (await this.storage.get('entries')) || [] });
         if (method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
         const raw = await request.text();

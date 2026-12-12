@@ -1041,7 +1041,9 @@ export class Profiles {
     const admin = this.env.GUESTBOOK_ADMIN_TOKEN;
     const isAdmin = async () =>
       typeof admin === 'string' &&
-      admin.length >= 24 &&
+      Boolean(admin.trim()) &&
+      Boolean(token) &&
+      this.permit(req, 'legacy-admin', 60) &&
       token.length <= 512 &&
       (await digest(token)) === (await digest(admin));
     if (req.method === 'GET' && id === 'admin') {
