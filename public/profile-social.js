@@ -308,7 +308,11 @@
       if (!r.ok) return;
       profile = await r.json();
       $('userBadges').replaceChildren(
-        ...profile.badges.map((x) => node('span', x, 'profile-badge'))
+        ...(profile.badgeDetails || profile.badges.map(name => ({name}))).map(badge => {
+          const chip = node('span', badge.name, 'profile-badge');
+          if (badge.color) chip.style.setProperty('--badge-color', badge.color);
+          return chip;
+        })
       );
       $('userBadges').hidden = !profile.badges.length;
       $('userPresence').hidden = !profile.online;

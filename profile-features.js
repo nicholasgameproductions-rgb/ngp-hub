@@ -18,7 +18,113 @@ const json = (x, status = 200) =>
     headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
   });
 const slugRE = /^[a-z0-9][a-z0-9_-]{2,23}$/;
-const badges = ['Owner', 'Developer', 'Verified', 'Early supporter', 'Contributor'];
+const badgeCatalog = [
+  [
+    "Team",
+    [
+      [
+        "Owner",
+        "#f4b96b"
+      ],
+      [
+        "Co-owner",
+        "#efaa73"
+      ],
+      [
+        "Manager",
+        "#e7a1ba"
+      ],
+      [
+        "Administrator",
+        "#ed8c8c"
+      ],
+      [
+        "Developer",
+        "#bba1ed"
+      ],
+      [
+        "Moderator",
+        "#8ac7a0"
+      ],
+      [
+        "Helper",
+        "#8cbce6"
+      ],
+      [
+        "Designer",
+        "#e1a4d4"
+      ]
+    ]
+  ],
+  [
+    "Community",
+    [
+      [
+        "Verified",
+        "#91c8ed"
+      ],
+      [
+        "Early supporter",
+        "#e4c38e"
+      ],
+      [
+        "Contributor",
+        "#a5c5a1"
+      ],
+      [
+        "VIP",
+        "#d8b0ef"
+      ],
+      [
+        "Supporter",
+        "#e9a9c3"
+      ],
+      [
+        "Beta tester",
+        "#b4c7ed"
+      ],
+      [
+        "Bug hunter",
+        "#a5cba3"
+      ],
+      [
+        "Veteran",
+        "#d5c4a7"
+      ]
+    ]
+  ],
+  [
+    "Creators",
+    [
+      [
+        "Content creator",
+        "#eda8a0"
+      ],
+      [
+        "Artist",
+        "#e8a5d2"
+      ],
+      [
+        "Musician",
+        "#a6cbd8"
+      ],
+      [
+        "Builder",
+        "#a3d0b7"
+      ],
+      [
+        "Partner",
+        "#b5b0ed"
+      ],
+      [
+        "Event host",
+        "#e5bd87"
+      ]
+    ]
+  ]
+];
+const badges = badgeCatalog.flatMap(([group, items]) => items.map(([name, color]) => ({ name, color, group })));
+const badgeByName = new Map(badges.map(badge => [badge.name, badge]));
 const DAY = 86400000,
   MAX_AUDIO = 4 * 1024 * 1024,
   CHUNK = 256 * 1024;
@@ -251,10 +357,11 @@ export async function profileFeature(ctx, req, id, op) {
             ...pair(session.slug, id)
           )
         : null;
+    const assigned = new Set(rows(db, 'SELECT badge FROM user_badges WHERE slug=?', id).map(x => x.badge));
+    const badgeDetails = badges.filter(badge => assigned.has(badge.name));
     return json({
-      badges: rows(db, 'SELECT badge FROM user_badges WHERE slug=? ORDER BY badge', id).map(
-        (x) => x.badge
-      ),
+      badges: badgeDetails.map(badge => badge.name),
+      badgeDetails,
       online: Boolean(presence),
       track: presence?.track || '',
       relationship: relation || null,
@@ -369,6 +476,7 @@ export async function accountFeature(ctx, req, op) {
           db,
           'SELECT a.slug, p.updated, COALESCE(r.count,0) AS reports FROM accounts a LEFT JOIN profiles p ON p.slug=a.slug LEFT JOIN reports r ON r.slug=a.slug ORDER BY a.slug LIMIT 1000'
         ),
+        badgeCatalog: badges,
         badges: rows(db, 'SELECT slug,badge FROM user_badges ORDER BY slug'),
         reports: rows(db, 'SELECT slug,count FROM reports ORDER BY count DESC LIMIT 100')
       });
@@ -378,7 +486,7 @@ export async function accountFeature(ctx, req, op) {
         if (
           !slugRE.test(x.slug) ||
           !ctx.account(x.slug) ||
-          !badges.includes(x.badge) ||
+          !badgeByName.has(x.badge) ||
           typeof x.enabled !== 'boolean'
         )
           return json({ error: 'Invalid badge' }, 400);

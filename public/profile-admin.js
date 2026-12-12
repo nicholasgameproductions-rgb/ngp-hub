@@ -3,7 +3,8 @@
   const $ = (id) => document.getElementById(id);
   let token = '',
     data = null;
-  const badges = ['Owner', 'Developer', 'Verified', 'Early supporter', 'Contributor'];
+  const expanded = new Set();
+  const pending = new Set();
   async function api(op, body) {
     const r = await fetch('/api/account/features/admin/' + op, {
       method: body ? 'POST' : 'GET',
@@ -23,44 +24,77 @@
     e.textContent = text;
     return e;
   }
+  function badgeChip(badge) {
+    const chip = el('span', badge.name);
+    chip.className = 'profile-badge';
+    if (badge.color) chip.style.setProperty('--badge-color', badge.color);
+    return chip;
+  }
   function render() {
-    const q = $('adminSearch').value.toLowerCase();
-    $('adminRows').replaceChildren();
-    for (const a of data.accounts.filter((x) => x.slug.includes(q))) {
+    if (!data) return;
+    const q = $('adminSearch').value.trim().toLowerCase();
+    const catalog = data.badgeCatalog || ['Owner', 'Developer', 'Verified', 'Early supporter', 'Contributor'].map(name => ({name, group: 'Badges'}));
+    const groups = [...new Set(catalog.map(badge => badge.group))];
+    const rows = $('adminRows');
+    rows.replaceChildren();
+    for (const a of data.accounts.filter(x => x.slug.includes(q))) {
       const row = el('article', '');
-      row.className = 'feature-row';
+      row.className = 'admin-account';
+      const header = el('div', '');
+      header.className = 'admin-account-head';
       const title = el('a', '@' + a.slug);
       title.href = '/' + encodeURIComponent(a.slug);
-      row.append(
-        title,
-        el('small', (a.updated ? 'Published' : 'Unpublished') + ' · ' + a.reports + ' reports')
-      );
-      for (const badge of badges) {
-        const label = el('label', ' ' + badge),
-          box = document.createElement('input');
-        box.type = 'checkbox';
-        box.checked = data.badges.some((x) => x.slug === a.slug && x.badge === badge);
-        box.onchange = async () => {
-          box.disabled = true;
-          try {
-            await api('badge', { slug: a.slug, badge, enabled: box.checked });
-            await refresh();
-          } catch (e) {
-            box.checked = !box.checked;
-            $('adminStatus').textContent = e.message;
-          } finally {
-            box.disabled = false;
-          }
-        };
-        label.prepend(box);
-        row.append(label);
+      header.append(title, el('small', (a.updated ? 'Published' : 'Unpublished') + ' · ' + a.reports + ' reports'));
+      const assigned = new Set(data.badges.filter(x => x.slug === a.slug).map(x => x.badge));
+      const current = el('div', '');
+      current.className = 'admin-account-badges';
+      for (const badge of catalog.filter(x => assigned.has(x.name))) current.append(badgeChip(badge));
+      if (!assigned.size) current.append(el('small', 'No badges assigned'));
+      const details = el('details', '');
+      details.className = 'admin-badge-picker';
+      details.open = expanded.has(a.slug);
+      details.ontoggle = () => {
+        if (details.open) expanded.add(a.slug);
+        else expanded.delete(a.slug);
+      };
+      details.append(el('summary', 'Manage badges · ' + assigned.size));
+      for (const group of groups) {
+        const field = el('fieldset', '');
+        field.append(el('legend', group));
+        for (const badge of catalog.filter(x => x.group === group)) {
+          const label = el('label', ''), box = document.createElement('input');
+          const key = a.slug + ':' + badge.name;
+          box.type = 'checkbox';
+          box.checked = assigned.has(badge.name);
+          box.disabled = pending.has(key);
+          box.onchange = async () => {
+            const currentToken = token, enabled = box.checked;
+            pending.add(key);
+            box.disabled = true;
+            try {
+              await api('badge', { slug: a.slug, badge: badge.name, enabled });
+              if (token !== currentToken || !data) return;
+              // Update the one badge. No need to reload the whole damn dashboard.
+              data.badges = data.badges.filter(x => x.slug !== a.slug || x.badge !== badge.name);
+              if (enabled) data.badges.push({slug: a.slug, badge: badge.name});
+              $('adminStatus').textContent = (enabled ? 'Added ' : 'Removed ') + badge.name + ' · @' + a.slug;
+            } catch (e) {
+              if (token === currentToken) $('adminStatus').textContent = e.message;
+            } finally {
+              pending.delete(key);
+              if (token === currentToken && data) render();
+            }
+          };
+          label.append(box, badgeChip(badge));
+          field.append(label);
+        }
+        details.append(field);
       }
-      $('adminRows').append(row);
+      row.append(header, current, details);
+      rows.append(row);
     }
-    for (const report of data.reports.filter((x) => !data.accounts.some((a) => a.slug === x.slug)))
-      $('adminRows').append(
-        el('p', report.slug + ' · ' + report.count + ' reports (legacy profile)')
-      );
+    for (const report of data.reports.filter(x => !data.accounts.some(a => a.slug === x.slug)))
+      rows.append(el('p', report.slug + ' · ' + report.count + ' reports (legacy profile)'));
   }
   async function commentReports() {
     const current = token;
@@ -107,7 +141,10 @@
   $('refreshCommentReports').onclick = commentReports;
   async function refresh() {
     try {
-      data = await api('list');
+      const current = token;
+      const result = await api('list');
+      if (!current || token !== current) return;
+      data = result;
       $('adminData').hidden = false;
       $('adminLogin').hidden = true;
       $('adminStatus').textContent = data.accounts.length + ' accounts';
@@ -144,6 +181,7 @@
   $('adminLock').onclick = () => {
     token = '';
     data = null;
+    expanded.clear();
     $('adminRows').replaceChildren();
     $('adminDiscord').replaceChildren();
     $('adminCommentReports').replaceChildren();
