@@ -440,7 +440,6 @@
   }
   const typingMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const typingText = $('typingImageFallback');
-  const typingButton = $('typingPlayback');
   let currentTyping = null;
   let typingTimer = 0;
   let typingPlaying = false;
@@ -449,15 +448,11 @@
     clearTimeout(typingTimer);
     typingTimer = 0;
     typingPlaying = false;
-    typingButton.textContent = 'play';
-    typingButton.setAttribute('aria-label', 'Play typing animation');
   }
 
   function startTyping(data) {
     stopTyping();
     typingPlaying = true;
-    typingButton.textContent = 'pause';
-    typingButton.setAttribute('aria-label', 'Pause typing animation');
     const { params, phrases } = data;
     const number = (raw, min, max, fallback) => {
       if (raw == null || raw.trim() === '') return fallback;
@@ -536,11 +531,6 @@
     if (!typingMotion.matches) startTyping(currentTyping);
   }
 
-  typingButton.onclick = () => {
-    if (!currentTyping) return;
-    if (typingPlaying) stopTyping();
-    else startTyping(currentTyping);
-  };
   typingMotion.addEventListener?.('change', () => {
     if (currentTyping) renderTyping(currentTyping.url);
   });

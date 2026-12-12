@@ -773,17 +773,3 @@ input[type='range'][aria-disabled='true'] {
   line-height: 1.7;
   font-size: 14px;
 }
-.profile-typing-image .typing-playback {
-  border: 0;
-  background: none;
-  color: inherit;
-  opacity: .65;
-  font: inherit;
-  font-size: 11px;
-  padding: 3px 6px;
-  cursor: pointer;
-}
-.profile-typing-image .typing-playback:hover,
-.profile-typing-image .typing-playback:focus-visible {
-  opacity: 1;
-}
