@@ -46,14 +46,14 @@ button:disabled {
   max-width: 1100px;
   margin: auto;
   padding: 18px 24px;
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
 }
 .profile-top a {
   text-decoration: none;
   color: var(--muted);
 }
 .profile-top a:first-child {
-  font-weight: 650;
+  font-weight: var(--ngp-weight-heading);
   color: var(--ink);
 }
 .profile-workspace {
@@ -117,7 +117,7 @@ button:disabled {
   width: 100px;
   height: 100px;
   object-fit: cover;
-  border-radius: 50%;
+  border-radius: var(--ngp-radius-round);
   margin: 0 auto 15px;
   border: 2px solid var(--accent);
 }
@@ -137,7 +137,7 @@ h1 {
 }
 .muted {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
 }
 .bio {
   white-space: pre-wrap;
@@ -148,14 +148,14 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 9px;
+  gap: var(--ngp-space-9);
 }
 .profile-links a {
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--ngp-radius-panel);
   padding: 8px 14px;
   text-decoration: none;
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
 }
 .profile-links a:hover {
   border-color: var(--accent);
@@ -165,13 +165,13 @@ h1 {
   padding: 12px;
   text-align: left;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--ngp-radius-dialog);
   background: #0002;
 }
 .track-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--ngp-space-10);
   justify-content: space-between;
 }
 .track-info {
@@ -184,7 +184,7 @@ h1 {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
 }
 .track-info small {
   color: var(--muted);
@@ -192,10 +192,10 @@ h1 {
 button {
   background: #ffffff0b;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--ngp-radius-panel);
   color: var(--ink);
   padding: 8px 12px;
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
 }
 button:hover {
   border-color: var(--accent);
@@ -204,7 +204,7 @@ button:hover {
 .primary {
   background: var(--accent);
   color: #160f17;
-  font-weight: 650;
+  font-weight: var(--ngp-weight-heading);
   border-color: transparent;
 }
 .profile-player input[type='range'] {
@@ -219,7 +219,7 @@ button:hover {
 }
 #playlist {
   display: grid;
-  gap: 4px;
+  gap: var(--ngp-space-4);
   margin-top: 10px;
 }
 #playlist button {
@@ -232,11 +232,11 @@ button:hover {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--ngp-space-8);
   margin-top: 20px;
 }
 .profile-footer button {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
   color: var(--muted);
   background: none;
   border: 0;
@@ -255,8 +255,8 @@ button:hover {
 }
 .editor label {
   display: grid;
-  gap: 5px;
-  font-size: 12px;
+  gap: var(--ngp-space-5);
+  font-size: var(--ngp-type-small);
   color: var(--muted);
   margin: 12px 0;
 }
@@ -268,7 +268,7 @@ button:hover {
   background: #0e0c11;
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--ngp-radius-control);
   padding: 9px;
 }
 .editor input[type='color'] {
@@ -278,26 +278,26 @@ button:hover {
 .two {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: var(--ngp-space-12);
 }
 .editor fieldset {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--ngp-radius-md);
   padding: 10px;
   margin: 16px 0;
 }
 .link-row {
   display: grid;
   grid-template-columns: 1fr 1.5fr auto;
-  gap: 5px;
+  gap: var(--ngp-space-5);
   margin: 7px 0;
 }
 .link-row input {
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
 }
 .actions {
   display: flex;
-  gap: 7px;
+  gap: var(--ngp-space-7);
   flex-wrap: wrap;
 }
 button:focus-visible,
@@ -355,7 +355,7 @@ select:focus-visible {
 }
 .profile-entry > div {
   display: grid;
-  gap: 14px;
+  gap: var(--ngp-space-14);
   padding: 22px;
 }
 .profile-entry #enterProfile {
@@ -369,7 +369,7 @@ select:focus-visible {
   display: block;
   color: var(--accent);
   font-size: 36px;
-  font-weight: 650;
+  font-weight: var(--ngp-weight-heading);
   letter-spacing: -0.04em;
   margin-top: 8px;
 }
@@ -377,7 +377,7 @@ select:focus-visible {
   background: none;
   border: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
   justify-self: center;
 }
 
@@ -386,7 +386,7 @@ select:focus-visible {
 .auth-tabs {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ngp-space-8);
   flex-wrap: wrap;
 }
 .auth-heading {
@@ -411,9 +411,9 @@ select:focus-visible {
 }
 .account-dialog label {
   display: grid;
-  gap: 6px;
+  gap: var(--ngp-space-6);
   margin: 14px 0;
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
   color: var(--muted);
 }
 .account-dialog input,
@@ -422,7 +422,7 @@ select:focus-visible {
   padding: 10px;
   background: #0e0c11;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--ngp-radius-control);
   color: var(--ink);
   font: inherit;
 }
@@ -437,7 +437,7 @@ select:focus-visible {
   resize: none;
 }
 .account-dialog p {
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
   color: var(--muted);
 }
 
@@ -455,7 +455,7 @@ select:focus-visible {
   left: 22px;
   top: 18px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: var(--ngp-type-micro);
   letter-spacing: 0.15em;
   z-index: 2;
 }
@@ -491,7 +491,7 @@ select:focus-visible {
   border-radius: 24px;
 }
 .user-card[data-avatar-shape='square'] .user-avatar {
-  border-radius: 6px;
+  border-radius: var(--ngp-radius-control);
 }
 .user-avatar {
   box-shadow: 0 4px 24px #0003;
@@ -501,7 +501,7 @@ select:focus-visible {
 }
 .profile-links {
   display: flex;
-  gap: 8px;
+  gap: var(--ngp-space-8);
   margin: 22px 0 12px;
 }
 .profile-links .public-link {
@@ -526,7 +526,7 @@ select:focus-visible {
   height: 31px;
   flex: none;
   color: var(--accent);
-  border-radius: 8px;
+  border-radius: var(--ngp-radius-md);
   background: #ffffff09;
 }
 .link-icon svg,
@@ -547,11 +547,11 @@ select:focus-visible {
   overflow-wrap: anywhere;
 }
 .link-copy strong {
-  font-weight: 550;
-  font-size: 13px;
+  font-weight: var(--ngp-weight-control);
+  font-size: var(--ngp-type-detail);
 }
 .link-copy small {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
   color: var(--muted);
   margin-top: 2px;
 }
@@ -600,7 +600,7 @@ select:focus-visible {
 .editor-tabs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
+  gap: var(--ngp-space-5);
   border-bottom: 1px solid var(--line);
   padding: 12px 0;
 }
@@ -613,8 +613,8 @@ select:focus-visible {
   color: var(--accent);
 }
 .editor h3 {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--ngp-type-label);
+  font-weight: var(--ngp-weight-semibold);
   margin: 20px 0 8px;
   display: flex;
   justify-content: space-between;
@@ -635,7 +635,7 @@ select:focus-visible {
 .editor .profile-check {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--ngp-space-7);
 }
 .editor .profile-check input {
   width: auto;
@@ -643,7 +643,7 @@ select:focus-visible {
 }
 .quick-link {
   display: flex;
-  gap: 7px;
+  gap: var(--ngp-space-7);
   align-items: center;
 }
 .quick-link input {
@@ -654,14 +654,14 @@ select:focus-visible {
 .theme-presets {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--ngp-space-6);
   margin: 13px 0;
 }
 .link-presets button,
 .theme-presets button {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--ngp-space-6);
   padding: 7px 9px;
 }
 .link-presets svg {
@@ -672,13 +672,13 @@ select:focus-visible {
   content: '';
   width: 12px;
   height: 12px;
-  border-radius: 50%;
+  border-radius: var(--ngp-radius-round);
   background: var(--swatch);
 }
 .editor .link-row {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 7px;
+  gap: var(--ngp-space-7);
   border: 1px solid var(--line);
   border-radius: 9px;
   padding: 10px;
@@ -687,14 +687,14 @@ select:focus-visible {
 }
 .link-row-heading {
   display: flex;
-  gap: 5px;
+  gap: var(--ngp-space-5);
   align-items: center;
 }
 .link-row-platform {
   display: flex;
-  gap: 8px;
+  gap: var(--ngp-space-8);
   align-items: center;
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
   color: var(--accent);
   flex: 1;
   min-width: 0;
@@ -735,7 +735,7 @@ select:focus-visible {
 .track-row label {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--ngp-space-5);
 }
 @media (max-width: 800px) {
   .profile-workspace.editing {
@@ -758,11 +758,11 @@ select:focus-visible {
     padding: 27px 19px 18px;
   }
   .profile-top {
-    gap: 10px;
+    gap: var(--ngp-space-10);
     flex-wrap: wrap;
   }
   .account-nav {
-    gap: 6px;
+    gap: var(--ngp-space-6);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -788,11 +788,11 @@ select:focus-visible {
   padding: 0 26px;
 }
 .profile-top a:first-child {
-  font-size: 14px;
+  font-size: var(--ngp-type-body);
   letter-spacing: -0.02em;
 }
 .account-nav a {
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
 }
 .editor,
 .account-dialog {
@@ -811,7 +811,7 @@ select:focus-visible {
 }
 .editor h2 {
   font-size: 20px;
-  font-weight: 600;
+  font-weight: var(--ngp-weight-semibold);
 }
 .editor-tabs {
   gap: 0;
@@ -826,7 +826,7 @@ select:focus-visible {
   color: var(--muted);
   padding: 12px 4px;
   border-bottom: 2px solid transparent;
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
 }
 .editor-tabs button[aria-pressed='true'] {
   background: none;
@@ -834,8 +834,8 @@ select:focus-visible {
   color: var(--ink);
 }
 .editor label {
-  font-size: 13px;
-  gap: 7px;
+  font-size: var(--ngp-type-detail);
+  gap: var(--ngp-space-7);
   margin: 14px 0;
 }
 .editor input,
@@ -845,12 +845,12 @@ select:focus-visible {
 .account-dialog textarea {
   background: #101012;
   border-color: #ffffff20;
-  border-radius: 6px;
+  border-radius: var(--ngp-radius-control);
   min-height: 38px;
 }
 .editor button,
 .account-dialog button {
-  border-radius: 6px;
+  border-radius: var(--ngp-radius-control);
 }
 .editor .primary,
 .account-dialog .primary {
@@ -865,13 +865,13 @@ select:focus-visible {
 .profile-address {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ngp-space-8);
   margin-top: -7px;
 }
 .profile-address .address {
   flex: 1;
   margin: 0;
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
   color: var(--muted);
 }
 .profile-address button {
@@ -881,18 +881,18 @@ select:focus-visible {
 .editor .link-row {
   background: transparent;
   border-color: #ffffff16;
-  border-radius: 7px;
+  border-radius: var(--ngp-radius-panel);
   padding: 12px;
 }
 .link-row-platform {
   color: var(--muted);
 }
 .link-presets button {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
   background: transparent;
 }
 .preview-tag {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
   letter-spacing: 0;
   color: #c4c4c8;
   background: #171719b8;
@@ -901,13 +901,13 @@ select:focus-visible {
 }
 .user-card {
   box-shadow: 0 10px 40px #0002;
-  border-radius: 12px;
+  border-radius: var(--ngp-radius-lg);
 }
 .user-card[data-layout='glass'] {
   backdrop-filter: blur(8px);
 }
 .profile-links .public-link {
-  border-radius: 7px;
+  border-radius: var(--ngp-radius-panel);
   padding: 9px 12px;
   transition:
     background 0.15s,
@@ -923,10 +923,10 @@ select:focus-visible {
   height: 26px;
 }
 .link-copy strong {
-  font-weight: 550;
+  font-weight: var(--ngp-weight-control);
 }
 .profile-player {
-  border-radius: 7px;
+  border-radius: var(--ngp-radius-panel);
   padding: 10px;
 }
 .google-button {
@@ -934,13 +934,13 @@ select:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: var(--ngp-space-10);
   background: #f7f7f7;
   color: #202124;
   border: 1px solid #dadce0;
-  font-size: 14px;
+  font-size: var(--ngp-type-body);
   padding: 12px !important;
-  font-weight: 550;
+  font-weight: var(--ngp-weight-control);
 }
 .google-button:hover {
   background: #e8eaed;
@@ -978,7 +978,7 @@ select:focus-visible {
     padding: 18px 16px 10px;
   }
   .user-card {
-    border-radius: 10px;
+    border-radius: var(--ngp-radius-dialog);
   }
 }
 
@@ -998,8 +998,8 @@ select:focus-visible {
 }
 .welcome-brand,
 .auth-brand {
-  font-size: 13px;
-  font-weight: 650;
+  font-size: var(--ngp-type-detail);
+  font-weight: var(--ngp-weight-heading);
   letter-spacing: 0.02em;
   text-decoration: none;
   color: #eeeef0;
@@ -1024,14 +1024,14 @@ select:focus-visible {
 }
 .welcome-actions {
   display: flex;
-  gap: 10px;
+  gap: var(--ngp-space-10);
   flex-wrap: wrap;
   margin: 30px 0 14px;
 }
 .welcome-actions button {
   padding: 13px 20px;
-  font-size: 14px;
-  border-radius: 8px;
+  font-size: var(--ngp-type-body);
+  border-radius: var(--ngp-radius-md);
   color: #eeeef0;
   border-color: #333338;
   background: #19191b;
@@ -1064,14 +1064,14 @@ select:focus-visible {
   margin-bottom: 22px;
 }
 .account-dialog h2 {
-  font-size: 26px;
+  font-size: var(--ngp-type-heading);
   letter-spacing: -0.035em;
   line-height: 1.2;
-  font-weight: 650;
+  font-weight: var(--ngp-weight-heading);
 }
 .account-dialog .auth-description {
   margin: 9px 0 22px;
-  font-size: 14px;
+  font-size: var(--ngp-type-body);
 }
 .auth-heading {
   flex-wrap: nowrap;
@@ -1086,11 +1086,11 @@ select:focus-visible {
 }
 .account-dialog .auth-tabs {
   display: flex;
-  gap: 4px;
+  gap: var(--ngp-space-4);
   border: 1px solid #ffffff13;
   padding: 4px;
   background: #101012;
-  border-radius: 8px;
+  border-radius: var(--ngp-radius-md);
   margin: 0 0 20px;
 }
 .auth-tabs:has(button[hidden]) {
@@ -1102,7 +1102,7 @@ select:focus-visible {
   background: transparent;
   color: #a4a4ad;
   padding: 9px;
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
 }
 .auth-tabs button[aria-pressed='true'] {
   background: #2a2a2d;
@@ -1110,13 +1110,13 @@ select:focus-visible {
 }
 .account-dialog label {
   color: #dddde1;
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
   margin: 14px 0 7px;
 }
 .account-dialog input {
   min-height: 44px;
   padding: 11px 12px;
-  border-radius: 7px;
+  border-radius: var(--ngp-radius-panel);
 }
 .account-dialog input::placeholder {
   color: #74747d;
@@ -1140,19 +1140,19 @@ select:focus-visible {
 .account-dialog #authURL {
   margin: 4px 0 12px;
   overflow-wrap: anywhere;
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
 }
 .account-dialog #authURL:empty {
   display: none;
 }
 .account-dialog #passwordHint {
   margin: 6px 0 12px;
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
 }
 .account-dialog #authSubmit {
   width: 100%;
   min-height: 44px;
-  font-size: 14px;
+  font-size: var(--ngp-type-body);
   margin-top: 18px;
 }
 .account-dialog .auth-secondary {
@@ -1170,7 +1170,7 @@ select:focus-visible {
 }
 .account-dialog #legacyClaim {
   margin-top: 14px;
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
   color: #a4a4ad;
 }
 .account-dialog summary {
@@ -1186,7 +1186,7 @@ select:focus-visible {
 }
 .account-dialog #recoveryOutput {
   font-family: ui-monospace, monospace;
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
   word-break: break-all;
   margin: 10px 0 14px;
 }
@@ -1205,7 +1205,7 @@ select:focus-visible {
   background: #eeeef0;
   color: #151517;
   border-color: #eeeef0;
-  font-weight: 600;
+  font-weight: var(--ngp-weight-semibold);
   padding: 8px 13px;
 }
 .account-nav #logout {
@@ -1228,11 +1228,11 @@ select:focus-visible {
     padding-inline: 12px;
   }
   .account-nav {
-    gap: 5px;
+    gap: var(--ngp-space-5);
   }
   .account-nav a,
   .account-nav button {
-    font-size: 11px;
+    font-size: var(--ngp-type-caption);
   }
   .account-nav #accountOpen {
     padding: 7px 9px;
@@ -1270,7 +1270,7 @@ select:focus-visible {
   width: min(100%, 500px);
   padding: 34px 30px 20px;
   border: 1px solid #ffffff1c;
-  border-radius: 20px;
+  border-radius: var(--ngp-radius-profile);
   box-shadow: 0 18px 70px #0003;
 }
 .user-card[data-layout='glass'] {
@@ -1291,23 +1291,23 @@ select:focus-visible {
 .user-card h1 {
   font-size: clamp(29px, 5vw, 38px);
   letter-spacing: -0.045em;
-  font-weight: 650;
+  font-weight: var(--ngp-weight-heading);
 }
 .user-card #handlePreview {
   margin: 5px 0 0;
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
 }
 .user-card .bio {
-  font-size: 14px;
+  font-size: var(--ngp-type-body);
   line-height: 1.7;
   margin: 17px 0 20px;
 }
 .profile-links {
   margin: 19px 0 12px;
-  gap: 8px;
+  gap: var(--ngp-space-8);
 }
 .profile-links .public-link {
-  border-radius: 10px;
+  border-radius: var(--ngp-radius-dialog);
   padding: 10px 13px;
 }
 .profile-links[data-style='icons'] .public-link:not([data-featured='true']) {
@@ -1329,14 +1329,14 @@ select:focus-visible {
   background: #08070a40;
 }
 .track-row {
-  gap: 9px;
+  gap: var(--ngp-space-9);
 }
 .track-info strong {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--ngp-type-detail);
+  font-weight: var(--ngp-weight-semibold);
 }
 .track-info small {
-  font-size: 10px;
+  font-size: var(--ngp-type-micro);
   margin-top: 3px;
 }
 .track-row button {
@@ -1357,7 +1357,7 @@ select:focus-visible {
 .track-row .play {
   width: 37px;
   height: 37px;
-  border-radius: 50%;
+  border-radius: var(--ngp-radius-round);
   background: var(--accent);
   color: #151119;
 }
@@ -1375,7 +1375,7 @@ select:focus-visible {
 }
 .profile-player .track-row.muted {
   font-variant-numeric: tabular-nums;
-  font-size: 10px;
+  font-size: var(--ngp-type-micro);
 }
 .profile-player #volume {
   height: 3px;
@@ -1384,7 +1384,7 @@ select:focus-visible {
 .profile-queue {
   margin-top: 9px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
 }
 .profile-queue summary {
   cursor: pointer;
@@ -1396,7 +1396,7 @@ select:focus-visible {
 }
 .profile-queue summary:after {
   content: '+';
-  font-size: 14px;
+  font-size: var(--ngp-type-body);
 }
 .profile-queue[open] summary:after {
   content: '−';
@@ -1407,7 +1407,7 @@ select:focus-visible {
 .profile-queue #playlist button {
   background: transparent;
   border-color: #ffffff15;
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
 }
 .profile-footer {
   margin-top: 14px;
@@ -1423,7 +1423,7 @@ select:focus-visible {
   display: none;
 }
 .user-card #publicStatus {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
   margin: 8px 0 0;
 }
 .profile-entry {
@@ -1433,24 +1433,24 @@ select:focus-visible {
 .profile-entry #enterProfile {
   display: grid;
   justify-items: center;
-  gap: 10px;
+  gap: var(--ngp-space-10);
   padding: 24px 32px;
   letter-spacing: 0;
 }
 .profile-entry #entryProfileName {
   font-size: clamp(34px, 7vw, 54px);
   color: #f8f3f6;
-  font-weight: 650;
+  font-weight: var(--ngp-weight-heading);
   letter-spacing: -0.045em;
   margin: 0;
 }
 .profile-entry #enterProfile small {
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
   color: #c1b8c0;
   letter-spacing: 0.04em;
 }
 .profile-entry #enterQuietProfile {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
   opacity: 0.8;
 }
 @media (max-width: 500px) {
@@ -1465,7 +1465,7 @@ select:focus-visible {
     padding: 11px;
   }
   .profile-player .track-row {
-    gap: 6px;
+    gap: var(--ngp-space-6);
   }
 }
 
@@ -1484,10 +1484,10 @@ select:focus-visible {
   letter-spacing: -0.035em;
   line-height: 1.2;
   margin: 0 0 9px;
-  font-weight: 600;
+  font-weight: var(--ngp-weight-semibold);
 }
 .welcome-inner p {
-  font-size: 14px;
+  font-size: var(--ngp-type-body);
   line-height: 1.55;
   margin: 0;
   color: #a4a4ad;
@@ -1495,21 +1495,21 @@ select:focus-visible {
 .welcome-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: var(--ngp-space-8);
   margin: 22px 0 16px;
 }
 .welcome-actions button {
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
   min-height: 40px;
   padding: 10px 12px;
-  border-radius: 6px;
+  border-radius: var(--ngp-radius-control);
 }
 .welcome-inner small {
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
   color: #85858d;
 }
 .account-dialog {
-  border-radius: 10px;
+  border-radius: var(--ngp-radius-dialog);
   box-shadow: 0 12px 50px #0005;
   padding: 24px;
   width: min(385px, calc(100% - 24px));
@@ -1519,12 +1519,12 @@ select:focus-visible {
   background: #000a;
 }
 .account-dialog .auth-brand {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
   margin-bottom: 16px;
 }
 .account-dialog h2 {
   font-size: 23px;
-  font-weight: 600;
+  font-weight: var(--ngp-weight-semibold);
 }
 .account-dialog .auth-description:empty {
   display: none;
@@ -1533,7 +1533,7 @@ select:focus-visible {
   margin-bottom: 17px;
 }
 .account-dialog .auth-tabs {
-  border-radius: 6px;
+  border-radius: var(--ngp-radius-control);
 }
 .account-dialog input {
   min-height: 40px;
@@ -1545,11 +1545,11 @@ select:focus-visible {
   padding-inline: 20px;
 }
 .account-nav #accountOpen {
-  font-size: 12px;
-  border-radius: 6px;
+  font-size: var(--ngp-type-small);
+  border-radius: var(--ngp-radius-control);
 }
 .public-profile:not(.profile-editing) .user-card {
-  border-radius: 12px;
+  border-radius: var(--ngp-radius-lg);
   box-shadow: none;
 }
 .user-card[data-layout='glass'] {
@@ -1572,7 +1572,7 @@ select:focus-visible {
 .profile-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ngp-space-8);
 }
 .profile-brand img {
   border-radius: 5px;
@@ -1590,7 +1590,7 @@ select:focus-visible {
   color: #151517;
   border: 1px solid #eeeef0;
   text-shadow: none;
-  font-weight: 600;
+  font-weight: var(--ngp-weight-semibold);
 }
 .public-profile:not(.profile-editing) .profile-top .account-nav #accountOpen,
 .public-profile:not(.profile-editing) .profile-top .account-nav #logout {
@@ -1603,7 +1603,7 @@ select:focus-visible {
 .public-profile:not(.profile-editing) .profile-top .profile-brand {
   color: #fff;
   background: #17151be8;
-  border-radius: 6px;
+  border-radius: var(--ngp-radius-control);
   padding: 6px 9px;
   text-shadow: none;
 }
@@ -1617,15 +1617,15 @@ select:focus-visible {
   width: min(100%, 390px);
   border: 1px solid #29292d;
   background: #161618;
-  border-radius: 8px;
+  border-radius: var(--ngp-radius-md);
   padding: 25px;
 }
 .welcome-inner h1 {
-  font-size: 26px;
+  font-size: var(--ngp-type-heading);
   letter-spacing: -0.025em;
 }
 .welcome-inner p {
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
 }
 .welcome-actions {
   margin: 24px 0 12px;
@@ -1640,7 +1640,7 @@ select:focus-visible {
   border: 1px solid #393940;
 }
 .welcome-back {
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
   color: #a4a4ad;
   text-decoration: none;
 }
@@ -1648,7 +1648,7 @@ select:focus-visible {
   text-decoration: underline;
 }
 .welcome-inner .startup-status {
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
   margin: 10px 0;
   color: #b5b5bf;
 }
@@ -1670,9 +1670,9 @@ select:focus-visible {
 .profile-views {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--ngp-space-5);
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
   font-variant-numeric: tabular-nums;
 }
 .profile-views svg {
@@ -1692,13 +1692,13 @@ select:focus-visible {
     padding-inline: 12px;
   }
   .profile-brand {
-    gap: 5px;
+    gap: var(--ngp-space-5);
   }
   .profile-top .account-nav a {
-    font-size: 11px;
+    font-size: var(--ngp-type-caption);
   }
   .public-profile:not(.profile-editing) .profile-top {
-    gap: 6px;
+    gap: var(--ngp-space-6);
     align-items: center;
   }
   .public-profile:not(.profile-editing) .profile-top .account-nav a {
@@ -1716,13 +1716,13 @@ select:focus-visible {
 }
 .find-profile label {
   display: block;
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
   color: #bbbcc4;
   margin-bottom: 7px;
 }
 .find-profile > div {
   display: flex;
-  gap: 6px;
+  gap: var(--ngp-space-6);
 }
 .find-profile input {
   min-width: 0;
@@ -1731,14 +1731,14 @@ select:focus-visible {
   border: 1px solid #333339;
   background: #101012;
   color: #eeeef0;
-  border-radius: 6px;
-  font-size: 13px;
+  border-radius: var(--ngp-radius-control);
+  font-size: var(--ngp-type-detail);
 }
 .find-profile button {
   background: #222226;
   border-color: #393940;
   color: #eeeef0;
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
 }
 .find-profile #findStatus:empty {
   display: none;
@@ -1751,7 +1751,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--ngp-space-8);
   padding: 12px 0;
   margin: 10px 0;
   border-bottom: 1px solid var(--line);
@@ -1763,8 +1763,8 @@ select:focus-visible {
   overflow-wrap: anywhere;
 }
 .editor-account span {
-  font-weight: 600;
-  font-size: 13px;
+  font-weight: var(--ngp-weight-semibold);
+  font-size: var(--ngp-type-detail);
 }
 .editor-account small {
   color: var(--muted);
@@ -1811,16 +1811,16 @@ select:focus-visible {
   height: 60px;
   padding: 0 28px;
   justify-content: flex-start;
-  gap: 14px;
+  gap: var(--ngp-space-14);
   border-bottom: 1px solid #29292e;
 }
 .profile-top .profile-brand {
   color: #eeeef0;
   flex: none;
-  font-weight: 650;
+  font-weight: var(--ngp-weight-heading);
 }
 .profile-crumb {
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
   color: #777780;
   white-space: nowrap;
 }
@@ -1831,11 +1831,11 @@ select:focus-visible {
 }
 .account-nav {
   margin-left: auto;
-  gap: 9px;
+  gap: var(--ngp-space-9);
 }
 .account-nav button,
 .account-nav a {
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
 }
 .profile-top .account-nav #accountOpen {
   padding: 8px 14px;
@@ -1853,12 +1853,12 @@ select:focus-visible {
   padding: 30px;
   background: #151517;
   border: 1px solid #29292e;
-  border-radius: 10px;
+  border-radius: var(--ngp-radius-dialog);
 }
 .welcome-inner h1 {
   font-size: 25px;
   letter-spacing: -0.035em;
-  font-weight: 650;
+  font-weight: var(--ngp-weight-heading);
 }
 .welcome-inner p {
   color: #b4b4bd;
@@ -1907,8 +1907,8 @@ select:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  font-size: 11px;
+  gap: var(--ngp-space-12);
+  font-size: var(--ngp-type-caption);
   color: #eeeef0;
   pointer-events: none;
 }
@@ -1917,7 +1917,7 @@ select:focus-visible {
   background: #161618e8;
   border: 1px solid #ffffff19;
   padding: 5px 9px;
-  border-radius: 6px;
+  border-radius: var(--ngp-radius-control);
 }
 .preview-toolbar > div {
   display: flex;
@@ -1930,7 +1930,7 @@ select:focus-visible {
   background: transparent;
   color: #a4a4ad;
   padding: 5px 9px;
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
 }
 .preview-toolbar button[aria-pressed='true'] {
   background: #36363d;
@@ -1954,7 +1954,7 @@ select:focus-visible {
 }
 .editor-head h2 {
   font-size: 21px;
-  font-weight: 650;
+  font-weight: var(--ngp-weight-heading);
   letter-spacing: -0.025em;
 }
 .editor-head > p {
@@ -1968,14 +1968,14 @@ select:focus-visible {
 }
 .editor label {
   color: #d1d1d6;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--ngp-type-small);
+  font-weight: var(--ngp-weight-medium);
   margin: 15px 0;
 }
 .editor input,
 .editor textarea,
 .editor select {
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
   border-color: #333339;
   min-height: 40px;
 }
@@ -1993,19 +1993,19 @@ select:focus-visible {
   margin-top: -6px;
 }
 .editor .editor-public-note {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
   margin-top: 25px;
 }
 .editor .editor-save .actions {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--ngp-space-7);
 }
 .editor .editor-save .danger-action {
   color: #e1a5a5;
   background: transparent;
   border-color: transparent;
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
 }
 .editor .editor-save .danger-action:hover {
   border-color: #9c6262;
@@ -2014,7 +2014,7 @@ select:focus-visible {
   display: none;
 }
 .public-profile:not(.profile-editing) .profile-top {
-  gap: 8px;
+  gap: var(--ngp-space-8);
 }
 .public-profile:not(.profile-editing) .profile-brand {
   flex: none;
@@ -2027,7 +2027,7 @@ select:focus-visible {
     height: auto;
     min-height: 60px;
     padding: 12px 16px;
-    gap: 7px;
+    gap: var(--ngp-space-7);
   }
   .profile-workspace.editing {
     grid-template-columns: 1fr;
@@ -2048,7 +2048,7 @@ select:focus-visible {
     right: 12px;
   }
   .account-nav {
-    gap: 5px;
+    gap: var(--ngp-space-5);
   }
   .profile-crumb {
     display: none;
@@ -2059,11 +2059,11 @@ select:focus-visible {
     padding: 23px;
   }
   .profile-top .profile-brand {
-    font-size: 12px;
+    font-size: var(--ngp-type-small);
   }
   .account-nav a,
   .account-nav button {
-    font-size: 11px;
+    font-size: var(--ngp-type-caption);
   }
   .editor .editor-save .actions {
     flex-wrap: wrap;
@@ -2073,16 +2073,16 @@ select:focus-visible {
 .user-badges {
   display: flex;
   justify-content: center;
-  gap: 6px;
+  gap: var(--ngp-space-6);
   flex-wrap: wrap;
   margin: 8px 0;
 }
 .profile-badge {
   border: 1px solid var(--line);
   padding: 3px 7px;
-  border-radius: 4px;
+  border-radius: var(--ngp-radius-sm);
   color: var(--accent);
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
 }
 .bio[data-effect='fade'].bio-animate {
   animation: bioFade 1.6s ease-out both;
@@ -2097,7 +2097,7 @@ select:focus-visible {
 }
 .feature-tabs {
   display: flex;
-  gap: 4px;
+  gap: var(--ngp-space-4);
   flex-wrap: wrap;
   margin: 15px 0;
 }
@@ -2107,7 +2107,7 @@ select:focus-visible {
 }
 .feature-row {
   display: grid;
-  gap: 4px;
+  gap: var(--ngp-space-4);
   padding: 11px 0;
   border-bottom: 1px solid #333338;
   overflow-wrap: anywhere;
@@ -2119,12 +2119,12 @@ select:focus-visible {
   justify-self: start;
 }
 .feature-row a {
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
 }
 .feature-check {
   display: flex !important;
   align-items: center;
-  gap: 8px;
+  gap: var(--ngp-space-8);
 }
 .feature-check input {
   width: auto;
@@ -2135,7 +2135,7 @@ select:focus-visible {
   padding-bottom: 12px;
 }
 .custom-audio #audioStatus {
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
   color: var(--muted);
 }
 .account-dialog #featureStatus {
@@ -2161,26 +2161,26 @@ select:focus-visible {
 .admin-main form,
 .admin-toolbar {
   display: flex;
-  gap: 10px;
+  gap: var(--ngp-space-10);
   align-items: center;
   flex-wrap: wrap;
   margin: 20px 0;
 }
 .admin-main .feature-row {
   display: flex;
-  gap: 10px;
+  gap: var(--ngp-space-10);
   align-items: center;
   flex-wrap: wrap;
 }
 .admin-main .feature-row a {
-  font-weight: 600;
+  font-weight: var(--ngp-weight-semibold);
   min-width: 150px;
 }
 .admin-main .feature-row label {
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
 }
 .admin-main #adminStatus {
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
   color: var(--muted);
 }
 
@@ -2199,7 +2199,7 @@ select:focus-visible {
   height: 4px;
   max-width: 100%;
   background: #a4a4ad;
-  border-radius: 2px;
+  border-radius: var(--ngp-radius-tiny);
 }
 .feature-tabs button {
   min-height: 34px;
@@ -2272,18 +2272,18 @@ select:focus-visible {
 }
 .theme-transfer {
   display: flex;
-  gap: 8px;
+  gap: var(--ngp-space-8);
   margin: 12px 0 4px;
 }
 .theme-note {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
 }
 .visitor-preference {
   display: flex !important;
-  gap: 6px;
+  gap: var(--ngp-space-6);
   align-items: center;
   margin-top: 10px;
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
 }
 .visitor-preference input {
   width: auto;
@@ -2293,9 +2293,9 @@ select:focus-visible {
   width: auto;
   min-width: 38px;
   height: 26px;
-  font-size: 10px;
+  font-size: var(--ngp-type-micro);
   border: 1px solid #ffffff20;
-  border-radius: 4px;
+  border-radius: var(--ngp-radius-sm);
 }
 .welcome-discover {
   display: block;
@@ -2310,7 +2310,7 @@ select:focus-visible {
 }
 .discover-search {
   display: flex;
-  gap: 8px;
+  gap: var(--ngp-space-8);
 }
 .discover-search input {
   flex: 1;
@@ -2322,7 +2322,7 @@ select:focus-visible {
 .discover-card {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--ngp-space-12);
   padding: 13px 0;
   border-bottom: 1px solid #333338;
   color: inherit;
@@ -2337,7 +2337,7 @@ select:focus-visible {
   height: 42px;
   flex: none;
   background: #27272c;
-  border-radius: 50%;
+  border-radius: var(--ngp-radius-round);
   display: grid;
   place-items: center;
   color: #d6d6da;
@@ -2358,18 +2358,18 @@ select:focus-visible {
 }
 .discover-details small,
 .discover-details > span {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
   color: #a5a5af;
 }
 .discover-details strong {
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
 }
 .discover-dialog #discoverResults {
   max-height: 48vh;
   overflow: auto;
 }
 .discover-dialog #discoverStatus {
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
   color: #b7b7bf;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2388,25 +2388,25 @@ select:focus-visible {
     flex-wrap: wrap;
   }
   .profile-player .track-row.muted {
-    gap: 5px;
+    gap: var(--ngp-space-5);
   }
   .track-row #muteProfile {
     font-size: 9px;
     min-width: 32px;
   }
   .theme-transfer button {
-    font-size: 11px;
+    font-size: var(--ngp-type-caption);
   }
 }
 
 .playlist-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--ngp-space-6);
   margin: 10px 0;
 }
 .playlist-actions button {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
 }
 .profile-queue #playlist {
   max-height: 180px;
@@ -2416,7 +2416,7 @@ select:focus-visible {
 .discord-presence-card {
   text-align: left;
   border: 1px solid var(--line, #36363c);
-  border-radius: 8px;
+  border-radius: var(--ngp-radius-md);
   padding: 13px 14px;
   background: var(--panel, #171719);
   color: var(--text, var(--ink, #eeeef0));
@@ -2425,25 +2425,25 @@ select:focus-visible {
 .discord-presence-heading {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 12px;
+  gap: var(--ngp-space-7);
+  font-size: var(--ngp-type-small);
 }
 .discord-presence-heading strong {
-  font-weight: 600;
+  font-weight: var(--ngp-weight-semibold);
 }
 .discord-live-state {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11px;
+  gap: var(--ngp-space-5);
+  font-size: var(--ngp-type-caption);
   color: var(--muted, #aaa);
 }
 .discord-live-state::before {
   content: '';
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: var(--ngp-radius-round);
   background: #8e9297;
 }
 .discord-presence-card[data-status='online'] .discord-live-state::before {
@@ -2457,16 +2457,16 @@ select:focus-visible {
 }
 .discord-presence-body {
   display: grid;
-  gap: 3px;
+  gap: var(--ngp-space-3);
   margin-top: 8px;
   overflow-wrap: anywhere;
 }
 .discord-presence-body strong {
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
 }
 .discord-presence-body span,
 .discord-presence-body small {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
   color: var(--muted, #aaa);
 }
 .discord-presence-body :empty {
@@ -2485,9 +2485,9 @@ select:focus-visible {
   padding: 10px;
   background: #101012;
   border: 1px solid #34343a;
-  border-radius: 6px;
+  border-radius: var(--ngp-radius-control);
   margin: 10px 0;
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
 }
 .admin-discord {
   padding: 18px 0;
@@ -2500,7 +2500,7 @@ select:focus-visible {
 }
 .admin-discord p,
 .admin-discord a {
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
   margin: 8px 0;
 }
 .admin-discord label {
@@ -2526,7 +2526,7 @@ select:focus-visible {
 .profile-widgets {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
-  gap: 8px;
+  gap: var(--ngp-space-8);
   margin: 18px 0 6px;
   text-align: left;
 }
@@ -2534,7 +2534,7 @@ select:focus-visible {
   min-width: 0;
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--ngp-radius-md);
   background: #0002;
   overflow-wrap: anywhere;
 }
@@ -2545,11 +2545,11 @@ select:focus-visible {
 }
 .profile-widget small,
 .profile-widget span {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
   color: var(--muted);
 }
 .profile-widget strong {
-  font-size: 15px;
+  font-size: var(--ngp-type-label);
   line-height: 1.45;
   margin-top: 3px;
   font-variant-numeric: tabular-nums;
@@ -2562,7 +2562,7 @@ select:focus-visible {
 }
 .profile-comments summary {
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
   color: var(--muted);
   text-align: center;
 }
@@ -2581,37 +2581,37 @@ select:focus-visible {
 .dm-header {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ngp-space-8);
   flex-wrap: wrap;
 }
 .comment-head {
   justify-content: space-between;
 }
 .comment-head a {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--ngp-type-small);
+  font-weight: var(--ngp-weight-semibold);
   text-decoration: none;
 }
 .comment-head time,
 .dm-message time {
-  font-size: 10px;
+  font-size: var(--ngp-type-micro);
   color: var(--muted);
 }
 .community-text {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
   margin: 7px 0;
 }
 .comment-actions button {
-  font-size: 10px;
+  font-size: var(--ngp-type-micro);
   background: transparent;
   padding: 3px 6px;
 }
 #commentForm,
 .dm-compose {
   display: grid;
-  gap: 7px;
+  gap: var(--ngp-space-7);
   margin: 10px 0;
 }
 #commentForm textarea,
@@ -2622,7 +2622,7 @@ select:focus-visible {
   padding: 9px;
   background: #0002;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--ngp-radius-control);
   color: inherit;
 }
 .widget-editor {
@@ -2641,7 +2641,7 @@ select:focus-visible {
   justify-content: space-between;
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
 }
 .dm-header strong {
   flex: 1;
@@ -2650,7 +2650,7 @@ select:focus-visible {
 .dm-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--ngp-space-8);
   max-height: 40dvh;
   overflow: auto;
   margin-top: 12px;
@@ -2671,7 +2671,7 @@ select:focus-visible {
   background: #362733;
 }
 .dm-message small {
-  font-size: 10px;
+  font-size: var(--ngp-type-micro);
   color: #c1b5c0;
 }
 .dm-message p {
@@ -2703,17 +2703,17 @@ select:focus-visible {
   grid-template-columns: auto 1fr auto;
   align-items: center;
   text-align: left;
-  gap: 10px;
+  gap: var(--ngp-space-10);
   width: 100%;
   padding: 12px;
   margin: 10px 0 18px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--ngp-radius-md);
   background: #5865f212;
   color: inherit;
 }
 .discord-editor-shortcut small {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
   text-align: right;
   color: var(--muted);
   overflow-wrap: anywhere;
@@ -2721,13 +2721,13 @@ select:focus-visible {
 .discord-profile-identity {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--ngp-space-10);
   margin-top: 10px;
 }
 .discord-profile-identity > img {
   width: 42px;
   height: 42px;
-  border-radius: 50%;
+  border-radius: var(--ngp-radius-round);
   object-fit: cover;
   flex: none;
 }
@@ -2754,16 +2754,16 @@ select:focus-visible {
 /* discord card doesn't need to take up the whole screen */
 .user-card .discord-presence-card {
   padding: 11px 12px;
-  border-radius: 10px;
+  border-radius: var(--ngp-radius-dialog);
   background: #00000022;
   border-color: #ffffff16;
 }
 .discord-presence-heading {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
   letter-spacing: 0.01em;
 }
 .discord-profile-identity {
-  gap: 9px;
+  gap: var(--ngp-space-9);
   margin-top: 8px;
 }
 .discord-profile-identity > img {

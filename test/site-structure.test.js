@@ -60,10 +60,10 @@ test('Each static page contains its own route; shared panels load before site.js
 });
 
 test('Hub design tokens resolve across shared stylesheets', async () => {
-  const base = await read('design-system.css');
+  const base = await read('tokens.css');
   const definitions = new Set([...base.matchAll(/(--ngp-[\w-]+)\s*:/g)].map(m=>m[1]));
   assert.ok(definitions.size >= 30);
-  for (const file of ['site.css','hub-finish.css','community.css','atmosphere.css']) {
+  for (const file of ['site.css','hub-finish.css','community.css','atmosphere.css','profile-pages.css','profile-finish.css','play/launcher.css']) {
     const css = await read(file);
     for (const match of css.matchAll(/var\((--ngp-[\w-]+)/g)) {
       assert.ok(definitions.has(match[1]), file + ': undefined ' + match[1]);
@@ -90,4 +90,13 @@ test('Homepage uses semantic project and community regions with real avatar cont
   assert.doesNotMatch(html, /class="featured-copy"/);
   assert.match(html, /id="homeShuffle"[^>]*>reshuffle<\/button>/);
   assert.doesNotMatch(html, /id="homeShuffle"[^>]*aria-pressed/);
+});
+
+test('Shared sizing tokens load before page styles everywhere', async () => {
+  for (const page of ['index.html','projects/index.html','server/index.html','music/index.html','tools/index.html','workspace/index.html','updates/index.html','profiles/index.html','admin/index.html','play/index.html']) {
+    const html = await read(page);
+    const styles = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m => m[1]);
+    assert.match(styles[0], /^\/tokens\.css\?v=/, page);
+    assert.equal(styles.filter(s => s.startsWith('/tokens.css?')).length, 1, page);
+  }
 });

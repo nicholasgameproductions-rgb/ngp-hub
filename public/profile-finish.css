@@ -19,17 +19,17 @@ body {
 }
 .profile-top .profile-brand {
   letter-spacing: -0.035em;
-  font-size: 14px;
+  font-size: var(--ngp-type-body);
 }
 .profile-top .profile-brand img {
-  border-radius: 6px;
+  border-radius: var(--ngp-radius-control);
 }
 .account-nav {
-  gap: 5px;
+  gap: var(--ngp-space-5);
 }
 .account-nav a,
 .account-nav button {
-  border-radius: 6px;
+  border-radius: var(--ngp-radius-control);
   padding: 7px 10px;
 }
 .account-nav a:hover,
@@ -53,15 +53,15 @@ body {
   letter-spacing: -0.035em;
 }
 .welcome-inner p {
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
 }
 .welcome-actions {
-  gap: 7px;
+  gap: var(--ngp-space-7);
 }
 .welcome-actions button,
 .welcome-discover {
   min-height: 41px;
-  border-radius: 7px;
+  border-radius: var(--ngp-radius-panel);
 }
 .welcome-inner .find-profile {
   margin-top: 20px;
@@ -84,7 +84,7 @@ body {
 }
 .preview-toolbar > span,
 .preview-toolbar > div {
-  border-radius: 7px;
+  border-radius: var(--ngp-radius-panel);
 }
 .editor {
   background: var(--editor-panel);
@@ -93,7 +93,7 @@ body {
 }
 .editor-head h2 {
   font-size: 24px;
-  font-weight: 650;
+  font-weight: var(--ngp-weight-heading);
   letter-spacing: -0.04em;
   color: var(--editor-text);
 }
@@ -111,7 +111,7 @@ body {
   border-color: var(--editor-line);
 }
 .editor-tabs {
-  gap: 4px;
+  gap: var(--ngp-space-4);
   padding: 0;
   border: 0;
   border-bottom: 1px solid var(--editor-line);
@@ -134,10 +134,10 @@ body {
 }
 .editor label {
   color: var(--editor-text);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--ngp-type-small);
+  font-weight: var(--ngp-weight-medium);
   margin: 13px 0;
-  gap: 6px;
+  gap: var(--ngp-space-6);
 }
 .editor input:not([type='checkbox']):not([type='range']),
 .editor textarea,
@@ -147,7 +147,7 @@ body {
 .account-dialog select {
   border-color: var(--editor-line);
   background: var(--editor-bg);
-  border-radius: 7px;
+  border-radius: var(--ngp-radius-panel);
 }
 .editor input:focus,
 .editor textarea:focus,
@@ -157,18 +157,18 @@ body {
   border-color: #898993;
 }
 .editor input[type='file'] {
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
 }
 .editor input[type='file']::file-selector-button {
   border: 0;
   background: #303035;
   color: #eee;
   padding: 6px 9px;
-  border-radius: 4px;
+  border-radius: var(--ngp-radius-sm);
   margin-right: 8px;
 }
 .editor .two {
-  gap: 10px;
+  gap: var(--ngp-space-10);
 }
 .editor .editor-save {
   border-color: var(--editor-line);
@@ -200,14 +200,14 @@ body {
   letter-spacing: -0.035em;
 }
 .account-dialog label {
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
 }
 #featureDialog {
   width: min(100% - 24px, 560px);
 }
 .feature-tabs {
   display: flex;
-  gap: 5px;
+  gap: var(--ngp-space-5);
   padding-bottom: 12px;
   border-bottom: 1px solid var(--editor-line);
 }
@@ -238,7 +238,7 @@ body {
 #featureContent .feature-check {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ngp-space-8);
 }
 #featureContent .feature-check input {
   width: auto;
@@ -286,7 +286,7 @@ body {
   margin-top: 12px;
 }
 .user-card .profile-widget {
-  border-radius: 7px;
+  border-radius: var(--ngp-radius-panel);
 }
 @media (max-width: 900px) {
   .profile-workspace.editing {
@@ -307,7 +307,7 @@ body {
 @media (max-width: 540px) {
   .profile-top {
     padding: 10px 12px;
-    gap: 6px;
+    gap: var(--ngp-space-6);
     flex-wrap: wrap;
   }
   .profile-top .account-nav {
@@ -316,7 +316,7 @@ body {
   .account-nav a,
   .account-nav button {
     padding: 6px;
-    font-size: 11px;
+    font-size: var(--ngp-type-caption);
   }
   .welcome-inner {
     padding: 22px;
@@ -325,10 +325,10 @@ body {
     padding: 17px;
   }
   .feature-tabs {
-    gap: 3px;
+    gap: var(--ngp-space-3);
   }
   .feature-tabs button {
-    font-size: 11px;
+    font-size: var(--ngp-type-caption);
     padding-inline: 8px;
   }
   .editor .two > label {
@@ -363,16 +363,16 @@ body {
 }
 @media (max-width: 540px) {
   .user-card .profile-player .track-row {
-    gap: 6px;
+    gap: var(--ngp-space-6);
   }
   .user-card .profile-footer {
-    column-gap: 7px;
+    column-gap: var(--ngp-space-7);
   }
   .editor input:not([type='range']):not([type='checkbox']):not([type='color']),
   .editor textarea,
   .editor select,
   .account-dialog input:not([type='checkbox']) {
-    font-size: 16px;
+    font-size: var(--ngp-type-subheading);
   }
 }
 
@@ -388,23 +388,23 @@ body {
   margin: 0 0 12px;
 }
 .account-welcome .welcome-intro {
-  font-size: 15px;
+  font-size: var(--ngp-type-label);
   line-height: 1.55;
   max-width: 350px;
 }
 .account-welcome .welcome-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
+  gap: var(--ngp-space-8);
   margin: 24px 0 7px;
 }
 .account-welcome .welcome-actions .primary {
   min-height: 46px;
-  font-size: 14px;
+  font-size: var(--ngp-type-body);
 }
 .account-welcome .welcome-note {
   color: var(--editor-muted);
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
 }
 .account-welcome .welcome-discover {
   background: transparent;
@@ -416,7 +416,7 @@ body {
 .editor-head .editor-intro {
   color: var(--editor-muted);
   line-height: 1.55;
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
   margin: 6px 0 14px;
 }
 .editor-tabs {
@@ -436,7 +436,7 @@ body {
 .editor .editor-next {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--ngp-space-8);
   padding-top: 12px;
   border-top: 1px solid var(--editor-line);
   margin-top: 18px;
@@ -467,7 +467,7 @@ body {
   .builder-edit-link {
     display: inline-flex;
     align-items: center;
-    font-size: 12px;
+    font-size: var(--ngp-type-small);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -476,7 +476,7 @@ body {
     color: #eeeef0;
     background: #161618e8;
     padding: 5px 9px;
-    border-radius: 6px;
+    border-radius: var(--ngp-radius-control);
   }
 }
 @media (max-width: 480px) {
@@ -493,16 +493,16 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: var(--ngp-space-10);
   width: 100%;
   min-height: 44px;
   padding: 10px 14px;
   background: #5865f2;
   color: #fff;
   border: 1px solid #5865f2;
-  border-radius: 7px;
-  font-size: 13px;
-  font-weight: 650;
+  border-radius: var(--ngp-radius-panel);
+  font-size: var(--ngp-type-detail);
+  font-weight: var(--ngp-weight-heading);
 }
 .discord-signin svg {
   flex: none;
@@ -513,7 +513,7 @@ body {
 }
 .discord-signin:focus-visible {
   outline: 2px solid #a8b0ff;
-  outline-offset: 3px;
+  outline-offset: var(--ngp-focus-offset);
 }
 .discord-signin:disabled {
   opacity: 0.65;
@@ -533,15 +533,15 @@ body {
 }
 .provider-label {
   color: var(--editor-muted);
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
   margin: 0 0 8px;
 }
 .auth-method-divider {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--ngp-space-12);
   margin: 17px 0 13px;
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
   color: var(--editor-muted);
 }
 .auth-method-divider[hidden] {
@@ -564,14 +564,14 @@ body {
   margin-bottom: 14px;
 }
 .account-dialog .auth-heading {
-  gap: 12px;
+  gap: var(--ngp-space-12);
   margin-bottom: 16px;
 }
 .account-dialog .auth-tabs {
   margin-top: 12px;
 }
 .account-dialog .auth-foot {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
   color: var(--editor-muted);
 }
 .account-dialog .auth-foot a {
@@ -582,7 +582,7 @@ body {
   color: #f3b4b9;
   background: #dd647012;
   border: 1px solid #dd647035;
-  border-radius: 7px;
+  border-radius: var(--ngp-radius-panel);
   padding: 10px 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -595,7 +595,7 @@ body {
 .claim-actions {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: var(--ngp-space-7);
   margin-top: 14px;
 }
 .claim-actions button {
@@ -615,11 +615,11 @@ body {
   border-radius: 14px;
 }
 .welcome-inner .welcome-kicker {
-  font-size: 10px;
+  font-size: var(--ngp-type-micro);
   letter-spacing: 0.09em;
   color: var(--editor-muted);
   margin: 0 0 16px;
-  font-weight: 650;
+  font-weight: var(--ngp-weight-heading);
 }
 .account-welcome .welcome-inner h1 {
   font-size: clamp(31px, 6vw, 40px);
@@ -641,7 +641,7 @@ body {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--ngp-space-8);
   margin-top: 14px;
 }
 .welcome-footer .welcome-back {
@@ -660,7 +660,7 @@ body {
   max-width: 36ch;
 }
 .editor-tabs button {
-  font-weight: 550;
+  font-weight: var(--ngp-weight-control);
 }
 .editor .editor-save {
   padding-bottom: 14px;
@@ -717,7 +717,7 @@ input[type='range'][aria-disabled='true'] {
     font-size: 23px;
   }
   .welcome-footer {
-    font-size: 12px;
+    font-size: var(--ngp-type-small);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -733,12 +733,12 @@ input[type='range'][aria-disabled='true'] {
 @media (max-width: 540px) {
   .profile-top {
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--ngp-space-8);
   }
   .profile-top .account-nav {
     min-width: 0;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--ngp-space-6);
   }
   .account-dialog {
     max-height: calc(100dvh - 16px);
@@ -746,7 +746,7 @@ input[type='range'][aria-disabled='true'] {
   }
   .account-dialog input:not([type='checkbox']),
   .editor textarea {
-    font-size: 16px;
+    font-size: var(--ngp-type-subheading);
   }
   .user-card {
     min-width: 0;
@@ -771,5 +771,5 @@ input[type='range'][aria-disabled='true'] {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: 1.7;
-  font-size: 14px;
+  font-size: var(--ngp-type-body);
 }

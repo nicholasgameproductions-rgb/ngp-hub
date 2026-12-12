@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 
 const root = new URL(process.argv[2] || 'https://nicholasgp.lol/');
 const local = new URL('../public/', import.meta.url);
-const pages = ['', 'projects/', 'server/', 'music/', 'tools/', 'workspace/', 'updates/'];
+const pages = ['', 'projects/', 'server/', 'music/', 'tools/', 'workspace/', 'updates/', 'profiles/', 'admin/', 'play/'];
 const styles = html => [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]);
 
 async function get(url) {
@@ -28,7 +28,7 @@ for (const path of pages) {
     process.exitCode = 1;
   }
 }
-for (const file of ['design-system.css', 'site.css', 'hub-finish.css']) {
+for (const file of ['tokens.css', 'design-system.css', 'site.css', 'hub-finish.css']) {
   try {
     const html = await readFile(new URL('index.html', local), 'utf8');
     const path = styles(html).find(link => link.startsWith('/' + file + '?'));

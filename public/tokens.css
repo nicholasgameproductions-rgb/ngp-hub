@@ -1,0 +1,52 @@
+:root {
+  /* Typography */
+  --ngp-type-micro: 10px;
+  --ngp-type-caption: 11px;
+  --ngp-type-small: 12px;
+  --ngp-type-detail: 13px;
+  --ngp-type-body: 14px;
+  --ngp-type-label: 15px;
+  --ngp-type-subheading: 16px;
+  --ngp-type-heading: 26px;
+  --ngp-type-page-title: 27px;
+
+  /* Font weights */
+  --ngp-weight-medium: 500;
+  --ngp-weight-control: 550;
+  --ngp-weight-semibold: 600;
+  --ngp-weight-title: 620;
+  --ngp-weight-heading: 650;
+  --ngp-weight-bold: 700;
+
+  /* Corners */
+  --ngp-radius-tiny: 2px;
+  --ngp-radius-xs: 3px;
+  --ngp-radius-sm: 4px;
+  --ngp-radius-control: 6px;
+  --ngp-radius-panel: 7px;
+  --ngp-radius-md: 8px;
+  --ngp-radius-dialog: 10px;
+  --ngp-radius-lg: 12px;
+  --ngp-radius-profile: 20px;
+  --ngp-radius-round: 50%;
+
+  /* Layout spacing */
+  --ngp-space-3: 3px;
+  --ngp-space-4: 4px;
+  --ngp-space-5: 5px;
+  --ngp-space-6: 6px;
+  --ngp-space-7: 7px;
+  --ngp-space-8: 8px;
+  --ngp-space-9: 9px;
+  --ngp-space-10: 10px;
+  --ngp-space-12: 12px;
+  --ngp-space-14: 14px;
+  --ngp-space-15: 15px;
+  --ngp-space-16: 16px;
+  --ngp-space-18: 18px;
+  --ngp-space-20: 20px;
+  --ngp-space-24: 24px;
+
+  /* Keyboard focus */
+  --ngp-focus-offset: 3px;
+}

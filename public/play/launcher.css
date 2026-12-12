@@ -60,14 +60,14 @@ summary:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: var(--ngp-space-16);
   padding: 15px max(24px, calc((100% - 780px) / 2));
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
 .brand {
   text-decoration: none;
-  font-size: 14px;
+  font-size: var(--ngp-type-body);
   color: var(--muted);
 }
 .mark {
@@ -76,8 +76,8 @@ summary:focus-visible {
 }
 .bar nav {
   display: flex;
-  gap: 18px;
-  font-size: 13px;
+  gap: var(--ngp-space-18);
+  font-size: var(--ngp-type-detail);
 }
 .bar nav a {
   text-decoration: none;
@@ -89,7 +89,7 @@ main {
 }
 .intro {
   display: flex;
-  gap: 20px;
+  gap: var(--ngp-space-20);
   align-items: center;
   margin-bottom: 34px;
 }
@@ -100,7 +100,7 @@ main {
   user-select: none;
 }
 .version {
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
   color: var(--muted);
   margin: 0 0 3px;
 }
@@ -123,14 +123,14 @@ h3 {
 .note {
   margin: 4px 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
 }
 .launcher,
 .server,
 .help {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--ngp-radius-lg);
   padding: 22px;
   margin-bottom: 14px;
 }
@@ -139,12 +139,12 @@ h3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--ngp-space-10);
   flex-wrap: wrap;
 }
 .heading span,
 .build-title span {
-  font-size: 11px;
+  font-size: var(--ngp-type-caption);
   color: var(--muted);
 }
 .build-title span {
@@ -153,7 +153,7 @@ h3 {
 .builds {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: var(--ngp-space-12);
   margin: 17px 0;
 }
 .build {
@@ -163,11 +163,11 @@ h3 {
   padding: 17px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: var(--ngp-space-9);
 }
 .build p {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
   margin: 0 0 8px;
   flex: 1;
 }
@@ -178,8 +178,8 @@ h3 {
   min-height: 46px;
   padding: 10px 13px;
   border: 1px solid #44444d;
-  border-radius: 7px;
-  font-weight: 650;
+  border-radius: var(--ngp-radius-panel);
+  font-weight: var(--ngp-weight-heading);
   text-decoration: none;
 }
 .launch.primary {
@@ -195,7 +195,7 @@ h3 {
   color: var(--bg);
 }
 .new-tab {
-  font-size: 12px;
+  font-size: var(--ngp-type-small);
   color: var(--muted);
   padding: 6px 0;
   align-self: flex-start;
@@ -203,8 +203,8 @@ h3 {
 .option {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-size: 13px;
+  gap: var(--ngp-space-9);
+  font-size: var(--ngp-type-detail);
   margin: 6px 0 14px;
 }
 .option input {
@@ -214,7 +214,7 @@ h3 {
 }
 .server .address {
   display: flex;
-  gap: 7px;
+  gap: var(--ngp-space-7);
   margin-top: 15px;
 }
 .address input {
@@ -223,7 +223,7 @@ h3 {
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--text);
-  border-radius: 7px;
+  border-radius: var(--ngp-radius-panel);
   padding: 11px;
   font:
     13px ui-monospace,
@@ -233,30 +233,30 @@ h3 {
   background: #29292f;
   color: var(--text);
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--ngp-radius-panel);
   padding: 9px 14px;
   cursor: pointer;
 }
 .server > a,
 .help a {
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
 }
 .note:empty {
   display: none;
 }
 .help summary {
   cursor: pointer;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--ngp-type-body);
+  font-weight: var(--ngp-weight-semibold);
 }
 .help p {
-  font-size: 13px;
+  font-size: var(--ngp-type-detail);
   color: var(--muted);
 }
 footer {
   display: flex;
-  gap: 18px;
-  font-size: 12px;
+  gap: var(--ngp-space-18);
+  font-size: var(--ngp-type-small);
   color: var(--muted);
   padding: 10px 1px;
 }
@@ -266,10 +266,10 @@ footer a {
 @media (max-width: 520px) {
   .bar {
     padding: 13px 16px;
-    gap: 10px;
+    gap: var(--ngp-space-10);
   }
   .bar nav {
-    gap: 12px;
+    gap: var(--ngp-space-12);
   }
   main {
     width: calc(100% - 28px);
@@ -292,7 +292,7 @@ footer a {
     padding: 16px;
   }
   .address input {
-    font-size: 12px;
+    font-size: var(--ngp-type-small);
   }
   .heading {
     align-items: start;
