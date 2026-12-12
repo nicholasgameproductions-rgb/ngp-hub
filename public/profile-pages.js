@@ -439,117 +439,110 @@
     }
   }
   const typingMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const typingText = $('typingImageFallback');
+  const typingButton = $('typingPlayback');
   let currentTyping = null;
   let typingTimer = 0;
+  let typingPlaying = false;
 
-  function stopTypingFallback() {
+  function stopTyping() {
     clearTimeout(typingTimer);
     typingTimer = 0;
+    typingPlaying = false;
+    typingButton.textContent = 'play';
+    typingButton.setAttribute('aria-label', 'Play typing animation');
   }
 
-  function animateTypingFallback(data, pending, fallback) {
-    stopTypingFallback();
+  function startTyping(data) {
+    stopTyping();
+    typingPlaying = true;
+    typingButton.textContent = 'pause';
+    typingButton.setAttribute('aria-label', 'Pause typing animation');
     const { params, phrases } = data;
-    const number = (name, min, max, defaultValue) => {
-      const raw = params.get(name);
-      if (raw == null || raw.trim() === '') return defaultValue;
-      const value = Number(raw);
-      return Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : defaultValue;
+    const number = (raw, min, max, fallback) => {
+      if (raw == null || raw.trim() === '') return fallback;
+      const n = Number(raw);
+      return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
     };
-    const flag = (name, defaultValue = false) => params.has(name)
-      ? /^(1|true|yes|on)$/i.test(params.get(name))
-      : defaultValue;
+    const flag = (name, fallback = false) => params.has(name)
+      ? /^(true|1|yes)$/i.test(params.get(name)) : fallback;
     const groups = (params.get('groups') || '').split(',').map(Number);
     const sizes = groups.every(n => Number.isInteger(n) && n > 0) &&
       groups.reduce((a, b) => a + b, 0) === phrases.length
       ? groups : flag('multiline') ? [phrases.length] : phrases.map(() => 1);
-    const duration = number('duration', 100, 30000, 3500);
-    const pause = number('pause', 0, 30000, 500);
-    const delays = (params.get('delay') || '0').split(';').map(raw =>
-      Math.max(0, Math.min(30000, Number(raw) || 0)));
+    const duration = number(params.get('duration'), 100, 30000, 3500);
+    const pause = number(params.get('pause'), 0, 30000, 500);
+    const delays = (params.get('delay') || '0').split(';').map(n => number(n, 0, 30000, 0));
+    const widths = (params.get('width') || '500').split(';').map(n => number(n, 40, 2400, 500));
+    const widest = Math.max(...widths);
     const segmenter = typeof Intl.Segmenter === 'function'
       ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
-    let index = 0, group = 0, inGroup = 0, completed = [];
-    const active = () => currentTyping === pending && !typingMotion.matches && !fallback.hidden;
-    const later = (fn, ms) => {
-      if (active()) typingTimer = setTimeout(fn, ms);
-    };
+    const lines = phrases.map(phrase => segmenter
+      ? Array.from(segmenter.segment(phrase), x => x.segment) : Array.from(phrase));
+    let index = 0, group = 0, row = 0, completed = [];
+    const repeat = flag('repeat', true);
+
     function next() {
-      if (!active()) return;
-      if (index === phrases.length) {
-        if (!flag('repeat', true)) return;
-        index = group = inGroup = 0;
-        completed = [];
-      }
-      const phrase = phrases[index];
-      const chars = segmenter ? Array.from(segmenter.segment(phrase), x => x.segment) : Array.from(phrase);
-      const interval = Math.max(12, Math.round(duration * .68 / Math.max(1, chars.length)));
-      let count = 0;
-      fallback.textContent = completed.join('\n');
-      function type() {
-        if (!active()) return;
-        fallback.textContent = [...completed, chars.slice(0, ++count).join('')].join('\n');
-        if (count < chars.length) {
-          later(type, interval);
+      if (!typingPlaying) return;
+      if (index === lines.length) {
+        if (!repeat) {
+          stopTyping();
           return;
         }
-        completed.push(phrase);
-        index++;
-        inGroup++;
-        later(() => {
-          if (index === phrases.length && !flag('repeat', true)) return;
-          if (inGroup === sizes[group]) {
+        index = group = row = 0;
+        completed = [];
+      }
+      const chars = lines[index];
+      const time = flag('widthSpeed')
+        ? Math.max(100, duration * (widths[index] ?? widths[0]) / widest) : duration;
+      const step = Math.max(12, time * .68 / chars.length);
+      let count = 0;
+      typingText.textContent = completed.join('\n');
+      function type() {
+        if (!typingPlaying) return;
+        typingText.textContent = [...completed, chars.slice(0, ++count).join('')].join('\n');
+        if (count < chars.length) {
+          typingTimer = setTimeout(type, step);
+          return;
+        }
+        completed.push(phrases[index++]);
+        row++;
+        typingTimer = setTimeout(() => {
+          if (row === sizes[group] && index < lines.length) {
             completed = [];
-            inGroup = 0;
+            row = 0;
             group++;
           }
           next();
-        }, Math.max(0, duration - interval * (chars.length - 1)) + pause);
+        }, Math.max(0, time - step * (chars.length - 1)) + pause);
       }
-      later(type, delays[index] ?? delays[0] ?? 0);
+      typingTimer = setTimeout(type, delays[index] ?? delays[0]);
     }
-    fallback.setAttribute('aria-label', data.text);
-    fallback.textContent = '';
     next();
   }
 
   function renderTyping(value) {
     const data = typingImage(value || '');
-    const wrap = $('typingImagePreview'), img = $('typingImageArt'), fallback = $('typingImageFallback');
     if (currentTyping?.url === data?.url && currentTyping?.reduced === typingMotion.matches) return;
-    stopTypingFallback();
-    currentTyping = {url: data?.url, reduced: typingMotion.matches};
-    img.onload = img.onerror = null;
-    img.removeAttribute('src');
-    img.hidden = true;
-    fallback.hidden = true;
-    fallback.removeAttribute('aria-label');
-    fallback.classList.remove('typing-local');
-    wrap.hidden = !data?.url;
-    if (!data?.url) return;
-    fallback.textContent = data.text;
-    fallback.hidden = false;
-    if (typingMotion.matches) return;
-    const pending = currentTyping;
-    // If the image API craps out, keep typing locally instead of dumping every line on the card.
-    fallback.classList.add('typing-local');
-    animateTypingFallback(data, pending, fallback);
-    img.alt = data.text;
-    img.onload = () => {
-      if (currentTyping !== pending) return;
-      stopTypingFallback();
-      fallback.hidden = true;
-      img.hidden = false;
-    };
-    img.onerror = () => {
-      if (currentTyping !== pending) return;
-      img.hidden = true;
-      fallback.hidden = false;
-    };
-    img.src = data.url;
+    stopTyping();
+    currentTyping = data?.url ? { ...data, reduced: typingMotion.matches } : null;
+    const wrap = $('typingImagePreview');
+    wrap.hidden = !currentTyping;
+    typingText.textContent = '';
+    if (!currentTyping) return;
+    typingText.setAttribute('aria-label', data.text);
+    typingText.textContent = data.text;
+    // A loaded SVG isn't proof that its animation is running. Let the browser type the damn text.
+    if (!typingMotion.matches) startTyping(currentTyping);
   }
+
+  typingButton.onclick = () => {
+    if (!currentTyping) return;
+    if (typingPlaying) stopTyping();
+    else startTyping(currentTyping);
+  };
   typingMotion.addEventListener?.('change', () => {
-    if (currentTyping?.url) renderTyping(currentTyping.url);
+    if (currentTyping) renderTyping(currentTyping.url);
   });
   function display(p) {
     const style = { ...defaults, ...p.appearance };
