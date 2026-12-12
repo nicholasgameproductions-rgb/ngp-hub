@@ -891,7 +891,8 @@ body[data-page='home'] .profile-aside {
   margin: 0;
 }
 .featured-link {
-  display: block;
+  display: grid;
+  gap: var(--ngp-space-3, 3px);
   min-width: 0;
   padding: 10px 0 11px;
   border-bottom: 1px solid var(--ui-edge);
@@ -901,12 +902,7 @@ body[data-page='home'] .profile-aside {
 .featured-link:first-of-type {
   padding-top: 5px;
 }
-.featured-copy {
-  display: grid;
-  gap: var(--ngp-space-3, 3px);
-  min-width: 0;
-}
-.featured-copy strong {
+.featured-link strong {
   display: flex;
   align-items: center;
   gap: var(--ngp-space-5, 5px);
@@ -916,7 +912,7 @@ body[data-page='home'] .profile-aside {
   font-weight: var(--ngp-weight-semibold, 600);
   line-height: 1.35;
 }
-.featured-copy small {
+.featured-link small {
   color: var(--text);
   opacity: 0.8;
   font-size: var(--ngp-type-small, 12px);
@@ -1291,3 +1287,12 @@ body:not([data-page='home']) .ngp-weather {
 .no-script-note{padding-block:12px;color:var(--muted);font-size:13px}
 [data-pane]:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .toolmenu [role=tab]:focus-visible{outline-offset:-2px}
+
+/* Same avatar dimensions; this just makes the hamster reachable with a keyboard. */
+button.avatar-ring {
+  display: block;
+  border: 0;
+  padding: 0;
+  background: none;
+  border-radius: 50%;
+}

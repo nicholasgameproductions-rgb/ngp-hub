@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="/weather.css?v=331" id="ngp-weather-style">
     <link rel="stylesheet" href="/community.css?v=3">
     <link rel="stylesheet" href="/atmosphere.css?v=9">
-    <link rel="stylesheet" href="/hub-finish.css?v=21">
+    <link rel="stylesheet" href="/hub-finish.css?v=22">
   </head>
   <body data-page="home">
     <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="ngp-icon-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol></svg>
@@ -71,12 +71,12 @@
           <button class="profile-icon" id="profileExpand" type="button" aria-label="Toggle fullscreen" title="Fullscreen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg></button>
         </div>
         <div class="home-stage">
-          <div class="profile-card">
+          <article class="profile-card" aria-labelledby="heading-home">
             <div class="profile-main">
             <div class="profile-head">
-              <div class="avatar-ring">
+              <button class="avatar-ring" id="avatarButton" type="button" aria-label="Profile avatar easter egg">
                 <img id="profileEgg" class="avatar" src="/nicholasgp-avatar.png" alt="nicholasgp" draggable="false" width="118" height="118" decoding="async">
-              </div>
+              </button>
               <h1 class="home-name" id="heading-home" data-route-heading>nicholasgp</h1>
               <div class="profile-symbols">
                 <a href="https://github.com/nicholasgameproductions-rgb" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-3a3 3 0 0 0-.8-2.2c3-.3 6.2-1.5 6.2-7a5.4 5.4 0 0 0-1.5-3.8 5 5 0 0 0-.2-3.8S17.5 2 15 3.7a13 13 0 0 0-6 0C6.5 2 5.3 2.2 5.3 2.2A5 5 0 0 0 5.1 6a5.4 5.4 0 0 0-1.5 3.8c0 5.5 3.2 6.7 6.2 7A3 3 0 0 0 9 19v3"/></svg></a><button id="shareHome" type="button" title="Share profile" aria-label="Share profile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M5 11v9h14v-9"/></svg></button>
@@ -122,7 +122,7 @@
                 <div class="home-listen-bottom">
                   <div class="home-music-actions">
                     <button class="text-button" id="homeFavorite" type="button" aria-pressed="false">save song</button>
-                    <button class="text-button" id="homeShuffle" type="button" aria-pressed="true" title="Refresh shuffled order" aria-label="Refresh shuffled order">shuffle on</button>
+                    <button class="text-button" id="homeShuffle" type="button" title="Refresh shuffled order" aria-label="Refresh shuffled order">reshuffle</button>
                   </div>
                   <button class="text-button" type="button" id="homeVolumeShortcut">volume <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#ngp-icon-external"/></svg></button>
                 </div>
@@ -138,37 +138,37 @@
               </details>
             </div>
             </div>
-            <div class="profile-aside">
+            <aside class="profile-aside" aria-label="Projects and community">
             <section class="featured-sites" aria-labelledby="featuredTitle">
               <h2 id="featuredTitle" class="featured-heading">other things i've made</h2>
               <a class="featured-link" href="https://math.nicholasgp.lol/" target="_blank" rel="noopener">
-                <span class="featured-copy"><strong>NGP Math <svg class="featured-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ngp-icon-external"/></svg></strong><small>games, not math lol</small><span class="featured-domain">math.nicholasgp.lol</span></span>
+                <strong>NGP Math <svg class="featured-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ngp-icon-external"/></svg></strong><small>games, not math lol</small><span class="featured-domain">math.nicholasgp.lol</span>
               </a>
               <a class="featured-link" href="https://chat.nicholasgp.lol/" target="_blank" rel="noopener">
-                <span class="featured-copy"><strong>NGP Connect <svg class="featured-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ngp-icon-external"/></svg></strong><small>my own chat app. come hang out</small><span class="featured-domain">chat.nicholasgp.lol</span></span>
+                <strong>NGP Connect <svg class="featured-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ngp-icon-external"/></svg></strong><small>my own chat app. come hang out</small><span class="featured-domain">chat.nicholasgp.lol</span>
               </a>
             </section>
             <div class="home-builder"><div class="home-builder-copy"><strong>Want your own profile?</strong><small>Add your own bio, links and music.</small></div><a class="builder-link" href="/profiles/?create=1">make one <svg class="featured-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ngp-icon-external"/></svg></a></div>
             <section class="discord-presence-card" data-discord-presence="home" hidden aria-label="Discord presence"><div class="discord-presence-heading"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.211.375-.445.865-.609 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.618-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.675 4.37a.07.07 0 0 0-.032.027C.533 9.045-.32 13.579.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.11 13.11 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.251-.192.371-.29a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.245.197.372.29a.077.077 0 0 1-.007.128 12.3 12.3 0 0 1-1.873.891.076.076 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .031-.056c.5-5.177-.838-9.673-3.549-13.66a.061.061 0 0 0-.031-.027zM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.212 0 2.176 1.095 2.157 2.419 0 1.334-.955 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.212 0 2.176 1.095 2.157 2.419 0 1.334-.945 2.419-2.157 2.419z"/></svg><strong>Discord</strong><span class="discord-live-state" data-discord-state></span></div><div class="discord-profile-identity"><img data-discord-avatar alt="" width="36" height="36" hidden><div class="discord-presence-body"><strong data-discord-name></strong><small data-discord-handle></small><span data-discord-activity></span><small data-discord-detail></small></div><a data-discord-profile href="#" target="_blank" rel="noopener noreferrer" hidden aria-label="Open Discord profile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#ngp-icon-external"/></svg></a></div></section>
-            <div class="community-links">
+            <nav class="community-links" aria-label="Community links">
               <button type="button" id="openGuestbook">guestbook</button>
               <button type="button" id="openVoice">voice</button>
               <a href="/tools/?tool=typing" class="profile-create-link">typing svg</a>
               <button type="button" id="profileMore" aria-expanded="false" aria-controls="profileDrawer">more</button>
               <a id="communityDiscord" href="https://discord.gg/hNwd7EcJH" target="_blank" rel="noopener">discord <span class="discord-counts" id="discordCounts">join the server</span></a>
-            </div>
+            </nav>
             
-            </div>
+            </aside>
             <div class="profile-foot">
               <span class="live-browsing" id="liveVisitors">checking visitors…</span>
               <span class="visit-total" aria-label="Total site visits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><strong id="visitCount">…</strong> visits</span>
               <a class="home-live-link" href="/server/"><span id="profileLiveDot" class="dot"></span><span id="profileLiveLabel">server status</span></a><span id="localClock" aria-label="Your local time"></span><span id="profileHint" role="status"></span>
             </div>
-          </div>
+          </article>
           <div class="profile-drawer" id="profileDrawer" hidden>
-            <div class="personal-projects">
-      <div class="projects-heading">
-                <h2>Projects</h2>
+            <section class="personal-projects" aria-labelledby="drawerProjectsTitle">
+              <div class="projects-heading">
+                <h2 id="drawerProjectsTitle">Projects</h2>
                 <a href="/projects/">all projects</a>
               </div>
       <div class="personal-row">
@@ -183,7 +183,7 @@
       <div class="personal-row">
                 <a href="https://ngp-typing-svg.nicholasgameproductions.workers.dev/" target="_blank" rel="noopener"><strong>NGP Typing SVG</strong><small>animated text for GitHub profiles</small></a><a class="personal-action" href="/tools/?tool=typing">create <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#ngp-icon-external"/></svg></a>
               </div>
-    </div>
+            </section>
             <div class="profile-quick">
               <button type="button" id="homeCopyServer">copy ip</button>
               <button type="button" id="homeSearch">search <kbd>Ctrl K</kbd></button>
@@ -344,18 +344,18 @@
         <button class="quiet-enter" id="enterQuiet" type="button">enter without music</button>
       </div>
     </div>
-    <script src="/route-panels.js?v=447d3a55" defer></script>
-    <script src="/site.js?v=317" defer></script>
+    <script src="/route-panels.js?v=4d6422d1" defer></script>
+    <script src="/site.js?v=318" defer></script>
     <script src="/music-catalog.js?v=261" defer></script>
-    <script src="/music-player.js?v=322" defer></script>
-    <script src="/extras.js?v=316" defer></script>
+    <script src="/music-player.js?v=323" defer></script>
+    <script src="/extras.js?v=317" defer></script>
     <script src="/studio.js?v=304" defer></script>
     <script src="/workbench.js?v=303" defer></script>
     <script src="/utility-pack.js?v=262" defer></script>
     <script src="/typing-studio.js?v=302" defer></script>
     <script src="/hub-effects.js?v=306" defer></script>
-    <script src="/weather-interaction.js?v=333" defer></script>
-    <script src="/community.js?v=2" defer></script>
+    <script src="/weather-interaction.js?v=334" defer></script>
+    <script src="/community.js?v=3" defer></script>
     <script src="/atmosphere.js?v=11" defer></script>
     <script src="/visits.js?v=1" defer></script>
     <script src="/live.js?v=1" defer></script>

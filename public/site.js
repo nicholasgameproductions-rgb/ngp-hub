@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id),
   owner = 'nicholasgameproductions-rgb',
   gh = 'https://github.com/' + owner + '/',
   typing = 'https://ngp-typing-svg.nicholasgameproductions.workers.dev';
-// The project directory is real HTML. Search and favorites enhance it, not replace its source.
+// Keep the actual project links in HTML; filtering shouldn't nuke the damn directory.
 const projects = Array.from(document.querySelectorAll('#projectList > [data-project-category]'), card => ({
   card,
   name: card.querySelector('h3').textContent,
@@ -299,7 +299,7 @@ async function fetchServerStatus() {
     return old;
   const direct = await directStatus().catch(() => null);
   if (direct) return direct;
-  // Let the Worker cache it instead of every tab hammering the API.
+  // One Worker cache beats 50 browser tabs beating the shit out of the status API.
   if (
     location.protocol !== 'file:' &&
     Date.now() >= Number(read('ngp-status-worker-retry', 0) || 0)

@@ -53,7 +53,7 @@
     return vx;
   }
 
-  // Apply extra wind near the pointer.
+  // Only particles near the cursor get the extra wind. The whole sky shouldn't follow the mouse.
   function snowBreeze(p, dt, px, py, direction, kickX, kickY) {
     let local = 0,
       dx = 0,
@@ -338,7 +338,7 @@
     ctx.strokeStyle = light ? '#607c9b' : '#c7d9ee';
     ctx.lineCap = 'butt';
     // Faint tails and bright, narrow heads create rain streaks, not floating dots.
-    // Batch both segments by depth; no per-particle gradients or shadows.
+    // Batch the rain by depth. Hundreds of individual gradients would cook the poor GPU.
     for (let i = 0; i < RAIN_PLANES.length; i++) {
       const plane = RAIN_PLANES[i];
       for (let segment = 0; segment < 2; segment++) {

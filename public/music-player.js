@@ -297,10 +297,6 @@
           ? 'Loading…'
           : 'Paused';
     $('playDot').classList.toggle('active', !paused);
-    $('shuffleMusic').setAttribute('aria-pressed', String(shuffle));
-    $('shuffleMusic').textContent = 'Shuffle on';
-    $('homeShuffle').setAttribute('aria-pressed', String(shuffle));
-    $('homeShuffle').textContent = 'shuffle on';
     $('homeMute').setAttribute('aria-label', audio.muted ? 'Unmute music' : 'Mute music');
     $('homeMute').setAttribute('aria-pressed', String(audio.muted));
     $('homeListening').textContent = paused ? 'music' : 'now playing';
@@ -686,7 +682,7 @@
     if (loaded === index) audio.currentTime = 0;
     play();
   };
-  // let keyboard users skip the boring part too
+  // Seek in seconds, not range ticks; a long song shouldn't take 900 key presses.
   for (const id of ['musicSeek', 'homeSeek']) {
     const slider = $(id);
     slider.oninput = () => {

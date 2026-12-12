@@ -179,7 +179,7 @@
   setInterval(loadDiscord, 300000);
   loadDiscord();
 
-  // The surprises don't touch the audio, saved preferences or navigation.
+  // Easter eggs stay local. No reason for a hamster to fuck with someone's playlist.
   let clicks = 0,
     lastClick = 0,
     effectTimer;
@@ -194,8 +194,8 @@
     toast(text);
   }
 
-  // pfp is just a picture, the hamster is a bonus
-  $('profileEgg').addEventListener('click', () => {
+  // Seven taps wake the hamster. A real button means keyboard users can annoy him too.
+  $('avatarButton').addEventListener('click', () => {
     const now = Date.now();
     clicks = now - lastClick > 1800 ? 1 : clicks + 1;
     lastClick = now;

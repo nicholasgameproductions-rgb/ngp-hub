@@ -39,7 +39,7 @@
     applyAppearance(appearance.value);
     updateTyping();
   };
-  // Migrate the old effect preference once.
+  // Old saved settings still exist. Don't reset everyone's weather just because a key changed.
   const initialWeather = read('ngp-weather-v5', 'snow');
   $('profileSnow').value = ['snow', 'rain', 'off'].includes(initialWeather)
     ? initialWeather

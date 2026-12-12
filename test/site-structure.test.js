@@ -79,3 +79,15 @@ test('Design system loads before hub components on all static routes', async () 
     assert.ok(design >= 0 && design < components, page);
   }
 });
+
+test('Homepage uses semantic project and community regions with real avatar control', async () => {
+  const html = await read('index.html');
+  assert.match(html, /<article class="profile-card" aria-labelledby="heading-home">/);
+  assert.match(html, /<aside class="profile-aside" aria-label="Projects and community">/);
+  assert.match(html, /<nav class="community-links" aria-label="Community links">/);
+  assert.match(html, /<button class="avatar-ring" id="avatarButton" type="button"/);
+  assert.match(await read('community.js'), /\$\('avatarButton'\)\.addEventListener\('click'/);
+  assert.doesNotMatch(html, /class="featured-copy"/);
+  assert.match(html, /id="homeShuffle"[^>]*>reshuffle<\/button>/);
+  assert.doesNotMatch(html, /id="homeShuffle"[^>]*aria-pressed/);
+});
