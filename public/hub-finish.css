@@ -884,8 +884,6 @@ body[data-page='home'] .profile-aside {
 }
 .featured-heading {
   padding: 2px 0 7px;
-}
-.featured-heading h2 {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.4;

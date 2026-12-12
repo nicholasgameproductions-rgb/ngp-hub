@@ -19,9 +19,10 @@
     <link rel="stylesheet" href="/weather.css?v=331" id="ngp-weather-style">
     <link rel="stylesheet" href="/community.css?v=2">
     <link rel="stylesheet" href="/atmosphere.css?v=8">
-    <link rel="stylesheet" href="/hub-finish.css?v=19">
+    <link rel="stylesheet" href="/hub-finish.css?v=20">
   </head>
   <body data-page="home">
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="ngp-icon-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol></svg>
     <div class="hub-boot" id="hubBoot" role="status" aria-label="Loading NGP Hub" hidden>
       <div class="boot-mark"><img src="/nicholasgp-avatar.png" width="64" height="64" alt=""><div class="boot-name">NGP</div><div class="boot-line" aria-hidden="true"></div></div>
     </div>
@@ -40,7 +41,7 @@
       </div>
       <div class="status-strip">
         <div class="wrap status-strip-inner">
-          <a class="status-link" href="/server/" aria-label="NicholasSMP server status"><span class="status-beacon"><i class="dot" id="heroDot"></i></span><strong>NicholasSMP</strong><span class="status-separator" aria-hidden="true"></span><span id="heroState" role="status" aria-live="polite">Checking…</span><span id="heroCount"></span><span class="status-arrow" aria-hidden="true"><svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></span></a><span class="status-right"><span class="live-browsing" id="headerVisitors">Checking…</span><span id="stripUpdated" class="strip-updated"></span></span>
+          <a class="status-link" href="/server/" aria-label="NicholasSMP server status"><span class="status-beacon"><i class="dot" id="heroDot"></i></span><strong>NicholasSMP</strong><span class="status-separator" aria-hidden="true"></span><span id="heroState" role="status" aria-live="polite">Checking…</span><span id="heroCount"></span><span class="status-arrow" aria-hidden="true"><svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#ngp-icon-external"/></svg></span></a><span class="status-right"><span class="live-browsing" id="headerVisitors">Checking…</span><span id="stripUpdated" class="strip-updated"></span></span>
         </div>
       </div>
     </header>
@@ -118,7 +119,7 @@
                     <button class="text-button" id="homeFavorite" type="button" aria-pressed="false">save song</button>
                     <button class="text-button" id="homeShuffle" type="button" aria-pressed="true" title="Refresh shuffled order" aria-label="Refresh shuffled order">shuffle on</button>
                   </div>
-                  <button class="text-button" type="button" id="homeVolumeShortcut">volume <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
+                  <button class="text-button" type="button" id="homeVolumeShortcut">volume <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#ngp-icon-external"/></svg></button>
                 </div>
                 <p class="home-audio-note" id="homeAudioNote" role="status">
                 </p>
@@ -134,16 +135,16 @@
             </div>
             <div class="profile-aside">
             <section class="featured-sites" aria-labelledby="featuredTitle">
-              <div class="featured-heading"><h2 id="featuredTitle">other things i've made</h2></div>
+              <h2 id="featuredTitle" class="featured-heading">other things i've made</h2>
               <a class="featured-link" href="https://math.nicholasgp.lol/" target="_blank" rel="noopener">
-                <span class="featured-copy"><strong>NGP Math <svg class="featured-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></strong><small>games, not math lol</small><span class="featured-domain">math.nicholasgp.lol</span></span>
+                <span class="featured-copy"><strong>NGP Math <svg class="featured-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ngp-icon-external"/></svg></strong><small>games, not math lol</small><span class="featured-domain">math.nicholasgp.lol</span></span>
               </a>
               <a class="featured-link" href="https://chat.nicholasgp.lol/" target="_blank" rel="noopener">
-                <span class="featured-copy"><strong>NGP Connect <svg class="featured-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></strong><small>my own chat app. come hang out</small><span class="featured-domain">chat.nicholasgp.lol</span></span>
+                <span class="featured-copy"><strong>NGP Connect <svg class="featured-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ngp-icon-external"/></svg></strong><small>my own chat app. come hang out</small><span class="featured-domain">chat.nicholasgp.lol</span></span>
               </a>
             </section>
-            <div class="home-builder"><div class="home-builder-copy"><strong>Want your own profile?</strong><small>Add your own bio, links and music.</small></div><a class="builder-link" href="/profiles/?create=1">make one <svg class="featured-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
-            <section class="discord-presence-card" data-discord-presence="home" hidden aria-label="Discord presence"><div class="discord-presence-heading"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.211.375-.445.865-.609 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.618-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.675 4.37a.07.07 0 0 0-.032.027C.533 9.045-.32 13.579.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.11 13.11 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.251-.192.371-.29a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.245.197.372.29a.077.077 0 0 1-.007.128 12.3 12.3 0 0 1-1.873.891.076.076 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .031-.056c.5-5.177-.838-9.673-3.549-13.66a.061.061 0 0 0-.031-.027zM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.212 0 2.176 1.095 2.157 2.419 0 1.334-.955 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.212 0 2.176 1.095 2.157 2.419 0 1.334-.945 2.419-2.157 2.419z"/></svg><strong>Discord</strong><span class="discord-live-state" data-discord-state></span></div><div class="discord-profile-identity"><img data-discord-avatar alt="" width="36" height="36" hidden><div class="discord-presence-body"><strong data-discord-name></strong><small data-discord-handle></small><span data-discord-activity></span><small data-discord-detail></small></div><a data-discord-profile href="#" target="_blank" rel="noopener noreferrer" hidden aria-label="Open Discord profile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div></section>
+            <div class="home-builder"><div class="home-builder-copy"><strong>Want your own profile?</strong><small>Add your own bio, links and music.</small></div><a class="builder-link" href="/profiles/?create=1">make one <svg class="featured-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ngp-icon-external"/></svg></a></div>
+            <section class="discord-presence-card" data-discord-presence="home" hidden aria-label="Discord presence"><div class="discord-presence-heading"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.211.375-.445.865-.609 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.618-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.675 4.37a.07.07 0 0 0-.032.027C.533 9.045-.32 13.579.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.11 13.11 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.251-.192.371-.29a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.245.197.372.29a.077.077 0 0 1-.007.128 12.3 12.3 0 0 1-1.873.891.076.076 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .031-.056c.5-5.177-.838-9.673-3.549-13.66a.061.061 0 0 0-.031-.027zM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.212 0 2.176 1.095 2.157 2.419 0 1.334-.955 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.212 0 2.176 1.095 2.157 2.419 0 1.334-.945 2.419-2.157 2.419z"/></svg><strong>Discord</strong><span class="discord-live-state" data-discord-state></span></div><div class="discord-profile-identity"><img data-discord-avatar alt="" width="36" height="36" hidden><div class="discord-presence-body"><strong data-discord-name></strong><small data-discord-handle></small><span data-discord-activity></span><small data-discord-detail></small></div><a data-discord-profile href="#" target="_blank" rel="noopener noreferrer" hidden aria-label="Open Discord profile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#ngp-icon-external"/></svg></a></div></section>
             <div class="community-links">
               <button type="button" id="openGuestbook">guestbook</button>
               <button type="button" id="openVoice">voice</button>
@@ -166,16 +167,16 @@
                 <a href="/projects/">all projects</a>
               </div>
       <div class="personal-row">
-                <a href="/client/"><strong>NGP Client R20</strong><small>Minecraft 1.12.2 / JS &amp; WASM</small></a><a class="personal-action play-action" href="/client/">play <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+                <a href="/client/"><strong>NGP Client R20</strong><small>Minecraft 1.12.2 / JS &amp; WASM</small></a><a class="personal-action play-action" href="/client/">play <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#ngp-icon-external"/></svg></a>
               </div>
       <div class="personal-row">
                 <a href="/server/"><strong>NicholasSMP</strong><small class="server-inline"><span class="dot" id="homeLiveDot"></span><span id="homeLiveText">checking status…</span></small></a>
                 <div class="row-actions">
-                  <button class="text-button personal-action" id="copyHomeIP" type="button">copy ip</button><button class="text-button personal-action" id="homeVote" type="button">vote <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
+                  <button class="text-button personal-action" id="copyHomeIP" type="button">copy ip</button><button class="text-button personal-action" id="homeVote" type="button">vote <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#ngp-icon-external"/></svg></button>
                 </div>
               </div>
       <div class="personal-row">
-                <a href="https://ngp-typing-svg.nicholasgameproductions.workers.dev/" target="_blank" rel="noopener"><strong>NGP Typing SVG</strong><small>animated text for GitHub profiles</small></a><a class="personal-action" href="/tools/?tool=typing">create <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+                <a href="https://ngp-typing-svg.nicholasgameproductions.workers.dev/" target="_blank" rel="noopener"><strong>NGP Typing SVG</strong><small>animated text for GitHub profiles</small></a><a class="personal-action" href="/tools/?tool=typing">create <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#ngp-icon-external"/></svg></a>
               </div>
     </div>
             <div class="profile-quick">
@@ -413,7 +414,7 @@
               <li>Paste the address shown here and connect.</li>
             </ol>
             <div class="actions">
-              <a class="btn ghost" href="https://topeaglerservers.com/vote/2fd704c0" target="_blank" rel="noopener">Vote for NicholasSMP <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+              <a class="btn ghost" href="https://topeaglerservers.com/vote/2fd704c0" target="_blank" rel="noopener">Vote for NicholasSMP <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#ngp-icon-external"/></svg></a>
             </div>
             <details class="server-commands">
               <summary>Useful commands</summary>
@@ -478,7 +479,7 @@
                   <h3>NGP Typing SVG</h3>
                   <p class="sub">Make animated text for profiles, GitHub and websites.</p>
                 </div>
-                <a class="text-button" href="https://ngp-typing-svg.nicholasgameproductions.workers.dev/" target="_blank" rel="noopener">Standalone editor <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+                <a class="text-button" href="https://ngp-typing-svg.nicholasgameproductions.workers.dev/" target="_blank" rel="noopener">Standalone editor <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#ngp-icon-external"/></svg></a>
               </div>
               <div class="svg-presets">
                 <span>Presets</span><button class="btn ghost" data-svg-preset="profile">Profile</button>
@@ -553,7 +554,7 @@ nicholasgp</textarea></label>
                       <button class="btn primary" id="copySVG">Copy image URL</button>
                       <button class="btn" id="copyMarkdown">Markdown</button>
                       <button class="btn" id="svgCopyHTML">HTML</button>
-                      <button class="btn" id="svgDownload">Download</button><a class="btn ghost" id="openSVG" target="_blank" rel="noopener">Open image <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a><button class="btn ghost" id="svgShareEditor">Share editable settings</button>
+                      <button class="btn" id="svgDownload">Download</button><a class="btn ghost" id="openSVG" target="_blank" rel="noopener">Open image <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#ngp-icon-external"/></svg></a><button class="btn ghost" id="svgShareEditor">Share editable settings</button>
                     </div>
                     <p class="fine">Previews run in your browser. Shared links include your text and settings.</p>
                   </div>
@@ -937,7 +938,7 @@ nicholasgp</textarea></label>
           <div class="updates" id="updateList">
             <p class="notice">Loading public repositories…</p>
           </div>
-          <a class="btn ghost repository-link" href="https://github.com/nicholasgameproductions-rgb?tab=repositories" target="_blank" rel="noopener">All repositories <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+          <a class="btn ghost repository-link" href="https://github.com/nicholasgameproductions-rgb?tab=repositories" target="_blank" rel="noopener">All repositories <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#ngp-icon-external"/></svg></a>
         </div>
       </section>
     </main>
@@ -946,7 +947,7 @@ nicholasgp</textarea></label>
     <footer class="wrap footer">
       <span>nicholas game productions / 2026</span>
       <nav aria-label="Footer navigation">
-        <a href="/">profile</a><a href="https://github.com/nicholasgameproductions-rgb" target="_blank" rel="noopener">github <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a><button class="text-button" id="sharePage" type="button">share page</button>
+        <a href="/">profile</a><a href="https://github.com/nicholasgameproductions-rgb" target="_blank" rel="noopener">github <svg class="external-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#ngp-icon-external"/></svg></a><button class="text-button" id="sharePage" type="button">share page</button>
         <button class="text-button" id="backTop">back to top ↑</button>
       </nav>
     </footer>
@@ -1083,7 +1084,7 @@ nicholasgp</textarea></label>
         <button class="quiet-enter" id="enterQuiet" type="button">enter without music</button>
       </div>
     </div>
-    <script src="/site.js?v=316" defer></script>
+    <script src="/site.js?v=317" defer></script>
     <script src="/music-catalog.js?v=261" defer></script>
     <script src="/music-player.js?v=322" defer></script>
     <script src="/extras.js?v=316" defer></script>

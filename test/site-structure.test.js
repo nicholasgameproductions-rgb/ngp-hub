@@ -24,3 +24,18 @@ test('Projects are discoverable even without JavaScript', async () => {
   assert.equal([...html.matchAll(/data-project-category="/g)].length, 8);
   assert.match(html, /href="\/client\/"[^>]*>Play here/);
 });
+
+test('Project filtering preserves DOM nodes and uses one keyboard handler for tools', async () => {
+  const code = await read('site.js');
+  const match = new Function(code.slice(code.indexOf('function projectMatches('), code.indexOf('function renderProjects()'))+';return projectMatches')();
+  const project = {name:'NGP Client R20',desc:'Minecraft browser client',tag:'Gaming'};
+  const saved = new Set([project.name]);
+  assert.equal(match(project,'All','minecraft',saved),true);
+  assert.equal(match(project,'Tools','',saved),false);
+  assert.equal(match(project,'Saved','ngp',saved),true);
+  assert.equal(match(project,'Saved','',new Set()),false);
+  assert.equal(match(project,'Gaming','not found',saved),false);
+  const render = code.slice(code.indexOf('function renderProjects()'),code.indexOf('for (const f of'));
+  assert.doesNotMatch(render,/replaceChildren/);
+  assert.doesNotMatch(code,/for \(const b of document.querySelectorAll\('\[data-tool\]'\)\)\s*b.addEventListener\('keydown'/);
+});

@@ -5,6 +5,7 @@ const $ = (id) => document.getElementById(id),
   typing = 'https://ngp-typing-svg.nicholasgameproductions.workers.dev';
 // The project directory is real HTML. Search and favorites enhance it, not replace its source.
 const projects = Array.from(document.querySelectorAll('#projectList > [data-project-category]'), card => ({
+  card,
   name: card.querySelector('h3').textContent,
   tag: card.dataset.projectCategory,
   desc: card.querySelector('p').textContent,
@@ -104,41 +105,40 @@ function lineIcon(pathData, size = 14) {
   svg.append(path);
   return svg;
 }
+function projectMatches(project, category, query, saved) {
+  return (category === 'All' || (category === 'Saved' && saved.has(project.name)) || category === project.tag)
+    && [project.name, project.desc, project.tag].join(' ').toLowerCase().includes(query);
+}
 function renderProjects() {
   const q = $('search').value.trim().toLowerCase();
-  const found = projects.filter(
-    (p) =>
-      (filter === 'All' || (filter === 'Saved' && favorites.has(p.name)) || filter === p.tag) &&
-      [p.name, p.desc, p.tag].join(' ').toLowerCase().includes(q)
-  );
-  $('projectList').replaceChildren();
-  $('projectCount').textContent = found.length + ' / ' + projects.length + ' projects';
-  $('noProjects').hidden = found.length > 0;
-  for (const p of found) {
-    const card = el('article', 'project'),
-      top = el('div', 'projecttop'),
-      star = el('button', 'star');
-    star.type = 'button';
-    star.append(
-      lineIcon('m12 3 2.8 5.7 6.3.9-4.5 4.4 1.1 6.2-5.7-3-5.7 3 1.1-6.2L3 9.6l6.2-.9L12 3Z', 17)
-    );
-    star.setAttribute('aria-pressed', String(favorites.has(p.name)));
-    star.setAttribute('aria-label', (favorites.has(p.name) ? 'Remove saved ' : 'Save ') + p.name);
-    star.onclick = () => {
-      favorites.has(p.name) ? favorites.delete(p.name) : favorites.add(p.name);
-      store('ngp-favorites', [...favorites]);
-      renderProjects();
-    };
-    top.append(star);
-    const a = el('div', 'actions');
-    for (const [name, url] of p.links) {
-      const item = link(name, url);
-      if (url.startsWith('https://')) item.append(lineIcon('M7 17 17 7M7 7h10v10'));
-      a.append(item);
-    }
-    card.append(top, el('span', 'label', p.tag), el('h3', '', p.name), el('p', '', p.desc), a);
-    $('projectList').append(card);
+  let count = 0;
+  for (const p of projects) {
+    p.card.hidden = !projectMatches(p, filter, q, favorites);
+    const saved = favorites.has(p.name);
+    p.star.setAttribute('aria-pressed', String(saved));
+    p.star.setAttribute('aria-label', (saved ? 'Remove saved ' : 'Save ') + p.name);
+    if (!p.card.hidden) count++;
   }
+  $('projectCount').textContent = count + ' / ' + projects.length + ' projects';
+  $('noProjects').hidden = count > 0;
+}
+for (const p of projects) {
+  const top = el('div', 'projecttop');
+  const star = el('button', 'star');
+  star.type = 'button';
+  star.append(lineIcon('m12 3 2.8 5.7 6.3.9-4.5 4.4 1.1 6.2-5.7-3-5.7 3 1.1-6.2L3 9.6l6.2-.9L12 3Z', 17));
+  p.star = star;
+  star.onclick = () => {
+    favorites.has(p.name) ? favorites.delete(p.name) : favorites.add(p.name);
+    store('ngp-favorites', [...favorites]);
+    renderProjects();
+    if (p.card.hidden) $('search').focus();
+  };
+  top.append(star);
+  p.card.prepend(top);
+  for (const anchor of p.card.querySelectorAll('.actions a'))
+    if (anchor.getAttribute('href').startsWith('https://'))
+      anchor.append(lineIcon('M7 17 17 7M7 7h10v10'));
 }
 for (const f of ['All', 'Gaming', 'Tools', 'Web', 'Saved']) {
   const b = el('button', 'tab', f);
@@ -769,22 +769,6 @@ document.addEventListener('keydown', (e) => {
     command.open ? command.close() : openCommand();
   }
 });
-for (const b of document.querySelectorAll('[data-tool]'))
-  b.addEventListener('keydown', (e) => {
-    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
-    e.preventDefault();
-    const buttons = Array.from(document.querySelectorAll('[data-tool]'));
-    const i = buttons.indexOf(b),
-      n =
-        e.key === 'Home'
-          ? 0
-          : e.key === 'End'
-            ? buttons.length - 1
-            : (i + (['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 1) + buttons.length) %
-              buttons.length;
-    buttons[n].click();
-    buttons[n].focus();
-  });
 
 document.querySelector('.personal-projects')?.append(
   ...projects

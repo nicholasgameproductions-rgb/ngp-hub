@@ -33,3 +33,5 @@ Profiles: add an optional NGP Typing SVG or GIF link beneath the regular bio. Pa
 ## Site structure checks
 
 Run `npm run check:site` to check generated pages, headings, canonical links, the project directory and tool tab IDs. Projects are edited in the HTML directory in `public/index.html`; the search and favorites use that markup as their source. Run `npm run sync` after changing the shared HTML.
+
+The hub uses native HTML, CSS and JavaScript on Cloudflare Workers, without a frontend framework. Project filtering updates the existing directory in place, and the generated routes share the same source template. Run `npm run check:site` to check routing and markup consistency.
