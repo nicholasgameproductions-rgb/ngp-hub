@@ -47,7 +47,7 @@ npm run sync
 npm test
 ```
 
-Edit `public/index.html`, then run `npm run sync` to regenerate the secondary Hub pages, robots.txt and sitemap.xml. The canonical site is https://nicholasgp.lol; `/play/`, `/profiles/` and `/admin/` have separate templates. The test command checks that these pages match and runs the Node test suite.
+Edit `templates/hub.html`, then run `npm run sync` to regenerate the secondary Hub pages, robots.txt and sitemap.xml. The canonical site is https://nicholasgp.lol; `/play/`, `/profiles/` and `/admin/` have separate templates. The test command checks that these pages match and runs the Node test suite.
 
 The site runs on Cloudflare Workers with SQLite-backed Durable Objects. Deploy through the configured GitHub integration, or use Wrangler against the intended Worker. The checked-in `wrangler.toml` targets the existing production `ngp-lol` Worker. To make the target explicit:
 
@@ -55,7 +55,7 @@ The site runs on Cloudflare Workers with SQLite-backed Durable Objects. Deploy t
 npx wrangler deploy --name ngp-lol
 ```
 
-Verify the target and its bindings before deploying. Do not delete the original Worker or its Durable Object namespaces to change a hostname. Separately created Workers may have different data and secrets.
+After deploying, run `npm run verify:live` to check production HTML and stylesheet versions against the checkout. Verify the target and its bindings before deploying. Do not delete the original Worker or its Durable Object namespaces to change a hostname. Separately created Workers may have different data and secrets.
 
 | Path | Purpose |
 | --- | --- |

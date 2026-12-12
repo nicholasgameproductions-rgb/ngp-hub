@@ -38,4 +38,6 @@ The hub uses native HTML, CSS and JavaScript on Cloudflare Workers, without a fr
 
 ### Styling
 
-`public/site.css` defines the shared palette, type scale, font weights, spacing, corner radii and focus offset. The hub, community and atmosphere styles use those tokens; theme selectors keep their existing color overrides. Weather has its own animation stylesheet. Change tokens at the root instead of adjusting the same value across unrelated components.
+`public/design-system.css` defines the shared palette, type scale, font weights, spacing, corner radii and focus offset. The hub, community and atmosphere styles use those tokens; theme selectors keep their existing color overrides. `site.css` defines components, and weather has its own animation stylesheet. Change tokens at the root instead of adjusting the same value across unrelated components.
+
+After deploying, run `npm run verify:live` to compare the production pages and shared styles with the checkout. A successful GitHub push alone does not verify the Cloudflare deployment.

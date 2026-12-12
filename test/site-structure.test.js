@@ -60,7 +60,7 @@ test('Each static page contains its own route; shared panels load before site.js
 });
 
 test('Hub design tokens resolve across shared stylesheets', async () => {
-  const base = await read('site.css');
+  const base = await read('design-system.css');
   const definitions = new Set([...base.matchAll(/(--ngp-[\w-]+)\s*:/g)].map(m=>m[1]));
   assert.ok(definitions.size >= 30);
   for (const file of ['site.css','hub-finish.css','community.css','atmosphere.css']) {
@@ -68,5 +68,14 @@ test('Hub design tokens resolve across shared stylesheets', async () => {
     for (const match of css.matchAll(/var\((--ngp-[\w-]+)/g)) {
       assert.ok(definitions.has(match[1]), file + ': undefined ' + match[1]);
     }
+  }
+});
+
+test('Design system loads before hub components on all static routes', async () => {
+  for (const page of ['home','projects','server','music','tools','workspace','updates']) {
+    const html = await read(page === 'home' ? 'index.html' : page + '/index.html');
+    const design = html.indexOf('href="/design-system.css?');
+    const components = html.indexOf('href="/site.css?');
+    assert.ok(design >= 0 && design < components, page);
   }
 });

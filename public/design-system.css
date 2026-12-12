@@ -1,0 +1,102 @@
+:root {
+  /* Typography */
+  --ngp-type-micro: 10px;
+  --ngp-type-caption: 11px;
+  --ngp-type-small: 12px;
+  --ngp-type-detail: 13px;
+  --ngp-type-body: 14px;
+  --ngp-type-label: 15px;
+  --ngp-type-subheading: 16px;
+  --ngp-type-heading: 26px;
+  --ngp-type-page-title: 27px;
+
+  /* Font weights */
+  --ngp-weight-medium: 500;
+  --ngp-weight-control: 550;
+  --ngp-weight-semibold: 600;
+  --ngp-weight-title: 620;
+  --ngp-weight-heading: 650;
+  --ngp-weight-bold: 700;
+
+  /* Corners */
+  --ngp-radius-tiny: 2px;
+  --ngp-radius-xs: 3px;
+  --ngp-radius-sm: 4px;
+  --ngp-radius-control: 6px;
+  --ngp-radius-panel: 7px;
+  --ngp-radius-md: 8px;
+  --ngp-radius-dialog: 10px;
+  --ngp-radius-lg: 12px;
+  --ngp-radius-profile: 20px;
+  --ngp-radius-round: 50%;
+
+  /* Layout spacing */
+  --ngp-space-3: 3px;
+  --ngp-space-4: 4px;
+  --ngp-space-5: 5px;
+  --ngp-space-6: 6px;
+  --ngp-space-7: 7px;
+  --ngp-space-8: 8px;
+  --ngp-space-9: 9px;
+  --ngp-space-10: 10px;
+  --ngp-space-12: 12px;
+  --ngp-space-14: 14px;
+  --ngp-space-15: 15px;
+  --ngp-space-16: 16px;
+  --ngp-space-18: 18px;
+  --ngp-space-20: 20px;
+  --ngp-space-24: 24px;
+
+  /* Keyboard focus */
+  --ngp-focus-offset: 3px;
+
+  /* Theme colors; the palette selectors below override these. */
+  color-scheme: dark;
+  --bg: #111112;
+  --panel: #171719;
+  --soft: #202023;
+  --line: #303033;
+  --text: #eeeeef;
+  --muted: #a2a1a6;
+  --accent: #d4c4ce;
+  --good: #89c29e;
+  --danger: #e39b9b;
+  --ink: #171719;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+html[data-theme='dark'][data-palette='rose'] {
+  --bg: #190d14;
+  --panel: #21171e;
+  --soft: #2a2027;
+  --line: #3b2d36;
+  --text: #f1e9ee;
+  --muted: #b4a3ad;
+  --accent: #d6b5c8;
+}
+html[data-theme='dark'][data-palette='midnight'] {
+  --bg: #10151d;
+  --panel: #171e28;
+  --soft: #202a38;
+  --line: #324052;
+  --text: #edf0f4;
+  --muted: #a8b4c3;
+  --accent: #b8cce5;
+}
+html[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f7f6f5;
+  --panel: #fff;
+  --soft: #eeedec;
+  --line: #d9d7d6;
+  --text: #272629;
+  --muted: #656267;
+  --accent: #79546a;
+  --good: #276c42;
+  --danger: #9d4242;
+  --ink: #fff;
+}
