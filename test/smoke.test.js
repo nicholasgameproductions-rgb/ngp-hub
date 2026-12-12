@@ -455,3 +455,12 @@ test('Server command buttons copy literal commands', async () => {
   }
   assert.ok(code.includes('copy(button.dataset.commandCopy)'));
 });
+
+test('Homepage uses one More control and starts with the extra links hidden', () => {
+  assert.match(
+    html,
+    /<button[^>]*id="profileMore"[^>]*aria-expanded="false"[^>]*aria-controls="profileDrawer"/
+  );
+  assert.match(html, /<div class="profile-drawer" id="profileDrawer" hidden>/);
+  assert.doesNotMatch(html, /<summary>more<\/summary>/i);
+});

@@ -382,14 +382,11 @@ body[data-page='home'] .profile-card .profile-foot {
   border-top: 1px solid var(--ui-edge);
   font-size: 11px;
 }
-body[data-page='home'] .profile-drawer[open] {
+body[data-page='home'] .profile-drawer:not([hidden]) {
   padding: 12px 14px;
   border: 1px solid var(--ui-edge);
   background: var(--panel);
   border-radius: 8px;
-}
-body[data-page='home'] .profile-drawer > summary {
-  font-size: 11px;
 }
 .profile-corner .profile-icon {
   width: 38px;

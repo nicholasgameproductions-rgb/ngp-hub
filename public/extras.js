@@ -141,14 +141,13 @@
   $('profileShareTrack').onclick = () => $('shareTrack').click();
   $('profileRepeat').onclick = () => $('repeatMusic').click();
   const drawer = $('profileDrawer');
-  $('profileMore').onclick = () => {
-    drawer.open = !drawer.open;
-    if (drawer.open) drawer.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+  const more = $('profileMore');
+  more.onclick = () => {
+    drawer.hidden = !drawer.hidden;
+    more.setAttribute('aria-expanded', String(!drawer.hidden));
+    more.textContent = drawer.hidden ? 'more' : 'less';
+    if (!drawer.hidden) drawer.scrollIntoView({ block: 'nearest', behavior: 'auto' });
   };
-  drawer.addEventListener('toggle', () => {
-    $('profileMore').setAttribute('aria-expanded', String(drawer.open));
-    $('profileMore').textContent = drawer.open ? 'less' : 'more';
-  });
   $('profileExpand').onclick = async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();

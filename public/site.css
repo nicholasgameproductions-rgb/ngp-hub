@@ -2609,13 +2609,7 @@ html[data-motion='off'] .profile-snow {
   color: var(--muted);
   font-size: 12px;
 }
-.profile-drawer > summary {
-  text-align: center;
-  cursor: pointer;
-  list-style-position: inside;
-  padding: 6px;
-}
-.profile-drawer[open] {
+.profile-drawer:not([hidden]) {
   background: var(--panel);
   border-radius: 14px;
   padding: 10px 25px 16px;
@@ -3627,9 +3621,6 @@ body:not([data-page='home']) .nav > .btn {
 .profile-foot {
   margin-top: 10px;
 }
-.profile-drawer > summary {
-  padding: 5px;
-}
 .profile-drawer {
   margin-top: 6px;
 }
@@ -4518,7 +4509,7 @@ body[data-page='home'] .discord-presence-body small {
 body[data-page='home'] .profile-drawer {
   margin: 8px 0 0;
 }
-body[data-page='home'] .profile-drawer[open] {
+body[data-page='home'] .profile-drawer:not([hidden]) {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 14px 20px;
