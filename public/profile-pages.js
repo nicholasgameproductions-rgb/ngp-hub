@@ -3,6 +3,94 @@
   const $ = (id) => document.getElementById(id),
     root = document.documentElement,
     audio = $('profileAudio');
+
+  // Muffle the music when the tab loses focus. Don't jumpscare the whole room.
+  function createFocusAudio(audio, doc, win) {
+    const AudioContext = win.AudioContext || win.webkitAudioContext;
+    if (!AudioContext) return { unlock() {}, sync() {} };
+
+    audio.crossOrigin = 'anonymous';
+    let context,
+      dry,
+      wet,
+      attached = false,
+      lastAway;
+    let focused = doc.hasFocus();
+    function away() {
+      return doc.hidden || !focused;
+    }
+
+    function fade(param, value) {
+      const now = context.currentTime;
+      if (typeof param.cancelAndHoldAtTime === 'function') {
+        param.cancelAndHoldAtTime(now);
+      } else {
+        param.cancelScheduledValues(now);
+      }
+      param.setTargetAtTime(value, now, 0.18);
+    }
+
+    function sync() {
+      if (!attached) return;
+      const next = away();
+      if (next === lastAway) return;
+      lastAway = next;
+      fade(dry.gain, next ? 0 : 1);
+      fade(wet.gain, next ? 0.72 : 0);
+    }
+
+    function connect() {
+      if (attached || context.state !== 'running') return;
+      dry = context.createGain();
+      wet = context.createGain();
+      const filter = context.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 780;
+      filter.Q.value = 0.707;
+      lastAway = away();
+      dry.gain.value = lastAway ? 0 : 1;
+      wet.gain.value = lastAway ? 0.72 : 0;
+      const source = context.createMediaElementSource(audio);
+      source.connect(dry);
+      source.connect(filter);
+      filter.connect(wet);
+      dry.connect(context.destination);
+      wet.connect(context.destination);
+      attached = true;
+    }
+
+    function unlock() {
+      try {
+        if (!context) context = new AudioContext();
+        if (context.state === 'running') connect();
+        else
+          context
+            .resume()
+            .then(connect)
+            .catch(() => {});
+      } catch {}
+    }
+
+    doc.addEventListener('visibilitychange', () => {
+      focused = doc.hasFocus();
+      sync();
+    });
+    win.addEventListener('blur', () => {
+      focused = false;
+      sync();
+    });
+    win.addEventListener('focus', () => {
+      focused = true;
+      sync();
+      if (context && context.state !== 'running') unlock();
+    });
+    doc.addEventListener('pointerdown', unlock, true);
+    doc.addEventListener('keydown', unlock, true);
+    audio.addEventListener('playing', unlock);
+    return { unlock, sync };
+  }
+  const focusAudio = createFocusAudio(audio, document, window);
+
   const catalog = new Map((window.NGP_HUB_TRACKS || []).map((t) => [t.id, t]));
   if (!catalog.has('track-145'))
     catalog.set('track-145', {
