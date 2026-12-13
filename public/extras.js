@@ -55,7 +55,6 @@
   function updateTyping() {
     const enabled =
       $('profileAnimate').checked &&
-      !$('reduceFx').checked &&
       !reduced.matches &&
       document.body.dataset.page === 'home';
     if (enabled) {
@@ -161,12 +160,11 @@
   window.addEventListener('ngp:route', updateTyping);
   reduced.addEventListener?.('change', updateTyping);
 
-  $('reduceFx').checked = read('ngp-reduce-effects', false) === true;
   $('startMusic').checked = read('ngp-autoplay', true) !== false;
   $('showClock').checked = read('ngp-show-clock', true) !== false;
   function motion() {
-    html.dataset.motion = $('reduceFx').checked ? 'off' : 'on';
-    store('ngp-reduce-effects', $('reduceFx').checked);
+    delete html.dataset.motion;
+    try { localStorage.removeItem('ngp-reduce-effects'); } catch {}
     updateTyping();
   }
   function clock() {
@@ -179,7 +177,6 @@
   profilePrefs();
   clock();
   setInterval(clock, 15000);
-  $('reduceFx').onchange = motion;
   $('showClock').onchange = () => {
     store('ngp-show-clock', $('showClock').checked);
     clock();
@@ -197,7 +194,6 @@
     $('profileShowPlace').checked = true;
     $('profileAnimate').checked = true;
     profilePrefs();
-    $('reduceFx').checked = false;
     $('showClock').checked = true;
     $('startMusic').checked = true;
     motion();
