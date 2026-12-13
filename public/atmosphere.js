@@ -46,7 +46,6 @@
     if (
       !idle.checked ||
       reduced.matches ||
-      $('reduceFx').checked ||
       document.hidden ||
       document.body.dataset.page !== 'home' ||
       audio.paused
@@ -76,7 +75,6 @@
   document.addEventListener('visibilitychange', wake);
   for (const event of ['play', 'pause', 'ended']) audio.addEventListener(event, wake);
   reduced.addEventListener?.('change', wake);
-  $('reduceFx').addEventListener('change', wake);
 
   // Use an ephemeral ID for the listening session.
   const id = globalThis.crypto?.randomUUID?.();
