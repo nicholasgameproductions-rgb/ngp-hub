@@ -1,35 +1,54 @@
 const targets = [
-  ['connect', 'https://chat.nicholasgp.lol/healthz'],
-  ['games', 'https://math.nicholasgp.lol/favicon.svg'],
-  ['client', 'https://nicholasgameproductions-rgb.github.io/ngpclientfr/favicon.png'],
-  ['typing', 'https://ngp-typing-svg.nicholasgameproductions.workers.dev/health']
+  ['connect', 'https://chat.nicholasgp.lol/healthz', 'https://chat.nicholasgp.lol/'],
+  ['games', 'https://math.nicholasgp.lol/'],
+  ['client', 'https://nicholasgameproductions-rgb.github.io/ngpclientfr/'],
+  ['typing', 'https://ngp-typing-svg.nicholasgameproductions.workers.dev/health', 'https://ngp-typing-svg.nicholasgameproductions.workers.dev/']
 ];
 
+async function probe(url, fetcher, clock, options = {}) {
+  const start = clock();
+  try {
+    // redirect:error is not supported by our older Workers compatibility date.
+    // These are fixed public URLs; never forward the admin request or its credentials.
+    const response = await fetcher(url, {
+      method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(4500)
+    });
+    const type = response.headers.get('content-type') || '';
+    // A failure to discard the body doesn't turn a successful HTTP response into an outage.
+    try { await response.body?.cancel(); } catch {}
+    const ms = Math.max(0, clock() - start), http = response.status;
+    if (response.ok && (!options.type || type.includes(options.type)))
+      return {state:'reachable', ms, http};
+    if ([401, 403, 429].includes(http))
+      return {state:'unknown', ms, http, reason:'Check blocked or rate limited'};
+    return {state:'unavailable', ms, http, reason:response.ok ? 'Unexpected response format' : 'HTTP ' + http};
+  } catch (error) {
+    return {state:'unknown', reason:error?.name === 'TimeoutError' || error?.name === 'AbortError' ? 'Check timed out' : 'Network check failed'};
+  }
+}
+
 export async function probeServices(fetcher = fetch, clock = Date.now) {
-  const results = await Promise.all(targets.map(async ([id, url]) => {
-    const start = clock();
-    try {
-      const response = await fetcher(url, {signal: AbortSignal.timeout(5000), redirect: 'error'});
-      await response.body?.cancel();
-      return {id, state: response.ok ? 'reachable' : 'unavailable', ms: Math.max(0, clock() - start)};
-    } catch {
-      return {id, state: 'unknown'};
+  const results = await Promise.all(targets.map(async ([id, url, fallback]) => {
+    let result = await probe(url, fetcher, clock);
+    // An older deployment might not expose its health route yet. Check the real page.
+    // Never mask a known 5xx from a health endpoint with a working static homepage.
+    if (fallback && [404, 405].includes(result.http)) {
+      result = await probe(fallback, fetcher, clock);
+      if (result.state === 'reachable') result.reason = 'Homepage reachable; health endpoint missing';
     }
+    return {id, ...result};
   }));
   return {checkedAt: new Date(clock()).toISOString(), services: [{id:'hub', state:'reachable'}, ...results]};
 }
 
-let cached, pending;
+let cached;
 export async function serviceStatus() {
-  // Don't hammer four other sites every time someone mashes refresh.
+  // Cache plain results, not in-flight fetch promises belonging to another Worker request.
   if (cached && Date.now() - cached.time < 60000) return cached.data;
-  if (!pending) pending = probeServices().then(data => {
-    cached = {time: Date.now(), data};
-    return data;
-  }).finally(() => {pending = null});
-  return pending;
+  const data = await probeServices();
+  cached = {time: Date.now(), data};
+  return data;
 }
-
 
 // Public diagnostics only. Fixed destinations, no forwarded cookies or credentials.
 const detailTargets={
@@ -50,7 +69,7 @@ export function catalogMetrics(rows){
 export async function probeDetail(service,fetcher=fetch,clock=Date.now){
  if(!Object.hasOwn(detailTargets,service))return null;
  const checks=await Promise.all(detailTargets[service].map(async([label,url])=>{
-  const start=clock();try{const response=await fetcher(url,{method:'HEAD',redirect:'follow',signal:AbortSignal.timeout(6000)});await response.body?.cancel();const type=response.headers.get('content-type')||'';const matches=service!=='typing'||type.includes(label.startsWith('SVG')?'image/svg+xml':'image/gif');return {label,state:response.ok&&matches?'reachable':'unavailable',ms:Math.max(0,clock()-start)}}catch{return {label,state:'unknown'}}
+  return {label,...await probe(url,fetcher,clock,{type:service==='typing'?(label.startsWith('SVG')?'image/svg+xml':'image/gif'):undefined})}
  }));
  let metrics=[];
  if(service==='games'){
@@ -59,10 +78,9 @@ export async function probeDetail(service,fetcher=fetch,clock=Date.now){
  else metrics=[{label:'Image formats checked',value:checks.length},{label:'Reachable',value:checks.filter(c=>c.state==='reachable').length}];
  return {checkedAt:new Date(clock()).toISOString(),checks,metrics};
 }
-const detailCache=new Map(),detailPending=new Map();
+const detailCache=new Map();
 export async function serviceDetail(service){
  if(!Object.hasOwn(detailTargets,service))return null;
  const cached=detailCache.get(service);if(cached&&Date.now()-cached.at<60000)return cached.value;
- if(!detailPending.has(service))detailPending.set(service,probeDetail(service).then(value=>{detailCache.set(service,{at:Date.now(),value});return value}).finally(()=>detailPending.delete(service)));
- return detailPending.get(service);
+ const value=await probeDetail(service);detailCache.set(service,{at:Date.now(),value});return value;
 }
