@@ -170,7 +170,7 @@
     for(const [id,name,url,repo] of services){
       const row=el('article','');row.className='admin-account';row.id='service-'+id;
       const heading=el('strong',name),status=states.find(s=>s.id===id);
-      const health=el('span',status?.state==='reachable'?'Reachable'+(Number.isFinite(status.ms)?' · '+status.ms+' ms':''):status?.state==='unavailable'?'Unavailable':'Unknown');health.className='service-state';health.dataset.state=status?.state||'unknown';
+      const health=el('span',status?.state==='reachable'?'Reachable'+(Number.isFinite(status.ms)?' · '+status.ms+' ms':''):status?.state==='unavailable'?'Unavailable':'Unknown');health.className='service-state';health.dataset.state=status?.state||'unknown';if(status?.reason)health.title=status.reason;
       const line=el('div','');line.className='service-line';line.append(heading,health);row.append(line);
       const links=el('nav','');links.className='admin-toolbar';
       for(const [label,href] of [[id==='connect'?'Connect admin':'Open site',url],['Source','https://github.com/nicholasgameproductions-rgb/'+repo],['Builds','https://github.com/nicholasgameproductions-rgb/'+repo+'/actions']]){
@@ -178,7 +178,7 @@
       }
       row.append(links);rows.append(row);
     }
-    $('serviceNote').textContent=states.length?'Service checks loaded.':'Service checks unavailable.';
+    $('serviceNote').textContent=states.length?'Service checks loaded. Unknown means the check failed, not that the site is down.':'Status API could not be reached; site availability has not been determined.';
     // The service query selects a real section on sign-in, rather than scrolling a long page.
   }
   function metric(label,value){const card=el('div','');card.className='admin-metric';card.append(el('span',label),el('strong',String(value)));return card}
@@ -229,7 +229,7 @@
       const result=await response.json();
       if(seq!==detailSeq||epoch!==authEpoch||view!==service)return;
       for(const x of result.metrics||[])$('detailMetrics').append(metric(x.label,x.value));
-      for(const check of result.checks||[]){const row=el('div','');row.className='service-line';const status=el('span',check.state+(Number.isFinite(check.ms)?' · '+check.ms+' ms':''));status.className='service-state';status.dataset.state=check.state;row.append(el('strong',check.label),status);$('detailChecks').append(row)}
+      for(const check of result.checks||[]){const row=el('div','');row.className='service-line';const status=el('span',check.state+(Number.isFinite(check.ms)?' · '+check.ms+' ms':''));status.className='service-state';status.dataset.state=check.state;if(check.reason)status.title=check.reason;row.append(el('strong',check.label),status);$('detailChecks').append(row)}
       $('detailStatus').textContent='Checked '+new Date(result.checkedAt).toLocaleString()+' · public endpoint checks';
     }catch(e){if(seq===detailSeq&&epoch===authEpoch&&view===service)$('detailStatus').textContent=e.message}
   }
