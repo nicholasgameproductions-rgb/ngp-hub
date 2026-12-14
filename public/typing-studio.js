@@ -265,7 +265,7 @@
         ? 'GIF animation must be 120 seconds or less.'
         : '';
   }
-  const api = 'https://ngp-typing-svg.nicholasgameproductions.workers.dev';
+  const api = 'https://nicholasgp.lol/typingsvg';
   const $ = (id) => document.getElementById(id);
   function get() {
     return clean(

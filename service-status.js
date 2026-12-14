@@ -1,8 +1,13 @@
+import { handle as handleTyping } from './typing-svg/worker.js';
+const serviceFetch = (url, options) => {
+  if (url.startsWith('https://nicholasgp.lol/typingsvg/')) return handleTyping(new Request(url, options));
+  return fetch(url, options);
+};
 const targets = [
   ['connect', 'https://chat.nicholasgp.lol/healthz', 'https://chat.nicholasgp.lol/'],
   ['games', 'https://math.nicholasgp.lol/'],
   ['client', 'https://nicholasgameproductions-rgb.github.io/ngpclientfr/'],
-  ['typing', 'https://ngp-typing-svg.nicholasgameproductions.workers.dev/health', 'https://ngp-typing-svg.nicholasgameproductions.workers.dev/']
+  ['typing', 'https://nicholasgp.lol/typingsvg/health', 'https://nicholasgp.lol/typingsvg/']
 ];
 
 async function probe(url, fetcher, clock, options = {}) {
@@ -27,7 +32,7 @@ async function probe(url, fetcher, clock, options = {}) {
   }
 }
 
-export async function probeServices(fetcher = fetch, clock = Date.now) {
+export async function probeServices(fetcher = serviceFetch, clock = Date.now) {
   const results = await Promise.all(targets.map(async ([id, url, fallback]) => {
     let result = await probe(url, fetcher, clock);
     // An older deployment might not expose its health route yet. Check the real page.
@@ -54,7 +59,7 @@ export async function serviceStatus() {
 const detailTargets={
  games:[['Game library','https://math.nicholasgp.lol/']],
  client:[['WASM launcher','https://nicholasgameproductions-rgb.github.io/ngpclientfr/files/1_1UT12/WASM/'],['JS launcher','https://nicholasgameproductions-rgb.github.io/ngpclientfr/files/1_1UT13/JS/']],
- typing:[['SVG endpoint','https://ngp-typing-svg.nicholasgameproductions.workers.dev/api?lines=NGP'],['GIF endpoint','https://ngp-typing-svg.nicholasgameproductions.workers.dev/typing.gif?lines=NGP']]
+ typing:[['SVG endpoint','https://nicholasgp.lol/typingsvg/api?lines=NGP'],['GIF endpoint','https://nicholasgp.lol/typingsvg/typing.gif?lines=NGP']]
 };
 async function boundedJSON(response,max){
  if(!response.ok||!response.body)throw Error('Unavailable');
@@ -66,7 +71,7 @@ export function catalogMetrics(rows){
  const count=pred=>rows.filter(x=>x&&pred(x)).length;
  return [{label:'Catalog entries',value:rows.length},{label:'Local entries',value:count(x=>x.local===true)},{label:'External launch',value:count(x=>x.launch==='external')},{label:'Marked unavailable',value:count(x=>x.launch==='unavailable')},{label:'Launch unknown',value:count(x=>!x.launch||x.launch==='unknown')}];
 }
-export async function probeDetail(service,fetcher=fetch,clock=Date.now){
+export async function probeDetail(service,fetcher=serviceFetch,clock=Date.now){
  if(!Object.hasOwn(detailTargets,service))return null;
  const checks=await Promise.all(detailTargets[service].map(async([label,url])=>{
   return {label,...await probe(url,fetcher,clock,{type:service==='typing'?(label.startsWith('SVG')?'image/svg+xml':'image/gif'):undefined})}

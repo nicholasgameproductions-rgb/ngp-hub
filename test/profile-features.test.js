@@ -98,3 +98,11 @@ test('Public profiles accept only NGP typing images and preserve the text fallba
     url+' &bad=1'
   ]) assert.equal(validExtras({...extras,typingImage:bad}),null);
 });
+
+test('Profiles accept canonical typing SVG and GIF links without opening arbitrary same-origin paths', () => {
+ const url='https://nicholasgp.lol/typingsvg/api?lines=hello';
+ assert.equal(typingImage(url).url,url);
+ assert.equal(typingImage(url.replace('/api?', '/typing.gif?')).url,url.replace('/api?', '/typing.gif?'));
+ assert.equal(typingImage('https://nicholasgp.lol/api?lines=hello'),null);
+ assert.equal(typingImage('https://nicholasgp.lol.evil.example/typingsvg/api?lines=hello'),null);
+});

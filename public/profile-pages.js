@@ -504,7 +504,7 @@
     if (!url) return { url: '', text: '' };
     const markdown = /^!\[[^\]\r\n]*\]\((https:\/\/[^\r\n]+)\)$/.exec(url);
     if (markdown) url = markdown[1];
-    const match = /^https:\/\/ngp-typing-svg\.nicholasgameproductions\.workers\.dev\/(?:api\/?|svg\/?|typing\.svg|gif\/?|typing\.gif|api\.gif)?\?([^\s<>"'#]+)$/.exec(url);
+    const match = /^https:\/\/(?:ngp-typing-svg\.nicholasgameproductions\.workers\.dev\/|nicholasgp\.lol\/typingsvg\/)(?:api\/?|svg\/?|typing\.svg|gif\/?|typing\.gif|api\.gif)?\?([^\s<>"'#]+)$/.exec(url);
     if (!match || url.length > 4096) return null;
     try {
       const params = new Map();

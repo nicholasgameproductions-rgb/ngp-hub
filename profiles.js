@@ -10,6 +10,7 @@ const reserved = new Set([
   'server',
   'music',
   'tools',
+  'typingsvg',
   'workspace',
   'updates',
   'profiles',

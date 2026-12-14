@@ -1,3 +1,4 @@
+import { handle as handleTyping } from './typing-svg/worker.js';
 import { serviceStatus, serviceDetail } from './service-status.js';
 import { profiles, validUsername } from './profiles.js';
 export { Profiles } from './profiles.js';
@@ -312,6 +313,7 @@ export default {
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/typingsvg' || url.pathname.startsWith('/typingsvg/')) return handleTyping(request);
     if (['GET', 'HEAD'].includes(request.method)) {
       const target = clientLink(url);
       if (target) return Response.redirect(target, 302);
