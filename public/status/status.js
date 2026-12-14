@@ -12,6 +12,7 @@ async function refresh() {
       const service = data.services.find(s => s.id === row.dataset.service);
       const state = service?.state || 'unknown';
       row.dataset.state = state;
+      row.querySelector('span').title = service?.reason || '';
       row.querySelector('span').textContent = (state === 'reachable' ? 'Reachable' : state === 'unavailable' ? 'Unavailable' : 'Unknown') + (Number.isFinite(service?.ms) ? ' · '+service.ms+' ms' : '');
     }
     note.textContent = 'Checked '+new Date(data.checkedAt).toLocaleString();
@@ -19,6 +20,7 @@ async function refresh() {
     note.textContent = 'Status check unavailable. Try again.';
     for (const row of document.querySelectorAll('[data-service]')) {
       row.dataset.state = 'unknown';
+      row.querySelector('span').title = 'Status API could not be reached';
       row.querySelector('span').textContent = 'Unknown';
     }
   } finally {button.disabled = false}
