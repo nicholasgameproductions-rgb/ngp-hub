@@ -253,7 +253,7 @@ function directStatus() {
       else resolve(data);
     }
     try {
-      ws = new WebSocket('wss://nicholasgp.englishisfun.site/');
+      ws = new WebSocket('wss://play.nicholasgp.lol/');
       ws.onopen = () => {
         sent = performance.now();
         try {
