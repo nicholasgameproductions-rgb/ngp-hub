@@ -151,7 +151,7 @@
     ['connect','NGP Connect','https://chat.nicholasgp.lol/admin/','ngp-connect'],
     ['games','NGP Math','https://math.nicholasgp.lol/','ngpmath'],
     ['client','NGP Client','https://nicholasgp.lol/client/','ngpclientfr'],
-    ['typing','Typing SVG','https://ngp-typing-svg.nicholasgameproductions.workers.dev/','ngp-typing-svg']
+    ['typing','Typing SVG','https://nicholasgp.lol/typingsvg/','ngp-typing-svg']
   ];
   let serviceSeq=0;
   async function serviceOverview(){
@@ -214,7 +214,7 @@
   const maintenance={
     games:[['Open game library','https://math.nicholasgp.lol/'],['Public catalog','https://math.nicholasgp.lol/catalog.json']],
     client:[['Launch WASM','/client/wasm/'],['Launch JS','/client/js/'],['Client CDN','https://nicholasgameproductions-rgb.github.io/ngpclientfr/']],
-    typing:[['Open editor','https://ngp-typing-svg.nicholasgameproductions.workers.dev/'],['SVG sample','https://ngp-typing-svg.nicholasgameproductions.workers.dev/api?lines=NGP'],['GIF sample','https://ngp-typing-svg.nicholasgameproductions.workers.dev/typing.gif?lines=NGP']]
+    typing:[['Open editor','https://nicholasgp.lol/typingsvg/'],['SVG sample','https://nicholasgp.lol/typingsvg/api?lines=NGP'],['GIF sample','https://nicholasgp.lol/typingsvg/typing.gif?lines=NGP']]
   };
   async function detail(){
     if(!token||!data||!maintenance[view])return;

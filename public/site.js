@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id),
   owner = 'nicholasgameproductions-rgb',
   gh = 'https://github.com/' + owner + '/',
-  typing = 'https://ngp-typing-svg.nicholasgameproductions.workers.dev';
+  typing = 'https://nicholasgp.lol/typingsvg';
 // Keep the actual project links in HTML; filtering shouldn't nuke the damn directory.
 const projects = Array.from(document.querySelectorAll('#projectList > [data-project-category]'), card => ({
   card,
