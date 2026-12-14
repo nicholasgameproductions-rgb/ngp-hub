@@ -14,7 +14,7 @@ import { discordStatus } from './discord.js';
 export { Guestbook } from './guestbook.js';
 
 const BASE = 'https://topeaglerservers.com/api/status/';
-const identifiers = ['nicholasgp.englishisfun.site', 'nicholasgp', 'nicholasgp.eagler.host'];
+const identifiers = ['play.nicholasgp.lol'];
 const repos =
   'https://api.github.com/users/nicholasgameproductions-rgb/repos?sort=pushed&direction=desc&per_page=30';
 const allowed = new Set([
