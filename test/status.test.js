@@ -31,18 +31,18 @@ test('rejects stale or malformed reports', () => {
   );
   assert.throws(() => normalizeStatus({ server: { online: 'false' } }, 'current'));
 });
-test('tries current domain first and falls back to identifier', async () => {
+test('queries the public server address', async () => {
   const urls = [];
   const r = await queryStatus(async (url) => {
     urls.push(url);
-    if (urls.length === 1) return new Response('', { status: 404 });
     return Response.json({
       success: true,
       server: { online: true, players: { online: 4, max: 100 } }
     });
   });
-  assert.match(urls[0], /nicholasgp\.englishisfun\.site$/);
-  assert.equal(r.source, 'nicholasgp');
+  assert.match(urls[0], /play\.nicholasgp\.lol$/);
+  assert.equal(r.source, 'play.nicholasgp.lol');
+  assert.equal(urls.length, 1);
   assert.equal(r.server.players.online, 4);
 });
 test('all upstream failures remain unknown', async () => {
