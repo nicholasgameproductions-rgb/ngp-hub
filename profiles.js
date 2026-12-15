@@ -1,4 +1,5 @@
 import { setupConnectAuth } from './connect-auth.js';
+import { setupAiAuth } from './ai-auth.js';
 import { discordOrigin, validDiscordId, authorizationURL } from './discord-presence.js';
 import { setupFeatures, profileFeature, accountFeature, validExtras } from './profile-features.js';
 const slugPattern = /^[a-z0-9][a-z0-9_-]{2,23}$/;
@@ -423,6 +424,7 @@ export class Profiles {
     );
     this.sql.exec('CREATE INDEX IF NOT EXISTS sessions_slug ON sessions(slug)');
     setupConnectAuth(this.sql);
+    setupAiAuth(this.sql);
     this.sql.exec(
       'CREATE TABLE IF NOT EXISTS auth_limits (bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)'
     );

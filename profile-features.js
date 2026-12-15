@@ -1,4 +1,5 @@
 import { connectAuth } from './connect-auth.js';
+import { aiAuth } from './ai-auth.js';
 import {
   setupCommunity,
   communityProfile,
@@ -422,6 +423,7 @@ export async function profileFeature(ctx, req, id, op) {
 }
 export async function accountFeature(ctx, req, op) {
   if (op.startsWith('connect/')) return connectAuth(ctx, req, op.slice(8), limited);
+  if (op.startsWith('ai/')) return aiAuth(ctx, req, op.slice(3), limited);
   if (op === 'discord-callback') return discordCallback(ctx, req);
   if (op === 'discord-bridge') return discordBridge(ctx, req);
   const db = ctx.sql,
