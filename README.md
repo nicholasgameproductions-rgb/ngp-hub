@@ -1,21 +1,28 @@
-# ngp.lol
+# NGP Hub
 
-my site. profiles, music, minecraft, and whatever i'm working on.
+[Visit nicholasgp.lol](https://nicholasgp.lol/) · [Profiles](https://nicholasgp.lol/profiles/) · [Service status](https://nicholasgp.lol/status/)
 
-[site](https://nicholasgp.lol/) / [profiles](https://nicholasgp.lol/profiles/) / [client](https://nicholasgp.lol/client/) / [discord](https://discord.gg/hNwd7EcJH)
+My corner of the internet: custom profiles, music, Minecraft, games and whatever else I'm building. Make a profile with your own links, music and bio, and sign in with an NGP account or Discord.
 
-make a profile, add your music and links, sign in with discord or an ngp account. also home to NGP Client, NicholasSMP and my tools.
+## The NGP projects
 
-[Math](https://math.nicholasgp.lol/) / [Connect](https://chat.nicholasgp.lol/)
+| Project | Link |
+| --- | --- |
+| NGP Client | [Play](https://nicholasgp.lol/client/) · [Source](https://github.com/nicholasgameproductions-rgb/ngpclientfr) |
+| NicholasSMP | [Server](https://nicholasgp.lol/server/) |
+| NGP Connect | [Chat](https://chat.nicholasgp.lol/) |
+| ngpmath | [Games](https://math.nicholasgp.lol/) |
+| NGP AI | [Chat workspace](https://ai.nicholasgp.lol/) |
+| Typing SVG | [Source](https://github.com/nicholasgameproductions-rgb/ngp-typing-svg) |
 
-## dev
+## Development
 
 Node.js 22+
 
 ```sh
-npm run dev
 npm run sync
 npm test
+npm run dev
 ```
 
 Each public page contains its own route as static HTML. The other panels are restored from a shared, cacheable script before the existing player and navigation initialize. Edit `templates/hub.html`, then run `npm run sync`.
@@ -24,7 +31,7 @@ Cloudflare Workers + SQLite Durable Objects. Discord presence runs on Cloudflare
 
 [setup](docs/setup.md) · [presence status](https://nicholasgp.lol/api/discord/health)
 
-— nicholasgp
+## Client and profiles
 
 The game is available at `https://nicholasgp.lol/client/`. WASM and JS run under the same domain with assets streamed from the client repository. Browser saves are origin-specific; use the original GitHub Pages client for old worlds.
 
@@ -53,3 +60,5 @@ The hub has a restricted, short-lived, one-use code exchange for Connect. It use
 The existing token-protected `/admin/` includes service reachability, source and build links. `/client/admin/` and `/play/admin/` open its client section. Static services do not have a separate private database or an independent admin login.
 
 The central admin console now has separate account, reports, guestbook, Discord, Games, Client and Typing SVG views. Game diagnostics summarize the live public catalog; launcher and generator diagnostics check fixed public endpoints and never forward credentials. These checks do not test gameplay or deploy changes. All existing moderation operations continue to use the configured admin token.
+
+— nicholasgp
