@@ -525,25 +525,23 @@ export default {
             pushed_at: r.pushed_at,
             private: false
           }));
-        const enriched = await Promise.all(
-          items.map(async (r) => {
-            try {
-              const commits = await getJSON(
-                'https://api.github.com/repos/nicholasgameproductions-rgb/' +
-                  encodeURIComponent(r.name) +
-                  '/commits?per_page=1'
-              );
-              const message = Array.isArray(commits) ? commits[0]?.commit?.message : '';
-              return {
-                ...r,
-                latest_commit:
-                  typeof message === 'string' ? message.split(/\r?\n/, 1)[0].trim().slice(0, 200) : ''
-              };
-            } catch {
-              return { ...r, latest_commit: '' };
-            }
-          })
-        );
+        let latestCommit = '';
+        if (items.length) {
+          try {
+            const commits = await getJSON(
+              'https://api.github.com/repos/nicholasgameproductions-rgb/' +
+                encodeURIComponent(items[0].name) +
+                '/commits?per_page=1'
+            );
+            const message = Array.isArray(commits) ? commits[0]?.commit?.message : '';
+            if (typeof message === 'string')
+              latestCommit = message.split(/\r?\n/, 1)[0].trim().slice(0, 200);
+          } catch {}
+        }
+        const enriched = items.map((r, i) => ({
+          ...r,
+          latest_commit: i === 0 ? latestCommit : ''
+        }));
         repoActivitySnapshot = { items: enriched, expiresAt: Date.now() + 600000 };
         return Response.json(enriched, {
           headers: { ...headers, 'Cache-Control': 'public,max-age=180' }

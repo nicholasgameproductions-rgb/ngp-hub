@@ -430,6 +430,18 @@ async function loadUpdates(force = false) {
     ]);
     updatesAt = Date.now();
     const items = data.filter((r) => allowed.has(r.name) && !r.private && r.pushed_at).slice(0, 6);
+    const latest = items[0];
+    if (latest && !latest.latest_commit) {
+      try {
+        const commits = await getJSON(
+          'https://api.github.com/repos/' + owner + '/' +
+            encodeURIComponent(latest.name) + '/commits?per_page=1'
+        );
+        const message = Array.isArray(commits) ? commits[0]?.commit?.message : '';
+        if (typeof message === 'string')
+          latest.latest_commit = message.split(/\r?\n/, 1)[0].trim().slice(0, 200);
+      } catch {}
+    }
     $('updateList').replaceChildren();
     if (!items.length)
       $('updateList').append(el('p', 'notice', 'No matching public project activity.'));
@@ -438,7 +450,8 @@ async function loadUpdates(force = false) {
         l = el('div'),
         a = link(r.name, gh + encodeURIComponent(r.name), 'link');
       l.append(a, el('small', '', r.description || 'Repository updated'));
-      if (r.latest_commit) l.append(el('small', 'update-commit', r.latest_commit));
+      if (r.latest_commit)
+        l.append(el('small', 'update-commit', 'Latest commit: ' + r.latest_commit));
       const t = el(
         'time',
         '',
