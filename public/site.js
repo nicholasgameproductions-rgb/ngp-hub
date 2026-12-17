@@ -407,15 +407,16 @@ document.addEventListener('visibilitychange', () => {
 });
 let updateBusy = false,
   updatesAt = 0;
-async function loadUpdates() {
+async function loadUpdates(force = false) {
   if (updateBusy) return;
   updateBusy = true;
   $('refreshUpdates').disabled = true;
   $('updateList').replaceChildren(el('p', 'notice', 'Loading public repositories…'));
   try {
     const data = await api(
-      '/api/repos',
-      'https://api.github.com/users/' + owner + '/repos?sort=pushed&direction=desc&per_page=30'
+      '/api/repos' + (force ? '?refresh=1' : ''),
+      'https://api.github.com/users/' + owner + '/repos?sort=pushed&direction=desc&per_page=30' +
+        (force ? '&refresh=1' : '')
     );
     if (!Array.isArray(data)) throw Error('Invalid response');
     const allowed = new Set([
@@ -437,6 +438,7 @@ async function loadUpdates() {
         l = el('div'),
         a = link(r.name, gh + encodeURIComponent(r.name), 'link');
       l.append(a, el('small', '', r.description || 'Repository updated'));
+      if (r.latest_commit) l.append(el('small', 'update-commit', r.latest_commit));
       const t = el(
         'time',
         '',
@@ -462,7 +464,7 @@ async function loadUpdates() {
     $('refreshUpdates').disabled = false;
   }
 }
-$('refreshUpdates').onclick = loadUpdates;
+$('refreshUpdates').onclick = () => loadUpdates(true);
 const toolTabs = Array.from(document.querySelectorAll('[data-tool]'));
 function syncToolTabs(selected) {
   const visible = toolTabs.filter(tab => !tab.hidden);

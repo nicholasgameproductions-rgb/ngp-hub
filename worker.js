@@ -26,6 +26,7 @@ const allowed = new Set([
   'eaglerubg',
   'ngp-hub'
 ]);
+let repoActivitySnapshot = null;
 const headers = { 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' };
 const num = (x) =>
   x === null || x === undefined || x === '' ? null : Number.isFinite(Number(x)) ? Number(x) : null;
@@ -509,19 +510,44 @@ export default {
     }
     if (url.pathname === '/api/repos') {
       try {
+        const force = url.searchParams.get('refresh') === '1';
+        if (!force && repoActivitySnapshot && repoActivitySnapshot.expiresAt > Date.now())
+          return Response.json(repoActivitySnapshot.items, {
+            headers: { ...headers, 'Cache-Control': 'public,max-age=180' }
+          });
         const data = await getJSON(repos);
         if (!Array.isArray(data)) throw Error('Unexpected response');
-        return Response.json(
-          data
-            .filter((r) => allowed.has(r.name) && !r.private)
-            .map((r) => ({
-              name: r.name,
-              description: r.description,
-              pushed_at: r.pushed_at,
-              private: false
-            })),
-          { headers: { ...headers, 'Cache-Control': 'public,max-age=180' } }
+        const items = data
+          .filter((r) => allowed.has(r.name) && !r.private)
+          .map((r) => ({
+            name: r.name,
+            description: r.description,
+            pushed_at: r.pushed_at,
+            private: false
+          }));
+        const enriched = await Promise.all(
+          items.map(async (r) => {
+            try {
+              const commits = await getJSON(
+                'https://api.github.com/repos/nicholasgameproductions-rgb/' +
+                  encodeURIComponent(r.name) +
+                  '/commits?per_page=1'
+              );
+              const message = Array.isArray(commits) ? commits[0]?.commit?.message : '';
+              return {
+                ...r,
+                latest_commit:
+                  typeof message === 'string' ? message.split(/\r?\n/, 1)[0].trim().slice(0, 200) : ''
+              };
+            } catch {
+              return { ...r, latest_commit: '' };
+            }
+          })
         );
+        repoActivitySnapshot = { items: enriched, expiresAt: Date.now() + 600000 };
+        return Response.json(enriched, {
+          headers: { ...headers, 'Cache-Control': 'public,max-age=180' }
+        });
       } catch {
         return Response.json(
           { success: false, error: 'GitHub unavailable' },

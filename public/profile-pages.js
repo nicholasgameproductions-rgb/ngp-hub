@@ -133,6 +133,8 @@
     avatar = '',
     background = '',
     cursorImage = '',
+    cursorVariants = new Map(),
+    cursorRender = 0,
     playlist = [],
     index = 0,
     busy = false,
@@ -617,6 +619,55 @@
     startTyping(currentTyping);
   }
 
+  function resizedCursor(source, size) {
+    const key = size + ':' + source;
+    if (cursorVariants.has(key)) return cursorVariants.get(key);
+    const result = new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = size;
+          const context = canvas.getContext('2d');
+          if (!context) throw Error('Canvas unavailable');
+          context.imageSmoothingEnabled = true;
+          context.imageSmoothingQuality = 'high';
+          context.drawImage(image, 0, 0, size, size);
+          resolve(canvas.toDataURL('image/png'));
+        } catch (error) {
+          reject(error);
+        }
+      };
+      image.onerror = () => reject(Error('Cursor image unavailable'));
+      image.src = source;
+    });
+    cursorVariants.set(key, result);
+    return result;
+  }
+
+  function applyCursor(extra) {
+    const request = ++cursorRender;
+    if (extra.cursor === 'custom' && extra.cursorImage) {
+      const percent = Math.max(2, Math.min(150, Number(extra.cursorSize ?? 100) || 100));
+      const size = Math.max(1, Math.round(32 * percent / 100));
+      const hotX = Math.max(0, Math.min(size - 1, Math.round((Number(extra.hotX) || 0) * size / 32)));
+      const hotY = Math.max(0, Math.min(size - 1, Math.round((Number(extra.hotY) || 0) * size / 32)));
+      resizedCursor(extra.cursorImage, size)
+        .then((image) => {
+          if (request === cursorRender)
+            root.style.cursor = 'url("' + image + '") ' + hotX + ' ' + hotY + ', auto';
+        })
+        .catch(() => {
+          if (request === cursorRender)
+            root.style.cursor =
+              'url("' + extra.cursorImage + '") ' + (Number(extra.hotX) || 0) + ' ' +
+              (Number(extra.hotY) || 0) + ', auto';
+        });
+      return;
+    }
+    root.style.cursor = ['crosshair', 'pointer'].includes(extra.cursor) ? extra.cursor : 'auto';
+  }
+
   function display(p) {
     const style = { ...defaults, ...p.appearance };
     const extra = p.extras || {},
@@ -627,12 +678,7 @@
     card.dataset.linkMotion = extra.linkMotion || 'none';
     card.style.setProperty('--profile-radius', (extra.radius ?? 12) + 'px');
     card.style.setProperty('--profile-blur', (extra.blur ?? 12) + 'px');
-    root.style.cursor =
-      extra.cursor === 'custom' && extra.cursorImage
-        ? 'url("' + extra.cursorImage + '") ' + extra.hotX + ' ' + extra.hotY + ', auto'
-        : ['crosshair', 'pointer'].includes(extra.cursor)
-          ? extra.cursor
-          : 'auto';
+    applyCursor(extra);
     root.style.setProperty('--accent', p.accent);
     root.style.setProperty('--bg', p.color);
     root.style.setProperty('--card-opacity', String(style.opacity / 100));
@@ -743,6 +789,7 @@
         typingImage: typingImage($('typingImage').value)?.url ?? $('typingImage').value.trim(),
         cursor: $('cursorMode').value,
         cursorImage,
+        cursorSize: Number($('cursorSize').value),
         hotX: Math.max(0, Math.min(31, Math.floor(Number($('hotX').value) || 0))),
         hotY: Math.max(0, Math.min(31, Math.floor(Number($('hotY').value) || 0)))
       }
@@ -776,6 +823,7 @@
   };
   function preview() {
     const p = collect();
+    $('cursorSizeValue').textContent = p.extras.cursorSize + '%';
     display(p);
     if (lastPreviewVolume !== p.appearance.volume) {
       lastPreviewVolume = p.appearance.volume;
@@ -988,6 +1036,8 @@
     cursorImage = e.cursorImage || '';
     $('hotX').value = e.hotX || 0;
     $('hotY').value = e.hotY || 0;
+    $('cursorSize').value = e.cursorSize ?? 100;
+    $('cursorSizeValue').textContent = $('cursorSize').value + '%';
   }
   const themeKeys = [
     'font',
@@ -1175,6 +1225,7 @@
         const cv = document.createElement('canvas');
         cv.width = cv.height = 32;
         cv.getContext('2d').drawImage(bitmap, 0, 0, 32, 32);
+        cursorVariants.clear();
         cursorImage = cv.toDataURL('image/png');
         $('cursorMode').value = 'custom';
         preview();

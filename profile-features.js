@@ -172,7 +172,9 @@ export function validExtras(x) {
     x.hotX < 0 ||
     x.hotX > 31 ||
     x.hotY < 0 ||
-    x.hotY > 31
+    x.hotY > 31 ||
+    (x.cursorSize !== undefined &&
+      (!Number.isInteger(x.cursorSize) || x.cursorSize < 2 || x.cursorSize > 150))
   )
     return null;
   if (x.cursorImage && !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(x.cursorImage))
@@ -185,6 +187,7 @@ export function validExtras(x) {
     hotX: x.hotX,
     hotY: x.hotY
   };
+  if (x.cursorSize !== undefined) result.cursorSize = x.cursorSize;
   if (x.typingImage !== undefined) {
     const image = typingImage(x.typingImage);
     if (!image) return null;
