@@ -430,18 +430,31 @@ async function loadUpdates(force = false) {
     ]);
     updatesAt = Date.now();
     const items = data.filter((r) => allowed.has(r.name) && !r.private && r.pushed_at).slice(0, 6);
-    const latest = items[0];
-    if (latest && !latest.latest_commit) {
-      try {
-        const commits = await getJSON(
-          'https://api.github.com/repos/' + owner + '/' +
-            encodeURIComponent(latest.name) + '/commits?per_page=1'
-        );
-        const message = Array.isArray(commits) ? commits[0]?.commit?.message : '';
-        if (typeof message === 'string')
-          latest.latest_commit = message.split(/\r?\n/, 1)[0].trim().slice(0, 200);
-      } catch {}
-    }
+    await Promise.all(
+      items.map(async (r) => {
+        const cacheKey = 'ngp-latest-commit:' + r.name + ':' + r.pushed_at;
+        if (r.latest_commit) {
+          store(cacheKey, r.latest_commit);
+          return;
+        }
+        const cached = read(cacheKey, '');
+        if (typeof cached === 'string' && cached) {
+          r.latest_commit = cached;
+          return;
+        }
+        try {
+          const commits = await getJSON(
+            'https://api.github.com/repos/' + owner + '/' +
+              encodeURIComponent(r.name) + '/commits?per_page=1'
+          );
+          const message = Array.isArray(commits) ? commits[0]?.commit?.message : '';
+          if (typeof message === 'string' && message.trim()) {
+            r.latest_commit = message.split(/\r?\n/, 1)[0].trim().slice(0, 200);
+            store(cacheKey, r.latest_commit);
+          }
+        } catch {}
+      })
+    );
     $('updateList').replaceChildren();
     if (!items.length)
       $('updateList').append(el('p', 'notice', 'No matching public project activity.'));
