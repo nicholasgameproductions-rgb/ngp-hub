@@ -122,7 +122,7 @@ function lineIcon(pathData, size = 14) {
 }
 function projectMatches(project, category, query, saved) {
   return (category === 'All' || (category === 'Saved' && saved.has(project.name)) || category === project.tag)
-    && [project.name, project.desc, project.tag].join(' ').toLowerCase().includes(query);
+    && [project.name, project.desc, project.tag, project.commit].join(' ').toLowerCase().includes(query);
 }
 function renderProjects() {
   const q = $('search').value.trim().toLowerCase();
@@ -405,6 +405,45 @@ setInterval(() => {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) loadStatus();
 });
+let projectRefreshAt = 0;
+async function loadProjectCommits() {
+  if (Date.now() < projectRefreshAt) return;
+  projectRefreshAt = Date.now() + 180000;
+  const rows = projects.map(project => {
+    const source = project.links.find(([, href]) => href.startsWith(gh));
+    const repo = source ? source[1].slice(gh.length).split('/')[0] : 'ngp-hub';
+    const node = project.card.querySelector('p');
+    if (!project.commit) node.textContent = 'Loading latest commit…';
+    return { project, repo, node };
+  });
+  let data;
+  try { data = await getJSON('/api/repos'); } catch {}
+  await Promise.all(rows.map(async ({ project, repo, node }) => {
+    const entry = Array.isArray(data) && data.find(r => r.name === repo && !r.private);
+    let subject = entry?.latest_commit;
+    let sha = entry?.commit_sha;
+    if (!subject || !sha) {
+      try {
+        const [head] = await getJSON('https://api.github.com/repos/' + owner + '/' +
+          encodeURIComponent(repo) + '/commits?per_page=1');
+        subject = head.commit.message.trim().split(/\r?\n/, 1)[0];
+        sha = head.sha;
+      } catch {}
+    }
+    if (!subject || !/^[a-f0-9]{40}$/i.test(sha)) {
+      if (!project.commit) node.textContent = 'Commit unavailable';
+      else node.title = 'Last known commit · refresh failed';
+      return;
+    }
+    project.commit = subject;
+    const anchor = link(subject, gh + repo + '/commit/' + sha, '');
+    anchor.title = repo + ' · ' + sha.slice(0, 7);
+    anchor.style.overflowWrap = 'anywhere';
+    node.removeAttribute('title');
+    node.replaceChildren(anchor);
+  }));
+  if ($('search').value) renderProjects();
+}
 let updateBusy = false,
   updatesAt = 0;
 async function loadUpdates(force = false) {
@@ -420,6 +459,8 @@ async function loadUpdates(force = false) {
     );
     if (!Array.isArray(data)) throw Error('Invalid response');
     const allowed = new Set([
+      'ngpmath',
+      'ngp-connect',
       'ngpclientfr',
       'nicholasSMPstatus',
       'ngp-typing-svg',
@@ -887,6 +928,7 @@ function showRoute(p, push = true, search = '') {
     window.history.pushState({ page: p }, '', destination);
   if (previous !== p) window.scrollTo({ top: 0, behavior: 'auto' });
   if (p === 'server' && typeof loadStatus === 'function') loadStatus();
+  if (p === 'projects') loadProjectCommits();
   if (p === 'updates' && typeof loadUpdates === 'function' && Date.now() - updatesAt > 60000)
     loadUpdates();
   if (push && previous !== p) document.querySelector?.('main')?.focus({ preventScroll: true });

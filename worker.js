@@ -19,6 +19,8 @@ const identifiers = ['play.nicholasgp.lol'];
 const repos =
   'https://api.github.com/users/nicholasgameproductions-rgb/repos?sort=pushed&direction=desc&per_page=30';
 const allowed = new Set([
+  'ngpmath',
+  'ngp-connect',
   'ngpclientfr',
   'nicholasSMPstatus',
   'ngp-typing-svg',
@@ -525,22 +527,20 @@ export default {
             pushed_at: r.pushed_at,
             private: false
           }));
-        let latestCommit = '';
-        if (items.length) {
+        const enriched = await Promise.all(items.map(async (r) => {
+          const previous = repoActivitySnapshot?.items.find(item => item.name === r.name);
+          if (!force && previous?.latest_commit && previous.pushed_at === r.pushed_at)
+            return { ...r, latest_commit: previous.latest_commit, commit_sha: previous.commit_sha };
           try {
-            const commits = await getJSON(
+            const [head] = await getJSON(
               'https://api.github.com/repos/nicholasgameproductions-rgb/' +
-                encodeURIComponent(items[0].name) +
-                '/commits?per_page=1'
+              encodeURIComponent(r.name) + '/commits?per_page=1'
             );
-            const message = Array.isArray(commits) ? commits[0]?.commit?.message : '';
-            if (typeof message === 'string')
-              latestCommit = message.split(/\r?\n/, 1)[0].trim().slice(0, 200);
-          } catch {}
-        }
-        const enriched = items.map((r, i) => ({
-          ...r,
-          latest_commit: i === 0 ? latestCommit : ''
+            return { ...r, latest_commit: head.commit.message.trim().split(/\r?\n/, 1)[0],
+              commit_sha: head.sha };
+          } catch {
+            return { ...r, latest_commit: '' };
+          }
         }));
         repoActivitySnapshot = { items: enriched, expiresAt: Date.now() + 600000 };
         return Response.json(enriched, {
