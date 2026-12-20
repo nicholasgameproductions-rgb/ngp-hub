@@ -157,7 +157,7 @@
       size: 26
     },
     server: {
-      text: 'NicholasSMP | Season 2\nSurvival / OneBlock / KitPvP',
+      text: 'NicholasSMP | Season 3\nSurvival / OneBlock / KitPvP',
       color: '#a6c9ae',
       width: 740,
       height: 68

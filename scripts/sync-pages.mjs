@@ -6,7 +6,7 @@ const pages = {
   projects: ['Projects / NGP', 'Browse my Minecraft client, server, web projects and developer tools. Source code and live sites are linked here.'],
   server: [
     'NicholasSMP / NGP',
-    'NicholasSMP Season 2 — Minecraft 1.12.2 server status, connection address, game modes and how to join.'
+    'NicholasSMP Season 3 — Minecraft 1.12.2 server status, connection address, game modes and how to join.'
   ],
   music: ['Music / NGP', 'Listen to the NGP music library, save favorites, build a queue or play your own local audio.'],
   tools: [
