@@ -18,6 +18,8 @@ button,.button{border:1px solid #3b3b40;background:#242427;border-radius:4px;col
 .result{min-width:0;position:sticky;top:0;align-self:start}.result .section{padding:17px 20px}.result .section-head{min-height:32px}.mode{display:flex;gap:0}.mode button{border-radius:0;min-width:47px;background:var(--input);color:var(--muted)}.mode button:first-child{border-radius:4px 0 0 4px}.mode button:last-child{border-radius:0 4px 4px 0;border-left:0}.mode button[aria-pressed=true]{background:#303034;color:var(--text)}
 .preview{min-height:254px;display:grid;place-items:center;padding:26px 16px;overflow:auto;border:1px solid var(--line);border-radius:4px;background-color:#0e1013;background-image:linear-gradient(45deg,#15171a 25%,transparent 25%),linear-gradient(-45deg,#15171a 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#15171a 75%),linear-gradient(-45deg,transparent 75%,#15171a 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}.preview img{display:block;max-width:100%;height:auto}.preview img[hidden]{display:none}.preview-note{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;min-height:18px;color:var(--muted);font-size:12px}#previewState[data-error=true]{color:#e4a1a1}.export-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}.export-head select{width:auto;max-width:100%;font-size:12px}.output{font-size:12px;min-height:104px;word-break:break-all}.export-actions{margin-top:9px}.status{min-height:18px;margin:10px 0 0;color:var(--muted);font-size:12px}.status[data-error=true]{color:#e4a1a1}.help{font-size:12px;color:var(--muted);margin:0;line-height:1.6}.help code{font-family:var(--mono);color:var(--text)}footer{max-width:1160px;margin:auto;padding:0 24px 22px;color:var(--muted);font-size:12px;display:flex;gap:14px}
 @media(max-width:760px){.top-inner{padding:0 15px;gap:9px}.top-links{gap:12px}main{padding:22px 14px 30px}.workspace{grid-template-columns:minmax(0,1fr)}.editor{border-right:0;border-bottom:1px solid var(--line)}.result{position:static}.preview{min-height:185px}.section,.result .section{padding:15px}.export-head{flex-wrap:wrap}footer{padding:0 14px 18px}}
+label.field,.help,.checks label,.preview-note,.status{font-size:14px}
+@media(max-width:760px){input:not([type=checkbox]),select,textarea{font-size:16px}.actions button{min-height:40px}}
 </style>
 </head>
 <body>
@@ -56,7 +58,7 @@ welcome to my profile.</textarea><div class="quiet" id="lineCount" aria-live="po
 <section class="section"><div class="export-head"><h2>Export</h2><select id="format" aria-label="Export format"><option value="markdown">GitHub Markdown</option><option value="url">SVG URL</option><option value="gif">GIF URL (Discord)</option><option value="html">HTML image</option></select></div>
 <textarea class="output" id="output" aria-label="Generated embed code" readonly spellcheck="false"></textarea>
 <div class="actions export-actions"><button class="primary" id="copy" type="button">Copy</button><button id="open" type="button">Open image</button><button id="download" type="button">Save SVG</button><button id="downloadGif" type="button">Save GIF</button></div><p id="status" class="status" role="status"></p></section>
-<section class="section"><p class="help">Use Markdown in GitHub READMEs. Discord uses GIFs rather than animated SVGs; the GIF renderer uses a pixel font and supports up to 1200 × 300 px. No account needed.</p></section>
+<section class="section"><p class="help">Choose Markdown for a GitHub README or GIF for Discord. GIFs use a pixel font and support up to 1200 × 300 px and 120 seconds.</p></section>
 </div></div>
 </main>
 <footer><span>nicholas game productions</span><a href="https://nicholasgp.lol/status/">status</a></footer>
@@ -64,8 +66,18 @@ welcome to my profile.</textarea><div class="quiet" id="lineCount" aria-live="po
 'use strict';
 const $=id=>document.getElementById(id);
 const form=$('settings'),preview=$('preview'),output=$('output'),format=$('format'),status=$('status'),previewState=$('previewState');
-const svgBase='https://nicholasgp.lol/typingsvg/api?';
-let url='',timer,mode='svg',revision=0;
+const svgBase=location.origin+'/typingsvg/api?';
+let url='',timer,mode='svg',revision=0,lastSVG='markdown';
+const segments=new Intl.Segmenter(undefined,{granularity:'grapheme'});
+function invalidate(message){
+  revision++;
+  url='';output.value='';
+  preview.removeAttribute('src');
+  $('dimensions').textContent='';
+  previewNote(message,true);
+  note('');
+  return false;
+}
 
 function note(text,error=false){status.textContent=text;status.dataset.error=String(error)}
 function previewNote(text,error=false){previewState.textContent=text;previewState.dataset.error=String(error)}
@@ -78,23 +90,30 @@ function embed(){
 }
 function setMode(next){
   mode=next;
+  if(mode==='gif'){
+    if(format.value!=='gif')lastSVG=format.value;
+    format.value='gif';
+  }else{
+    if(format.value==='gif')format.value=lastSVG;
+    lastSVG=format.value;
+  }
   $('svgMode').setAttribute('aria-pressed',String(mode==='svg'));
   $('gifMode').setAttribute('aria-pressed',String(mode==='gif'));
   update();
 }
 function update(force=false){
   clearTimeout(timer);
-  if(!form.reportValidity())return false;
+  if(!form.checkValidity())return invalidate('Check the highlighted fields.');
   const lines=form.elements.lines.value.split(/\r?\n/).filter(s=>s.trim());
   $('lineCount').textContent=lines.length+' / 16 lines';
-  if(!lines.length||lines.length>16||lines.some(s=>Array.from(s).length>100)){
-    previewNote('Enter 1–16 phrases, up to 100 characters each.',true);
-    return false;
+  if(!lines.length||lines.length>16||lines.some(s=>Array.from(segments.segment(s)).length>100)){
+    return invalidate('Enter 1–16 phrases, up to 100 characters each.');
   }
   const p=new URLSearchParams(new FormData(form));
   p.set('lines',lines.join('\n'));
   p.set('separator','\n');
   for(const k of ['center','vCenter','repeat','multiline'])p.set(k,String(form.elements[k].checked));
+  if(p.toString().length>23950)return invalidate('Shorten the text to fit the image URL.');
   url=svgBase+p.toString();
   embed();
   const w=Number(p.get('width')),h=Number(p.get('height'));
@@ -109,7 +128,11 @@ function update(force=false){
   note('');
   return true;
 }
-function schedule(){clearTimeout(timer);timer=setTimeout(update,mode==='gif'?700:250)}
+function schedule(){
+  clearTimeout(timer);
+  output.value='';
+  timer=setTimeout(update,mode==='gif'?600:180);
+}
 form.addEventListener('submit',e=>{e.preventDefault();update(true)});
 form.addEventListener('input',schedule);
 form.addEventListener('reset',()=>setTimeout(()=>{format.value='markdown';setMode('svg')},0));
@@ -121,7 +144,12 @@ $('open').onclick=()=>{if(update())window.open(exportURL(),'_blank','noopener')}
 $('copy').onclick=async()=>{
   if(!update())return;
   try{await navigator.clipboard.writeText(output.value)}
-  catch{output.focus();output.select();if(!document.execCommand('copy')){note('Select and copy the text manually.',true);return}}
+  catch{
+    output.focus();output.select();
+    let copied=false;
+    try{copied=document.execCommand('copy')}catch{}
+    if(!copied){note('Select and copy the text manually.',true);return}
+  }
   note('Copied.');
 };
 async function save(kind,button){
@@ -129,6 +157,7 @@ async function save(kind,button){
   button.disabled=true;note('Preparing '+kind.toUpperCase()+'…');
   try{
     const res=await fetch(kind==='gif'?gifURL():url,{signal:AbortSignal.timeout(20000)});
+    if(res.status===400&&kind==='gif')throw Error((await res.text()).slice(0,200));
     if(!res.ok||!res.headers.get('content-type')?.includes(kind==='gif'?'image/gif':'image/svg+xml'))throw Error('Image generation failed ('+res.status+').');
     const href=URL.createObjectURL(await res.blob()),a=document.createElement('a');
     a.href=href;a.download='ngp-typing.'+kind;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),1000);note('Saved '+kind.toUpperCase()+'.');

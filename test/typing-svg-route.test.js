@@ -6,7 +6,9 @@ const base='https://nicholasgp.lol/typingsvg';
 test('Editor and both image formats work at the new address', async()=>{
  const editor=handle(new Request(base));
  assert.equal(editor.status,200);
- assert.match(await editor.text(), /https:\/\/nicholasgp\.lol\/typingsvg\/api\?/);
+ const page=await editor.text();
+ const path=page.match(/const svgBase=location.origin\+'([^']+)'/)[1];
+ assert.equal(new URL(path,base).href,base+'/api?');
  const svg=handle(new Request(base+'/api?lines=Hello'));
  assert.match(svg.headers.get('content-type'),/image\/svg\+xml/);
  assert.match(await svg.text(),/<svg/);
