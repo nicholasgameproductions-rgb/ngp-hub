@@ -5,6 +5,7 @@ const serviceFetch = (url, options) => {
 };
 const targets = [
   ['connect', 'https://chat.nicholasgp.lol/healthz', 'https://chat.nicholasgp.lol/'],
+  ['ai', 'https://ai.nicholasgp.lol/api/status'],
   ['games', 'https://math.nicholasgp.lol/'],
   ['client', 'https://nicholasgameproductions-rgb.github.io/ngpclientfr/'],
   ['typing', 'https://nicholasgp.lol/typingsvg/health', 'https://nicholasgp.lol/typingsvg/']
@@ -19,6 +20,20 @@ async function probe(url, fetcher, clock, options = {}) {
       method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(4500)
     });
     const type = response.headers.get('content-type') || '';
+    if (response.ok && options.health) {
+      let data;
+      try {
+        data = await boundedJSON(response, 64 * 1024);
+      } catch {
+        return {state:'unknown', http:response.status, reason:'Invalid health response'};
+      }
+      const ready = options.health === 'ai' ? data?.ready :
+        typeof data?.status === 'string' ? data.status === 'ok' : undefined;
+      if (typeof ready !== 'boolean')
+        return {state:'unknown', http:response.status, reason:'Missing readiness information'};
+      return {state:ready ? 'reachable' : 'unavailable', http:response.status,
+        ms:Math.max(0, clock() - start), ...(!ready && {reason:'Service reported it is not ready'})};
+    }
     // A failure to discard the body doesn't turn a successful HTTP response into an outage.
     try { await response.body?.cancel(); } catch {}
     const ms = Math.max(0, clock() - start), http = response.status;
@@ -34,7 +49,7 @@ async function probe(url, fetcher, clock, options = {}) {
 
 export async function probeServices(fetcher = serviceFetch, clock = Date.now) {
   const results = await Promise.all(targets.map(async ([id, url, fallback]) => {
-    let result = await probe(url, fetcher, clock);
+    let result = await probe(url, fetcher, clock, {health:['ai','connect','typing'].includes(id) ? id : null});
     // An older deployment might not expose its health route yet. Check the real page.
     // Never mask a known 5xx from a health endpoint with a working static homepage.
     if (fallback && [404, 405].includes(result.http)) {

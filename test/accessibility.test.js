@@ -30,7 +30,8 @@ test('Weather follows its own setting instead of system motion', async () => {
 });
 test('All music seek controls have labels and keyboard instructions', async () => {
   for (const [page, ids] of [
-    ['index.html', ['homeSeek', 'musicSeek']],
+    ['index.html', ['homeSeek']],
+    ['music/index.html', ['musicSeek']],
     ['profiles/index.html', ['seek']]
   ]) {
     const html = await read(page);

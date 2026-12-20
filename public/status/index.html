@@ -7,24 +7,25 @@
   <title>Service status / NGP</title>
   <link rel="icon" href="/nicholasgp-avatar.png">
   <link rel="stylesheet" href="/tokens.css?v=1">
-  <link rel="stylesheet" href="/status/status.css?v=1">
-  <script src="/status/status.js?v=2" defer></script>
+  <link rel="stylesheet" href="/status/status.css?v=2">
+  <script src="/status/status.js?v=3" defer></script>
 </head>
 <body>
 <header><a href="/">NGP.lol</a><nav><a href="/admin/">Admin</a><a href="https://github.com/nicholasgameproductions-rgb">Source</a></nav></header>
 <main>
   <h1>Service status</h1>
-  <p>Endpoint availability, not a gameplay or call quality test.</p>
+  <p>Live checks for the NGP sites and their services.</p>
   <p id="lastCheck" role="status">Checking services…</p>
   <button id="refresh" type="button">Refresh</button>
   <ul id="services">
     <li data-service="hub"><a href="/">NGP.lol</a><span>Checking…</span></li>
     <li data-service="connect"><a href="https://chat.nicholasgp.lol/">Connect</a><span>Checking…</span></li>
+    <li data-service="ai"><a href="https://ai.nicholasgp.lol/">NGP AI</a><span>Checking…</span></li>
     <li data-service="games"><a href="https://math.nicholasgp.lol/">Math / games</a><span>Checking…</span></li>
     <li data-service="client"><a href="/client/">Client CDN</a><span>Checking…</span></li>
     <li data-service="typing"><a href="/tools/?tool=typing">Typing SVG</a><span>Checking…</span></li>
   </ul>
-  <p>Checks are cached for one minute. Unknown means the check failed, not necessarily that the service is down.</p>
+  <p>Checks are cached for one minute. Unknown means the check could not confirm availability.</p>
   <h2>Recent changes</h2>
   <ul>
     <li>Games: library backup and catalog audit.</li>

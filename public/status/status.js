@@ -14,8 +14,11 @@ async function refresh() {
       row.dataset.state = state;
       row.querySelector('span').title = service?.reason || '';
       row.querySelector('span').textContent = (state === 'reachable' ? 'Reachable' : state === 'unavailable' ? 'Unavailable' : 'Unknown') + (Number.isFinite(service?.ms) ? ' · '+service.ms+' ms' : '');
+      if (service?.reason) row.querySelector('span').append(' · ' + service.reason);
     }
-    note.textContent = 'Checked '+new Date(data.checkedAt).toLocaleString();
+    const rows = [...document.querySelectorAll('[data-service]')];
+    const count = rows.filter(row => row.dataset.state === 'reachable').length;
+    note.textContent = count + ' of ' + rows.length + ' reachable · Checked ' + new Date(data.checkedAt).toLocaleTimeString();
   } catch {
     note.textContent = 'Status check unavailable. Try again.';
     for (const row of document.querySelectorAll('[data-service]')) {

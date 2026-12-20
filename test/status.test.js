@@ -131,3 +131,15 @@ test('new isolate honors cached retry deadline', async () => {
   assert.equal(calls, 1);
   assert.equal(r.retryAfterSeconds, 295);
 });
+
+test('a missing custom address falls back to the host listing',async()=>{
+  const seen=[];
+  const r=await queryStatus(async url=>{
+    seen.push(url);
+    if(seen.length===1) return new Response(null,{status:404});
+    return Response.json({server:{online:false}});
+  });
+  assert.equal(r.source,'nicholasgp.eagler.host');
+  assert.equal(r.server.online,false);
+  assert.equal(seen.length,2);
+});

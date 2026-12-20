@@ -23,6 +23,7 @@ test('Relative game resources resolve under the client prefix', () => {
     ['bootstrap.js', 'files/1_1UT12/WASM/bootstrap.js'],
     ['ngp-r20repair.epw.0', 'files/1_1UT12/WASM/ngp-r20repair.epw.0'],
     ['../../../startup-assets.js', 'startup-assets.js'],
+    ['../../../world-shaders.js?v=20-world2', 'world-shaders.js?v=20-world2'],
     ['../../../lan/shared-worlds.mjs', 'lan/shared-worlds.mjs'],
     ['../../../music/track-01.ogg', 'music/track-01.ogg']
   ]) {

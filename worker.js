@@ -15,7 +15,7 @@ import { discordStatus } from './discord.js';
 export { Guestbook } from './guestbook.js';
 
 const BASE = 'https://topeaglerservers.com/api/status/';
-const identifiers = ['play.nicholasgp.lol'];
+const identifiers = ['play.nicholasgp.lol', 'nicholasgp.eagler.host'];
 const repos =
   'https://api.github.com/users/nicholasgameproductions-rgb/repos?sort=pushed&direction=desc&per_page=30';
 const allowed = new Set([
@@ -24,7 +24,7 @@ const allowed = new Set([
   'ngpclientfr',
   'nicholasSMPstatus',
   'ngp-typing-svg',
-  'Eagler1.12ngp',
+  'ngp-ai',
   'eaglerubg',
   'ngp-hub'
 ]);
@@ -209,6 +209,7 @@ const clientRootFiles = new Set([
   'themes.js',
   'wasm-screens.js',
   'wasm-worlds.js',
+  'world-shaders.js',
   'THIRD-PARTY-NOTICES.txt'
 ]);
 export function clientLink(url) {

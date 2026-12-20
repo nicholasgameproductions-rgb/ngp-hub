@@ -1,3 +1,4 @@
+import { assembled as html } from './assembled.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -17,7 +18,7 @@ test('Listener sessions count once, change tracks and expire', () => {
 });
 
 test('Atmosphere controls and shared audio hooks are present', async () => {
-  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  
   const player = await readFile(new URL('../public/music-player.js', import.meta.url), 'utf8');
   const weather = await readFile(
     new URL('../public/weather-interaction.js', import.meta.url),

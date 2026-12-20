@@ -28,9 +28,9 @@ test('Shared tools open the selected utility and profile drafts preserve empty t
     site.indexOf('function selectTool()'),
     site.indexOf("window.addEventListener('ngp:route', selectTool)")
   );
-  new Function('document', 'location', fn + ';selectTool();')(
+  new Function('document', 'location', 'toolTabs', 'activateTool', fn + ';selectTool();')(
     { body: { dataset: { page: 'tools' } }, querySelectorAll: () => buttons },
-    { search: '?tool=typing' }
+    { search: '?tool=typing' }, buttons, button => button.click()
   );
   assert.deepEqual(
     buttons.map((b) => !!b.selected),

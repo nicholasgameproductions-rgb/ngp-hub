@@ -149,6 +149,7 @@
   const services = [
     ['hub','NGP.lol','https://nicholasgp.lol/','ngp-hub'],
     ['connect','NGP Connect','https://chat.nicholasgp.lol/admin/','ngp-connect'],
+    ['ai','NGP AI','https://ai.nicholasgp.lol/','ngp-ai'],
     ['games','NGP Math','https://math.nicholasgp.lol/','ngpmath'],
     ['client','NGP Client','https://nicholasgp.lol/client/','ngpclientfr'],
     ['typing','Typing SVG','https://nicholasgp.lol/typingsvg/','ngp-typing-svg']

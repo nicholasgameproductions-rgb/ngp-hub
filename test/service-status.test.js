@@ -7,7 +7,7 @@ test('status reports HTTP errors separately from unknown network failures',async
   if(url.includes('math.'))throw Error('network');
   return new Response(null,{status:200});
  },()=>1000);
- assert.equal(result.services.length,5);
+ assert.equal(result.services.length,6);
  assert.equal(result.services.find(s=>s.id==='connect').state,'unavailable');
  assert.equal(result.services.find(s=>s.id==='games').state,'unknown');
  assert.equal(result.services.find(s=>s.id==='client').state,'reachable');
@@ -38,4 +38,18 @@ test('blocked checks are unknown, and genuine health failures are not hidden',as
  assert.equal(result.services.find(s=>s.id==='connect').state,'unavailable');
  assert.equal(result.services.find(s=>s.id==='games').state,'unknown');
  assert.ok(!seen.includes('https://chat.nicholasgp.lol/'));
+});
+
+test('health checks read readiness, reject HTML fallbacks and distinguish missing data', async () => {
+ const result = await probeServices(async url => {
+   if (url.includes('ai.')) return Response.json({ready:false});
+   if (url.includes('chat.')) return new Response('<html>Sign in</html>');
+   return Response.json({status:'ok'});
+ });
+ const states=Object.fromEntries(result.services.map(x=>[x.id,x.state]));
+ assert.equal(states.ai,'unavailable');
+ assert.equal(states.connect,'unknown');
+ assert.equal(states.typing,'reachable');
+ const good=await probeServices(async()=>Response.json({ready:true,status:'ok'}));
+ assert.equal(good.services.find(x=>x.id==='ai').state,'reachable');
 });

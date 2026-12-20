@@ -1,8 +1,9 @@
+import { assembled as html } from './assembled.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-const [html, script, catalogCode] = await Promise.all(
-  ['index.html', 'music-player.js', 'music-catalog.js'].map((p) =>
+const [script, catalogCode] = await Promise.all(
+  ['music-player.js', 'music-catalog.js'].map((p) =>
     readFile(new URL('../public/' + p, import.meta.url), 'utf8')
   )
 );

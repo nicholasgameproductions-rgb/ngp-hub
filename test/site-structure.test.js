@@ -22,6 +22,8 @@ test('Tool tabs and panels have matching accessible IDs', async () => {
 test('Projects are discoverable even without JavaScript', async () => {
   const html = await read('projects/index.html');
   assert.equal([...html.matchAll(/data-project-category="/g)].length, 7);
+  assert.match(html, /href="https:\/\/ai\.nicholasgp\.lol\/"/);
+  assert.doesNotMatch(html, /github\.com\/nicholasgameproductions-rgb\/(?:ngp-connect|Eagler1\.12ngp)"/);
   assert.doesNotMatch(html, /<h3>englishisfun\.site<\/h3>/);
   assert.doesNotMatch(await read("route-panels.js"), /My other site\./);
   assert.match(html, /href="\/client\/"[^>]*>Play here/);

@@ -23,7 +23,8 @@ function store(key, val) {
     localStorage.setItem(key, JSON.stringify(val));
   } catch {}
 }
-let favorites = new Set(read('ngp-favorites', [])),
+const savedProjects = read('ngp-favorites', []);
+let favorites = new Set(Array.isArray(savedProjects) ? savedProjects : []),
   filter = 'All';
 // Only appearance crosses subdomains. Never put account tokens in this cookie.
 function sharedTheme() {
@@ -411,11 +412,16 @@ async function loadProjectCommits() {
   projectRefreshAt = Date.now() + 180000;
   const rows = projects.map(project => {
     const source = project.links.find(([, href]) => href.startsWith(gh));
-    const repo = source ? source[1].slice(gh.length).split('/')[0] : 'ngp-hub';
-    const node = project.card.querySelector('p');
+    const repo = source ? source[1].slice(gh.length).split('/')[0] : project.card.dataset.repository;
+    if (!repo) return null;
+    if (!project.commitNode) {
+      project.commitNode = el('p', 'project-commit');
+      project.card.querySelector('.actions').before(project.commitNode);
+    }
+    const node = project.commitNode;
     if (!project.commit) node.textContent = 'Loading latest commit…';
     return { project, repo, node };
-  });
+  }).filter(Boolean);
   let data;
   try { data = await getJSON('/api/repos'); } catch {}
   await Promise.all(rows.map(async ({ project, repo, node }) => {
@@ -431,7 +437,7 @@ async function loadProjectCommits() {
       } catch {}
     }
     if (!subject || !/^[a-f0-9]{40}$/i.test(sha)) {
-      if (!project.commit) node.textContent = 'Commit unavailable';
+      if (!project.commit) node.hidden = true;
       else node.title = 'Last known commit · refresh failed';
       return;
     }
@@ -440,7 +446,8 @@ async function loadProjectCommits() {
     anchor.title = repo + ' · ' + sha.slice(0, 7);
     anchor.style.overflowWrap = 'anywhere';
     node.removeAttribute('title');
-    node.replaceChildren(anchor);
+    node.hidden = false;
+    node.replaceChildren('Latest commit · ', anchor);
   }));
   if ($('search').value) renderProjects();
 }
@@ -464,7 +471,7 @@ async function loadUpdates(force = false) {
       'ngpclientfr',
       'nicholasSMPstatus',
       'ngp-typing-svg',
-      'Eagler1.12ngp',
+      'ngp-ai',
       'eaglerhtml',
       'eaglerubg',
       'ngp-hub'
@@ -545,7 +552,15 @@ function activateTool(button) {
   syncToolTabs(button);
 }
 for (const button of toolTabs) {
-  button.addEventListener('click', () => activateTool(button));
+  button.addEventListener('click', () => {
+    activateTool(button);
+    if (document.body.dataset.page !== 'tools') return;
+    const url = new URL(location.href);
+    if (url.searchParams.get('tool') === button.dataset.tool) return;
+    url.searchParams.set('tool', button.dataset.tool);
+    if (button.dataset.tool !== 'typing') url.searchParams.delete('svg');
+    window.history.replaceState(window.history.state, '', url);
+  });
   button.addEventListener('keydown', event => {
     const visible = toolTabs.filter(tab => !tab.hidden);
     const index = visible.indexOf(button);
@@ -917,6 +932,8 @@ function showRoute(p, push = true, search = '') {
   meta('link[rel="canonical"]', 'href', canonical);
   meta('meta[property="og:url"]', 'content', canonical);
   meta('meta[property="og:title"]', 'content', document.title);
+  meta('meta[name="twitter:title"]', 'content', document.title);
+  meta('meta[name="twitter:description"]', 'content', section?.dataset.pageDescription);
   meta('meta[name="description"]', 'content', section?.dataset.pageDescription);
   meta('meta[property="og:description"]', 'content', section?.dataset.pageDescription);
   for (const a of document.querySelectorAll('[data-nav]')) {
@@ -947,12 +964,13 @@ window.ngpNavigateHref = navigateHref;
 function selectTool() {
   if (document.body.dataset.page !== 'tools') return;
   const name = new URLSearchParams(location.search).get('tool');
-  if (!name) return;
-  for (const button of document.querySelectorAll('[data-tool]'))
-    if (button.dataset.tool === name) {
-      button.click();
-      break;
-    }
+  const target = toolTabs.find(tab => tab.dataset.tool === name) || toolTabs[0];
+  if (!target) return;
+  if (target.hidden) {
+    $('toolFilter').value = '';
+    $('toolFilter').dispatchEvent(new Event('input'));
+  }
+  activateTool(target);
 }
 window.addEventListener('ngp:route', selectTool);
 document.addEventListener('click', (e) => {

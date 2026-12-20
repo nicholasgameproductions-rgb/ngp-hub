@@ -1,9 +1,10 @@
+import { assembled as html } from './assembled.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import worker from '../worker.js';
-const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+
 const weather = (await readFile(new URL('../public/weather.css', import.meta.url), 'utf8'))
   .replace(/\s*([{}:;])\s*/g, '$1')
   .replace(/;}/g, '}')
@@ -149,7 +150,7 @@ test('Every direct page shows exactly its own content before JavaScript', async 
     const path = page === 'home' ? 'index.html' : page + '/index.html';
     const doc = await readFile(new URL('../public/' + path, import.meta.url), 'utf8');
     const sections = [...doc.matchAll(/<(?:section|main)\b[^>]*\bdata-route="([^"]+)"[^>]*>/g)];
-    assert.equal(sections.length, page === 'play' ? 1 : 7);
+    assert.equal(sections.length, 1);
     assert.deepEqual(
       sections.filter((m) => !/\s+hidden(?=\s|>)/.test(m[0])).map((m) => m[1]),
       [page]
@@ -174,7 +175,7 @@ test('Route switching updates all hub section visibility', async () => {
     'routeTitles',
     'pathFor',
     'CustomEvent',
-    fn + ';return showRoute;'
+    'const loadProjectCommits = () => {};'+ fn + ';return showRoute;'
   )(
     doc,
     win,
@@ -373,7 +374,7 @@ test('Internal query routes keep the document and use history', async () => {
     'routeNames',
     'routeTitles',
     'CustomEvent',
-    fn + ';return navigateHref'
+    'const loadProjectCommits = () => {};'+ fn + ';return navigateHref'
   )(doc, win, location, names, Object.fromEntries(names.map((x) => [x, x])), class {});
   assert.equal(run('/tools/?tool=typing'), true);
   assert.equal(run('/music/'), true);
