@@ -28,7 +28,7 @@ label.field,.help,.checks label,.preview-note,.status{font-size:14px}
 <h1>Typing SVG</h1><p class="intro">Animated text for your profile or README. SVG and GIF.</p>
 <div class="workspace">
 <form id="settings" class="editor">
-<section class="section"><div class="section-head"><h2>Text</h2><button class="plain" id="reset" type="reset">Reset</button></div>
+<section class="section"><div class="section-head"><h2>Text</h2><button class="plain" type="button" id="saveDraft">Save draft</button><button class="plain" type="button" hidden id="restoreDraft">Restore</button><button class="plain" id="reset" type="reset">Reset</button></div>
 <label class="field" for="lines">One phrase per line</label>
 <textarea id="lines" name="lines" maxlength="3000" spellcheck="false">hello there.
 welcome to my profile.</textarea><div class="quiet" id="lineCount" aria-live="polite">2 lines</div>
@@ -137,6 +137,34 @@ form.addEventListener('submit',e=>{e.preventDefault();update(true)});
 form.addEventListener('input',schedule);
 form.addEventListener('reset',()=>setTimeout(()=>{format.value='markdown';setMode('svg')},0));
 format.addEventListener('change',()=>setMode(format.value==='gif'?'gif':'svg'));
+// Explicit, tab-only save. No phrase is sent to a storage service.
+const draftKey='ngp.typing.draft.v1';
+try{$('restoreDraft').hidden=!sessionStorage.getItem(draftKey)}catch{}
+$('saveDraft').onclick=()=>{
+  clearTimeout(timer);
+  const fields=Array.from(form.elements).filter(f=>f.name).map(f=>[f.name,f.type==='checkbox'?f.checked:f.value]);
+  try{
+    sessionStorage.setItem(draftKey,JSON.stringify({fields,format:format.value}));
+    $('restoreDraft').hidden=false;
+    update();note('Draft saved in this tab.');
+  }catch{note('Tab storage unavailable.',true)}
+};
+$('restoreDraft').onclick=()=>{
+  try{
+    const draft=JSON.parse(sessionStorage.getItem(draftKey));
+    if(!Array.isArray(draft?.fields))throw Error();
+    if(!confirm('Replace the editor contents with your saved draft?'))return;
+    for(const field of form.elements){
+      if(!field.name)continue;
+      const pair=draft.fields.find(entry=>entry[0]===field.name);
+      if(!pair)continue;
+      if(field.type==='checkbox')field.checked=pair[1]===true;
+      else if(typeof pair[1]==='string')field.value=pair[1];
+    }
+    format.value=draft.format;
+    setMode(format.value==='gif'?'gif':'svg');
+  }catch{note('Could not restore this draft.',true)}
+};
 $('svgMode').onclick=()=>setMode('svg');
 $('gifMode').onclick=()=>setMode('gif');
 $('replay').onclick=()=>update(true);
