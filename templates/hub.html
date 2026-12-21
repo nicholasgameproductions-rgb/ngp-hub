@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="/weather.css?v=331" id="ngp-weather-style">
     <link rel="stylesheet" href="/community.css?v=3">
     <link rel="stylesheet" href="/atmosphere.css?v=9">
-    <link rel="stylesheet" href="/hub-finish.css?v=22">
+    <link rel="stylesheet" href="/hub-finish.css?v=23">
   </head>
   <body data-page="home">
     <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="ngp-icon-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol></svg>
@@ -288,6 +288,17 @@
               <div id="nextList" class="next-list">
               </div>
               <button class="btn ghost" id="shuffleQueue">Shuffle queue</button><button class="btn ghost" id="queueFavorite">Queue favorites</button>
+              <details class="mixes" id="myPlaylists">
+                <summary>My playlists <span id="mixCount"></span></summary>
+                <p class="fine">Saved on this browser. Up to 100 library tracks per list. Imported audio stays in this tab.</p>
+                <input type="text" maxlength="40" id="mixName" placeholder="Playlist name" aria-label="Playlist name" autocomplete="off">
+                <div class="mix-actions">
+                  <button type="button" class="btn ghost" id="saveQueue">Save queue</button>
+                  <button type="button" class="btn ghost" id="saveResults">Save results</button>
+                </div>
+                <div id="mixList"></div>
+                <p class="fine" role="status" id="mixNote"></p>
+              </details>
               <div class="actions playlist-transfer">
                 <button class="btn ghost" id="exportPlaylist">Export playlist</button><label class="btn ghost import-btn">Import playlist<input id="importPlaylist" type="file" accept="application/json,.json"></label>
               </div>
@@ -1089,7 +1100,7 @@ nicholasgp</textarea></label>
     </div>
     <script src="/site.js?v=325" defer></script>
     <script src="/music-catalog.js?v=261" defer></script>
-    <script src="/music-player.js?v=323" defer></script>
+    <script src="/music-player.js?v=324" defer></script>
     <script src="/extras.js?v=317" defer></script>
     <script src="/studio.js?v=304" defer></script>
     <script src="/workbench.js?v=303" defer></script>

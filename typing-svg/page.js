@@ -20,6 +20,18 @@ button,.button{border:1px solid #3b3b40;background:#242427;border-radius:4px;col
 @media(max-width:760px){.top-inner{padding:0 15px;gap:9px}.top-links{gap:12px}main{padding:22px 14px 30px}.workspace{grid-template-columns:minmax(0,1fr)}.editor{border-right:0;border-bottom:1px solid var(--line)}.result{position:static}.preview{min-height:185px}.section,.result .section{padding:15px}.export-head{flex-wrap:wrap}footer{padding:0 14px 18px}}
 label.field,.help,.checks label,.preview-note,.status{font-size:14px}
 @media(max-width:760px){input:not([type=checkbox]),select,textarea{font-size:16px}.actions button{min-height:40px}}
+ .jump-editor{display:none}
+.color-input{position:relative;min-width:0}
+.color-input input[type=text]{padding-right:38px}
+.color-input input[type=color]{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:29px;height:29px;min-height:0;padding:0 2px;cursor:pointer}
+.color-input label{display:block;color:var(--muted);font-size:14px;margin-bottom:5px}
+.section-head{flex-wrap:wrap}
+#editLink{min-height:70px;margin-top:10px}
+@media(max-width:760px){
+ .jump-editor{display:inline-flex;align-items:center;min-height:36px}
+ .mobile-row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+ .section-head{gap:6px}
+}
 </style>
 </head>
 <body>
@@ -31,15 +43,15 @@ label.field,.help,.checks label,.preview-note,.status{font-size:14px}
 <section class="section"><div class="section-head"><h2>Text</h2><button class="plain" type="button" id="saveDraft">Save draft</button><button class="plain" type="button" hidden id="restoreDraft">Restore</button><button class="plain" id="reset" type="reset">Reset</button></div>
 <label class="field" for="lines">One phrase per line</label>
 <textarea id="lines" name="lines" maxlength="3000" spellcheck="false">hello there.
-welcome to my profile.</textarea><div class="quiet" id="lineCount" aria-live="polite">2 lines</div>
+welcome to my profile.</textarea><div class="mobile-row"><div class="quiet" id="lineCount" aria-live="polite">2 lines</div><button type="button" class="jump-editor" id="jumpPreview">Preview ↓</button></div>
 </section>
 <section class="section"><div class="section-head"><h2>Appearance</h2></div><div class="grid">
 <label class="field">Font<select name="font"><option>monospace</option><option>system-ui</option><option>sans-serif</option><option>serif</option><option>Courier New</option><option>Georgia</option></select></label>
 <label class="field">Font size (px)<input type="number" name="size" value="24" min="8" max="160"></label>
-<label class="field">Text color<input name="color" value="E6EDF3" maxlength="9" spellcheck="false"></label>
-<label class="field">Background<input name="background" value="00000000" maxlength="9" spellcheck="false"></label>
+<div class="color-input"><label for="colorHex">Text color</label><div class="color-input"><input type="text" id="colorHex" name="color" value="E6EDF3" maxlength="9" spellcheck="false"><input type="color" aria-label="Pick text color" id="colorPicker" value="#E6EDF3"></div></div>
+<div class="color-input"><label for="backgroundHex">Background</label><div class="color-input"><input type="text" id="backgroundHex" name="background" value="00000000" maxlength="9" spellcheck="false"><input type="color" aria-label="Pick background" id="backgroundPicker" value="#000000"></div></div>
 <label class="field">Font weight<select name="weight"><option>400</option><option selected>500</option><option>600</option><option>700</option><option>900</option></select></label>
-<label class="field">Letter spacing<input name="letterSpacing" placeholder="normal"></label>
+<label class="field">Letter spacing<input name="letterSpacing" maxlength="16" placeholder="normal"></label>
 </div></section>
 <section class="section"><div class="section-head"><h2>Canvas</h2></div><div class="grid">
 <label class="field">Width (px)<input type="number" name="width" value="500" min="40" max="2400"></label>
@@ -52,12 +64,12 @@ welcome to my profile.</textarea><div class="quiet" id="lineCount" aria-live="po
 <label class="field">Delay (ms)<input type="number" name="delay" value="0" min="0" max="30000"></label>
 </div><div class="checks" style="margin-top:14px"><label><input type="checkbox" name="repeat" checked>Loop</label></div><div class="actions" style="margin-top:16px"><button type="submit">Update preview</button></div></section>
 </form>
-<div class="result">
-<section class="section"><div class="section-head"><h2>Preview</h2><div class="actions"><div class="mode" aria-label="Preview format"><button id="svgMode" aria-pressed="true" type="button">SVG</button><button id="gifMode" aria-pressed="false" type="button">GIF</button></div><button id="replay" type="button">Replay</button></div></div>
+<div class="result" id="result">
+<section class="section"><div class="section-head"><h2>Preview</h2><button class="jump-editor" id="jumpText" type="button">Edit ↑</button><div class="actions"><div class="mode" aria-label="Preview format"><button id="svgMode" aria-pressed="true" type="button">SVG</button><button id="gifMode" aria-pressed="false" type="button">GIF</button></div><button id="replay" type="button">Replay</button></div></div>
 <div class="preview"><img id="preview" alt="Animated typing preview"></div><div class="preview-note"><span id="dimensions"></span><span id="previewState" role="status"></span></div></section>
 <section class="section"><div class="export-head"><h2>Export</h2><select id="format" aria-label="Export format"><option value="markdown">GitHub Markdown</option><option value="url">SVG URL</option><option value="gif">GIF URL (Discord)</option><option value="html">HTML image</option></select></div>
 <textarea class="output" id="output" aria-label="Generated embed code" readonly spellcheck="false"></textarea>
-<div class="actions export-actions"><button class="primary" id="copy" type="button">Copy</button><button id="open" type="button">Open image</button><button id="download" type="button">Save SVG</button><button id="downloadGif" type="button">Save GIF</button></div><p id="status" class="status" role="status"></p></section>
+<div class="actions export-actions"><button class="primary" id="copy" type="button">Copy</button><button id="open" type="button">Open image</button><button id="download" type="button">Save SVG</button><button id="downloadGif" type="button">Save GIF</button><button id="share" type="button" title="Includes your text and animation settings">Copy edit link</button></div><textarea id="editLink" readonly hidden aria-label="Editable link"></textarea><p id="status" class="status" role="status"></p></section>
 <section class="section"><p class="help">Choose Markdown for a GitHub README or GIF for Discord. GIFs use a pixel font and support up to 1200 × 300 px and 120 seconds.</p></section>
 </div></div>
 </main>
@@ -101,7 +113,26 @@ function setMode(next){
   $('gifMode').setAttribute('aria-pressed',String(mode==='gif'));
   update();
 }
+function syncColors(){
+  for(const key of ['color','background']){
+    const value=form.elements[key].value.replace(/^#/,'');
+    if(/^(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(value)){
+      const rgb=value.length<=4?value.slice(0,3).split('').map(c=>c+c).join(''):value.slice(0,6);
+      $(key+'Picker').value='#'+rgb;
+    }
+  }
+}
+for(const key of ['color','background']){
+  $(key+'Picker').oninput=()=>{
+    const field=form.elements[key],old=field.value.replace(/^#/,'');
+    let alpha=old.length===8?old.slice(6):old.length===4?old[3].repeat(2):'';
+    if(!/^[0-9a-f]{2}$/i.test(alpha)||alpha==='00')alpha='';
+    field.value=$(key+'Picker').value.slice(1).toUpperCase()+alpha;
+  };
+}
 function update(force=false){
+  syncColors();
+  $('editLink').hidden=true;
   clearTimeout(timer);
   if(!form.checkValidity())return invalidate('Check the highlighted fields.');
   const lines=form.elements.lines.value.split(/\r?\n/).filter(s=>s.trim());
@@ -129,6 +160,7 @@ function update(force=false){
   return true;
 }
 function schedule(){
+  $('editLink').hidden=true;
   clearTimeout(timer);
   output.value='';
   timer=setTimeout(update,mode==='gif'?600:180);
@@ -194,7 +226,64 @@ async function save(kind,button){
 }
 $('download').onclick=()=>save('svg',$('download'));
 $('downloadGif').onclick=()=>save('gif',$('downloadGif'));
+$('jumpPreview').onclick=()=>{
+  update();
+  $('result').scrollIntoView({block:'start'});
+  $('jumpText').focus({preventScroll:true});
+};
+$('jumpText').onclick=()=>{
+  form.scrollIntoView({block:'start'});
+  $('lines').focus({preventScroll:true});
+};
+const editable=Array.from(form.elements).filter(field=>field.name);
+$('share').onclick=async()=>{
+  if(!update())return;
+  const params=new URLSearchParams({edit:'1',format:format.value});
+  for(const field of editable)params.set(field.name,field.type==='checkbox'?String(field.checked):field.value);
+  const link=location.origin+location.pathname+'#'+params.toString();
+  try{
+    await navigator.clipboard.writeText(link);
+    note('Edit link copied. It includes your text and settings.');
+  }catch{
+    const box=$('editLink');
+    box.value=link;box.hidden=false;box.focus();box.select();
+    note('Copy the selected edit link. It includes your text and settings.');
+  }
+};
+function openEditLink(){
+  if(!location.hash.startsWith('#edit='))return false;
+  const bad=()=>{note('This edit link is incomplete or invalid.',true);return false};
+  if(location.hash.length>30000)return bad();
+  const values=new URLSearchParams(location.hash.slice(1));
+  const next=values.get('format');
+  if(values.get('edit')!=='1'||!Array.from(format.options).some(option=>option.value===next))return bad();
+  // Validate the entire link before replacing any part of the editor.
+  const changes=[];
+  for(const field of editable){
+    const raw=values.get(field.name);
+    if(raw===null||values.getAll(field.name).length!==1||raw.length>(field.maxLength>0?field.maxLength:100))return bad();
+    if(field.type==='checkbox'){
+      if(raw!=='true'&&raw!=='false')return bad();
+      changes.push(()=>{field.checked=raw==='true'});
+    }else{
+      if(field.options&&!Array.from(field.options).some(opt=>opt.value===raw))return bad();
+      if(field.type==='number'&&(!/^\d+$/.test(raw)||Number(raw)<Number(field.min)||Number(raw)>Number(field.max)))return bad();
+      if(field.name==='lines'){
+        const lines=raw.split(/\r?\n/).filter(x=>x.trim());
+        if(!lines.length||lines.length>16||lines.some(x=>Array.from(segments.segment(x)).length>100))return bad();
+      }
+      changes.push(()=>{field.value=raw});
+    }
+  }
+  changes.forEach(apply=>apply());
+  format.value=next;
+  setMode(next==='gif'?'gif':'svg');
+  note('Opened an editable copy.');
+  return true;
+}
+window.addEventListener('hashchange',openEditLink);
 update();
+openEditLink();
 </script>
 </body>
 </html>

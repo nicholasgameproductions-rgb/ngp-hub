@@ -1296,3 +1296,21 @@ button.avatar-ring {
   background: none;
   border-radius: 50%;
 }
+
+#music .mixes { border-block: 1px solid var(--line); margin: 16px 0; padding: 12px 0; }
+.mixes summary { font-size: 14px; cursor: pointer; font-weight: 600; }
+.mixes .fine { margin: 10px 0; }
+.mixes input { border: 1px solid var(--line); padding: 10px; background: var(--bg); color: inherit; border-radius: 8px; width:100%; min-width:0; }
+.mix-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.mix-entry { display:flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+.mix-entry strong { flex-basis:100%; overflow-wrap:anywhere; }
+.mix-entry .text-button { min-height:34px; }
+.mix-entry button:last-child { margin-left:auto; color:var(--muted); }
+#mixList { max-height: 320px; overflow:auto; }
+#music .music-heading .import-btn { flex: none; white-space: nowrap; }
+@media (max-width: 480px) {
+  #music .music-heading { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .status-strip .status-strip-inner { gap: 6px; flex-wrap: wrap; height: auto; }
+  .status-strip .status-right { min-width: 0; gap: 4px; flex-wrap: wrap; }
+  .status-strip #headerVisitors { font-size: 11px; }
+}

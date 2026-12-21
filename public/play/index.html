@@ -16,8 +16,8 @@
  <meta property="og:image" content="https://nicholasgameproductions-rgb.github.io/ngpclientfr/logo.png">
  <link rel="icon" href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/logo.png">
     <link rel="stylesheet" href="/tokens.css?v=1">
- <link rel="stylesheet" href="/play/launcher.css?v=3">
- <script src="/play/launcher.js?v=2" defer></script>
+ <link rel="stylesheet" href="/play/launcher.css?v=4">
+ <script src="/play/launcher.js?v=3" defer></script>
 </head>
 <body data-page="play">
  <a class="skip" href="#play">Skip to launcher</a>
@@ -27,11 +27,12 @@
  </header>
  <main id="play" data-route="play">
   <section class="intro">
-   <img src="https://nicholasgameproductions-rgb.github.io/ngpclientfr/logo.png" width="64" height="64" alt="" draggable="false">
+   <img src="/client/logo.png" width="64" height="64" alt="" draggable="false">
    <div><p class="version">Minecraft 1.12.2</p><h1>NGP Client R20</h1><p class="description">Choose a build and launch the game in its own browser page.</p></div>
   </section>
   <section class="launcher" aria-labelledby="launchTitle">
    <div class="heading"><h2 id="launchTitle">Launch game</h2><span id="support" role="status">Checking WASM support…</span></div>
+   <label class="option" hidden><input type="checkbox" id="joinSmp" autocomplete="off"> Join NicholasSMP on launch</label>
    <div class="builds">
     <article class="build" id="wasmBuild">
      <div class="build-title"><h3>WASM</h3><span id="recommended" hidden>Recommended</span></div>
@@ -50,10 +51,10 @@
    <p class="note">The game runs on NGP.lol without an embedded frame, hub music or weather. Use the client's fullscreen setting once you're in.</p>
   </section>
   <section class="server" aria-labelledby="serverTitle">
-   <div><p class="version">Multiplayer</p><h2 id="serverTitle">NicholasSMP</h2><p class="description">Add this address in the multiplayer menu.</p></div>
+   <div><p class="version">Multiplayer</p><h2 id="serverTitle">NicholasSMP</h2><p class="description"><span id="liveStatus" role="status">Add this address in the multiplayer menu.</span></p></div>
    <div class="address"><input id="serverIp" readonly value="play.nicholasgp.lol" aria-label="Server address"><button id="copyIp" type="button">Copy</button></div>
    <p class="note" id="copyStatus" role="status"></p>
-   <a href="/server/">Server status</a>
+   <a href="/server/">Server details</a> <button type="button" id="refreshSmp" hidden>Refresh status</button>
   </section>
   <details class="help">
    <summary>Controls, compatibility and saves</summary>

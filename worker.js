@@ -222,6 +222,7 @@ export function clientLink(url) {
   const target = new URL('/client/files/' + build, url.origin);
   target.searchParams.set('build', 'r20-world-height');
   if (url.searchParams.get('java') !== '1') target.searchParams.set('java', '0');
+  if (url.searchParams.get('join') === 'smp') target.searchParams.set('server', 'wss://nicholasgp.eagler.host');
   return target.href;
 }
 export function clientAsset(url) {

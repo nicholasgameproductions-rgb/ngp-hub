@@ -451,6 +451,78 @@
     showNextPreview();
     save();
   }
+  const mixKey = 'ngp-hub-playlists-v1';
+  const mixMessage = (note) => { $('mixNote').textContent = note; };
+  function playlists() {
+    const data = read(mixKey, []);
+    return Array.isArray(data) ? data.filter((x) =>
+      typeof x?.name === 'string' && Array.isArray(x.ids) && x.ids.length <= 100
+    ) : [];
+  }
+  function writeLists(lists, message) {
+    try {
+      localStorage.setItem(mixKey, JSON.stringify(lists));
+    } catch {
+      mixMessage('Storage unavailable. Export the queue to keep a copy.');
+      return false;
+    }
+    drawLists();
+    mixMessage(message);
+    return true;
+  }
+  function saveList(indices) {
+    const name = $('mixName').value.trim().slice(0, 40);
+    if (!name) {
+      $('mixName').focus();
+      return mixMessage('Name your playlist first.');
+    }
+    const ids = indices.map(i => tracks[i]).filter(t => t && !t.local).map(t => t.id);
+    if (!ids.length) return mixMessage('Pick some library tracks to save.');
+    if (ids.length > 100) return mixMessage('Narrow the results to 100 tracks or fewer.');
+    const lists = playlists();
+    const at = lists.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
+    if (at >= 0 && !window.confirm('Replace “' + lists[at].name + '” with these tracks?')) return;
+    if (at >= 0) lists.splice(at, 1);
+    lists.unshift({ name, ids });
+    if (writeLists(lists, 'Saved “' + name + '”.' + (ids.length < indices.length ? ' Local files skipped.' : '')))
+      $('mixName').value = '';
+  }
+  function useList(list, playNow) {
+    const indices = list.ids.map(id => tracks.findIndex(t => !t.local && t.id === id)).filter(i => i >= 0);
+    if (!indices.length) return mixMessage('These tracks are no longer available.');
+    if (playNow) {
+      if (upcoming.length && !window.confirm('Replace Up next and play “' + list.name + '”?')) return;
+      upcoming = indices.slice(1);
+      choose(indices[0]);
+    } else {
+      if (indices.length + upcoming.length > 100) return mixMessage('Too many tracks to fit. Make room in Up next first.');
+      upcoming.push(...indices);
+    }
+    drawNext();
+    mixMessage((playNow ? 'Playing ' : 'Queued ') + list.name + '.' +
+      (indices.length < list.ids.length ? ' Unavailable tracks skipped.' : ''));
+  }
+  function drawLists() {
+    const root = $('mixList'), lists = playlists();
+    root.replaceChildren();
+    $('mixCount').textContent = lists.length ? '(' + lists.length + ')' : '';
+    for (const list of lists) {
+      const row = node('div', 'mix-entry');
+      row.append(node('strong', '', list.name + ' · ' + list.ids.length),
+        button('text-button', 'Play', 'Play ' + list.name, () => useList(list, true)),
+        button('text-button', 'Queue', 'Queue ' + list.name, () => useList(list, false)),
+        button('text-button', 'Delete', 'Delete ' + list.name, () => {
+          if (window.confirm('Delete “' + list.name + '” from this browser?'))
+            writeLists(playlists().filter(x => x.name !== list.name), 'Playlist removed.');
+        }));
+      root.append(row);
+    }
+  }
+  $('saveResults').onclick = () => saveList(visibleTracks().map(x => x.i));
+  $('saveQueue').onclick = () => saveList(upcoming);
+  window.addEventListener('storage', e => { if (e.key === mixKey || e.key === null) drawLists(); });
+  drawLists();
+
   function enqueue(i) {
     if (!tracks[i] || upcoming.length >= 100) return;
     upcoming.push(i);
@@ -769,9 +841,10 @@
   };
   $('queueResults').onclick = () => {
     const list = visibleTracks().map((x) => x.i);
-    upcoming = upcoming.concat(list).slice(0, 100);
+    const count = Math.min(100 - upcoming.length, list.length);
+    upcoming.push(...list.slice(0, count));
     drawNext();
-    notify('Added search results to queue.');
+    notify('Queued ' + count + ' of ' + list.length + ' results.' + (count < list.length ? ' Queue full.' : ''));
   };
   $('randomTrack').onclick = () => {
     const pool = visibleTracks()

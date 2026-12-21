@@ -376,3 +376,17 @@ test('Every playback button switches icons and its accessible label together', a
   assert.equal(number.dataset.playing, 'false');
   assert.equal(ids.homePlay.getAttribute('aria-label'), 'Play');
 });
+
+test('Named playlists keep ordered track IDs separate from the live queue', () => {
+  const {ids, storage} = harness();
+  ids.queueResults.onclick();
+  const queue = JSON.parse(storage.get('ngp-hub-music')).queue;
+  ids.mixName.value = '  Late night  ';
+  ids.saveQueue.onclick();
+  assert.deepEqual(JSON.parse(storage.get('ngp-hub-playlists-v1')), [{name:'Late night', ids:queue}]);
+  ids.clearNext.onclick();
+  ids.mixList.children[0].children[2].onclick();
+  assert.deepEqual(JSON.parse(storage.get('ngp-hub-music')).queue, queue);
+  ids.mixList.children[0].children[2].onclick();
+  assert.match(ids.mixNote.textContent, /Make room/);
+});

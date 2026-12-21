@@ -318,3 +318,9 @@ footer a {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
+
+.option[hidden]{display:none}
+.option{cursor:pointer;min-height:32px}
+#refreshSmp{border:0;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;min-height:40px;margin-inline-start:10px}
+#refreshSmp:hover{color:var(--accent)}
+#refreshSmp:disabled{opacity:.65}

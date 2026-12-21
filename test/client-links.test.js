@@ -65,3 +65,15 @@ test('External upstream redirects are rejected', async () => {
   );
   assert.equal(res.status, 502);
 });
+
+test('Quick join uses the fixed server on either build and preserves the bridge setting', () => {
+  for (const build of ['wasm', 'js']) {
+    const base = new URL('/client/' + build + '/?server=wss://untrusted.example', origin);
+    assert.equal(new URL(clientLink(base)).searchParams.has('server'), false);
+    base.searchParams.set('join','smp');
+    base.searchParams.set('java','1');
+    const dest = new URL(clientLink(base));
+    assert.equal(dest.searchParams.get('server'), 'wss://nicholasgp.eagler.host');
+    assert.equal(dest.searchParams.has('java'), false);
+  }
+});
