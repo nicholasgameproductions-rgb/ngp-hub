@@ -349,7 +349,8 @@
     save();
   }
   function visibleTracks() {
-    const q = $('musicSearch').value.trim().toLowerCase();
+    const normalize = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+    const words = normalize($('musicSearch').value).trim().split(/\s+/);
     let list = tracks
       .map((t, i) => ({ t, i }))
       .filter(
@@ -358,7 +359,7 @@
             (filter === 'saved' && favorites.has(t.id)) ||
             (filter === 'recent' && recent.includes(t.id)) ||
             (filter === 'local' && t.local)) &&
-          t.title.toLowerCase().includes(q)
+          words.every(word => normalize(t.title).includes(word))
       );
     if (sort === 'title') list.sort((a, b) => parts(a.t)[0].localeCompare(parts(b.t)[0]));
     else if (sort === 'artist') list.sort((a, b) => parts(a.t)[1].localeCompare(parts(b.t)[1]));
@@ -524,10 +525,14 @@
   drawLists();
 
   function enqueue(i) {
-    if (!tracks[i] || upcoming.length >= 100) return;
+    if (!tracks[i] || upcoming.length >= 100) {
+      notify('Queue full. Remove a track first.');
+      return false;
+    }
     upcoming.push(i);
     drawNext();
     notify('Added to queue.');
+    return true;
   }
   function progress() {
     const d = audio.duration,
@@ -1111,6 +1116,12 @@
     }
   });
   window.ngpSiteMusic = {
+    tracksForSearch: () => tracks.map((track, i) => ({
+      title: track.title,
+      favorite: favorites.has(track.id),
+      queue: () => enqueue(i),
+      play: () => i === index ? play() : choose(i)
+    })),
     listeningTrack: () =>
       !audio.paused &&
       !audio.ended &&

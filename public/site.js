@@ -809,31 +809,77 @@ const items = [
   ]),
   ...projects.flatMap((p) => p.links.map(([name, url]) => [p.name + ' · ' + name, 'Project', url]))
 ];
-function renderCommands() {
-  const q = input.value.toLowerCase().trim(),
-    root = $('commandResults');
-  root.replaceChildren();
-  for (const item of items.filter((x) => x.join(' ').toLowerCase().includes(q)).slice(0, 14)) {
-    const b = el('button', 'command-item'),
-      label = el('span', '', item[0]);
-    b.append(label, el('small', '', item[1]));
-    b.onclick = () => {
-      command.close();
-      if (item[3]) {
-        window.ngpNavigateHref('/tools/?tool=' + encodeURIComponent(item[3]));
-        return;
-      }
-      if (item[2].startsWith('#')) window.ngpNavigate(item[2].slice(1));
-      else if (item[2].startsWith('/')) {
-        if (!window.ngpNavigateHref(item[2])) location.assign(item[2]);
-      } else window.open(item[2], '_blank', 'noopener');
-    };
-    root.append(b);
-  }
-  if (!root.children.length) root.append(el('p', 'notice', 'No results.'));
+const commandTabs = [...command.querySelectorAll('[data-scope]')];
+let commandScope = 'all';
+function normalizeCommand(text) {
+  return text.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
+function commandMatches(query) {
+  const q = normalizeCommand(query), words = q.split(' ').filter(Boolean);
+  const rows = items.map(([title, detail, href, tool]) => ({
+    title: title.trim(), detail, href, tool, scope: tool ? 'tools' : 'pages'
+  }));
+  if (q || commandScope === 'songs') {
+    for (const song of window.ngpSiteMusic?.tracksForSearch?.() || []) {
+      rows.push({ ...song, scope: 'songs', detail: song.favorite ? 'Saved song' : 'Song' });
+    }
+  }
+  const matches = [];
+  for (const row of rows) {
+    if (commandScope !== 'all' && row.scope !== commandScope) continue;
+    const name = normalizeCommand(row.title);
+    const extra = normalizeCommand([row.detail, row.tool, row.scope].join(' '));
+    if (!words.every(w => name.includes(w) || extra.includes(w))) continue;
+    const score = !q ? 0 : name === q ? 5 : name.startsWith(q) ? 4 :
+      name.includes(q) ? 3 : words.every(word => name.includes(word)) ? 2 : 1;
+    matches.push({row, score});
+  }
+  return matches.sort((a,b) => b.score - a.score).map(m => m.row);
+}
+function addCommandSong(row) {
+  $('commandFeedback').textContent = row.queue()
+    ? 'Queued ' + row.title
+    : 'The queue is full. Remove a track in Music to make room.';
+}
+function renderCommands() {
+  const root = $('commandResults'), rows = commandMatches(input.value);
+  root.replaceChildren();
+  $('commandFeedback').textContent = '';
+  for (const tab of commandTabs) tab.setAttribute('aria-pressed', String(tab.dataset.scope === commandScope));
+  for (const row of rows) {
+    const b = el('button', 'command-item');
+    b.type = 'button';
+    b.append(el('span', '', row.title), el('small', '', row.detail));
+    b.onclick = event => {
+      if (row.play && event.shiftKey) return addCommandSong(row);
+      command.close();
+      if (row.play) return row.play();
+      if (row.tool) return window.ngpNavigateHref('/tools/?tool=' + encodeURIComponent(row.tool));
+      if (row.href.startsWith('#')) window.ngpNavigate(row.href.slice(1));
+      else if (row.href.startsWith('/')) {
+        if (!window.ngpNavigateHref(row.href)) location.assign(row.href);
+      } else window.open(row.href, '_blank', 'noopener');
+    };
+    if (!row.play) { root.append(b); continue; }
+    const wrap = el('div','command-song'), add = el('button','command-queue','Queue');
+    b.setAttribute('aria-label','Play '+row.title);
+    add.type='button';
+    add.setAttribute('aria-label','Queue '+row.title);
+    add.title='Add to Up next (Shift + Enter)';
+    add.onclick=()=>addCommandSong(row);
+    wrap.append(b,add);root.append(wrap);
+  }
+  if (!rows.length) root.append(el('p', 'notice', 'No matches here. Try a different category or search term.'));
+  root.scrollTop = 0;
+}
+for (const tab of commandTabs) tab.onclick = () => {
+  commandScope = tab.dataset.scope;
+  renderCommands();input.focus();
+};
 function openCommand() {
-  if (command.open) return;
+  if (command.open || document.querySelector('dialog[open]') || !$('enterScreen').hidden) return;
+  commandScope = 'all';
   input.value = '';
   renderCommands();
   command.showModal();
@@ -842,24 +888,21 @@ function openCommand() {
 $('quickSearch').onclick = openCommand;
 $('closeCommand').onclick = () => command.close();
 input.oninput = renderCommands;
-input.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') {
+command.addEventListener('keydown', e => {
+  if (e.isComposing || e.target.closest('.command-filters, #closeCommand')) return;
+  const rows = [...$('commandResults').querySelectorAll('.command-item')];
+  const selected = e.target.closest('.command-song')?.querySelector('.command-item') || e.target;
+  const i = rows.indexOf(selected);
+  if (e.key === 'Enter' && (e.target === input || (e.shiftKey && e.target === selected))) {
     e.preventDefault();
-    $('commandResults').querySelector('button')?.click();
-  } else if (e.key === 'ArrowDown') {
+    const active = rows[Math.max(0,i)];
+    const queue = active?.closest('.command-song')?.querySelector('.command-queue');
+    if (e.shiftKey && queue) queue.click();
+    else active?.click();
+  } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
-    $('commandResults').querySelector('button')?.focus();
-  }
-});
-$('commandResults').addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-    e.preventDefault();
-    const next =
-      e.key === 'ArrowDown'
-        ? document.activeElement.nextElementSibling
-        : document.activeElement.previousElementSibling;
-    if (next?.tagName === 'BUTTON') next.focus();
-    else if (e.key === 'ArrowUp') input.focus();
+    const next = i < 0 && e.key === 'ArrowUp' ? rows.length - 1 : i + (e.key === 'ArrowDown' ? 1 : -1);
+    (rows[next] || input).focus();
   }
 });
 document.addEventListener('keydown', (e) => {

@@ -16,8 +16,9 @@
  <meta property="og:image" content="https://nicholasgameproductions-rgb.github.io/ngpclientfr/logo.png">
  <link rel="icon" href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/logo.png">
     <link rel="stylesheet" href="/tokens.css?v=1">
- <link rel="stylesheet" href="/play/launcher.css?v=4">
+ <link rel="stylesheet" href="/play/launcher.css?v=5">
  <script src="/play/launcher.js?v=3" defer></script>
+<script defer src="/client/startup-assets.js?v=20-storage4"></script>
 </head>
 <body data-page="play">
  <a class="skip" href="#play">Skip to launcher</a>
@@ -50,7 +51,15 @@
    <label class="option"><input type="checkbox" id="javaBridge"> Enable Java bridge</label>
    <p class="note">The game runs on NGP.lol without an embedded frame, hub music or weather. Use the client's fullscreen setting once you're in.</p>
   </section>
-  <section class="server" aria-labelledby="serverTitle">
+  <details id="saveCheck" class="save-check" hidden>
+ <summary>Check world storage</summary>
+ <p>Worlds stay on this site in this browser. The check uses an empty test database and leaves your saves alone.</p>
+ <p id="storageResult" role="status"></p>
+ <button type="button" id="checkAgain">Check again</button>
+ <button type="button" id="keepStorage" hidden>Request persistent storage</button>
+ <p id="storageHelp" hidden>Persistence helps prevent automatic cleanup. Clearing site data still removes your saves. Export important worlds separately.</p>
+</details>
+<section class="server" aria-labelledby="serverTitle">
    <div><p class="version">Multiplayer</p><h2 id="serverTitle">NicholasSMP</h2><p class="description"><span id="liveStatus" role="status">Add this address in the multiplayer menu.</span></p></div>
    <div class="address"><input id="serverIp" readonly value="play.nicholasgp.lol" aria-label="Server address"><button id="copyIp" type="button">Copy</button></div>
    <p class="note" id="copyStatus" role="status"></p>

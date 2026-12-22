@@ -177,7 +177,7 @@ function harness({
     Object.assign(Object.create(Math), { random })
   );
   ids.enterQuiet.onclick({ stopPropagation() {} });
-  return { ids, a, storage, calls: () => calls };
+  return { ids, a, storage, player:win.ngpSiteMusic, calls: () => calls };
 }
 async function settle() {
   for (let i = 0; i < 20; i++) await Promise.resolve();
@@ -389,4 +389,21 @@ test('Named playlists keep ordered track IDs separate from the live queue', () =
   assert.deepEqual(JSON.parse(storage.get('ngp-hub-music')).queue, queue);
   ids.mixList.children[0].children[2].onclick();
   assert.match(ids.mixNote.textContent, /Make room/);
+});
+
+test('Hub search queues songs without changing the current track or playing audio', async () => {
+  const {player, ids, storage, a} = harness({query:'?track=track-03'});
+  const list=player.tracksForSearch();
+  assert.equal(list.length,145);
+  const song=list.find(row=>row.title.includes('Nightcrawler'));
+  assert.equal(song.queue(),true);
+  assert.equal(ids.trackTitle.textContent,'Fluxxwave');
+  assert.equal(a.paused,true);
+  assert.deepEqual(JSON.parse(storage.get('ngp-hub-music')).queue,['track-124']);
+  ids.musicSearch.value='Reyes Fluxxwave';
+  ids.musicSearch.oninput();
+  assert.equal(ids.musicQueue.children.length,2);
+  song.play();
+  await settle();
+  assert.match(ids.trackTitle.textContent,/Nightcrawler/);
 });

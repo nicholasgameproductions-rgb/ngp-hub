@@ -32,6 +32,9 @@ label.field,.help,.checks label,.preview-note,.status{font-size:14px}
  .mobile-row{display:flex;justify-content:space-between;align-items:center;gap:6px}
  .section-head{gap:6px}
 }
+#canvasHint:not(:empty){margin-top:9px;color:var(--text)}
+#undoFit[hidden]{display:none}
+.preview-note{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -47,26 +50,26 @@ welcome to my profile.</textarea><div class="mobile-row"><div class="quiet" id="
 </section>
 <section class="section"><div class="section-head"><h2>Appearance</h2></div><div class="grid">
 <label class="field">Font<select name="font"><option>monospace</option><option>system-ui</option><option>sans-serif</option><option>serif</option><option>Courier New</option><option>Georgia</option></select></label>
-<label class="field">Font size (px)<input type="number" name="size" value="24" min="8" max="160"></label>
+<label class="field">Font size (px)<input type="number" required name="size" value="24" min="8" max="160"></label>
 <div class="color-input"><label for="colorHex">Text color</label><div class="color-input"><input type="text" id="colorHex" name="color" value="E6EDF3" maxlength="9" spellcheck="false"><input type="color" aria-label="Pick text color" id="colorPicker" value="#E6EDF3"></div></div>
 <div class="color-input"><label for="backgroundHex">Background</label><div class="color-input"><input type="text" id="backgroundHex" name="background" value="00000000" maxlength="9" spellcheck="false"><input type="color" aria-label="Pick background" id="backgroundPicker" value="#000000"></div></div>
 <label class="field">Font weight<select name="weight"><option>400</option><option selected>500</option><option>600</option><option>700</option><option>900</option></select></label>
 <label class="field">Letter spacing<input name="letterSpacing" maxlength="16" placeholder="normal"></label>
 </div></section>
-<section class="section"><div class="section-head"><h2>Canvas</h2></div><div class="grid">
-<label class="field">Width (px)<input type="number" name="width" value="500" min="40" max="2400"></label>
-<label class="field">Height (px)<input type="number" name="height" value="64" min="20" max="1200"></label>
-<label class="field">Padding (px)<input type="number" name="padding" value="8" min="0" max="100"></label>
+<section class="section"><div class="section-head"><h2>Canvas</h2><div class="actions"><button id="undoFit" type="button" hidden>Undo fit</button><button type="button" id="fitCanvas">Fit canvas</button></div></div><div class="grid">
+<label class="field">Width (px)<input type="number" required name="width" value="500" min="40" max="2400"></label>
+<label class="field">Height (px)<input type="number" required name="height" value="64" min="20" max="1200"></label>
+<label class="field">Padding (px)<input type="number" required name="padding" value="8" min="0" max="100"></label>
 </div><div class="checks" style="margin-top:14px"><label><input type="checkbox" name="center" checked>Center text</label><label><input type="checkbox" name="vCenter" checked>Vertical center</label><label><input type="checkbox" name="multiline">Stack lines</label></div></section>
 <section class="section"><div class="section-head"><h2>Animation</h2></div><div class="grid">
-<label class="field">Duration (ms)<input type="number" name="duration" value="3500" min="100" max="30000"></label>
-<label class="field">Pause (ms)<input type="number" name="pause" value="500" min="0" max="30000"></label>
-<label class="field">Delay (ms)<input type="number" name="delay" value="0" min="0" max="30000"></label>
+<label class="field">Duration (ms)<input type="number" required name="duration" value="3500" min="100" max="30000"></label>
+<label class="field">Pause (ms)<input type="number" required name="pause" value="500" min="0" max="30000"></label>
+<label class="field">Delay (ms)<input type="number" required name="delay" value="0" min="0" max="30000"></label>
 </div><div class="checks" style="margin-top:14px"><label><input type="checkbox" name="repeat" checked>Loop</label></div><div class="actions" style="margin-top:16px"><button type="submit">Update preview</button></div></section>
 </form>
 <div class="result" id="result">
 <section class="section"><div class="section-head"><h2>Preview</h2><button class="jump-editor" id="jumpText" type="button">Edit ↑</button><div class="actions"><div class="mode" aria-label="Preview format"><button id="svgMode" aria-pressed="true" type="button">SVG</button><button id="gifMode" aria-pressed="false" type="button">GIF</button></div><button id="replay" type="button">Replay</button></div></div>
-<div class="preview"><img id="preview" alt="Animated typing preview"></div><div class="preview-note"><span id="dimensions"></span><span id="previewState" role="status"></span></div></section>
+<div class="preview"><img id="preview" alt="Animated typing preview"></div><div class="preview-note"><span id="dimensions"></span><span id="previewState" role="status"></span></div><div id="canvasHint" class="help" role="status"></div></section>
 <section class="section"><div class="export-head"><h2>Export</h2><select id="format" aria-label="Export format"><option value="markdown">GitHub Markdown</option><option value="url">SVG URL</option><option value="gif">GIF URL (Discord)</option><option value="html">HTML image</option></select></div>
 <textarea class="output" id="output" aria-label="Generated embed code" readonly spellcheck="false"></textarea>
 <div class="actions export-actions"><button class="primary" id="copy" type="button">Copy</button><button id="open" type="button">Open image</button><button id="download" type="button">Save SVG</button><button id="downloadGif" type="button">Save GIF</button><button id="share" type="button" title="Includes your text and animation settings">Copy edit link</button></div><textarea id="editLink" readonly hidden aria-label="Editable link"></textarea><p id="status" class="status" role="status"></p></section>
@@ -82,6 +85,7 @@ const svgBase=location.origin+'/typingsvg/api?';
 let url='',timer,mode='svg',revision=0,lastSVG='markdown';
 const segments=new Intl.Segmenter(undefined,{granularity:'grapheme'});
 function invalidate(message){
+  $('canvasHint').textContent='';
   revision++;
   url='';output.value='';
   preview.removeAttribute('src');
@@ -101,6 +105,7 @@ function embed(){
   output.value=format.value==='markdown'?'![Typing SVG]('+chosen+')':format.value==='html'?'<img src="'+chosen.replaceAll('&','&amp;')+'" alt="Typing SVG">':chosen;
 }
 function setMode(next){
+  forgetFit();
   mode=next;
   if(mode==='gif'){
     if(format.value!=='gif')lastSVG=format.value;
@@ -130,6 +135,49 @@ for(const key of ['color','background']){
     field.value=$(key+'Picker').value.slice(1).toUpperCase()+alpha;
   };
 }
+const measure=document.createElement('canvas').getContext('2d');
+let previousFit;
+function forgetFit(){previousFit=null;$('undoFit').hidden=true}
+function bounds(lines,size){
+  const fields=form.elements,gif=mode==='gif',padding=Number(fields.padding.value);
+  const raw=fields.letterSpacing.value.trim();
+  const spacing=gif?(/^-?\d+(?:\.\d+)?(?:px)?$/.test(raw)?parseFloat(raw):0):
+    (/^-?\d{1,3}(?:\.\d{1,2})?(?:px|em|rem)?$/.test(raw)?parseFloat(raw)*(raw.endsWith('rem')?16:raw.endsWith('em')?size:1):0);
+  const rows=fields.multiline.checked?lines.length:1;
+  if(measure)measure.font=fields.weight.value+' '+size+'px '+fields.font.value;
+  const widths=lines.map(line=>{
+    const n=Array.from(segments.segment(line)).length;
+    if(gif)return n*Math.max(1,6*size/9+spacing)-size/9;
+    const width=measure?measure.measureText(line).width:n*size;
+    return Math.max(size,width+(n-1)*spacing+Math.max(0,spacing))+Math.ceil(size*.15);
+  });
+  return {
+    width:Math.max(40,Math.ceil(Math.max(...widths)+padding*2+2)),
+    height:Math.max(20,rows*Math.ceil(size*1.3)+padding*2)
+  };
+}
+$('fitCanvas').onclick=()=>{
+  if(!update())return;
+  const fields=form.elements,lines=fields.lines.value.split(/\r?\n/).filter(line=>line.trim());
+  const gif=mode==='gif',maxWidth=gif?1200:2400,maxHeight=gif?300:1200;
+  const old={width:fields.width.value,height:fields.height.value,size:fields.size.value};
+  for(let size=Math.min(Number(old.size),gif?120:160);size>=8;size--){
+    const rect=bounds(lines,size);
+    if(rect.width>maxWidth||rect.height>maxHeight)continue;
+    if(+old.width===rect.width&&+old.height===rect.height&&+old.size===size)return;
+    previousFit=old;$('undoFit').hidden=false;
+    fields.width.value=rect.width;fields.height.value=rect.height;fields.size.value=size;
+    update();
+    if(size<+old.size)$('canvasHint').textContent='Font adjusted to '+size+' px to fit. Choose Undo fit to restore the original size.';
+    return;
+  }
+  $('canvasHint').textContent='Reduce the padding or shorten the text to fit this format.';
+};
+$('undoFit').onclick=()=>{
+  if(!previousFit)return;
+  for(const key of Object.keys(previousFit))form.elements[key].value=previousFit[key];
+  forgetFit();update();$('fitCanvas').focus();
+};
 function update(force=false){
   syncColors();
   $('editLink').hidden=true;
@@ -145,10 +193,16 @@ function update(force=false){
   p.set('separator','\n');
   for(const k of ['center','vCenter','repeat','multiline'])p.set(k,String(form.elements[k].checked));
   if(p.toString().length>23950)return invalidate('Shorten the text to fit the image URL.');
+  const seconds=lines.length*(Number(p.get('duration'))+Number(p.get('pause'))+Number(p.get('delay')))/1000;
+  if(mode==='gif'&&seconds>120)return invalidate('GIFs can run for 120 seconds. Shorten the timing or switch to SVG.');
   url=svgBase+p.toString();
   embed();
   const w=Number(p.get('width')),h=Number(p.get('height'));
-  $('dimensions').textContent=mode==='gif'?Math.min(w,1200)+' × '+Math.min(h,300)+' px':w+' × '+h+' px';
+  const gif=mode==='gif',width=gif?Math.min(w,1200):w,height=gif?Math.min(h,300):h;
+  const size=Number(p.get('size')),box=bounds(lines,gif?Math.min(120,size):size);
+  $('dimensions').textContent=width+' × '+height+' px · '+Number(seconds.toFixed(3))+' s'+(form.elements.repeat.checked?' per loop':'');
+  $('canvasHint').textContent=box.width>width||box.height>height?'Text may be clipped. Choose Fit canvas to include every line.':
+    gif&&(width!==w||height!==h||size>120)?'GIF output is limited to 1200 × 300 px and a 120 px font.':'';
   const src=imageURL()+(force?'&_='+Date.now():'');
   const ticket=++revision;
   previewNote(mode==='gif'?'Rendering GIF…':'Loading…');
@@ -160,6 +214,7 @@ function update(force=false){
   return true;
 }
 function schedule(){
+  forgetFit();
   $('editLink').hidden=true;
   clearTimeout(timer);
   output.value='';
@@ -213,6 +268,7 @@ $('copy').onclick=async()=>{
   note('Copied.');
 };
 async function save(kind,button){
+  if(kind==='svg'&&mode==='gif'&&!update())setMode('svg');
   if(!update())return;
   button.disabled=true;note('Preparing '+kind.toUpperCase()+'…');
   try{

@@ -1314,3 +1314,18 @@ button.avatar-ring {
   .status-strip .status-right { min-width: 0; gap: 4px; flex-wrap: wrap; }
   .status-strip #headerVisitors { font-size: 11px; }
 }
+
+#commandMenu{width:min(540px,calc(100% - 24px));max-height:88dvh}
+#commandMenu[open]{display:flex;flex-direction:column}
+#commandInput{flex:none;font-size:16px}
+.command-filters{display:flex;gap:4px;padding:8px 0;flex-wrap:wrap}
+.command-filters button,.command-queue{border:1px solid transparent;background:transparent;border-radius:6px;color:var(--muted);font:inherit;font-size:13px;min-height:34px;padding:6px 10px;cursor:pointer}
+.command-filters [aria-pressed=true],.command-queue:hover,.command-queue:focus-visible{color:var(--text);background:var(--soft);border-color:var(--line)}
+#commandResults{min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:4px}
+#commandFeedback:not(:empty){color:var(--accent);font-size:13px;padding:3px 4px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.command-song{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
+.command-song .command-item{border-bottom:0;flex:1;min-width:0}
+.command-item span{overflow-wrap:anywhere}
+.command-item small{flex-shrink:0}
+.command-queue{border-color:var(--line)}
+@media(max-width:420px){.command-song small{display:none}.command-filters button{padding:5px 8px}#commandMenu{padding:13px}}
