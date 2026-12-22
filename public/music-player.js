@@ -418,7 +418,35 @@
       $(id).setAttribute('aria-pressed', String(v === val));
     drawLibrary();
   }
-  function drawNext() {
+  const undoQueue = [], redoQueue = [];
+  let previousQueue = upcoming.slice();
+  function restoreQueue(from, to) {
+    if (!from.length) return;
+    to.push(upcoming.slice());
+    upcoming = from.pop();
+    drawNext('restore');
+    const focus = from.length ? from : to;
+    $(focus === undoQueue ? 'undoQueue' : 'redoQueue').focus({preventScroll:true});
+    notify('Queue updated. ' + upcoming.length + ' up next.');
+  }
+  $('undoQueue').onclick = () => restoreQueue(undoQueue, redoQueue);
+  $('redoQueue').onclick = () => restoreQueue(redoQueue, undoQueue);
+  function drawNext(action = 'edit') {
+    // Once playback advances, restoring an old list would replay consumed tracks.
+    if (action === 'advance') {
+      undoQueue.length = 0;
+      redoQueue.length = 0;
+    } else if (action === 'edit' && (upcoming.length !== previousQueue.length ||
+         upcoming.some((track, i) => track !== previousQueue[i]))) {
+      undoQueue.push(previousQueue);
+      if (undoQueue.length > 20) undoQueue.shift();
+      redoQueue.length = 0;
+    }
+    previousQueue = upcoming.slice();
+    $('undoQueue').hidden = !undoQueue.length;
+    $('redoQueue').hidden = !redoQueue.length;
+    $('clearNext').disabled = !upcoming.length;
+    $('shuffleQueue').disabled = upcoming.length < 2;
     const root = $('nextList');
     root.replaceChildren();
     $('queueCount').textContent = upcoming.length ? '(' + upcoming.length + ')' : '';
@@ -673,7 +701,7 @@
   function next(auto = false) {
     if (upcoming.length) {
       choose(upcoming.shift());
-      drawNext();
+      drawNext('advance');
       return;
     }
     bag = bag.filter((j) => j !== index && tracks[j]);
@@ -890,8 +918,11 @@
       notify('Save some songs first.');
       return;
     }
-    upcoming = upcoming.concat(list).slice(0, 100);
+    const count = Math.min(100 - upcoming.length, list.length);
+    if (!count) return notify('Queue full. Remove a track first.');
+    upcoming.push(...list.slice(0, count));
     drawNext();
+    notify('Queued ' + count + ' of ' + list.length + ' favorites.' + (count < list.length ? ' Queue full.' : ''));
   };
   $('exportPlaylist').onclick = () => {
     const list = {

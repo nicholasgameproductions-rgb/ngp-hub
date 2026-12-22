@@ -281,7 +281,11 @@
               <div class="queue-heading">
                 <h3>Up next <span id="queueCount"></span>
                 </h3>
-                <button class="text-button" id="clearNext">Clear</button>
+                <div>
+                  <button class="text-button" id="undoQueue" type="button" aria-label="Undo queue change" hidden>Undo</button>
+                  <button class="text-button" id="redoQueue" type="button" aria-label="Redo queue change" hidden>Redo</button>
+                  <button class="text-button" id="clearNext">Clear</button>
+                </div>
               </div>
               <p id="nextPreview" class="fine">
               </p>
@@ -394,7 +398,7 @@
               </div>
             </div>
             <div class="address">
-              <code id="serverAddress">play.nicholasgp.lol</code><button class="btn" id="copyAddress">Copy IP</button>
+              <code id="serverAddress">nicholasgp.eagler.host</code><button class="btn" id="copyAddress">Copy IP</button>
             </div>
             <p class="fine" id="statusNote" aria-live="polite">Checking server…</p>
             <div class="capacity" role="progressbar" aria-label="Server player capacity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
@@ -1107,7 +1111,7 @@ nicholasgp</textarea></label>
     </div>
     <script src="/site.js?v=326" defer></script>
     <script src="/music-catalog.js?v=261" defer></script>
-    <script src="/music-player.js?v=325" defer></script>
+    <script src="/music-player.js?v=326" defer></script>
     <script src="/extras.js?v=317" defer></script>
     <script src="/studio.js?v=304" defer></script>
     <script src="/workbench.js?v=303" defer></script>

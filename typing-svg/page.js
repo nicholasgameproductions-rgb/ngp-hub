@@ -35,6 +35,10 @@ label.field,.help,.checks label,.preview-note,.status{font-size:14px}
 #canvasHint:not(:empty){margin-top:9px;color:var(--text)}
 #undoFit[hidden]{display:none}
 .preview-note{flex-wrap:wrap}
+#settings .mobile-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+#lineCount{margin-right:auto}
+#settings .mobile-row .plain{min-height:34px;padding:4px 7px}
+#settings .mobile-row button:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -46,7 +50,7 @@ label.field,.help,.checks label,.preview-note,.status{font-size:14px}
 <section class="section"><div class="section-head"><h2>Text</h2><button class="plain" type="button" id="saveDraft">Save draft</button><button class="plain" type="button" hidden id="restoreDraft">Restore</button><button class="plain" id="reset" type="reset">Reset</button></div>
 <label class="field" for="lines">One phrase per line</label>
 <textarea id="lines" name="lines" maxlength="3000" spellcheck="false">hello there.
-welcome to my profile.</textarea><div class="mobile-row"><div class="quiet" id="lineCount" aria-live="polite">2 lines</div><button type="button" class="jump-editor" id="jumpPreview">Preview ↓</button></div>
+welcome to my profile.</textarea><div class="mobile-row"><div class="quiet" id="lineCount" aria-live="polite">2 lines</div><button type="button" class="plain" id="undoEdit" disabled>Undo</button><button type="button" class="plain" id="redoEdit" disabled>Redo</button><button type="button" class="jump-editor" id="jumpPreview">Preview ↓</button></div>
 </section>
 <section class="section"><div class="section-head"><h2>Appearance</h2></div><div class="grid">
 <label class="field">Font<select name="font"><option>monospace</option><option>system-ui</option><option>sans-serif</option><option>serif</option><option>Courier New</option><option>Georgia</option></select></label>
@@ -179,6 +183,7 @@ $('undoFit').onclick=()=>{
   forgetFit();update();$('fitCanvas').focus();
 };
 function update(force=false){
+  recordEdit();
   syncColors();
   $('editLink').hidden=true;
   clearTimeout(timer);
@@ -213,7 +218,8 @@ function update(force=false){
   note('');
   return true;
 }
-function schedule(){
+function schedule(event){
+  recordEdit(event.target);
   forgetFit();
   $('editLink').hidden=true;
   clearTimeout(timer);
@@ -337,6 +343,45 @@ function openEditLink(){
   note('Opened an editable copy.');
   return true;
 }
+// Keep the last 30 changes in this editor. Group consecutive keystrokes together.
+const undoEdits=[],redoEdits=[];
+let lastEdit=null,previousField=null,lastEditTime=0;
+function editorState(){
+  return JSON.stringify({values:editable.map(f=>f.type==='checkbox'?f.checked:f.value),format:format.value,lastSVG});
+}
+function syncHistory(){
+  $('undoEdit').disabled=!undoEdits.length;
+  $('redoEdit').disabled=!redoEdits.length;
+}
+function recordEdit(field=null){
+  const snapshot=editorState();
+  if(snapshot===lastEdit)return;
+  const now=performance.now();
+  const merge=field&&field===previousField&&now-lastEditTime<650&&
+    !['select-one','checkbox'].includes(field.type);
+  if(lastEdit&&!merge){
+    undoEdits.push(lastEdit);
+    if(undoEdits.length>30)undoEdits.shift();
+  }
+  previousField=field;lastEditTime=now;
+  redoEdits.length=0;lastEdit=snapshot;syncHistory();
+}
+function restoreEdit(source,destination){
+  if(!source.length)return;
+  clearTimeout(timer);destination.push(lastEdit);
+  lastEdit=source.pop();previousField=null;
+  const saved=JSON.parse(lastEdit);
+  editable.forEach((f,i)=>{
+    if(f.type==='checkbox')f.checked=saved.values[i];
+    else f.value=saved.values[i];
+  });
+  format.value=saved.format;lastSVG=saved.lastSVG;
+  setMode(format.value==='gif'?'gif':'svg');
+  syncHistory();
+  if(!source.length)$(source===undoEdits?'redoEdit':'undoEdit').focus({preventScroll:true});
+}
+$('undoEdit').onclick=()=>restoreEdit(undoEdits,redoEdits);
+$('redoEdit').onclick=()=>restoreEdit(redoEdits,undoEdits);
 window.addEventListener('hashchange',openEditLink);
 update();
 openEditLink();

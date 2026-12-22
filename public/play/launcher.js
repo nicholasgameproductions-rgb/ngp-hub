@@ -22,6 +22,36 @@
   try {
     $('javaBridge').checked = localStorage.getItem('ngp-launch-java') === 'on';
   } catch {}
+  const quickJoin = document.getElementById('joinSmp');
+  const repeat = document.getElementById('repeatLaunch');
+  const editions = {wasm:document.getElementById('launchWasm'),js:document.getElementById('launchJs')};
+  let lastEdition;
+  try {
+    const saved = localStorage.getItem('ngp.launch.join');
+    if (saved !== null) quickJoin.checked = saved === '1';
+    lastEdition = localStorage.getItem('ngp.launch.edition');
+  } catch {}
+  quickJoin.addEventListener('change', () => {
+    try { localStorage.setItem('ngp.launch.join', quickJoin.checked ? '1' : '0'); } catch {}
+  });
+  function updateLastLaunch() {
+    if (lastEdition !== 'wasm' && lastEdition !== 'js') return;
+    if (lastEdition === 'wasm' && !wasm) return;
+    repeat.href = editions[lastEdition].href;
+    repeat.textContent = 'Launch again · ' + (lastEdition === 'wasm' ? 'WASM' : 'JavaScript') +
+      (quickJoin.checked ? ' · NicholasSMP' : '');
+    repeat.parentElement.hidden = false;
+  }
+  for (const link of links) {
+    function remember(event) {
+      if (event.button > 1 || event.defaultPrevented) return;
+      lastEdition = link.id.toLowerCase().includes('wasm') ? 'wasm' : 'js';
+      try { localStorage.setItem('ngp.launch.edition', lastEdition); } catch {}
+      updateLastLaunch();
+    }
+    link.addEventListener('click', remember);
+    link.addEventListener('auxclick', remember);
+  }
   function updateLinks() {
     const enabled = $('javaBridge').checked;
     for (const link of links) {
@@ -32,6 +62,7 @@
       else url.searchParams.delete('join');
       link.href = url.href;
     }
+    updateLastLaunch();
     try {
       localStorage.setItem('ngp-launch-java', enabled ? 'on' : 'off');
     } catch {}

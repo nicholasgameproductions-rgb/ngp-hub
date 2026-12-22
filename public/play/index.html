@@ -17,7 +17,7 @@
  <link rel="icon" href="https://nicholasgameproductions-rgb.github.io/ngpclientfr/logo.png">
     <link rel="stylesheet" href="/tokens.css?v=1">
  <link rel="stylesheet" href="/play/launcher.css?v=5">
- <script src="/play/launcher.js?v=3" defer></script>
+ <script src="/play/launcher.js?v=4" defer></script>
 <script defer src="/client/startup-assets.js?v=20-storage4"></script>
 </head>
 <body data-page="play">
@@ -33,7 +33,7 @@
   </section>
   <section class="launcher" aria-labelledby="launchTitle">
    <div class="heading"><h2 id="launchTitle">Launch game</h2><span id="support" role="status">Checking WASM support…</span></div>
-   <label class="option" hidden><input type="checkbox" id="joinSmp" autocomplete="off"> Join NicholasSMP on launch</label>
+   <label class="option" hidden><input type="checkbox" id="joinSmp" autocomplete="off"> Join NicholasSMP on launch</label><p id="lastLaunch" hidden><a id="repeatLaunch" class="new-tab"></a></p>
    <div class="builds">
     <article class="build" id="wasmBuild">
      <div class="build-title"><h3>WASM</h3><span id="recommended" hidden>Recommended</span></div>
@@ -61,7 +61,7 @@
 </details>
 <section class="server" aria-labelledby="serverTitle">
    <div><p class="version">Multiplayer</p><h2 id="serverTitle">NicholasSMP</h2><p class="description"><span id="liveStatus" role="status">Add this address in the multiplayer menu.</span></p></div>
-   <div class="address"><input id="serverIp" readonly value="play.nicholasgp.lol" aria-label="Server address"><button id="copyIp" type="button">Copy</button></div>
+   <div class="address"><input id="serverIp" readonly value="nicholasgp.eagler.host" aria-label="Server address"><button id="copyIp" type="button">Copy</button></div>
    <p class="note" id="copyStatus" role="status"></p>
    <a href="/server/">Server details</a> <button type="button" id="refreshSmp" hidden>Refresh status</button>
   </section>
