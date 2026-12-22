@@ -2,7 +2,7 @@
 
 [Visit nicholasgp.lol](https://nicholasgp.lol/) · [Profiles](https://nicholasgp.lol/profiles/) · [Service status](https://nicholasgp.lol/status/)
 
-My corner of the internet: custom profiles, music, Minecraft, games and whatever else I'm building. Make a profile with your own links, music and bio, and sign in with an NGP account or Discord.
+I built the Hub to bring my Minecraft client, music, games and tools together. Make a profile with your own links, music and bio, and sign in with an NGP account or Discord.
 
 ## The NGP projects
 
@@ -13,7 +13,14 @@ My corner of the internet: custom profiles, music, Minecraft, games and whatever
 | NGP Connect | [Chat](https://chat.nicholasgp.lol/) |
 | ngpmath | [Games](https://math.nicholasgp.lol/) |
 | NGP AI | [Chat workspace](https://ai.nicholasgp.lol/) |
-| Typing SVG | [Source](https://github.com/nicholasgameproductions-rgb/ngp-typing-svg) |
+| Typing SVG | [Editor](https://nicholasgp.lol/typingsvg/) · [Source](https://github.com/nicholasgameproductions-rgb/ngp-typing-svg) |
+
+## Shortcuts
+
+- Press **Ctrl+K** to search the Hub. Select a song and press **Shift+Enter** to queue it without interrupting playback.
+- In [Music](https://nicholasgp.lol/music/), use **Undo** and **Redo** beside **Up next** for up to 20 queue changes. Playing the next queued track clears that history.
+- The [launcher](https://nicholasgp.lol/play/) remembers the last build you selected and whether you checked **Join NicholasSMP on launch**. The server address is `nicholasgp.eagler.host`.
+- Open [Typing SVG](https://nicholasgp.lol/typingsvg/) to create animated text for a profile or README.
 
 ## Development
 

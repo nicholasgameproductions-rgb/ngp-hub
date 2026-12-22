@@ -1,9 +1,11 @@
-NGP HUB — OPTIONAL AUDIO
+NGP Hub audio
 
-An authorized copy of "i love u. - slowed + reverb" (wiv) may be placed here
-as i-love-u.mp3. Otherwise the player uses an official preview.
+The intro track is "i love u. - slowed + reverb" by wiv. The player requests
+/api/intro-audio. The Hub Worker maps that route to track-145.ogg in the
+NGP Client music library. Placing i-love-u.mp3 here will not change the track.
 
-This directory does not supply that audio file. Do not commit or redistribute
-music without the appropriate rights.
+For playback issues, check the route in ../../worker.js and the source
+list in ../music-player.js. This folder contains no audio recording.
+Only distribute recordings you have permission to use.
 
-See ../../README.md for the main project documentation.
+See ../../README.md
