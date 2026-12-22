@@ -1079,6 +1079,23 @@ body[data-page='home'] .profile-drawer {
   font-size: var(--ngp-type-detail, 13px);
   line-height: 1.5;
   margin: 0;
+  min-width: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+#projects .project-commit:not([hidden]) {
+  display: block;
+  margin-top: 5px;
+  font-size: var(--ngp-type-small, 12px);
+  line-height: 1.45;
+  color: var(--muted);
+}
+#projects .project-commit a {
+  color: inherit;
+}
+#projects .project-commit a:is(:hover, :focus-visible) {
+  color: var(--text);
+  text-decoration: underline;
 }
 #projects .project .actions {
   margin: 0;

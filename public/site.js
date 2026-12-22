@@ -415,8 +415,8 @@ async function loadProjectCommits() {
     const repo = source ? source[1].slice(gh.length).split('/')[0] : project.card.dataset.repository;
     if (!repo) return null;
     if (!project.commitNode) {
-      project.commitNode = el('p', 'project-commit');
-      project.card.querySelector('.actions').before(project.commitNode);
+      project.commitNode = el('small', 'project-commit');
+      project.card.querySelector('p').append(project.commitNode);
     }
     const node = project.commitNode;
     if (!project.commit) node.textContent = 'Loading latest commit…';
