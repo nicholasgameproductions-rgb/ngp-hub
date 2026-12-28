@@ -8,7 +8,7 @@
   let refreshSeq = 0, badgeRevision = 0, authEpoch = 0;
   let view='overview',guestEntries=[],guestSeq=0,detailSeq=0;
   const initialView = new URLSearchParams(location.search).get('service');
-  const views={overview:['Overview','Manage NGP services and community.'],accounts:['Accounts & badges','Search profiles and manage cosmetic badges.'],reports:['Reports','Review profile and comment reports.'],guestbook:['Guestbook','Approve or remove public guestbook entries.'],discord:['Discord','Manage the homepage presence connection.'],games:['Games','Catalog and deployment diagnostics.'],client:['Minecraft client','JS and WASM launcher diagnostics.'],typing:['Typing SVG','Image generator diagnostics.']};
+  const views={overview:['Control Center','Manage your services, communities and deployments in one place.'],connect:['Connect','Chat service availability and Founder administration.'],ai:['NGP AI','Model service readiness and private workspace administration.'],accounts:['Accounts & badges','Search profiles and manage cosmetic badges.'],reports:['Reports','Review profile and comment reports.'],guestbook:['Guestbook','Approve or remove public guestbook entries.'],discord:['Discord','Manage the homepage presence connection.'],games:['Games','Catalog and deployment diagnostics.'],client:['Minecraft client','JS and WASM launcher diagnostics.'],typing:['Typing SVG','Image generator diagnostics.']};
   async function api(op, body) {
     const r = await fetch('/api/account/features/admin/' + op, {
       method: body ? 'POST' : 'GET',
@@ -148,7 +148,7 @@
   }
   const services = [
     ['hub','NGP.lol','https://nicholasgp.lol/','ngp-hub'],
-    ['connect','NGP Connect','https://chat.nicholasgp.lol/admin/','ngp-connect'],
+    ['connect','NGP Connect','https://chat.nicholasgp.lol/','ngp-connect'],
     ['ai','NGP AI','https://ai.nicholasgp.lol/','ngp-ai'],
     ['games','NGP Math','https://math.nicholasgp.lol/','ngpmath'],
     ['client','NGP Client','https://nicholasgp.lol/client/','ngpclientfr'],
@@ -169,12 +169,13 @@
     if(seq!==serviceSeq||token!==current||!data)return;
     rows.replaceChildren();
     for(const [id,name,url,repo] of services){
-      const row=el('article','');row.className='admin-account';row.id='service-'+id;
+      const row=el('article','');row.className='admin-account control-service';row.id='service-'+id;
       const heading=el('strong',name),status=states.find(s=>s.id===id);
       const health=el('span',status?.state==='reachable'?'Reachable'+(Number.isFinite(status.ms)?' · '+status.ms+' ms':''):status?.state==='unavailable'?'Unavailable':'Unknown');health.className='service-state';health.dataset.state=status?.state||'unknown';if(status?.reason)health.title=status.reason;
       const line=el('div','');line.className='service-line';line.append(heading,health);row.append(line);
       const links=el('nav','');links.className='admin-toolbar';
-      for(const [label,href] of [[id==='connect'?'Connect admin':'Open site',url],['Source','https://github.com/nicholasgameproductions-rgb/'+repo],['Builds','https://github.com/nicholasgameproductions-rgb/'+repo+'/actions']]){
+      const admin=el('button',id==='hub'?'Manage accounts':'Service controls');admin.type='button';admin.onclick=()=>selectView(id==='hub'?'accounts':id);links.append(admin);
+      for(const [label,href] of [['Open site',url],['Source','https://github.com/nicholasgameproductions-rgb/'+repo],['Builds','https://github.com/nicholasgameproductions-rgb/'+repo+'/actions']]){
         const link=el('a',label);link.href=href;links.append(link);
       }
       row.append(links);rows.append(row);
@@ -213,6 +214,8 @@
     try{const d=await guestAPI();if(seq!==guestSeq||epoch!==authEpoch)return;guestEntries=d.entries||[];$('guestStatus').textContent=guestEntries.filter(x=>!x.approved).length+' pending';renderGuest()}catch(e){if(seq===guestSeq&&epoch===authEpoch)$('guestStatus').textContent=e.message}
   }
   const maintenance={
+    connect:[['Open Founder dashboard','https://chat.nicholasgp.lol/?admin=1'],['Open chat','https://chat.nicholasgp.lol/']],
+    ai:[['Open AI admin','https://ai.nicholasgp.lol/?admin=1'],['Open AI workspace','https://ai.nicholasgp.lol/']],
     games:[['Open game library','https://math.nicholasgp.lol/'],['Public catalog','https://math.nicholasgp.lol/catalog.json']],
     client:[['Launch WASM','/client/wasm/'],['Launch JS','/client/js/'],['Client CDN','https://nicholasgameproductions-rgb.github.io/ngpclientfr/']],
     typing:[['Open editor','https://nicholasgp.lol/typingsvg/'],['SVG sample','https://nicholasgp.lol/typingsvg/api?lines=NGP'],['GIF sample','https://nicholasgp.lol/typingsvg/typing.gif?lines=NGP']]
@@ -232,6 +235,7 @@
       for(const x of result.metrics||[])$('detailMetrics').append(metric(x.label,x.value));
       for(const check of result.checks||[]){const row=el('div','');row.className='service-line';const status=el('span',check.state+(Number.isFinite(check.ms)?' · '+check.ms+' ms':''));status.className='service-state';status.dataset.state=check.state;if(check.reason)status.title=check.reason;row.append(el('strong',check.label),status);$('detailChecks').append(row)}
       $('detailStatus').textContent='Checked '+new Date(result.checkedAt).toLocaleString()+' · public endpoint checks';
+      if(service==='connect'||service==='ai')$('detailChecks').append(el('p',service==='connect'?'Founder management opens in Connect and requires your Founder account.':'Private budget and provider diagnostics open in NGP AI and require its workspace access key.'));
     }catch(e){if(seq===detailSeq&&epoch===authEpoch&&view===service)$('detailStatus').textContent=e.message}
   }
   function selectView(next){
@@ -258,7 +262,7 @@
       data = result;
       $('adminData').hidden = false;
       $('loginView').hidden = true;
-      if(first)selectView(maintenance[initialView]?initialView:'overview');
+      if(first)selectView(Object.hasOwn(views,initialView)?initialView:'overview');
       $('adminStatus').textContent = data.accounts.length + ' accounts';
       render();
       void commentReports();

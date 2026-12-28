@@ -69,3 +69,7 @@ The existing token-protected `/admin/` includes service reachability, source and
 The central admin console now has separate account, reports, guestbook, Discord, Games, Client and Typing SVG views. Game diagnostics summarize the live public catalog; launcher and generator diagnostics check fixed public endpoints and never forward credentials. These checks do not test gameplay or deploy changes. All existing moderation operations continue to use the configured admin token.
 
 — nicholasgp
+
+
+### NGP Control Center
+Open [the protected administration dashboard](https://nicholasgp.lol/admin/). The overview includes service cards and dedicated Connect and NGP AI pages with public readiness checks, project source and deployment links. Connect's Founder dashboard and AI's private workspace admin open with their own existing authentication. No cross-site admin tokens or private usage data are shared.

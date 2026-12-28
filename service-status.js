@@ -72,6 +72,8 @@ export async function serviceStatus() {
 
 // Public diagnostics only. Fixed destinations, no forwarded cookies or credentials.
 const detailTargets={
+ connect:[['Chat landing page','https://chat.nicholasgp.lol/'],['Database readiness','https://chat.nicholasgp.lol/healthz']],
+ ai:[['AI workspace','https://ai.nicholasgp.lol/'],['AI readiness','https://ai.nicholasgp.lol/api/status']],
  games:[['Game library','https://math.nicholasgp.lol/']],
  client:[['WASM launcher','https://nicholasgameproductions-rgb.github.io/ngpclientfr/files/1_1UT12/WASM/'],['JS launcher','https://nicholasgameproductions-rgb.github.io/ngpclientfr/files/1_1UT13/JS/']],
  typing:[['SVG endpoint','https://nicholasgp.lol/typingsvg/api?lines=NGP'],['GIF endpoint','https://nicholasgp.lol/typingsvg/typing.gif?lines=NGP']]
@@ -89,11 +91,13 @@ export function catalogMetrics(rows){
 export async function probeDetail(service,fetcher=serviceFetch,clock=Date.now){
  if(!Object.hasOwn(detailTargets,service))return null;
  const checks=await Promise.all(detailTargets[service].map(async([label,url])=>{
-  return {label,...await probe(url,fetcher,clock,{type:service==='typing'?(label.startsWith('SVG')?'image/svg+xml':'image/gif'):undefined})}
+  return {label,...await probe(url,fetcher,clock,{type:service==='typing'?(label.startsWith('SVG')?'image/svg+xml':'image/gif'):undefined,health:label==='Database readiness'?'connect':label==='AI readiness'?'ai':undefined})}
  }));
  let metrics=[];
  if(service==='games'){
   try{const response=await fetcher('https://math.nicholasgp.lol/catalog.json',{signal:AbortSignal.timeout(8000)});metrics=catalogMetrics(await boundedJSON(response,4*1024*1024));checks.push({label:'Catalog JSON',state:'reachable'})}catch{checks.push({label:'Catalog JSON',state:'unknown'})}
+ }else if(service==='connect'||service==='ai'){
+  metrics=[{label:'Public checks',value:checks.length},{label:'Reachable',value:checks.filter(x=>x.state==='reachable').length}];
  }else if(service==='client')metrics=[{label:'Launcher endpoints',value:checks.length},{label:'Reachable',value:checks.filter(c=>c.state==='reachable').length}];
  else metrics=[{label:'Image formats checked',value:checks.length},{label:'Reachable',value:checks.filter(c=>c.state==='reachable').length}];
  return {checkedAt:new Date(clock()).toISOString(),checks,metrics};
