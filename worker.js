@@ -1,3 +1,4 @@
+import { blockedSiteAsset, secureSiteAsset } from './site-protection.js';
 import { handle as handleTyping } from './typing-svg/worker.js';
 import { serviceStatus, serviceDetail } from './service-status.js';
 import { profiles, validUsername } from './profiles.js';
@@ -169,6 +170,8 @@ function secureProfilePage(response) {
     'Content-Security-Policy',
     "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com https://ngp-typing-svg.nicholasgameproductions.workers.dev; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
   );
+  headers.set('X-Frame-Options', 'DENY');
+  headers.set('Cross-Origin-Resource-Policy', 'same-origin');
   headers.set('Referrer-Policy', 'no-referrer');
   headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
@@ -229,6 +232,7 @@ export function clientAsset(url) {
   if (!url.pathname.startsWith('/client/')) return null;
   const path = url.pathname.slice(8);
   // only public game files, not the rest of the repository
+  if (blockedSiteAsset(url.pathname)) return null;
   if (!/^[a-zA-Z0-9_./-]+$/.test(path) || path.split('/').some((p) => p === '.' || p === '..'))
     return null;
   const build = /^files\/(?:1_1UT12\/WASM|1_1UT13\/JS)\/(?:[a-zA-Z0-9_./-]*)$/.test(path);
@@ -331,13 +335,14 @@ export default {
       return Response.json(await discordGatewayHealth(env), { headers });
     }
     if (!url.pathname.startsWith('/api/')) {
+      if (blockedSiteAsset(url.pathname)) return new Response('Not found', {status: 404, headers});
       const asset = await env.ASSETS.fetch(request);
       if (asset.status !== 404 || !['GET', 'HEAD'].includes(request.method))
         return /^\/(?:profiles|admin)\/?(?:index\.html)?$/.test(url.pathname) && asset.ok
           ? secureProfilePage(asset)
-          : asset;
+          : secureSiteAsset(asset);
       const match = /^\/([a-zA-Z0-9][a-zA-Z0-9_-]{2,23})\/?$/.exec(url.pathname);
-      if (!match || !validUsername(match[1].toLowerCase())) return asset;
+      if (!match || !validUsername(match[1].toLowerCase())) return secureSiteAsset(asset);
       const slug = match[1].toLowerCase();
       if (url.pathname !== '/' + slug) return Response.redirect(url.origin + '/' + slug, 308);
       const target = new URL('/profiles/', url.origin);
